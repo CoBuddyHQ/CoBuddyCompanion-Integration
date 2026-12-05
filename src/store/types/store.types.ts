@@ -132,6 +132,7 @@ export interface Session {
   sessionPassCode: string | null; // e.g. "AR-642"
   safetyTimerActive: boolean;
   notes: string | null;          // Internal post-session notes
+  paymentStatus?: 'pending' | 'paid' | 'failed' | 'refunded';
   createdAt: string;
 }
 
@@ -157,6 +158,7 @@ export interface BookingRequest {
   language: string;
   estimatedEarning: number;      // INR
   matchScore: number;            // 0–100
+  paymentStatus?: 'pending' | 'paid' | 'failed' | 'refunded';
   expiresAt: string;             // ISO datetime
   customerNote: string | null;   // Customer's session context note
   receivedAt: string;            // ISO datetime

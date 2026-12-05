@@ -240,6 +240,12 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
               </Text>
             </View>
           }
+          <View style={[styles.earningsRow, { marginTop: 8 }]}>
+            <Text style={styles.baseLabel}>Customer Payment</Text>
+            <Text style={[styles.baseValue, { color: session.paymentStatus === 'paid' ? colors.safetyGreen : colors.gold, fontFamily: fontFamily.interSemiBold }]}>
+              {session.paymentStatus === 'paid' ? 'Paid' : 'Pending'}
+            </Text>
+          </View>
         </GlassCard>
 
         {/* ── Session Pass Code ── */}

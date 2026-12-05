@@ -137,35 +137,59 @@ export const AdminConfig = {
   } as Record<string, { label: string; icon: string }>,
 };
 
+function labelText(val: any, fallback = ''): string {
+  if (typeof val === 'string') return val.trim() || fallback;
+  if (val && typeof val === 'object') {
+    if (typeof val.en === 'string' && val.en.trim()) return val.en.trim();
+    const first = Object.values(val).find((v) => typeof v === 'string' && v.trim());
+    if (typeof first === 'string') return first.trim();
+  }
+  return fallback;
+}
+
 export function updateAdminConfig(bundle: any) {
   if (!bundle) return;
+  if (bundle.defaults) {
+    if (bundle.defaults.serviceHoursOpen && bundle.defaults.serviceHoursClose) {
+      AdminConfig.serviceHours = {
+        start: String(bundle.defaults.serviceHoursOpen),
+        end: String(bundle.defaults.serviceHoursClose),
+      };
+    }
+    if (typeof bundle.defaults.platformFeePercent === 'number') {
+      AdminConfig.commission.platformFeePercentage = bundle.defaults.platformFeePercent;
+    }
+  }
+  if (Array.isArray(bundle.cancellationRefundTiers) && bundle.cancellationRefundTiers.length > 0) {
+    AdminConfig.refundTiers = bundle.cancellationRefundTiers;
+  }
   if (Array.isArray(bundle.sessionDurations) && bundle.sessionDurations.length > 0) {
     AdminConfig.sessionDurations = bundle.sessionDurations.map((d: any) => typeof d === 'number' ? d : d.minutes || 60);
   }
   if (Array.isArray(bundle.cancellationReasons) && bundle.cancellationReasons.length > 0) {
     AdminConfig.sessionReasons = bundle.cancellationReasons.map((r: any) => ({
       code: r.code,
-      label: r.label || r.reason || r.code,
-      appliesTo: r.appliesTo ? [r.appliesTo] : ['ANY'],
+      label: labelText(r.label, labelText(r.reason, r.code)),
+      appliesTo: r.appliesTo ? [String(r.appliesTo)] : ['ANY'],
     }));
   }
   if (Array.isArray(bundle.ticketCategories) && bundle.ticketCategories.length > 0) {
     AdminConfig.ticketCategories = bundle.ticketCategories.map((tc: any) => ({
       code: tc.code,
-      label: tc.label || tc.name || tc.code,
+      label: labelText(tc.label, labelText(tc.name, tc.code)),
       icon: tc.icon || 'help-outline',
     }));
   }
   if (Array.isArray(bundle.incidentTypes) && bundle.incidentTypes.length > 0) {
     AdminConfig.incidentTypes = bundle.incidentTypes.map((it: any) => ({
       code: it.code,
-      label: it.label || it.name || it.code,
+      label: labelText(it.label, labelText(it.name, it.code)),
     }));
   }
   if (Array.isArray(bundle.kycDocumentTypes) && bundle.kycDocumentTypes.length > 0) {
     AdminConfig.kycDocumentTypes = bundle.kycDocumentTypes.map((kd: any) => ({
       code: kd.code,
-      label: kd.label || kd.name || kd.code,
+      label: labelText(kd.label, labelText(kd.name, kd.code)),
       icon: kd.icon || 'badge',
       recommended: kd.code === 'AADHAAR',
     }));
@@ -173,16 +197,32 @@ export function updateAdminConfig(bundle: any) {
   if (Array.isArray(bundle.communicationStyles) && bundle.communicationStyles.length > 0) {
     AdminConfig.communicationStyles = bundle.communicationStyles.map((cs: any) => ({
       code: cs.code,
-      label: cs.label || cs.name || cs.code,
+      label: labelText(cs.label, labelText(cs.name, cs.code)),
       icon: cs.icon || 'chat',
     }));
   }
   if (Array.isArray(bundle.activityPaces) && bundle.activityPaces.length > 0) {
     AdminConfig.activityPaces = bundle.activityPaces.map((ap: any) => ({
       code: ap.code,
-      label: ap.label || ap.name || ap.code,
+      label: labelText(ap.label, labelText(ap.name, ap.code)),
       icon: ap.icon || 'directions-walk',
     }));
+  }
+  if (Array.isArray(bundle.reviewTags) && bundle.reviewTags.length > 0) {
+    const applicable = bundle.reviewTags.filter(
+      (r: any) => !r.appliesTo || r.appliesTo === 'COMPANION_RATING_CUSTOMER' || r.appliesTo === 'BOTH',
+    );
+    const source = applicable.length > 0 ? applicable : bundle.reviewTags;
+    const praise = source
+      .filter((r: any) => String(r.polarity || '').toUpperCase() === 'PRAISE')
+      .map((r: any) => ({ code: r.code, label: labelText(r.label, r.code) }))
+      .filter((r: any) => r.code);
+    const concern = source
+      .filter((r: any) => String(r.polarity || '').toUpperCase() === 'CONCERN')
+      .map((r: any) => ({ code: r.code, label: labelText(r.label, r.code) }))
+      .filter((r: any) => r.code);
+    if (praise.length > 0) AdminConfig.feedbackTags.praise = praise;
+    if (concern.length > 0) AdminConfig.feedbackTags.concern = concern;
   }
   if (Array.isArray(bundle.interests) && bundle.interests.length > 0) {
     const details: Record<string, { label: string; icon: string }> = {};
@@ -190,7 +230,7 @@ export function updateAdminConfig(bundle: any) {
     bundle.interests.forEach((item: any, idx: number) => {
       const id = item.id || `INT-${idx + 1}`;
       details[id] = {
-        label: typeof item.name === 'object' ? item.name.en || item.name : item.name || item.label,
+        label: labelText(item.name, labelText(item.label, id)),
         icon: item.icon || 'category',
       };
       multipliers[id] = item.multiplier || 1.0;

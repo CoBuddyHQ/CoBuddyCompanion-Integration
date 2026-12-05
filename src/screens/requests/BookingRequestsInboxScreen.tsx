@@ -138,6 +138,12 @@ const RequestCard: React.FC<RequestCardProps> = ({
           color: colors.safetyGreen
         }]}>{i18next.t("application.safety_checked")}</Text>
           </View>}
+        <View style={[styles.tag, request.paymentStatus === 'paid' ? styles.tagGreen : { backgroundColor: 'rgba(212,175,55,0.12)', borderColor: 'rgba(212,175,55,0.35)' }]}>
+            <Icon name="payments" size={11} color={request.paymentStatus === 'paid' ? colors.safetyGreen : colors.gold} />
+            <Text style={[styles.tagText, {
+          color: request.paymentStatus === 'paid' ? colors.safetyGreen : colors.gold
+        }]}>{request.paymentStatus === 'paid' ? 'Paid' : 'Pay Pending'}</Text>
+          </View>
       </View>
 
       {/* ── Divider ── */}

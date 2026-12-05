@@ -10,6 +10,7 @@ import { useAuthStore } from './src/store/slices/authStore';
 import { useNotificationStore } from './src/store/slices/notificationStore';
 import { socketService } from './src/services/api/services/socket.service';
 import { firebaseService } from './src/services/firebase/firebase.service';
+import { MasterDataService } from './src/services/api/services/masterData.service';
 import { FlowTracker } from './src/services/flowTracker';
 import { initAppStateSync } from './src/services/serverState';
 
@@ -36,6 +37,7 @@ const App: React.FC = () => {
 
   // ── Restore auth on mount & start AppState sync ───────────────────────────
   useEffect(() => {
+    MasterDataService.fetchMasterData().catch(() => {});
     restoreAuth();
     const cleanup = initAppStateSync(async () => {
       if (useAuthStore.getState().authStatus !== 'unauthenticated') {

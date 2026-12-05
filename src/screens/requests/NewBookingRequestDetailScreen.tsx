@@ -225,6 +225,11 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
             label={t("application.your_earnings")}
             value={`₹${estimatedEarning.toLocaleString('en-IN')}`}
             valueGold />
+          <View style={styles.rowDivider} />
+          <DetailRow
+            icon="payments"
+            label="Payment Status"
+            value={request.paymentStatus === 'paid' ? 'Paid by Customer' : 'Pending Customer Payment'} />
 
         </GlassCard>
 
