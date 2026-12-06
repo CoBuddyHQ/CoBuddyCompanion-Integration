@@ -78,7 +78,7 @@ export function VerificationHubScreen({ navigation }: Props): React.JSX.Element 
   };
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <ScreenTopBar title={t("application.cobuddy_companion")} onBack={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>

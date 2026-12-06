@@ -39,7 +39,7 @@ export function CustomerNoShowScreen(): React.JSX.Element {
             await markNoShow(sessionId);
             navigation.replace(Routes.SESSION_COMPLETE, { sessionId });
           } catch (e) {
-            console.error(e);
+            console.warn(e);
           }
         }
       }

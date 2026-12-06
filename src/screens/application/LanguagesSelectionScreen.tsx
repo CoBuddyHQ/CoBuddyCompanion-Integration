@@ -162,7 +162,7 @@ export function LanguagesSelectionScreen({ navigation }: Props): React.JSX.Eleme
   const primaryOptions = ALL_LANGUAGES.filter((l) => selected.has(l));
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <ScreenTopBar
         title={t('application.cobuddy_companion')}
         onBack={() =>

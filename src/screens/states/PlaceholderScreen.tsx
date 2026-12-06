@@ -6,7 +6,8 @@
  */
 
 import React from 'react';
-import {View, Text, StyleSheet, SafeAreaView} from 'react-native';
+import {View, Text, StyleSheet} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import {useRoute} from '@react-navigation/native';
 import {colors} from '../../theme/colors';
 import {textStyles} from '../../theme/typography';
@@ -30,7 +31,7 @@ const PlaceholderScreen: React.FC = () => {
     .trim();
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <View style={styles.content}>
         {/* CoBuddy wordmark */}
         <Text style={styles.brand}> {t('states.cobuddy')} </Text>

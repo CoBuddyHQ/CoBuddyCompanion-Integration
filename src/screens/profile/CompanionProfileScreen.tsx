@@ -61,6 +61,13 @@ export function CompanionProfileScreen(): React.JSX.Element {
   const isVerified = profile?.verificationStatus === 'approved';
   const isSuperBuddy = (profile?.trustScore ?? 0) >= 90;
   const initials = getInitials(displayName);
+  const [avatarFailed, setAvatarFailed] = React.useState(false);
+  const [failedGallery, setFailedGallery] = React.useState<Record<number, boolean>>({});
+
+  React.useEffect(() => {
+    setAvatarFailed(false);
+    setFailedGallery({});
+  }, [profile?.photoUrl, profile?.galleryPhotos?.length]);
 
   const languages = profile?.languages ?? [];
   const categories = profile?.categories ?? [];
@@ -103,8 +110,13 @@ export function CompanionProfileScreen(): React.JSX.Element {
           {/* Avatar */}
           <View style={styles.avatarWrap}>
             <View style={styles.avatar}>
-              {profile?.photoUrl ? (
-                <Image source={{ uri: profile.photoUrl }} style={{ width: '100%', height: '100%', borderRadius: 48 }} resizeMode="cover" />
+              {profile?.photoUrl && !avatarFailed ? (
+                <Image
+                  source={{ uri: profile.photoUrl }}
+                  onError={() => setAvatarFailed(true)}
+                  style={{ width: '100%', height: '100%', borderRadius: 48 }}
+                  resizeMode="cover"
+                />
               ) : (
                 <Text style={styles.avatarText}>{initials}</Text>
               )}
@@ -229,8 +241,17 @@ export function CompanionProfileScreen(): React.JSX.Element {
             contentContainerStyle={styles.galleryScroll}>
               {galleryPhotos.length > 0 ? (
                 galleryPhotos.map((photoUrl, i) => (
-                  <View key={photoUrl + i} style={styles.galleryThumb}>
-                    <Image source={{ uri: photoUrl }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+                  <View key={photoUrl + i} style={[styles.galleryThumb, failedGallery[i] && { backgroundColor: '#1E2D45' }]}>
+                    {failedGallery[i] ? (
+                      <Icon name="image" size={24} color="rgba(255,255,255,0.28)" />
+                    ) : (
+                      <Image
+                        source={{ uri: photoUrl }}
+                        onError={() => setFailedGallery((prev) => ({ ...prev, [i]: true }))}
+                        style={{ width: '100%', height: '100%' }}
+                        resizeMode="cover"
+                      />
+                    )}
                   </View>
                 ))
               ) : (

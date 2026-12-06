@@ -140,7 +140,7 @@ export function UPIDetailsScreen({ navigation }: Props): React.JSX.Element {cons
   const upiMatch = upiConfirm.length > 0 && upiRaw === upiConfirm && !upiError;
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <ScreenTopBar
         title={t("application.cobuddy_companion")}
         onBack={() => navigation.goBack()} />

@@ -285,7 +285,7 @@ export function ProfileCompletionChecklistScreen({ navigation, route }: Props): 
     const pct = Math.round(completedCount / total * 100);
 
     return (
-      <SafeAreaView style={styles.root} edges={['top']}>
+      <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
         <ScreenTopBar title={t("application.cobuddy_companion")} onBack={() => navigation.goBack()} />
 
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -401,7 +401,7 @@ export function ProfileCompletionChecklistScreen({ navigation, route }: Props): 
   const allCorrected = correctionItems.length > 0 && correctionItems.every((i) => i.status === 'corrected');
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <ScreenTopBar title={t("application.cobuddy_companion")} onBack={() => navigation.goBack()} />
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>

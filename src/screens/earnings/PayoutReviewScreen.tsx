@@ -50,7 +50,7 @@ export function PayoutReviewScreen(): React.JSX.Element {
       
       navigation.navigate(Routes.PAYOUT_SUCCESS, { payoutId, amount });
     } catch (e: any) {
-      console.error('Payout failed:', e);
+      console.warn('Payout failed:', e);
       Alert.alert(
         t('alerts.error', { defaultValue: 'Payout Failed' }),
         e?.message || 'Unable to submit payout request right now. Please try again.',

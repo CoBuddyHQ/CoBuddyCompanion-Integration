@@ -122,7 +122,7 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
   colors.gold;
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <ScreenTopBar
         title={t("application.cobuddy_companion")}
         onBack={handleRetakeSelfie} />

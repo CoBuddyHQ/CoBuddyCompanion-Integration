@@ -40,7 +40,7 @@ export function NavigationToVenueScreen(): React.JSX.Element {
   const active = MODES.find((m) => m.key === mode)!;;
 
   return (
-    <SafeAreaView style={s.root} edges={['top']}>
+    <SafeAreaView style={s.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
       <AppHeader title={t('sessions.navigate_to_venue')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />

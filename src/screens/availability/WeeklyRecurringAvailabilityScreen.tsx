@@ -249,7 +249,7 @@ export function WeeklyRecurringAvailabilityScreen(): React.JSX.Element {
     }, 800);
   };
   const activeDaysCount = days.filter((d) => d.active).length;
-  return <SafeAreaView style={styles.root} edges={['top']}>
+  return <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
       <AppHeader title={i18next.t('availability.weekly_schedule')} showBack onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
       

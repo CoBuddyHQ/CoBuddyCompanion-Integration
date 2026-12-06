@@ -177,7 +177,7 @@ export function InterestsPersonalityScreen({ navigation }: Props): React.JSX.Ele
 
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <ScreenTopBar
         title={t('application.cobuddy_companion')}
         onBack={() =>

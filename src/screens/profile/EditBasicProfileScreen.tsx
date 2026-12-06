@@ -136,7 +136,7 @@ export function EditBasicProfileScreen(): React.JSX.Element {
   };
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
       <AppHeader
         title={t('profile.edit_profile')}

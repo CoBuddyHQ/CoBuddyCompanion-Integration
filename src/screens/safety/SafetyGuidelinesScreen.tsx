@@ -43,7 +43,7 @@ export function SafetyGuidelinesScreen(): React.JSX.Element {
   const navigation = useNavigation<any>();
 
   return (
-    <SafeAreaView style={s.root} edges={['top']}>
+    <SafeAreaView style={s.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
       <AppHeader title={t('safety.safety_guidelines')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />

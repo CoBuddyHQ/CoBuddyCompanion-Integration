@@ -112,7 +112,7 @@ export function CompanionPricingScreen({
       missingRequirementKey: 'pricing',
     });
   }, [rate, duration, setPricing, setCurrentStage, navigation]);
-  return <SafeAreaView style={styles.root} edges={['top']}>
+  return <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <ScreenTopBar title={t("application.cobuddy_companion")} onBack={() => cancelMissingRequirementFixAndReturn(navigation, missingRequirementFixContext.isActive, missingRequirementFixContext.returnRoute, clearMissingRequirementFix)} />
       
 

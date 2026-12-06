@@ -189,7 +189,7 @@ export function AddressVerificationScreen({ navigation }: Props): React.JSX.Elem
   }, [t]);
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <ScreenTopBar
         title={t("application.cobuddy_companion")}
         onBack={() => cancelMissingRequirementFixAndReturn(navigation, missingRequirementFixContext.isActive, missingRequirementFixContext.returnRoute, clearMissingRequirementFix)} />

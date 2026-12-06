@@ -39,6 +39,11 @@ export function ProfilePreviewScreen(): React.JSX.Element {
   const languages = profile?.languages ?? [];
   const categories = profile?.categories ?? [];
   const isVerified = profile?.verificationStatus === 'approved';
+  const [avatarFailed, setAvatarFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    setAvatarFailed(false);
+  }, [profile?.photoUrl]);
 
   // Age is not stored on CompanionProfile — display name only
   const nameDisplay = displayName;
@@ -73,8 +78,13 @@ export function ProfilePreviewScreen(): React.JSX.Element {
           <View style={s.dot2} />
           <View style={s.avatarWrap}>
             <View style={s.avatar}>
-              {profile?.photoUrl ? (
-                <Image source={{ uri: profile.photoUrl }} style={{ width: '100%', height: '100%', borderRadius: 48 }} resizeMode="cover" />
+              {profile?.photoUrl && !avatarFailed ? (
+                <Image
+                  source={{ uri: profile.photoUrl }}
+                  onError={() => setAvatarFailed(true)}
+                  style={{ width: '100%', height: '100%', borderRadius: 48 }}
+                  resizeMode="cover"
+                />
               ) : (
                 <Icon name="person" size={44} color={colors.gold} />
               )}

@@ -349,7 +349,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
               await SessionsService.completeSession(sessionId);
               navigation.navigate(Routes.SESSION_COMPLETE, { sessionId });
             } catch (e: any) {
-              console.error(e);
+              console.warn(e);
             }
           }}
           activeOpacity={0.85}

@@ -218,7 +218,7 @@ export function HomeDashboardScreen(): React.JSX.Element {
               TOP BAR
            ══════════════════════════════════════════ */}
       <View style={styles.topBar}>
-        <View>
+        <View style={{ flex: 1, paddingRight: 12 }}>
           <Text style={styles.topBarBrand}> {i18next.t('dashboard.cobuddy')} </Text>
           <Text style={styles.topBarGreeting}>{getGreeting()}, {displayName.split(' ')[0]}</Text>
         </View>

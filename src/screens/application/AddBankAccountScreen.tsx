@@ -145,7 +145,7 @@ export function AddBankAccountScreen({ navigation }: Props): React.JSX.Element {
   const accountsMatch = confirmNum.length > 0 && accountNum === confirmNum;
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <ScreenTopBar
         title={t("application.cobuddy_companion")}
         onBack={() => cancelMissingRequirementFixAndReturn(navigation, missingRequirementFixContext.isActive, missingRequirementFixContext.returnRoute, clearMissingRequirementFix)} />

@@ -171,8 +171,8 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     alignItems: 'center',
     paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xxxxl,
-    paddingBottom: spacing.xxxxl
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.xxxl
   },
 
   heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.xl },

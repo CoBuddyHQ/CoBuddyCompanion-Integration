@@ -153,7 +153,7 @@ export function GovernmentIDUploadScreen({ navigation, route }: Props): React.JS
   }, [frontFile, backFile, idType, missingRequirementFixContext, navigation, setCurrentStage, setIdSubmitted, completeMissingRequirementFix, t]);
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <ScreenTopBar
         title={t("application.cobuddy_companion")}
         onBack={() => cancelMissingRequirementFixAndReturn(navigation, missingRequirementFixContext.isActive, missingRequirementFixContext.returnRoute, clearMissingRequirementFix)} />

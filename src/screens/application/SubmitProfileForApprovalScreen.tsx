@@ -144,7 +144,7 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
       setProfileChecklistMode('profile_setup');
       setAuthStatus('active');
     } catch (e: any) {
-      console.error('[SubmitProfileForApproval] Error:', e);
+      console.warn('[SubmitProfileForApproval] Error:', e);
       const errMsg = e?.response?.data?.message || e?.message || 'Submission failed. Please check your network and try again.';
       Alert.alert(t('common.error', 'Submission Failed'), errMsg);
     } finally {
@@ -162,7 +162,7 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
   ]);
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <ScreenTopBar title={t("application.cobuddy_companion")} onBack={() => navigation.goBack()} />
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>

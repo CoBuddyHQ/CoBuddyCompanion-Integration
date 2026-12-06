@@ -81,7 +81,7 @@ export function BookingRequestsFilterScreen() {const { t } = useTranslation();
         onRightTextPress={handleReset} />
       
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent}>
         
         {/* ── SORT BY SECTION ── */}
         <Text style={styles.sectionLabel}>{t("application.sort_by")}</Text>
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 20,
-    paddingBottom: 120
+    paddingBottom: 24
   },
   sectionLabel: {
     fontFamily: fontFamily.interBold,
@@ -381,10 +381,6 @@ const styles = StyleSheet.create({
     color: colors.gold
   },
   bottomBar: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
     backgroundColor: colors.rootBg,
     borderTopWidth: 1,
     borderTopColor: 'rgba(255,255,255,0.07)',

@@ -100,7 +100,7 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
 
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <ScreenTopBar
         title={t("application.cobuddy_companion")}
         onBack={() => navigation.navigate(Routes.ADD_BANK_ACCOUNT)} />

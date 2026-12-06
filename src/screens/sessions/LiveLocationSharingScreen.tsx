@@ -73,7 +73,7 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
           try {
             await stopLocationSharing(sessionId);
           } catch (e) {
-            console.error(e);
+            console.warn(e);
           }
         }
         if (navigation.canGoBack()) navigation.goBack();
@@ -83,7 +83,7 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
   };
 
   return (
-    <SafeAreaView style={s.root} edges={['top']}>
+    <SafeAreaView style={s.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
       <AppHeader title={t('sessions.live_location')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />

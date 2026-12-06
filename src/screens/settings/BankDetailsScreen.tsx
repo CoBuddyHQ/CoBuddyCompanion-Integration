@@ -114,6 +114,7 @@ export function BankDetailsScreen(): React.JSX.Element {
     }).catch(() => {});
   }, [profile]);
 
+  const hasBank = Boolean(bankData?.maskedAccount || currentLast4);
   const displayBankName = bankData?.bankName || currentBankName || 'No Bank Linked';
   const displayLast4 = bankData?.maskedAccount ? `Savings ${bankData.maskedAccount}` : (currentLast4 ? `Savings **** ${currentLast4}` : 'Account Not Added');
   const displayHolder = bankData?.holderName || accountHolder;
@@ -153,7 +154,7 @@ export function BankDetailsScreen(): React.JSX.Element {
   };
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
       <AppHeader
         title={t('settings.bank_payout_details')}
@@ -188,17 +189,19 @@ export function BankDetailsScreen(): React.JSX.Element {
                 <Text style={styles.bankAcct}>{displayLast4}</Text>
                 <Text style={styles.bankHolder}>{displayHolder}</Text>
               </View>
-              <View style={styles.verifiedBadge}>
-                <Icon name="verified" size={12} color={colors.safetyGreen} />
-                <Text style={styles.verifiedText}> {t('settings.verified')} </Text>
-              </View>
+              {hasBank && (
+                <View style={styles.verifiedBadge}>
+                  <Icon name="verified" size={12} color={colors.safetyGreen} />
+                  <Text style={styles.verifiedText}> {t('settings.verified')} </Text>
+                </View>
+              )}
             </View>
 
             {/* Detail rows */}
             {[
-            { label: t("content.settings.BankDetailsScreen.account_type"), value: 'Savings Account' },
+            { label: t("content.settings.BankDetailsScreen.account_type"), value: hasBank ? 'Savings Account' : '—' },
             { label: t("content.settings.BankDetailsScreen.ifsc_code"), value: displayIfsc },
-            { label: t("content.settings.BankDetailsScreen.added_on"), value: '12 May 2026' }].
+            { label: t("content.settings.BankDetailsScreen.added_on"), value: hasBank ? 'Linked' : 'Not Linked' }].
             map((row) =>
             <View key={row.label} style={styles.detailRow}>
                 <Text style={styles.detailLabel}>{row.label}</Text>
@@ -206,8 +209,10 @@ export function BankDetailsScreen(): React.JSX.Element {
               </View>
             )}
 
-            <Text style={styles.defaultNote}>
-               {t('settings.this_is_your_default_account_for_all_earnings_withdrawals')} </Text>
+            {hasBank && (
+              <Text style={styles.defaultNote}>
+                 {t('settings.this_is_your_default_account_for_all_earnings_withdrawals')} </Text>
+            )}
           </View>
 
           {/* ══════════════════════════════════════════
@@ -216,7 +221,7 @@ export function BankDetailsScreen(): React.JSX.Element {
           <View style={styles.statsRow}>
             {[
             { icon: 'send', label: t("content.settings.BankDetailsScreen.total_withdrawn"), value: formattedLifetime },
-            { icon: 'schedule', label: t("content.settings.BankDetailsScreen.last_payout"), value: '3 days ago' }].
+            { icon: 'schedule', label: t("content.settings.BankDetailsScreen.last_payout"), value: lifetimeEarnings > 0 ? 'Recorded' : 'None yet' }].
             map((stat, i) =>
             <View key={stat.label} style={[styles.statCell, i === 0 && styles.statCellRight]}>
                 <Icon name={stat.icon as any} size={16} color={colors.gold} />

@@ -41,20 +41,31 @@ interface PhotoTileProps {
 
 const PhotoTile: React.FC<PhotoTileProps> = ({ index, photoRef, onDelete }) => {
   const { t } = useTranslation();
+  const [imgFailed, setImgFailed] = React.useState(false);
+  React.useEffect(() => {
+    setImgFailed(false);
+  }, [photoRef]);
   const isCover = index === 0;
   const isUrl = typeof photoRef === 'string' && (photoRef.startsWith('http') || photoRef.startsWith('file') || photoRef.startsWith('data') || photoRef.startsWith('content'));
   const colorIdx = photoRef.charCodeAt(photoRef.length - 1) % TILE_COLORS.length;
 
   return (
     <View style={[styles.tile, { backgroundColor: TILE_COLORS[colorIdx] }]}>
-      {isUrl ? (
-        <Image source={{ uri: photoRef }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+      {isUrl && !imgFailed ? (
+        <Image
+          source={{ uri: photoRef }}
+          onError={() => setImgFailed(true)}
+          style={StyleSheet.absoluteFill}
+          resizeMode="cover"
+        />
       ) : (
         <>
-          <Icon name="image" size={28} color="rgba(255,255,255,0.12)" />
-          <Text style={styles.tilePhotoLabel} numberOfLines={1}>
-            {photoRef.replace(/\.[^.]+$/, '')}
-          </Text>
+          <Icon name="image" size={28} color="rgba(255,255,255,0.22)" />
+          {!isUrl && (
+            <Text style={styles.tilePhotoLabel} numberOfLines={1}>
+              {photoRef.replace(/\.[^.]+$/, '')}
+            </Text>
+          )}
         </>
       )}
 

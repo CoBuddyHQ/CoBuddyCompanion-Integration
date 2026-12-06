@@ -45,6 +45,11 @@ const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
   const dim = SIZES[size];
   const ringWidth = verified ? (size === 'sm' ? 1.5 : 2) : 0;
   const dotSize = Math.max(10, dim * 0.22);
+  const [imgFailed, setImgFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    setImgFailed(false);
+  }, [uri]);
 
   return (
     <View style={[styles.wrapper, style]}>
@@ -60,9 +65,10 @@ const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
             borderColor: verified ? colors.gold : colors.borderSurface,
           },
         ]}>
-        {uri ? (
+        {uri && !imgFailed ? (
           <Image
             source={{uri}}
+            onError={() => setImgFailed(true)}
             style={[styles.image, {width: dim, height: dim, borderRadius: dim / 2}]}
             resizeMode="cover"
           />

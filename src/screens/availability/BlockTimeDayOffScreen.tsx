@@ -191,7 +191,7 @@ export function BlockTimeDayOffScreen(): React.JSX.Element {
   const isValid = startDate.length > 0 && endDate.length > 0;
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
       <AppHeader
         title={t('availability.block_date')}
@@ -255,7 +255,7 @@ export function BlockTimeDayOffScreen(): React.JSX.Element {
           <View style={styles.switchRow}>
             <View style={styles.switchLeft}>
               <Icon name="wb-sunny" size={18} color={colors.gold} />
-              <View>
+              <View style={{ flex: 1 }}>
                 <Text style={styles.switchLabel}> {t('availability.block_full_day')} </Text>
                 <Text style={styles.switchSubtitle}>
                   {fullDay ? t("content.availability.BlockTimeDayOffScreen.all_day_no_bookings_accepted") : t("content.availability.BlockTimeDayOffScreen.block_a_specific_time_window")}

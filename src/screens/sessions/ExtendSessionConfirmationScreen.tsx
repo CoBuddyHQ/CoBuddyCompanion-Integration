@@ -86,7 +86,7 @@ export function ExtendSessionConfirmationScreen(): React.JSX.Element {
                 try {
                   await confirmExtension(sessionId, minutes);
                   navigation.navigate(Routes.ACTIVE_SESSION, { sessionId });
-                } catch(e) { console.error(e); }
+                } catch(e) { console.warn(e); }
               }}>
               <Text style={s.btnText}> {t('alerts.confirm')} </Text>
             </TouchableOpacity>

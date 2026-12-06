@@ -69,7 +69,7 @@ export function PublicVenueRulesScreen(): React.JSX.Element {
   const navigation = useNavigation<any>();
 
   return (
-    <SafeAreaView style={s.root} edges={['top']}>
+    <SafeAreaView style={s.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
       <AppHeader title={t('safety.venue_rules')} showBack
         onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
