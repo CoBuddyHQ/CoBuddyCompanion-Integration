@@ -122,7 +122,7 @@ export function BookingAcceptConfirmationScreen({ route, navigation }: Props): R
   // ── Not-found guard ──────────────────────────────────────────────────────────
   if (!request) {
     return (
-      <SafeAreaView style={styles.root} edges={['top']}>
+      <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
         <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
         <AppHeader title={i18next.t("application.confirm_booking")} showBack />
         <View style={styles.centeredMsg}>

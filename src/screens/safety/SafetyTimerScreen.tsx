@@ -97,7 +97,7 @@ export function SafetyTimerScreen(): React.JSX.Element {
   };
 
   return (
-    <SafeAreaView style={s.root} edges={['top']}>
+    <SafeAreaView style={s.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
       <AppHeader title={t('safety.safety_timer')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />

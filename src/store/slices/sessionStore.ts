@@ -57,7 +57,7 @@ interface SessionState {
   endEarly: (sessionId: string, reason?: string) => Promise<void>;
   cancelSession: (sessionId: string, reason: string, details?: string) => Promise<void>;
   markNoShow: (sessionId: string) => Promise<void>;
-  saveNotes: (sessionId: string, notes: string, isPrivate?: boolean) => Promise<void>;
+  saveNotes: (sessionId: string, notes: string, isPrivate?: boolean, mood?: string, tags?: string[]) => Promise<void>;
   rateCustomer: (sessionId: string, rating: number, highlights?: string[], comment?: string, isPublic?: boolean) => Promise<void>;
   fetchChatMessages: (sessionId: string) => Promise<void>;
   sendChatMessage: (sessionId: string, message: string) => Promise<void>;
@@ -307,10 +307,15 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     }
   },
 
-  saveNotes: async (sessionId, notes, isPrivate = true) => {
+  saveNotes: async (sessionId, notes, isPrivate = true, mood, tags) => {
     set({ error: null });
     try {
-      await SessionsService.saveNotes(sessionId, { notes, isPrivate });
+      await SessionsService.saveNotes(sessionId, {
+        notes,
+        isPrivate,
+        ...(mood ? { mood } : {}),
+        ...(tags && tags.length > 0 ? { tags } : {}),
+      });
       get().setSessionNotes(notes);
     } catch (e: unknown) {
       set({ error: e instanceof Error ? e.message : 'Failed to save notes' });

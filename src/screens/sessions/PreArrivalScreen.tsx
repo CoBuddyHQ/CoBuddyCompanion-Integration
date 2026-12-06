@@ -60,7 +60,7 @@ export function PreArrivalScreen(): React.JSX.Element {
   // ── Not found fallback ────────────────────────────────────────────────────
   if (!session) {
     return (
-      <SafeAreaView style={s.root} edges={['top']}>
+      <SafeAreaView style={s.root} edges={['top', 'bottom']}>
         <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
         <AppHeader title={t('sessions.almost_there')} showBack
         onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />

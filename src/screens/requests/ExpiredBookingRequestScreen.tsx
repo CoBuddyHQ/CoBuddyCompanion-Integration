@@ -163,7 +163,7 @@ export function ExpiredBookingRequestScreen(): React.JSX.Element {const { t } = 
 
         [{ text: t("alerts.ok") }]
         )}>
-          <Icon name="chat-bubble-outline" size={18} color={colors.textMuted} style={{ marginRight: 8 }} />
+          <Icon name="chat" size={18} color={colors.textMuted} style={{ marginRight: 8 }} />
           <Text style={s.msgBtnTextDisabled}>{t("application.message_unavailable")}</Text>
         </TouchableOpacity>
 

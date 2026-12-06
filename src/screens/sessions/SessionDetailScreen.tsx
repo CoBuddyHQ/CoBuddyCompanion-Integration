@@ -81,7 +81,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
   // ── Not found ───────────────────────────────────────────────────────────────
   if (!session) {
     return (
-      <SafeAreaView style={styles.root} edges={['top']}>
+      <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
         <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
         <AppHeader title={i18next.t('sessions.session_details')} showBack />
         <View style={styles.centeredMsg}>

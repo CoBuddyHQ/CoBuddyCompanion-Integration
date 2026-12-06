@@ -102,9 +102,21 @@ export const useRequestStore = create<RequestState>((set, get) => ({
         set({ activeFilter: { ...filter, minEarning: 0 } });
       }
 
+      const serverReviewed = requests.filter(
+        r => r.status !== 'pending' && r.status !== 'counter_proposed',
+      );
+      const serverReviewedIds = new Set(serverReviewed.map(r => r.requestId));
+      const pendingIds = new Set(pending.map(r => r.requestId));
+      const preservedLocalReviewed = get().reviewedRequests.filter(
+        r =>
+          (r.status === 'declined' || r.status === 'accepted') &&
+          !serverReviewedIds.has(r.requestId) &&
+          !pendingIds.has(r.requestId),
+      );
+
       set({
         pendingRequests: pending,
-        reviewedRequests: requests.filter(r => r.status !== 'pending' && r.status !== 'counter_proposed'),
+        reviewedRequests: [...preservedLocalReviewed, ...serverReviewed],
         unreadCount: requests.filter(r => r.status === 'pending').length,
       });
     } catch (e: unknown) {
@@ -176,7 +188,10 @@ export const useRequestStore = create<RequestState>((set, get) => ({
       const updatedRequest = { ...request, status };
       return {
         pendingRequests: state.pendingRequests.filter(r => r.requestId !== requestId),
-        reviewedRequests: [updatedRequest, ...state.reviewedRequests],
+        reviewedRequests: [
+          updatedRequest,
+          ...state.reviewedRequests.filter(r => r.requestId !== requestId),
+        ],
       };
     }),
 

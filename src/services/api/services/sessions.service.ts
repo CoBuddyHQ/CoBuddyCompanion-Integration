@@ -28,8 +28,10 @@ export interface CancelSessionDto {
 }
 
 export interface SessionNotesDto {
-  notes: string;
+  notes?: string;
   isPrivate?: boolean;
+  mood?: string;
+  tags?: string[];
 }
 
 export interface RateCustomerDto {

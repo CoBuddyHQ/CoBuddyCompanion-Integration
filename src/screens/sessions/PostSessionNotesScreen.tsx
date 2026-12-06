@@ -36,6 +36,14 @@ export function PostSessionNotesScreen(): React.JSX.Element {
   const customerName = session?.customer?.displayInitials ?? '—';
   const activityLabel = session?.category ? formatCategoryLabel(session.category) : '—';
   const durationLabel = session?.durationMinutes ? `${session.durationMinutes} min` : '—';
+  const sessionDateLabel = (() => {
+    if (!session?.scheduledStart) { return 'Today'; }
+    const d = new Date(session.scheduledStart);
+    if (Number.isNaN(d.getTime())) { return 'Today'; }
+    const now = new Date();
+    if (d.toDateString() === now.toDateString()) { return 'Today'; }
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  })();
   const earningsLabel = session?.estimatedTotal != null ?
   `₹${session.estimatedTotal.toLocaleString('en-IN')}` : '—';
 
@@ -66,7 +74,8 @@ export function PostSessionNotesScreen(): React.JSX.Element {
   const handleSave = async () => {
     setSaving(true);
     try {
-      await saveNotes(sessionId, notes.trim(), true);
+      const selectedMood = mood !== null && MOODS[mood] ? String(MOODS[mood]) : undefined;
+      await saveNotes(sessionId, notes.trim(), true, selectedMood, tags);
     } catch (_) {
       // Notes are non-blocking — navigate regardless
     } finally {
@@ -76,7 +85,7 @@ export function PostSessionNotesScreen(): React.JSX.Element {
   };
 
   return (
-    <SafeAreaView style={s.root} edges={['top']}>
+    <SafeAreaView style={s.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
       <AppHeader title={t('sessions.session_notes')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
@@ -95,7 +104,7 @@ export function PostSessionNotesScreen(): React.JSX.Element {
           <View style={s.summaryGrid}>
             {[
             { label: t("content.sessions.PostSessionNotesScreen.customer"), value: customerName },
-            { label: t("content.sessions.PostSessionNotesScreen.date"), value: 'Today' },
+            { label: t("content.sessions.PostSessionNotesScreen.date"), value: sessionDateLabel },
             { label: t("content.sessions.PostSessionNotesScreen.activity"), value: activityLabel },
             { label: t("content.sessions.PostSessionNotesScreen.duration"), value: durationLabel },
             { label: t("content.sessions.PostSessionNotesScreen.earnings"), value: earningsLabel }].

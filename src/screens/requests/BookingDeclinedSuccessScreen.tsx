@@ -26,13 +26,13 @@ type Props = StackScreenProps<RequestsStackParamList, typeof Routes.BOOKING_DECL
 export function BookingDeclinedSuccessScreen({ route }: Props): React.JSX.Element {const { t } = useTranslation();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const navigation = useNavigation<any>();
-  const { requestId } = route.params;
+  const { requestId, customerInitials: paramInitials } = route.params;
 
   // Request has been moved to reviewedRequests by the store action
   const request = useRequestStore(
     (s) => [...s.pendingRequests, ...s.reviewedRequests].find((r) => r.requestId === requestId) ?? null
   );
-  const customerInitials = request?.customer.displayInitials ?? '—';
+  const customerInitials = request?.customer.displayInitials || paramInitials || 'the customer';
 
   // Entrance animation
   const scaleAnim = useRef(new Animated.Value(0.6)).current;

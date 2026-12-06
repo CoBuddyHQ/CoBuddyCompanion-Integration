@@ -54,7 +54,10 @@ export function BookingRejectReasonScreen({ route, navigation }: Props): React.J
     try {
       await RequestsService.declineRequest(requestId, { reason: effectiveReason });
       updateRequestStatus(requestId, 'declined');
-      navigation.replace(Routes.BOOKING_DECLINED_SUCCESS, { requestId });
+      navigation.replace(Routes.BOOKING_DECLINED_SUCCESS, {
+        requestId,
+        customerInitials: request?.customer?.displayInitials,
+      });
     } catch (e: any) {
       Alert.alert(t("alerts.error"), e.message || 'Failed to decline booking');
     } finally {
@@ -64,7 +67,7 @@ export function BookingRejectReasonScreen({ route, navigation }: Props): React.J
 
   if (!request) {
     return (
-      <SafeAreaView style={styles.root} edges={['top']}>
+      <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
         <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
         <AppHeader title={t("application.decline_request")} showBack />
         <View style={styles.centeredMsg}>

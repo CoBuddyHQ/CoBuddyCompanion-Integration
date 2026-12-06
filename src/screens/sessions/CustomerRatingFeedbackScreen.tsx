@@ -93,7 +93,7 @@ export function CustomerRatingFeedbackScreen(): React.JSX.Element {
           </View>
           <View style={s.customerInfo}>
             <Text style={s.customerName}>{customerName}</Text>
-            <Text style={s.customerMeta}>{activityLabel}  {t('sessions.today')} </Text>
+            <Text style={s.customerMeta}>{activityLabel} • {t('sessions.today')}</Text>
           </View>
           <View style={s.sessionBadge}>
             <Icon name="check-circle" size={14} color={colors.safetyGreen} />

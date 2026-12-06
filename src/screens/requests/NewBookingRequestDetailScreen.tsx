@@ -100,7 +100,7 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
   // ── Not found ───────────────────────────────────────────────────────────────
   if (!request) {
     return (
-      <SafeAreaView style={styles.root} edges={['top']}>
+      <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
         <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
         <AppHeader title={t("application.request_detail")} showBack />
         <View style={styles.notFoundWrap}>

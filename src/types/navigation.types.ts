@@ -142,7 +142,7 @@ export type RequestsStackParamList = {
   [Routes.BOOKING_ACCEPT_CONFIRMATION]: {requestId: string};
   [Routes.BOOKING_ACCEPTED_SUCCESS]: {requestId: string};
   [Routes.BOOKING_REJECT_REASON]: {requestId: string};
-  [Routes.BOOKING_DECLINED_SUCCESS]: {requestId: string};
+  [Routes.BOOKING_DECLINED_SUCCESS]: {requestId: string; customerInitials?: string};
   [Routes.SUGGEST_DIFFERENT_TIME]: {requestId: string};
   [Routes.EXPIRED_BOOKING_REQUEST]: {requestId: string};
   [Routes.BOOKING_REQUEST_EMPTY_STATE]: undefined;
@@ -398,7 +398,7 @@ export type RootStackParamList = {
   [Routes.BOOKING_ACCEPT_CONFIRMATION]: {requestId: string};
   [Routes.BOOKING_ACCEPTED_SUCCESS]: {requestId: string};
   [Routes.BOOKING_REJECT_REASON]: {requestId: string};
-  [Routes.BOOKING_DECLINED_SUCCESS]: {requestId: string};
+  [Routes.BOOKING_DECLINED_SUCCESS]: {requestId: string; customerInitials?: string};
   // System state screens
   [Routes.NETWORK_ERROR]: undefined;
   [Routes.MAINTENANCE_MODE]: undefined;

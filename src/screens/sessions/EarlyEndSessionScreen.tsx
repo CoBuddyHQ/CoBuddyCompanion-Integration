@@ -61,7 +61,7 @@ export function EarlyEndSessionScreen(): React.JSX.Element {
   };
 
   return (
-    <SafeAreaView style={s.root} edges={['top']}>
+    <SafeAreaView style={s.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
       <AppHeader title={t('sessions.end_session_early')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />

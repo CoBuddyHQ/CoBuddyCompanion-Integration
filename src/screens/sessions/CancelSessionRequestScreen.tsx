@@ -36,7 +36,7 @@ export function CancelSessionRequestScreen(): React.JSX.Element {
   const effectiveReason = selected ?? '';
 
   return (
-    <SafeAreaView style={s.root} edges={['top']}>
+    <SafeAreaView style={s.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
       <AppHeader title={t('sessions.cancel_session')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
