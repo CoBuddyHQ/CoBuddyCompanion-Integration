@@ -18,7 +18,7 @@ import { useShallow } from 'zustand/react/shallow';
 import AppHeader from '../../components/layout/AppHeader';
 import { useSessionStore } from '../../store/slices/sessionStore';
 import type { Session, SessionStatus } from '../../store/types/store.types';
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -37,9 +37,7 @@ const TAB_STATUSES: Record<TabKey, SessionStatus[]> = {
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function categoryLabel(cat: string): string {
-  return AdminConfig.categoryDetails[cat]?.label ?? cat;
-}
+const categoryLabel = formatCategoryLabel;
 
 function formatSessionTime(isoStart: string, isoEnd: string): string {
   const start = new Date(isoStart);
@@ -120,24 +118,30 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
         <Text style={styles.detailText}>{session.venue.name}</Text>
       </View>
 
-      {/* ── Meeting point ── */}
-      <View style={styles.detailRow}>
-        <Icon name="meeting-room" size={14} color={colors.textMuted} />
-        <Text style={styles.detailText}>{session.venue.meetingPoint}</Text>
-      </View>
+      {/* ── Meeting point (skip if empty or duplicates venue name) ── */}
+      {Boolean(session.venue.meetingPoint?.trim()) &&
+        session.venue.meetingPoint.trim().toLowerCase() !== session.venue.name.trim().toLowerCase() && (
+        <View style={styles.detailRow}>
+          <Icon name="meeting-room" size={14} color={colors.textMuted} />
+          <Text style={styles.detailText}>{session.venue.meetingPoint}</Text>
+        </View>
+      )}
 
       {/* ── Pass code ── */}
       {session.sessionPassCode ?
       <View style={styles.passCodeRow}>
           <Icon name="vpn-key" size={13} color={colors.gold} />
-          <Text style={styles.passCodeText}>{i18next.t("content.sessions.UpcomingSessionsScreen.pass")}{session.sessionPassCode}</Text>
+          <Text style={styles.passCodeText}>
+            {i18next.t("content.sessions.UpcomingSessionsScreen.pass").trim()} {session.sessionPassCode}
+          </Text>
         </View> :
       null}
 
       {/* ── Earnings ── */}
       <View style={styles.earningsRow}>
         <Icon name="account-balance-wallet" size={14} color={colors.textMuted} />
-        <Text style={styles.earningsText}>{i18next.t("content.sessions.UpcomingSessionsScreen.estimated")}
+        <Text style={styles.earningsText}>
+          {i18next.t("content.sessions.UpcomingSessionsScreen.estimated").trim()}{' '}
           <Text style={styles.earningsValue}>{i18next.t("content.sessions.UpcomingSessionsScreen.text")}{session.estimatedTotal.toLocaleString('en-IN')}</Text>
         </Text>
       </View>
@@ -198,6 +202,7 @@ const EmptyState: React.FC<{tab: TabKey;onViewRequests: () => void;}> = ({ tab, 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function UpcomingSessionsScreen(): React.JSX.Element {
+  useAdminConfig();
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const [activeTab, setActiveTab] = useState<TabKey>('upcoming');

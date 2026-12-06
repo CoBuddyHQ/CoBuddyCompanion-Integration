@@ -3,7 +3,7 @@ import i18next from "i18next";
  * CPN-061 — Home Dashboard Screen
  * First screen companions see after login. All 6 sections per design spec.
  */
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import {
   View,
@@ -52,9 +52,7 @@ function fmtINR(val: number): string {
 
 // ─── Category label helper ───────────────────────────────────────────────────
 
-function catLabel(cat: string): string {
-  return AdminConfig.categoryDetails[cat]?.label ?? cat;
-}
+const catLabel = formatCategoryLabel;
 
 function fmtDate(iso: string): string {
   const d = new Date(iso);

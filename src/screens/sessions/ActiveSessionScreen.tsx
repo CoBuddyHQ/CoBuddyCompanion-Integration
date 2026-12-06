@@ -13,7 +13,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { StackScreenProps } from '@react-navigation/stack';
 
 import { useSessionStore } from '../../store/slices/sessionStore';
-import { AdminConfig } from '../../config/adminValues';
+import { formatCategoryLabel } from '../../config/adminValues';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -38,9 +38,7 @@ function fmtTimer(secs: number): string {
   return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
 }
 
-function categoryLabel(cat: string): string {
-  return AdminConfig.categoryDetails[cat]?.label ?? cat;
-}
+const categoryLabel = formatCategoryLabel;
 
 // ─── Glassmorphic Action Tile ─────────────────────────────────────────────────
 

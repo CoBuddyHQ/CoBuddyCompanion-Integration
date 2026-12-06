@@ -20,7 +20,7 @@ import { StackScreenProps } from '@react-navigation/stack';
 import AppHeader from '../../components/layout/AppHeader';
 import GlassCard from '../../components/cards/GlassCard';
 import { useRequestStore } from '../../store/slices/requestStore';
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig, formatCategoryLabel, formatVenueLocation } from '../../config/adminValues';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -32,10 +32,6 @@ import i18next from 'i18next';
 type Props = StackScreenProps<RequestsStackParamList, typeof Routes.NEW_BOOKING_REQUEST_DETAIL>;
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
-
-function categoryLabel(cat: string): string {
-  return AdminConfig.categoryDetails[cat]?.label ?? cat;
-}
 
 function formatDateRange(isoStart: string, isoEnd: string, durationMinutes: number, t: any): string {
   const start = new Date(isoStart);
@@ -94,6 +90,7 @@ const TrustChip: React.FC<{icon: string;label: string;}> = ({ icon, label }) =>
 
 export function NewBookingRequestDetailScreen({ route, navigation }: Props): React.JSX.Element {
   const { t } = useTranslation();
+  useAdminConfig();
   const requestId: string = route.params?.requestId ?? '';
 
   const request = useRequestStore(
@@ -148,8 +145,9 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
         {isExpiringSoon &&
         <View style={styles.expiryBanner}>
             <Icon name="timer" size={14} color={colors.softWarning} />
-            <Text style={styles.expiryBannerText}>{t("application.expiring_in")}
-              {minsLeft}{t("application.min_review_quickly_to_confirm")}
+            <Text style={styles.expiryBannerText}>
+              {t("application.expiring_in")}{' '}
+              {minsLeft} {t("application.min_review_quickly_to_confirm")}
             </Text>
           </View>
         }
@@ -168,8 +166,9 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
             </View>
             <View style={styles.customerInfo}>
               <Text style={styles.customerName}>{customer.displayInitials}</Text>
-              <Text style={styles.customerRating}>{t("content.requests.NewBookingRequestDetailScreen.text")}
-                {trustScoreToStars(customer.trustScore)}{t("content.requests.NewBookingRequestDetailScreen.text_1")}{customer.sessionCountOverall}{t("application.sessions")}
+              <Text style={styles.customerRating}>
+                {t("content.requests.NewBookingRequestDetailScreen.text")} {trustScoreToStars(customer.trustScore)}{' '}
+                {t("content.requests.NewBookingRequestDetailScreen.text_1")} {customer.sessionCountOverall} {t("application.sessions")}
               </Text>
               <Text style={styles.customerSince}>{t("application.verified_member")}</Text>
             </View>
@@ -198,7 +197,7 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
            ══════════════════════════════════════════ */}
         <GlassCard style={styles.card}>
           <SectionHeader title={t("application.booking_details")} />
-          <DetailRow icon="local-activity" label={t("application.activity")} value={categoryLabel(category)} />
+          <DetailRow icon="local-activity" label={t("application.activity")} value={formatCategoryLabel(category)} />
           <View style={styles.rowDivider} />
           <DetailRow
             icon="schedule"
@@ -209,13 +208,13 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
           <DetailRow
             icon="place"
             label={t("application.location")}
-            value={`${venue.area}, ${venue.city}`} />
+            value={formatVenueLocation(venue)} />
 
           <View style={styles.rowDivider} />
           <DetailRow
             icon="meeting-room"
             label={t("application.meeting_point")}
-            value={venue.meetingPoint} />
+            value={venue?.meetingPoint?.trim() || 'At venue entrance'} />
 
           <View style={styles.rowDivider} />
           <DetailRow icon="language" label={t("application.language")} value={language} />

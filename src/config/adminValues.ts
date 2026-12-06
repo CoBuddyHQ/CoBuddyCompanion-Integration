@@ -423,3 +423,51 @@ export function updateAdminConfig(bundle: any) {
     }
   });
 }
+
+const CATEGORY_SLUG_LABELS: Record<string, string> = {
+  cafe_conversation: 'Cafe & Conversation',
+  city_walk: 'City Walk',
+  art_culture: 'Art & Culture',
+  food_experience: 'Food & Dining',
+  shopping_assistance: 'Shopping & Styling',
+  events: 'Events & Concerts',
+  business_networking: 'Business Networking',
+  bookstore: 'Bookstore & Study',
+  wellness_walk: 'Wellness Walk',
+  movies: 'Movies & Cinema',
+};
+
+/** Resolve category ID or snake_case enum slug into a human-readable title. */
+export function formatCategoryLabel(cat?: string | null): string {
+  const raw = typeof cat === 'string' ? cat.trim() : '';
+  if (!raw) return 'Session';
+  const configured = AdminConfig.categoryDetails[raw]?.label;
+  if (configured) return configured;
+  const normalized = raw.toLowerCase().replace(/[-\s]+/g, '_');
+  if (CATEGORY_SLUG_LABELS[normalized]) {
+    return CATEGORY_SLUG_LABELS[normalized];
+  }
+  const byConfiguredLower = Object.values(AdminConfig.categoryDetails).find(
+    (entry) => entry.label.toLowerCase().replace(/[^a-z0-9]+/g, '_') === normalized,
+  );
+  if (byConfiguredLower) return byConfiguredLower.label;
+  return raw
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+/** Build a clean single-line venue location without stray separators when fields are empty. */
+export function formatVenueLocation(venue?: {
+  name?: string | null;
+  area?: string | null;
+  city?: string | null;
+} | null): string {
+  const area = venue?.area?.trim();
+  const city = venue?.city?.trim();
+  const name = venue?.name?.trim();
+  const areaCity = [area, city].filter(Boolean).join(', ');
+  if (areaCity) return areaCity;
+  return name || 'Public Venue';
+}

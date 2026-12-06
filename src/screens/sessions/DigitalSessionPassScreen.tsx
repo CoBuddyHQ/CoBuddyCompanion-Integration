@@ -13,7 +13,7 @@ import { StackScreenProps } from '@react-navigation/stack';
 
 import AppHeader from '../../components/layout/AppHeader';
 import { useSessionStore } from '../../store/slices/sessionStore';
-import { AdminConfig } from '../../config/adminValues';
+import { formatCategoryLabel } from '../../config/adminValues';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -24,9 +24,7 @@ import { useTranslation } from "react-i18next";
 
 type Props = StackScreenProps<SessionsStackParamList, typeof Routes.DIGITAL_SESSION_PASS>;
 
-function categoryLabel(cat: string): string {
-  return AdminConfig.categoryDetails[cat]?.label ?? cat;
-}
+const categoryLabel = formatCategoryLabel;
 
 function formatShort(iso: string): string {
   const d = new Date(iso);

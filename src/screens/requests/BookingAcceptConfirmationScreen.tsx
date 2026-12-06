@@ -16,7 +16,7 @@ import { StackScreenProps } from '@react-navigation/stack';
 import AppHeader from '../../components/layout/AppHeader';
 import GlassCard from '../../components/cards/GlassCard';
 import { useRequestStore } from '../../store/slices/requestStore';
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -30,9 +30,7 @@ type Props = StackScreenProps<RequestsStackParamList, typeof Routes.BOOKING_ACCE
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function categoryLabel(cat: string): string {
-  return AdminConfig.categoryDetails[cat]?.label ?? cat;
-}
+const categoryLabel = formatCategoryLabel;
 
 function formatDateTime(isoStart: string, isoEnd: string): string {
   const start = new Date(isoStart);

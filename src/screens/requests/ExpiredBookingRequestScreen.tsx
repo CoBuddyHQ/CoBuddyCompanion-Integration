@@ -7,13 +7,13 @@ import { useTranslation } from 'react-i18next';
  * for expired requests — no stub fake names).
  */
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Alert, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { useRequestStore } from '../../store/slices/requestStore';
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -23,8 +23,18 @@ import i18next from 'i18next';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function formatExpiredAt(isoStr: string): string {
+function formatTipSentence(prefix: string, highlight: string, suffix: string): { prefix: string; highlight: string; suffix: string } {
+  return {
+    prefix: prefix.replace(/\s+/g, ' ').trim(),
+    highlight: highlight.replace(/\s+/g, ' ').trim(),
+    suffix: suffix.replace(/\s+/g, ' ').trim(),
+  };
+}
+
+function formatExpiredAt(isoStr?: string): string {
+  if (!isoStr) return 'Recently';
   const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return 'Recently';
   return d.toLocaleDateString(i18next.language || 'en-IN', {
     day: '2-digit', month: 'short', year: 'numeric'
   }) + ' · ' + d.toLocaleTimeString(i18next.language || 'en-IN', {
@@ -32,13 +42,10 @@ function formatExpiredAt(isoStr: string): string {
   });
 }
 
-function categoryLabel(cat: string): string {
-  return AdminConfig.categoryDetails[cat]?.label ?? cat;
-}
-
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function ExpiredBookingRequestScreen(): React.JSX.Element {const { t } = useTranslation();
+  useAdminConfig();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const navigation = useNavigation<any>();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -75,7 +82,33 @@ export function ExpiredBookingRequestScreen(): React.JSX.Element {const { t } = 
   `${durationHrs}h ${durationMins}m` :
   durationHrs > 0 ? `${durationHrs} hr` : `${durationMins} mins`;
 
-  const detailRows = [{ icon: "schedule", label: "content.requests.ExpiredBookingRequestScreen.detailrows.0.label" }, { icon: "person", label: "content.requests.ExpiredBookingRequestScreen.detailrows.1.label" }, { icon: "local-activity", label: "content.requests.ExpiredBookingRequestScreen.detailrows.2.label" }, { icon: "payments", label: "content.requests.ExpiredBookingRequestScreen.detailrows.3.label" }] as any[];
+  const detailRows = [
+    {
+      icon: 'schedule',
+      label: 'content.requests.ExpiredBookingRequestScreen.detailrows.0.label',
+      value: formatExpiredAt(request.expiresAt),
+    },
+    {
+      icon: 'person',
+      label: 'content.requests.ExpiredBookingRequestScreen.detailrows.1.label',
+      value: request.customer?.displayInitials || 'Customer',
+    },
+    {
+      icon: 'local-activity',
+      label: 'content.requests.ExpiredBookingRequestScreen.detailrows.2.label',
+      value: `${formatCategoryLabel(request.category)} (${durationLabel})`,
+    },
+    {
+      icon: 'payments',
+      label: 'content.requests.ExpiredBookingRequestScreen.detailrows.3.label',
+      value: `₹${Number(request.estimatedEarning ?? 0).toLocaleString('en-IN')}`,
+    },
+  ];
+  const tipParts = formatTipSentence(
+    t('application.tip_respond_to_requests_within'),
+    t('application.2_hours'),
+    t('application.to_boost_your_acceptance_rate_and_visibi'),
+  );
 
 
 
@@ -88,16 +121,15 @@ export function ExpiredBookingRequestScreen(): React.JSX.Element {const { t } = 
       <AppHeader title={t("application.request_expired")} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
-      <View style={s.body}>
+      <ScrollView contentContainerStyle={s.body} showsVerticalScrollIndicator={false}>
         {/* Hero icon */}
         <View style={s.iconCircle}>
           <Icon name="timer-off" size={56} color={colors.softWarning} />
         </View>
 
         <Text style={s.title}>{t("application.booking_request_expired")}</Text>
-        <Text style={s.desc}>{t("application.this_request_was_not_accepted_within_24")}
-
-
+        <Text style={s.desc}>
+          {t("application.this_request_was_not_accepted_within_24").replace(/\s+/g, ' ').trim()}
         </Text>
 
         {/* Detail card — all fields from store */}
@@ -117,9 +149,10 @@ export function ExpiredBookingRequestScreen(): React.JSX.Element {const { t } = 
         {/* Tip */}
         <View style={s.tipCard}>
           <Icon name="tips-and-updates" size={14} color={colors.gold} style={{ flexShrink: 0 }} />
-          <Text style={s.tipText}>{t("application.tip_respond_to_requests_within")}
-            <Text style={s.tipBold}>{t("application.2_hours")}</Text>{t("application.to_boost_your_acceptance_rate_and_visibi")}
-
+          <Text style={s.tipText}>
+            {tipParts.prefix}{' '}
+            <Text style={s.tipBold}>{tipParts.highlight}</Text>{' '}
+            {tipParts.suffix}
           </Text>
         </View>
 
@@ -138,7 +171,7 @@ export function ExpiredBookingRequestScreen(): React.JSX.Element {const { t } = 
         onPress={() => navigation.navigate(Routes.BOOKING_REQUESTS_INBOX)}>
           <Text style={s.doneBtnText}>{t("application.back_to_inbox")}</Text>
         </TouchableOpacity>
-      </View>
+      </ScrollView>
     </SafeAreaView>);
 
 }
@@ -146,7 +179,7 @@ export default ExpiredBookingRequestScreen;
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.rootBg },
-  body: { flex: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.xl, alignItems: 'center' },
+  body: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xxl, alignItems: 'center' },
 
   // Not found
   notFound: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
@@ -163,8 +196,8 @@ const s = StyleSheet.create({
   detailCard: { width: '100%', backgroundColor: colors.cardSurface, borderRadius: radius.xl,
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)', padding: spacing.md, marginBottom: spacing.md },
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
-  detailLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted, flex: 1, marginLeft: 2 },
-  detailValue: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary },
+  detailLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted, flex: 1, marginLeft: 2, marginRight: spacing.sm },
+  detailValue: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary, textAlign: 'right', flexShrink: 1 },
   rowSep: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)' },
   tipCard: { width: '100%', flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
     backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.lg,

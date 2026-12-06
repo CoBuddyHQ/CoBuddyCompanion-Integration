@@ -15,7 +15,7 @@ import type { BookingRequest as BR } from '../../store/types/store.types';
 import AppHeader from '../../components/layout/AppHeader';
 import { useRequestStore, DEFAULT_FILTER } from '../../store/slices/requestStore';
 import type { BookingRequest } from '../../store/types/store.types';
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig, formatCategoryLabel, formatVenueLocation } from '../../config/adminValues';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -53,11 +53,6 @@ function formatSchedule(isoStart: string, durationMinutes: number): string {
   return `${dayLabel} • ${timeLabel} (${durLabel})`;
 }
 
-/** Map ExperienceCategory enum to a readable label. */
-function categoryLabel(cat: string): string {
-  return AdminConfig.categoryDetails[cat]?.label ?? cat;
-}
-
 // ─── Request Card ─────────────────────────────────────────────────────────────
 
 interface RequestCardProps {
@@ -65,6 +60,7 @@ interface RequestCardProps {
   onReview: () => void;
   onDecline: () => void;
 }
+
 const RequestCard: React.FC<RequestCardProps> = ({
   request,
   onReview,
@@ -82,7 +78,7 @@ const RequestCard: React.FC<RequestCardProps> = ({
             <Icon name="timer" size={12} color={colors.softWarning} />
             <Text style={[styles.chipText, {
           color: colors.softWarning
-        }]}>{i18next.t("application.expiring_in")}
+        }]}>{i18next.t("application.expiring_in")}{' '}
             {minsLeft}{i18next.t("content.requests.BookingRequestsInboxScreen.m")}
           </Text>
           </View> : <View style={[styles.chip, styles.chipGold]}>
@@ -95,7 +91,7 @@ const RequestCard: React.FC<RequestCardProps> = ({
       </View>
 
       {/* ── Activity title ── */}
-      <Text style={styles.activityTitle}>{categoryLabel(request.category)}</Text>
+      <Text style={styles.activityTitle}>{formatCategoryLabel(request.category)}</Text>
 
       {/* ── Details ── */}
       <View style={styles.detailRow}>
@@ -107,7 +103,7 @@ const RequestCard: React.FC<RequestCardProps> = ({
       <View style={styles.detailRow}>
         <Icon name="place" size={14} color={colors.textMuted} />
         <Text style={styles.detailText}>
-          {request.venue.area}, {request.venue.city}
+          {formatVenueLocation(request.venue)}
         </Text>
       </View>
 
@@ -189,6 +185,7 @@ const EmptyState: React.FC<{
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function BookingRequestsInboxScreen(): React.JSX.Element {
+  useAdminConfig();
   const {
     t
   } = useTranslation();
@@ -275,16 +272,6 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
   return <SafeAreaView style={styles.root} edges={['top']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
       <AppHeader tabScreen title={i18next.t("application.requests")} subtitle={i18next.t("application.your_booking_inbox")} rightIcon={i18next.t("application.inbox")} showBack={false} onRightPress={() => navigation.navigate(Routes.BOOKING_REQUESTS_FILTER)} rightBadge={hasActiveFilters ? 1 : 0} />
-      
-
-      {/* ── DEV: Test empty state route ── */}
-      {__DEV__ && (
-        <TouchableOpacity accessibilityRole="button" style={styles.devTestStrip} onPress={() => navigation.navigate(Routes.BOOKING_REQUEST_EMPTY_STATE)} activeOpacity={0.75}>
-          <Icon name="science" size={14} color={colors.textMuted} />
-          <Text style={styles.devTestText}>{i18next.t("application.test_empty_inbox_screen")}</Text>
-          <Icon name="chevron-right" size={14} color={colors.textMuted} />
-        </TouchableOpacity>
-      )}
 
       <FlatList<BookingRequest>
         data={filteredRequests}
@@ -306,7 +293,7 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={<EmptyState onGoLive={() => navigation.navigate(Routes.LIVE_AVAILABILITY_TOGGLE)} />}
         ListHeaderComponent={pendingRequests.length > 0 ? <Text style={styles.listHeader}>
-              {pendingRequests.length}{i18next.t("application.pending")}{pendingRequests.length === 1 ? 'request' : 'requests'}
+              {pendingRequests.length} {i18next.t("application.pending").toLowerCase()} {pendingRequests.length === 1 ? 'request' : 'requests'}
             </Text> : null} ListFooterComponent={expiredRequests.length > 0 ? <>
               <Text style={styles.expiredSectionLabel}>{i18next.t("application.expired_requests")}</Text>
               {expiredRequests.map((req: BR) => {
@@ -320,14 +307,18 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
                     </View>
                     <Text style={styles.expiredPrice}>{i18next.t("content.requests.BookingRequestsInboxScreen.text")}{req.estimatedEarning.toLocaleString('en-IN')}</Text>
                   </View>
-                  <Text style={styles.expiredTitle}>{categoryLabel(req.category)}{i18next.t("application.with")}{req.customer.displayInitials}</Text>
+                  <Text style={styles.expiredTitle}>
+                    {formatCategoryLabel(req.category)} {i18next.t("application.with")} {req.customer?.displayInitials || 'Customer'}
+                  </Text>
                   <View style={styles.expiredDetailRow}>
                     <Icon name="schedule" size={13} color={colors.textMuted} />
-                    <Text style={styles.expiredDetailText}>{formatSchedule(req.proposedStart, req.durationMinutes)}{i18next.t("application.not_accepted_in_time")}</Text>
+                    <Text style={styles.expiredDetailText}>
+                      {formatSchedule(req.proposedStart, req.durationMinutes)} {i18next.t("application.not_accepted_in_time")}
+                    </Text>
                   </View>
                   <View style={styles.expiredDetailRow}>
                     <Icon name="place" size={13} color={colors.textMuted} />
-                    <Text style={styles.expiredDetailText}>{req.venue.area}, {req.venue.city}</Text>
+                    <Text style={styles.expiredDetailText}>{formatVenueLocation(req.venue)}</Text>
                   </View>
                   <View style={styles.expiredFooterRow}>
                     <Icon name="info-outline" size={13} color={colors.textMuted} />

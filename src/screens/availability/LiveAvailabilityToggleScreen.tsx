@@ -3,7 +3,7 @@ import i18next from "i18next"; /**
 * isLive is now sourced from useAvailabilityStore — synced with
 * AvailabilityCalendarScreen's status bar.
 */
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, TouchableOpacity, Switch, ScrollView, StyleSheet, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -23,6 +23,11 @@ export function LiveAvailabilityToggleScreen(): React.JSX.Element {
   const navigation = useNavigation<any>();
   const isLive = useAvailabilityStore((s) => s.isAvailable);
   const setLiveAvailable = useAvailabilityStore((s) => s.setLiveAvailable);
+  const fetchAvailability = useAvailabilityStore((s) => s.fetchAvailability);
+
+  useEffect(() => {
+    void fetchAvailability();
+  }, [fetchAvailability]);
 
   // liveRadius is UI-only preference (no backend yet) — local state acceptable
   const [liveRadius, setLiveRadius] = React.useState('5 km');
