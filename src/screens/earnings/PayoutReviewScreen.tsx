@@ -2,7 +2,7 @@
  * PayoutReviewScreen (CPN-106)
  */
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StatusBar, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, StatusBar, ScrollView, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -51,13 +51,20 @@ export function PayoutReviewScreen(): React.JSX.Element {
       navigation.navigate(Routes.PAYOUT_SUCCESS, { payoutId, amount });
     } catch (e: any) {
       console.error('Payout failed:', e);
-      // Optional: Add an Alert here
+      Alert.alert(
+        t('alerts.error', { defaultValue: 'Payout Failed' }),
+        e?.message || 'Unable to submit payout request right now. Please try again.',
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  const details = [{ icon: "account-balance", label: t("content.earnings.PayoutReviewScreen.details.0.label"), value: bankName }, { icon: "credit-card", label: t("content.earnings.PayoutReviewScreen.details.1.label"), value: `**** **** **** ${last4}` }, { icon: "schedule", label: t("content.earnings.PayoutReviewScreen.details.2.label"), value: t("content.earnings.PayoutReviewScreen.details.2.value") }] as any[];
+  const details = [
+    { icon: 'account-balance', label: t('content.earnings.PayoutReviewScreen.details.0.label'), value: bankName || 'No Bank Linked' },
+    { icon: 'credit-card', label: t('content.earnings.PayoutReviewScreen.details.1.label'), value: last4 ? `**** **** **** ${last4}` : 'Not linked' },
+    { icon: 'schedule', label: t('content.earnings.PayoutReviewScreen.details.2.label'), value: t('content.earnings.PayoutReviewScreen.details.2.value') },
+  ] as any[];
 
 
 

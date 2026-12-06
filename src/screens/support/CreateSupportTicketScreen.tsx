@@ -1,10 +1,11 @@
- /**
-* CreateSupportTicketScreen (CPN-168)
-* Submit a new support ticket.
-*/
+/**
+ * CreateSupportTicketScreen (CPN-168)
+ * Submit a new support ticket.
+ */
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, StyleSheet, StatusBar, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, StyleSheet, StatusBar, KeyboardAvoidingView, Platform, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { launchImageLibrary } from 'react-native-image-picker';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
@@ -14,15 +15,11 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import { useSupportStore } from '../../store/slices/supportStore';
+import { UploadsService } from '../../services/api/services/uploads.service';
 import { useTranslation } from "react-i18next";
 import { AdminConfig } from "../../config/adminValues";
 
 const CATEGORIES = AdminConfig.ticketCategories as any[];
-
-
-
-
-
 
 const PRIORITIES = ["Normal", "High", "Urgent"] as any[];
 const PRIORITY_COLORS: Record<string, string> = { Normal: colors.textMuted, High: colors.softWarning, Urgent: '#E74C3C' };
@@ -37,17 +34,49 @@ export function CreateSupportTicketScreen(): React.JSX.Element {
   const [priority, setPriority] = useState('Normal');
   const createTicket = useSupportStore((s) => s.createTicket);
   const [submitting, setSubmitting] = useState(false);
+  const [attachmentUrl, setAttachmentUrl] = useState<string | null>(null);
+  const [attachmentName, setAttachmentName] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   const canSubmit = category.length > 0 && subject.trim().length > 0 && description.trim().length > 0;
 
+  const handleAttach = async () => {
+    if (uploading) return;
+    try {
+      const res = await launchImageLibrary({ mediaType: 'photo', quality: 0.8 });
+      if (res.didCancel || !res.assets?.[0]?.uri) return;
+      const asset = res.assets[0];
+      setUploading(true);
+      const uploaded = await UploadsService.uploadEvidence({
+        uri: asset.uri,
+        type: asset.type || 'image/jpeg',
+        name: asset.fileName || `ticket_${Date.now()}.jpg`,
+      });
+      const url = uploaded?.url || uploaded?.filename;
+      if (url) {
+        setAttachmentUrl(url);
+        setAttachmentName(asset.fileName || 'screenshot.jpg');
+      } else {
+        Alert.alert('Upload Failed', 'Could not upload attachment.');
+      }
+    } catch (e: any) {
+      Alert.alert('Upload Failed', e?.message || 'Unable to upload attachment.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleSubmit = async () => {
-    if (!canSubmit || submitting) {return;}
+    if (!canSubmit || submitting || uploading) {return;}
     try {
       setSubmitting(true);
-      const newId = await createTicket(category, subject.trim(), description.trim(), priority);
+      const finalDescription = attachmentUrl
+        ? `${description.trim()}\n\n[Attachment: ${attachmentUrl}]`
+        : description.trim();
+      const newId = await createTicket(category, subject.trim(), finalDescription, priority);
       navigation.navigate(Routes.SUPPORT_TICKET_DETAIL, { ticketId: newId, isNew: true });
-    } catch {
-      // handled in store
+    } catch (e: any) {
+      Alert.alert('Ticket Error', e?.message || 'Failed to create support ticket. Please retry.');
     } finally {
       setSubmitting(false);
     }
@@ -99,10 +128,17 @@ export function CreateSupportTicketScreen(): React.JSX.Element {
           </View>
 
           <TouchableOpacity accessibilityRole="button" style={s.attachRow}
-          onPress={() => {}}
+          onPress={handleAttach}
+          disabled={uploading}
           activeOpacity={0.75}>
-            <Icon name="attach-file" size={18} color={colors.textMuted} />
-            <Text style={s.attachText}> {t('support.add_attachment')} </Text>
+            {uploading ? (
+              <ActivityIndicator size="small" color={colors.gold} />
+            ) : (
+              <Icon name={attachmentUrl ? 'check-circle' : 'attach-file'} size={18} color={attachmentUrl ? colors.safetyGreen : colors.textMuted} />
+            )}
+            <Text style={s.attachText} numberOfLines={1}>
+              {attachmentName ? `Attached: ${attachmentName}` : t('support.add_attachment')}
+            </Text>
             <Icon name="chevron-right" size={18} color={colors.textMuted} />
           </TouchableOpacity>
 
@@ -111,8 +147,8 @@ export function CreateSupportTicketScreen(): React.JSX.Element {
       </KeyboardAvoidingView>
 
       <View style={s.bar}>
-        <TouchableOpacity accessibilityRole="button" style={[s.btnSubmit, (!canSubmit || submitting) && s.btnDisabled]}
-        onPress={handleSubmit} disabled={!canSubmit || submitting} activeOpacity={0.85}>
+        <TouchableOpacity accessibilityRole="button" style={[s.btnSubmit, (!canSubmit || submitting || uploading) && s.btnDisabled]}
+        onPress={handleSubmit} disabled={!canSubmit || submitting || uploading} activeOpacity={0.85}>
           <Text style={s.btnSubmitText}>{submitting ? t('common.submitting', { defaultValue: 'Submitting…' }) : t('support.submit_ticket', { defaultValue: 'Submit Ticket' })}</Text>
         </TouchableOpacity>
       </View>

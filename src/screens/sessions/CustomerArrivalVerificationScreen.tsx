@@ -96,12 +96,10 @@ export function CustomerArrivalVerificationScreen(): React.JSX.Element {
 
 
   const handleQR = () => {
-    // TODO: Integrate a real QR scanner library (e.g. react-native-camera, vision-camera)
-    // For now, show an informational message instead of sending a fake code to the backend.
     Alert.alert(
-      t('alerts.coming_soon') || 'QR Scanner Coming Soon',
-      t('sessions.qr_scanner_not_yet_available') || 'QR scanning is not yet available. Please ask the customer for their 4-digit code.',
-      [{ text: t('common.ok') || 'OK' }],
+      t('sessions.enter_4_digit_code', { defaultValue: 'Enter 4-Digit Check-In Code' }),
+      t('sessions.qr_scanner_not_yet_available') || 'Ask the customer for the 4-digit check-in code shown on their active booking screen and enter or paste it above.',
+      [{ text: t('common.ok') || 'OK', onPress: () => inputs.current[0]?.focus() }],
     );
   };
 

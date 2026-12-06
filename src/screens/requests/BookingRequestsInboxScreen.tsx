@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next';
  * Lists all pending booking requests from customers.
  * Companions can Review or Decline each request from this screen.
  */
-import React, { useMemo } from 'react';
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, StatusBar } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, StatusBar, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
@@ -196,6 +196,13 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const navigation = useNavigation<any>();
 
+  const [refreshing, setRefreshing] = useState(false);
+
+  const handleRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    Promise.resolve(useRequestStore.getState().fetchRequests()).finally(() => setRefreshing(false));
+  }, []);
+
   useFocusEffect(
     React.useCallback(() => {
       useRequestStore.getState().fetchRequests();
@@ -271,13 +278,34 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
       
 
       {/* ── DEV: Test empty state route ── */}
-      <TouchableOpacity accessibilityRole="button" style={styles.devTestStrip} onPress={() => navigation.navigate(Routes.BOOKING_REQUEST_EMPTY_STATE)} activeOpacity={0.75}>
-        <Icon name="science" size={14} color={colors.textMuted} />
-        <Text style={styles.devTestText}>{i18next.t("application.test_empty_inbox_screen")}</Text>
-        <Icon name="chevron-right" size={14} color={colors.textMuted} />
-      </TouchableOpacity>
+      {__DEV__ && (
+        <TouchableOpacity accessibilityRole="button" style={styles.devTestStrip} onPress={() => navigation.navigate(Routes.BOOKING_REQUEST_EMPTY_STATE)} activeOpacity={0.75}>
+          <Icon name="science" size={14} color={colors.textMuted} />
+          <Text style={styles.devTestText}>{i18next.t("application.test_empty_inbox_screen")}</Text>
+          <Icon name="chevron-right" size={14} color={colors.textMuted} />
+        </TouchableOpacity>
+      )}
 
-      <FlatList<BookingRequest> data={filteredRequests} keyExtractor={item => item.requestId} renderItem={renderItem} contentContainerStyle={[styles.listContent, filteredRequests.length === 0 && styles.listContentEmpty]} showsVerticalScrollIndicator={false} ListEmptyComponent={<EmptyState onGoLive={() => navigation.navigate(Routes.LIVE_AVAILABILITY_TOGGLE)} />} ListHeaderComponent={pendingRequests.length > 0 ? <Text style={styles.listHeader}>
+      <FlatList<BookingRequest>
+        data={filteredRequests}
+        keyExtractor={item => item.requestId}
+        renderItem={renderItem}
+        initialNumToRender={6}
+        maxToRenderPerBatch={6}
+        windowSize={5}
+        removeClippedSubviews={true}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={colors.gold}
+            colors={[colors.gold]}
+          />
+        }
+        contentContainerStyle={[styles.listContent, filteredRequests.length === 0 && styles.listContentEmpty]}
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={<EmptyState onGoLive={() => navigation.navigate(Routes.LIVE_AVAILABILITY_TOGGLE)} />}
+        ListHeaderComponent={pendingRequests.length > 0 ? <Text style={styles.listHeader}>
               {pendingRequests.length}{i18next.t("application.pending")}{pendingRequests.length === 1 ? 'request' : 'requests'}
             </Text> : null} ListFooterComponent={expiredRequests.length > 0 ? <>
               <Text style={styles.expiredSectionLabel}>{i18next.t("application.expired_requests")}</Text>

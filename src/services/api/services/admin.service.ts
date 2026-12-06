@@ -1,30 +1,33 @@
 import { apiGet } from '../client';
 import { Endpoints } from '../endpoints';
 import { AdminConfig } from '../../../config/adminValues';
+import { MasterDataService as LiveMasterDataService } from './masterData.service';
 
 export const MasterDataService = {
-  // TODO: Implement actual API calls once endpoints are available on backend
   getLanguages: async () => {
-    // return apiGet(Endpoints.MASTER_DATA.LANGUAGES);
-    return []; // Stub
+    const bundle = await LiveMasterDataService.fetchMasterData();
+    return bundle?.languages ?? [];
   },
   getCities: async () => {
-    // return apiGet(Endpoints.MASTER_DATA.CITIES);
-    return []; // Stub
+    const bundle = await LiveMasterDataService.fetchMasterData();
+    return bundle?.cities ?? [];
   },
   getCategories: async () => {
-    // return apiGet(Endpoints.MASTER_DATA.CATEGORIES);
-    return []; // Stub
+    const bundle = await LiveMasterDataService.fetchMasterData();
+    return bundle?.categories ?? [];
   },
   getInterests: async () => {
-    // return apiGet(Endpoints.MASTER_DATA.INTERESTS);
-    return []; // Stub
+    const bundle = await LiveMasterDataService.fetchMasterData();
+    return bundle?.interests ?? [];
   },
 };
 
 export const ConfigService = {
   getAllConfig: async () => {
-    // return apiGet(Endpoints.CONFIG.GET_ALL);
-    return AdminConfig; // Return hardcoded config for now
+    try {
+      return await apiGet(Endpoints.CONFIG.GET_ALL);
+    } catch {
+      return AdminConfig;
+    }
   },
 };

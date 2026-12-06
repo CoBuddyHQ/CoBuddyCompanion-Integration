@@ -168,7 +168,7 @@ export function ProfileEditRejectedScreen({ navigation }: Props): React.JSX.Elem
         
         <ActionButton
           label={t("content.application_kyc.ProfileEditRejectedContent.CTA_SUPPORT")}
-          onPress={() => {}}
+          onPress={() => (navigation as any).navigate(Routes.CREATE_SUPPORT_TICKET)}
           variant="ghost"
           style={styles.supportBtn}
           accessibilityLabel={t("accessibility.contact_support")} />

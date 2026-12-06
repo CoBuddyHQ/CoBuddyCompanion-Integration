@@ -160,7 +160,7 @@ export function ProfileApprovedPublishedScreen({ navigation }: Props): React.JSX
         
         <ActionButton
           label={t("content.application_kyc.ProfileApprovedPublishedContent.CTA_PREVIEW")}
-          onPress={() => {}}
+          onPress={() => (navigation as any).navigate(Routes.COMPANION_PROFILE)}
           variant="ghost"
           leftIcon={t("application.visibility")}
           style={styles.previewBtn}

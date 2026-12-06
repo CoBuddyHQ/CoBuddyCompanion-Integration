@@ -129,7 +129,7 @@ export function VerificationRejectedScreen({ navigation }: Props): React.JSX.Ele
         
         <ActionButton
           label={t("content.application_kyc.VerificationRejectedContent.CTA_SUPPORT")}
-          onPress={() => {}}
+          onPress={() => (navigation as any).navigate(Routes.CREATE_SUPPORT_TICKET)}
           variant="ghost"
           style={styles.supportBtn}
           accessibilityLabel={t("accessibility.contact_support")} />

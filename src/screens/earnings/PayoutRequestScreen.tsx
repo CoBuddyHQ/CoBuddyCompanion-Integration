@@ -6,7 +6,7 @@ import React, { useState, useCallback } from 'react';
 import {
   View, Text, TextInput, ScrollView, TouchableOpacity,
   StyleSheet, StatusBar, KeyboardAvoidingView, Platform,
-  ActivityIndicator } from
+  ActivityIndicator, Alert } from
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -62,6 +62,17 @@ export function PayoutRequestScreen(): React.JSX.Element {
   // ── Submit ──────────────────────────────────────────────────────────────────
   const handleRequest = () => {
     if (!isValid || loading) {return;}
+    if (!last4) {
+      Alert.alert(
+        t('earnings.bank_required_title', { defaultValue: 'Bank Account Required' }),
+        t('earnings.bank_required_msg', { defaultValue: 'Please link a verified bank account before requesting a withdrawal.' }),
+        [
+          { text: t('common.cancel', { defaultValue: 'Cancel' }), style: 'cancel' },
+          { text: t('earnings.add_bank', { defaultValue: 'Link Bank' }), onPress: () => navigation.navigate(Routes.BANK_DETAILS) },
+        ],
+      );
+      return;
+    }
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
@@ -184,13 +195,15 @@ export function PayoutRequestScreen(): React.JSX.Element {
                 <Text style={styles.bankAcct}>{last4 ? `Savings **** ${last4}` : 'No account linked'}</Text>
               </View>
               <View style={styles.bankRightCol}>
-                <View style={styles.verifiedBadge}>
-                  <Icon name="verified" size={11} color={colors.safetyGreen} />
-                  <Text style={styles.verifiedText}> {t('earnings.verified')} </Text>
-                </View>
+                {last4 ? (
+                  <View style={styles.verifiedBadge}>
+                    <Icon name="verified" size={11} color={colors.safetyGreen} />
+                    <Text style={styles.verifiedText}> {t('earnings.verified')} </Text>
+                  </View>
+                ) : null}
                 <TouchableOpacity accessibilityRole="button" style={{ marginTop: 4 }}
                 onPress={() => navigation.navigate(Routes.BANK_DETAILS)}>
-                  <Text style={styles.editLink}> {t('earnings.change')} </Text>
+                  <Text style={styles.editLink}> {last4 ? t('earnings.change') : t('earnings.add_bank', { defaultValue: 'Link Account' })} </Text>
                 </TouchableOpacity>
               </View>
             </View>

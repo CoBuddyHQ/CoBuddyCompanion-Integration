@@ -6,9 +6,10 @@ import i18next from "i18next";
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View, Text, FlatList, TextInput, TouchableOpacity,
-  StyleSheet, StatusBar, KeyboardAvoidingView, Platform } from
+  StyleSheet, StatusBar, KeyboardAvoidingView, Platform, Alert, ActivityIndicator } from
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { launchImageLibrary } from 'react-native-image-picker';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { colors } from '../../theme/colors';
@@ -19,6 +20,7 @@ import { Routes } from '../../navigation/routes';
 import { useTranslation } from "react-i18next";
 
 import { socketService } from '../../services/api/services/socket.service';
+import { UploadsService } from '../../services/api/services/uploads.service';
 import { useSessionStore, ChatMessage } from '../../store/slices/sessionStore';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -65,6 +67,7 @@ export function InSessionChatScreen(): React.JSX.Element {
 
   const messages = useSessionStore(s => s.chatMessages) as Message[];
   const [input, setInput] = useState('');
+  const [uploading, setUploading] = useState(false);
   const listRef = useRef<FlatList>(null);
 
   // Connect socket and fetch real message history on mount
@@ -100,14 +103,44 @@ export function InSessionChatScreen(): React.JSX.Element {
     
     // Emit via socket service and persist via API
     socketService.sendSessionMessage(sessionId, text);
-    useSessionStore.getState().sendChatMessage(sessionId, text).catch(() => {});
+    useSessionStore.getState().sendChatMessage(sessionId, text).catch((e: any) => {
+      Alert.alert(t('alerts.error', { defaultValue: 'Send Failed' }), e?.message || 'Could not deliver message.');
+    });
     
     setInput('');
     setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 80);
   };
 
+  const handleAttachPhoto = async () => {
+    if (uploading || !sessionId) return;
+    try {
+      const res = await launchImageLibrary({ mediaType: 'photo', quality: 0.8 });
+      if (res.didCancel || !res.assets?.[0]?.uri) return;
+      const asset = res.assets[0];
+      setUploading(true);
+      const uploaded = await UploadsService.uploadEvidence({
+        uri: asset.uri,
+        type: asset.type || 'image/jpeg',
+        name: asset.fileName || `chat_${Date.now()}.jpg`,
+      });
+      const fileUrl = uploaded?.url || uploaded?.filename;
+      if (!fileUrl) {
+        Alert.alert('Upload Failed', 'Unable to upload attachment.');
+        return;
+      }
+      const msgText = `[Photo Attachment] ${fileUrl}`;
+      socketService.sendSessionMessage(sessionId, msgText);
+      await useSessionStore.getState().sendChatMessage(sessionId, msgText);
+      setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 80);
+    } catch (e: any) {
+      Alert.alert('Attachment Error', e?.message || 'Could not send photo.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   return (
-    <SafeAreaView style={s.root} edges={['top']}>
+    <SafeAreaView style={s.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor="#0D1B2E" />
 
       {/* ── Custom Header ── */}
@@ -157,14 +190,27 @@ export function InSessionChatScreen(): React.JSX.Element {
           keyExtractor={(m) => m.id}
           renderItem={({ item }) => <Bubble msg={item} />}
           contentContainerStyle={s.listContent}
+          initialNumToRender={12}
+          maxToRenderPerBatch={10}
+          windowSize={7}
+          removeClippedSubviews={true}
           showsVerticalScrollIndicator={false}
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })} />
         
 
         {/* ── Input bar ── */}
         <View style={s.inputBar}>
-          <TouchableOpacity accessibilityRole="button" style={s.attachBtn} accessibilityLabel={i18next.t("accessibility.attach")}>
-            <Icon name="add-circle-outline" size={22} color={colors.textMuted} />
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={s.attachBtn}
+            onPress={handleAttachPhoto}
+            disabled={uploading}
+            accessibilityLabel={i18next.t("accessibility.attach")}>
+            {uploading ? (
+              <ActivityIndicator size="small" color={colors.gold} />
+            ) : (
+              <Icon name="add-circle-outline" size={22} color={colors.textMuted} />
+            )}
           </TouchableOpacity>
 
           <TextInput
@@ -270,7 +316,7 @@ const s = StyleSheet.create({
   // Input bar
   inputBar: {
     flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm,
-    paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, paddingBottom: spacing.xl,
+    paddingHorizontal: spacing.sm, paddingVertical: spacing.sm,
     backgroundColor: '#0D1B2E',
     borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)'
   },

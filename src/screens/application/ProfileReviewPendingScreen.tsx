@@ -184,18 +184,20 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
         
         <ActionButton
           label={t("content.application_kyc.ProfileReviewPendingContent.CTA_SUPPORT")}
-          onPress={() => {}}
+          onPress={() => (navigation as any).navigate(Routes.CREATE_SUPPORT_TICKET)}
           variant="ghost"
           style={styles.supportBtn}
           accessibilityLabel={t("accessibility.contact_support")} />
         
-        {/* ─── DEV BYPASS — remove before production release ─── */}
-        <TouchableOpacity accessibilityRole="button"
-          style={styles.devBypass}
-          onPress={() => setAuthStatus('active')}
-          accessibilityLabel={t("accessibility.dev_bypass_force_approve")}>
-          <Text style={styles.devBypassText}>{t("application.dev_bypass_skip_to_main_app")}</Text>
-        </TouchableOpacity>
+        {/* ─── DEV BYPASS — development only ─── */}
+        {__DEV__ && (
+          <TouchableOpacity accessibilityRole="button"
+            style={styles.devBypass}
+            onPress={() => setAuthStatus('active')}
+            accessibilityLabel={t("accessibility.dev_bypass_force_approve")}>
+            <Text style={styles.devBypassText}>{t("application.dev_bypass_skip_to_main_app")}</Text>
+          </TouchableOpacity>
+        )}
       </View>
     </SafeAreaView>);
 

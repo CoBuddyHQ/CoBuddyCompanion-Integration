@@ -22,7 +22,7 @@ export interface SupportTicket {
   subject: string;
   description: string;
   priority: string;
-  status: 'Open' | 'Closed';
+  status: 'Open' | 'In Progress' | 'Resolved' | 'Closed';
   date: string;
   messages: Message[];
 }
@@ -57,6 +57,7 @@ interface SupportState {
   // Actions
   fetchArticles: () => Promise<void>;
   fetchTickets: () => Promise<void>;
+  fetchTicketDetail: (ticketId: string) => Promise<void>;
   createTicket: (category: string, subject: string, description: string, priority: string) => Promise<string>;
   addTicketReply: (ticketId: string, text: string) => Promise<void>;
   
@@ -123,6 +124,42 @@ export const useSupportStore = create<SupportState>((set, get) => ({
     }
   },
 
+  fetchTicketDetail: async (ticketId) => {
+    try {
+      const detail: any = await SupportService.getTicketDetail(ticketId);
+      const tData = detail?.ticket || detail;
+      if (!tData?.id) return;
+      const mappedMessages: Message[] = Array.isArray(tData.messages)
+        ? tData.messages.map((m: any) => ({
+            id: m.id || genId('msg'),
+            from: ['agent', 'staff', 'support', 'concierge'].includes(String(m.from || m.sender || '').toLowerCase()) ? 'agent' : 'me',
+            text: m.text || m.message || '',
+            time: m.time || nowTime(),
+          }))
+        : [];
+      const normalized: SupportTicket = {
+        id: tData.id,
+        category: tData.category || 'General',
+        subject: tData.subject || 'Support Request',
+        description: tData.description || '',
+        priority: tData.priority || 'Normal',
+        status: tData.status || 'Open',
+        date: tData.date || '',
+        messages: mappedMessages,
+      };
+      set((state) => {
+        const exists = state.tickets.some((t) => t.id === normalized.id);
+        return {
+          tickets: exists
+            ? state.tickets.map((t) => (t.id === normalized.id ? normalized : t))
+            : [normalized, ...state.tickets],
+        };
+      });
+    } catch {
+      // Background sync failure stays quiet; initial fetch error shown if needed
+    }
+  },
+
   createTicket: async (category, subject, desc, priority) => {
     set({ isLoading: true, error: null });
     try {
@@ -150,7 +187,8 @@ export const useSupportStore = create<SupportState>((set, get) => ({
   },
 
   addTicketReply: async (ticketId, text) => {
-    const msg: Message = { id: String(Date.now()), from: 'me', text, time: nowTime() };
+    const tempId = `temp_${Date.now()}`;
+    const msg: Message = { id: tempId, from: 'me', text, time: nowTime() };
     // Optimistic UI update
     set((state) => ({
       tickets: state.tickets.map((t) =>
@@ -160,8 +198,15 @@ export const useSupportStore = create<SupportState>((set, get) => ({
 
     try {
       await SupportService.sendMessage(ticketId, text);
+      await get().fetchTicketDetail(ticketId);
     } catch (e: unknown) {
-      // Typically we'd revert the UI or show an error state on the message
+      set((state) => ({
+        tickets: state.tickets.map((t) =>
+          t.id === ticketId ? { ...t, messages: t.messages.filter((m) => m.id !== tempId) } : t
+        ),
+        error: e instanceof Error ? e.message : 'Failed to send reply',
+      }));
+      throw e;
     }
   },
 

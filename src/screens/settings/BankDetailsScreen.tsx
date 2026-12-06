@@ -114,10 +114,10 @@ export function BankDetailsScreen(): React.JSX.Element {
     }).catch(() => {});
   }, [profile]);
 
-  const displayBankName = bankData?.bankName || currentBankName || 'HDFC Bank';
-  const displayLast4 = bankData?.maskedAccount ? `Savings ${bankData.maskedAccount}` : (currentLast4 ? `Savings **** ${currentLast4}` : 'Savings **** 2365');
+  const displayBankName = bankData?.bankName || currentBankName || 'No Bank Linked';
+  const displayLast4 = bankData?.maskedAccount ? `Savings ${bankData.maskedAccount}` : (currentLast4 ? `Savings **** ${currentLast4}` : 'Account Not Added');
   const displayHolder = bankData?.holderName || accountHolder;
-  const displayIfsc = bankData?.ifsc || 'HDFC0001234';
+  const displayIfsc = bankData?.ifsc || '—';
 
   // New account form state
   const [holderName, setHolderName] = useState('');

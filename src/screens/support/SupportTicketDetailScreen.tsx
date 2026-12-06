@@ -2,11 +2,11 @@
  * SupportTicketDetailScreen (CPN-169)
  * View and reply to a support ticket.
  */
-import React, { useState, useRef } from 'react';
-import { View, Text, FlatList, TouchableOpacity, TextInput, StyleSheet, StatusBar, KeyboardAvoidingView, Platform } from 'react-native';
+import React, { useState, useRef, useCallback } from 'react';
+import { View, Text, FlatList, TouchableOpacity, TextInput, StyleSheet, StatusBar, KeyboardAvoidingView, Platform, Alert, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
@@ -26,15 +26,41 @@ export function SupportTicketDetailScreen(): React.JSX.Element {
   const ticket = useSupportStore((s) => s.tickets.find((t) => t.id === ticketId));
   const messages = ticket?.messages ?? [];
   const addTicketReply = useSupportStore((s) => s.addTicketReply);
+  const fetchTicketDetail = useSupportStore((s) => s.fetchTicketDetail);
 
   const [reply, setReply] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+  const [sending, setSending] = useState(false);
   const listRef = useRef<FlatList>(null);
 
-  const handleSend = () => {
-    if (!reply.trim()) {return;}
-    addTicketReply(ticketId, reply.trim());
+  useFocusEffect(
+    useCallback(() => {
+      if (!ticketId) return;
+      fetchTicketDetail(ticketId);
+      const timer = setInterval(() => fetchTicketDetail(ticketId), 5000);
+      return () => clearInterval(timer);
+    }, [ticketId, fetchTicketDetail])
+  );
+
+  const handleRefresh = useCallback(() => {
+    setRefreshing(true);
+    fetchTicketDetail(ticketId).finally(() => setRefreshing(false));
+  }, [ticketId, fetchTicketDetail]);
+
+  const handleSend = async () => {
+    const trimmed = reply.trim();
+    if (!trimmed || sending) {return;}
+    setSending(true);
     setReply('');
-    setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 100);
+    try {
+      await addTicketReply(ticketId, trimmed);
+      setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 100);
+    } catch (e: any) {
+      setReply(trimmed);
+      Alert.alert(t('alerts.error', { defaultValue: 'Reply Failed' }), e?.message || 'Unable to send reply. Please retry.');
+    } finally {
+      setSending(false);
+    }
   };
 
   const renderMsg = ({ item }: {item: Message;}) => {
@@ -83,9 +109,22 @@ export function SupportTicketDetailScreen(): React.JSX.Element {
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0}>
-        <FlatList ref={listRef} data={messages} keyExtractor={(item) => item.id}
-        renderItem={renderMsg} contentContainerStyle={s.msgList}
-        showsVerticalScrollIndicator={false} />
+        <FlatList
+          ref={listRef}
+          data={messages}
+          keyExtractor={(item) => item.id}
+          renderItem={renderMsg}
+          contentContainerStyle={s.msgList}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              tintColor={colors.gold}
+              colors={[colors.gold]}
+            />
+          }
+        />
 
         {/* Reply bar */}
         <View style={s.inputBar}>

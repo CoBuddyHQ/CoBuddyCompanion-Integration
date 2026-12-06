@@ -12,7 +12,7 @@ import { socketService } from './src/services/api/services/socket.service';
 import { firebaseService } from './src/services/firebase/firebase.service';
 import { MasterDataService } from './src/services/api/services/masterData.service';
 import { FlowTracker } from './src/services/flowTracker';
-import { initAppStateSync } from './src/services/serverState';
+import { initAppStateSync, queryClient } from './src/services/serverState';
 
 export const navigationRef = createNavigationContainerRef<any>();
 
@@ -37,6 +37,7 @@ const App: React.FC = () => {
 
   // ── Restore auth on mount & start AppState sync ───────────────────────────
   useEffect(() => {
+    queryClient.initPersistence().catch(() => {});
     MasterDataService.fetchMasterData().catch(() => {});
     restoreAuth();
     const cleanup = initAppStateSync(async () => {
