@@ -114,8 +114,9 @@ const RequestCard: React.FC<RequestCardProps> = ({
         </View>
         <View style={styles.customerInfo}>
           <Text style={styles.customerName}>{request.customer.displayInitials}</Text>
-          {request.customer.sessionCountOverall > 0 && <Text style={styles.customerMeta}>{i18next.t("content.requests.BookingRequestsInboxScreen.text_1")}
-            {(request.customer.trustScore / 20).toFixed(1)}{i18next.t("content.requests.BookingRequestsInboxScreen.text_2")}{request.customer.sessionCountOverall}{i18next.t("application.sessions")}
+          {request.customer.sessionCountOverall > 0 && <Text style={styles.customerMeta}>
+            {i18next.t("content.requests.BookingRequestsInboxScreen.text_1")} {(request.customer.trustScore / 20).toFixed(1)}{' '}
+            {i18next.t("content.requests.BookingRequestsInboxScreen.text_2")} {request.customer.sessionCountOverall} {i18next.t("application.sessions")}
           </Text>}
         </View>
       </View>

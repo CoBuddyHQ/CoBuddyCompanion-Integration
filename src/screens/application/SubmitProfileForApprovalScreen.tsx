@@ -252,8 +252,8 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
             <View style={styles.missingHeader}>
               <Icon name="warning" size={16} color={colors.warningAmber} />
               <Text style={styles.missingTitle}>
-                {readiness.missing.length}{t("application.incomplete_section")}{readiness.missing.length > 1 ? 's' : ''}{t("application.tap_to_fix")}
-            </Text>
+                {readiness.missing.length} {t("application.incomplete_section")}{readiness.missing.length > 1 ? 's' : ''} — {t("application.tap_to_fix")}
+              </Text>
             </View>
             {readiness.missing.map((item, index) =>
           <TouchableOpacity accessibilityRole="button"

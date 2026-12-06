@@ -105,7 +105,9 @@ export function SupportTicketDetailScreen(): React.JSX.Element {
           </View>
         </View>
         <Text style={s.infoSubject}>{ticket?.subject ?? 'Subject unavailable'}</Text>
-        <Text style={s.infoMeta}>{ticket?.category ?? 'Category'}{t("content.support.SupportTicketDetailScreen.text")}{ticket?.date ?? 'Unknown'}</Text>
+        <Text style={s.infoMeta}>
+          {[ticket?.category ?? 'Category', ticket?.date ?? 'Unknown'].filter(Boolean).join(` ${t("content.support.SupportTicketDetailScreen.text")} `)}
+        </Text>
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0}>

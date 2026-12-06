@@ -215,7 +215,9 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
 
           <View style={styles.timerCard}>
             <Text style={styles.timerHeaderLabel}>
-              {!isOverdue ? (totalSecs > 0 ? (t('sessions.time_remaining') || 'TIME REMAINING') : (t('sessions.elapsed_time') || 'ELAPSED TIME')) : (t('sessions.overdue') || 'OVERDUE')}
+              {!isOverdue
+                ? (totalSecs > 0 ? t('sessions.time_remaining', 'TIME REMAINING') : t('sessions.elapsed_time', 'ELAPSED TIME'))
+                : t('sessions.overdue', 'OVERDUE')}
             </Text>
 
             {/* Countdown clock in sync with customer */}

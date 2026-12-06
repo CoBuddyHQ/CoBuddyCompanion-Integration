@@ -106,7 +106,7 @@ export function VerificationHubScreen({ navigation }: Props): React.JSX.Element 
         <GlassCard style={styles.progressCard}>
           <View style={styles.progressHeader}>
             <Text style={styles.progressLabel}>{t("content.application_kyc.CommonKycContent.VERIFICATION_PROGRESS")}</Text>
-            <Text style={styles.progressCount}>{completedCount}{t("application.of_5")}</Text>
+            <Text style={styles.progressCount}>{completedCount} {t("application.of_5")}</Text>
           </View>
           <View style={styles.progressBarBg}>
             <View style={[styles.progressBarFill, { width: `${progressPct}%` as any }]} />

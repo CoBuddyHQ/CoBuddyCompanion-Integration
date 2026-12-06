@@ -133,14 +133,14 @@ export function ApplicationProgressScreen({ navigation }: Props): React.JSX.Elem
           <View style={styles.progressHeader}>
             <Text style={styles.progressPct}>{displayPct}{t("content.application.ApplicationProgressScreen.text")}</Text>
             <Text style={styles.progressSub}>
-              {completedModules}{t("application.of")}{totalModules}{t("application.modules_complete")}
+              {completedModules} {t("application.of")} {totalModules} {t("application.modules_complete")}
             </Text>
           </View>
           <View style={styles.progressBarBg}>
             <View style={[styles.progressBarFill, { width: `${displayPct}%` as any }]} />
           </View>
           <Text style={styles.progressDetail}>
-            {completedMandatory}{t("application.of")}{totalMandatory}{t("application.required_items_complete")}
+            {completedMandatory} {t("application.of")} {totalMandatory} {t("application.required_items_complete")}
           </Text>
         </GlassCard>
 

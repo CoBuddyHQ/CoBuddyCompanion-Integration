@@ -41,7 +41,7 @@ export function CancellationReviewPendingScreen(): React.JSX.Element {
         <View style={s.statusCard}>
           <View style={s.statusRow}>
             <Text style={s.statusLabel}> {t('sessions.session_id')} </Text>
-            <Text style={s.statusValue}>{sessionId}</Text>
+            <Text style={[s.statusValue, { flexShrink: 1, textAlign: 'right' }]} numberOfLines={1} ellipsizeMode="middle">{sessionId}</Text>
           </View>
           <View style={s.statusDivider} />
           <View style={s.statusRow}>

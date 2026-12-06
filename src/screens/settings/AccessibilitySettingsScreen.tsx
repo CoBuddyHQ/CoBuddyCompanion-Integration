@@ -77,7 +77,8 @@ export function AccessibilitySettingsScreen(): React.JSX.Element {
           <Text style={[s.previewBody, { fontSize: previewFontSize }]}>
             {profile?.city ?? 'Your City'}  {t('settings.cobuddy_companion')} </Text>
           <Text style={[s.previewMuted, { fontSize: previewFontSize - 2 }]}>
-            {previewRating.toFixed(1)}{t("content.settings.AccessibilitySettingsScreen.text")}{previewReviews}  {t('settings.reviews')} {previewSessions}  {t('settings.sessions')} </Text>
+            {previewRating.toFixed(1)} {t("content.settings.AccessibilitySettingsScreen.text")} {previewReviews} {t('settings.reviews')} {previewSessions} {t('settings.sessions')}
+          </Text>
         </View>
 
         {/* Contrast */}

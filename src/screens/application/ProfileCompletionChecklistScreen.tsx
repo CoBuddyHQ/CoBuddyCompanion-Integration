@@ -318,7 +318,7 @@ export function ProfileCompletionChecklistScreen({ navigation, route }: Props): 
             <View style={styles.progressBarBg}>
               <View style={[styles.progressBarFill, { width: `${pct}%` as any }]} />
             </View>
-            <Text style={styles.progressSubtext}>{completedCount}{t("application.of")}{total}{t("application.profile_items_complete")}</Text>
+            <Text style={styles.progressSubtext}>{completedCount} {t("application.of")} {total} {t("application.profile_items_complete")}</Text>
           </GlassCard>
 
           {/* ── Profile items ── */}

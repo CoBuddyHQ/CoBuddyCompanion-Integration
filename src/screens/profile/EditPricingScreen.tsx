@@ -12,7 +12,7 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useProfileStore } from '../../store/slices/profileStore';
 import { useTranslation } from "react-i18next";
-import { useAdminConfig } from '../../config/adminValues';
+import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
 import { MasterDataService } from '../../services/api/services/masterData.service';
 import { RUPEE } from '../../utils/currency';
 
@@ -99,7 +99,7 @@ export function EditPricingScreen(): React.JSX.Element {
               return (
                 <View key={category}>
                   <View style={s.row}>
-                    <Text style={[s.key, { textTransform: 'capitalize' }]}>{admin.categoryDetails[category]?.label ?? category.replace('_', ' ')}</Text>
+                    <Text style={s.key}>{formatCategoryLabel(category)}</Text>
                     <Text style={s.val}>{RUPEE}{categoryRate.toLocaleString('en-IN')}</Text>
                   </View>
                   {idx < arr.length - 1 && <View style={s.divider} />}

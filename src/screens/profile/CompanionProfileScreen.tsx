@@ -22,7 +22,7 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import { useTranslation } from "react-i18next";
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -70,7 +70,8 @@ export function CompanionProfileScreen(): React.JSX.Element {
   const allReviews = useReviewsStore((s) => s.reviews ?? []);
   const topReviews = allReviews.slice(0, 2);
 
-  function catLabel(c: string) { return AdminConfig.categoryDetails[c]?.label ?? c; }
+  useAdminConfig();
+  function catLabel(c: string) { return formatCategoryLabel(c); }
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>

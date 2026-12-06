@@ -15,7 +15,7 @@ import { StackScreenProps } from '@react-navigation/stack';
 import AppHeader from '../../components/layout/AppHeader';
 import GlassCard from '../../components/cards/GlassCard';
 import { useSessionStore } from '../../store/slices/sessionStore';
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig, formatCategoryLabel, formatVenueLocation } from '../../config/adminValues';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -28,9 +28,7 @@ type Props = StackScreenProps<SessionsStackParamList, typeof Routes.SESSION_DETA
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function categoryLabel(cat: string): string {
-  return AdminConfig.categoryDetails[cat]?.label ?? cat;
-}
+const categoryLabel = formatCategoryLabel;
 
 function formatDateRange(isoStart: string, isoEnd: string): string {
   const s = new Date(isoStart),e = new Date(isoEnd),now = new Date();
@@ -72,6 +70,7 @@ const NavRow: React.FC<{icon: string;label: string;onPress: () => void;}> = ({ i
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Element {
+  useAdminConfig();
   const sessionId = route.params?.sessionId ?? '';
 
   const session = useSessionStore((s) =>
@@ -136,8 +135,10 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
             </View>
             <View style={{ flex: 1, marginLeft: spacing.md }}>
               <Text style={styles.customerName}>{customer.displayInitials}</Text>
-              <Text style={styles.customerMeta}>{i18next.t("content.sessions.SessionDetailScreen.text")}
-                {(customer.trustScore / 20).toFixed(1)}{i18next.t("content.sessions.SessionDetailScreen.text_1")}{customer.sessionCountOverall}  {i18next.t('sessions.sessions')} </Text>
+              <Text style={styles.customerMeta}>
+                {i18next.t("content.sessions.SessionDetailScreen.text")} {(customer.trustScore / 20).toFixed(1)}{' '}
+                {i18next.t("content.sessions.SessionDetailScreen.text_1")} {customer.sessionCountOverall} {i18next.t('sessions.sessions')}
+              </Text>
               <View style={styles.tagsRow}>
                 {customer.isVerified &&
                 <View style={styles.tagGreen}>
@@ -202,7 +203,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
           <View style={styles.detailRow}>
             <Icon name="place" size={15} color={colors.textMuted} />
             <Text style={styles.detailLabel}> {i18next.t('sessions.area')} </Text>
-            <Text style={styles.detailValue}>{venue.area}, {venue.city}</Text>
+            <Text style={styles.detailValue}>{formatVenueLocation(venue)}</Text>
           </View>
 
           {/* Meeting point with navigate link */}

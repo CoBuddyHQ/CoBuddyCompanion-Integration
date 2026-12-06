@@ -249,7 +249,7 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
                 <Text style={styles.venueApproved}>{t("application.cobuddy_approved_venue")}</Text>
               </View>
               {venue.landmark ?
-              <Text style={styles.venueLandmark}>{t("application.near")}{venue.landmark}</Text> :
+              <Text style={styles.venueLandmark}>{t("application.near")} {venue.landmark}</Text> :
               null}
             </View>
           </View>
@@ -274,9 +274,8 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.safetyTitle}>{t("application.your_safety_is_our_priority")}</Text>
-            <Text style={styles.safetyBody}>{t("application.share_live_location_during_the_session_a")}
-
-
+            <Text style={styles.safetyBody}>
+              {t("application.share_live_location_during_the_session_a").replace(/\s+/g, ' ').trim()}
             </Text>
           </View>
         </View>

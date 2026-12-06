@@ -143,7 +143,7 @@ export function ApplicationReviewInfoScreen({ navigation }: Props): React.JSX.El
             } />
           </View>
           <Text style={styles.progressDetail}>
-            {completedMandatory.length}{t("application.of")}{mandatoryItems.length}{t("application.required_items_complete")}
+            {completedMandatory.length} {t("application.of")} {mandatoryItems.length} {t("application.required_items_complete")}
           </Text>
         </GlassCard>
 

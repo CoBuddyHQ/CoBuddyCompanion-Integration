@@ -95,7 +95,9 @@ const ContactRow: React.FC<{contact: TrustedContact;onEdit: () => void;last?: bo
           </View>
           }
       </View>
-      <Text style={contactStyles.relation}>{contact.relationship}{t("content.safety.CompanionSafetyHubScreen.text")}{contact.maskedPhone}</Text>
+      <Text style={contactStyles.relation}>
+        {[contact.relationship, contact.maskedPhone].filter(Boolean).join(` ${t("content.safety.CompanionSafetyHubScreen.text")} `)}
+      </Text>
     </View>
     <TouchableOpacity accessibilityRole="button" onPress={onEdit} style={contactStyles.editBtn}>
       <Icon name="edit" size={16} color={colors.textMuted} />

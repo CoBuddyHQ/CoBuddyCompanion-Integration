@@ -2,7 +2,7 @@
  * TodayOverviewScreen (CPN-062)
  * Timeline is now driven by useSessionStore.upcomingSessions.
  */
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
 import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -25,9 +25,7 @@ function fmtTime(iso: string): string {
   return new Date(iso).toLocaleTimeString(i18next.language || 'en-IN', { hour: '2-digit', minute: '2-digit' });
 }
 
-function catLabel(cat: string): string {
-  return AdminConfig.categoryDetails[cat]?.label ?? cat;
-}
+const catLabel = formatCategoryLabel;
 
 type TStatus = 'upcoming' | 'pending' | 'empty';
 

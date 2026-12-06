@@ -39,7 +39,7 @@ import { Routes } from '../../navigation/routes';
 import { navigateToMissingRequirementReturn, cancelMissingRequirementFixAndReturn } from '../../navigation/missingRequirementNavigation';
 import { navigateToNextApplicationStep } from '../../navigation/applicationFlowResolver';
 import { RUPEE } from '../../utils/currency';
-import { useAdminConfig } from '../../config/adminValues';
+import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
 import { MasterDataService } from '../../services/api/services/masterData.service';
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.COMPANION_PRICING>;
 const DEFAULT_RATE = 749;
@@ -178,7 +178,7 @@ export function CompanionPricingScreen({
           <View style={styles.suggestionRow}>
             <Icon name="tips-and-updates" size={18} color={colors.gold} />
             <View style={styles.suggestionContent}>
-              <Text style={styles.suggestionPrimary}>{t("application.suggested_range")}{RUPEE}500{RUPEE}900</Text>
+              <Text style={styles.suggestionPrimary}>{t("application.suggested_range")} {RUPEE}500 – {RUPEE}900</Text>
               <Text style={styles.suggestionSecondary}>{t("application.based_on_similar_verified_companions_in")}
 
               </Text>
@@ -202,8 +202,8 @@ export function CompanionPricingScreen({
               const categoryRate = Math.round(rate * Number(multiplier || 1));
               return (
                 <View key={category} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: spacing.xs, borderBottomWidth: 1, borderBottomColor: colors.borderSurface }}>
-                  <Text style={[textStyles.bodySm, { color: colors.textSecondary, textTransform: 'capitalize' }]}>
-                    {admin.categoryDetails[category]?.label ?? category.replace('_', ' ')}
+                  <Text style={textStyles.bodySm}>
+                    {formatCategoryLabel(category)}
                   </Text>
                   <Text style={[textStyles.bodySm, { color: colors.textPrimary }]}>
                     {RUPEE}{categoryRate.toLocaleString('en-IN')}
@@ -226,7 +226,7 @@ export function CompanionPricingScreen({
             }}>
                   {sel && <View style={styles.durationAccent} />}
                   <Text style={[styles.durationLabel, sel && styles.durationLabelSel]}>
-                    {d}{t("application.minutes")}
+                    {d} {t("application.minutes")}
                   </Text>
                   <View style={[styles.radioCircle, sel && styles.radioCircleSel]}>
                     {sel && <View style={styles.radioInner} />}

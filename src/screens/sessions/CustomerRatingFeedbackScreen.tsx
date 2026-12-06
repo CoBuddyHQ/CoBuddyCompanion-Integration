@@ -18,7 +18,7 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import { useTranslation } from "react-i18next";
-import { useAdminConfig } from '../../config/adminValues';
+import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
 import { MasterDataService } from '../../services/api/services/masterData.service';
 
 const STAR_LABELS = ["", "Very Poor", "Poor", "Okay", "Good", "Excellent!"] as any[];
@@ -41,8 +41,7 @@ export function CustomerRatingFeedbackScreen(): React.JSX.Element {
   find((ses) => ses.sessionId === sessionId) ?? null);
   const customerInitials = (session?.customer?.displayInitials ?? 'C').slice(0, 2);
   const customerName = session?.customer?.displayInitials ?? 'Customer';
-  const activityLabel = session?.category ?
-  admin.categoryDetails[session.category]?.label ?? session.category : t("content.sessions.CustomerRatingFeedbackScreen.session");
+  const activityLabel = session?.category ? formatCategoryLabel(session.category) : t("content.sessions.CustomerRatingFeedbackScreen.session");
 
 
   const [rating, setRating] = useState(0);

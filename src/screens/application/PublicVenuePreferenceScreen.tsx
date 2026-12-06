@@ -103,7 +103,7 @@ const PublicVenuePreferenceScreen: React.FC<Props> = ({ navigation }) => {const 
               color={count > 0 ? colors.gold : colors.textMuted} />
             
             <Text style={[styles.pillText, count > 0 && styles.pillTextActive]}>
-              {count}{t("application.selected")}
+              {count} {t("application.selected")}
             </Text>
           </View>
         </View>

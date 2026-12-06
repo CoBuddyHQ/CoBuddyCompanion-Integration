@@ -155,7 +155,7 @@ export function CustomerTrustSnapshotScreen(): React.JSX.Element {const { t } = 
             {customer.sessionCountOverall > 0 &&
             <Text>
                 {' '}{t("application.and_has_completed")}{' '}
-                <Text style={s.historyBold}>{customer.sessionCountOverall}{t("application.sessions")}</Text>
+                <Text style={s.historyBold}>{customer.sessionCountOverall} {t("application.sessions")}</Text>
               </Text>
             }.
           </Text>

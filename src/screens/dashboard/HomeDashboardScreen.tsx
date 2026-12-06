@@ -343,7 +343,10 @@ export function HomeDashboardScreen(): React.JSX.Element {
                 <View style={styles.requestMetaRow}>
                   <Icon name="place" size={14} color={colors.textSecondary} />
                   <Text style={styles.requestMeta}>
-                    {' '}{firstRequest.venue?.area ?? 'Venue TBD'}{i18next.t("content.dashboard.HomeDashboardScreen.text_1")}{fmtDate(firstRequest.proposedStart)}
+                    {' '}
+                    {[firstRequest.venue?.area || firstRequest.venue?.name || 'Public Venue', fmtDate(firstRequest.proposedStart)]
+                      .filter(Boolean)
+                      .join(' • ')}
                   </Text>
                 </View>
                 <View style={styles.chipRow}>

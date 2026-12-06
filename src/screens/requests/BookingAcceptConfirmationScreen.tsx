@@ -16,7 +16,7 @@ import { StackScreenProps } from '@react-navigation/stack';
 import AppHeader from '../../components/layout/AppHeader';
 import GlassCard from '../../components/cards/GlassCard';
 import { useRequestStore } from '../../store/slices/requestStore';
-import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
+import { useAdminConfig, formatCategoryLabel, formatVenueLocation } from '../../config/adminValues';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -149,9 +149,8 @@ export function BookingAcceptConfirmationScreen({ route, navigation }: Props): R
         {/* ── Commitment banner ── */}
         <View style={styles.banner}>
           <Icon name="info" size={16} color={colors.gold} style={{ flexShrink: 0 }} />
-          <Text style={styles.bannerText}>{i18next.t("application.by_accepting_you_commit_to_this_session")}
-
-
+          <Text style={styles.bannerText}>
+            {i18next.t("application.by_accepting_you_commit_to_this_session").replace(/\s+/g, ' ').trim()}
           </Text>
         </View>
 
@@ -161,7 +160,7 @@ export function BookingAcceptConfirmationScreen({ route, navigation }: Props): R
           {[
           { icon: 'local-activity', label: i18next.t("content.requests.BookingAcceptConfirmationScreen.activity"), value: categoryLabel(category) },
           { icon: 'schedule', label: i18next.t("content.requests.BookingAcceptConfirmationScreen.date_time"), value: formatDateTime(proposedStart, proposedEnd) },
-          { icon: 'place', label: i18next.t("content.requests.BookingAcceptConfirmationScreen.location"), value: `${venue.area}, ${venue.city}` },
+          { icon: 'place', label: i18next.t("content.requests.BookingAcceptConfirmationScreen.location"), value: formatVenueLocation(venue) },
           { icon: 'storefront', label: i18next.t("content.requests.BookingAcceptConfirmationScreen.venue"), value: venue.name }].
           map((row) =>
           <View key={row.label} style={styles.summaryRow}>
@@ -184,8 +183,11 @@ export function BookingAcceptConfirmationScreen({ route, navigation }: Props): R
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.customerName}>{customer.displayInitials}</Text>
-            <Text style={styles.customerMeta}>{i18next.t("content.requests.BookingAcceptConfirmationScreen.text_1")}
-              {(customer.trustScore / 20).toFixed(1)}{i18next.t("content.requests.BookingAcceptConfirmationScreen.text_2")}{customer.sessionCountOverall}{i18next.t("application.sessions")}
+            <Text style={styles.customerMeta}>
+              {i18next.t("content.requests.BookingAcceptConfirmationScreen.text_1")}{' '}
+              {(customer.trustScore / 20).toFixed(1)}{' '}
+              {i18next.t("content.requests.BookingAcceptConfirmationScreen.text_2")}{' '}
+              {customer.sessionCountOverall} {i18next.t("application.sessions")}
             </Text>
           </View>
           {customer.isVerified &&

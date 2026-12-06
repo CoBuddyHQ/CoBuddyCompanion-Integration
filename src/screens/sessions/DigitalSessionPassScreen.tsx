@@ -82,7 +82,9 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
         {/* ── Session context strip ── */}
         <View style={styles.contextStrip}>
           <Icon name="event" size={14} color={colors.textMuted} />
-          <Text style={styles.contextText}>{activity}{i18next.t("content.sessions.DigitalSessionPassScreen.text")}{dateLabel}</Text>
+          <Text style={styles.contextText}>
+            {[activity, dateLabel].filter(Boolean).join(` ${i18next.t("content.sessions.DigitalSessionPassScreen.text")} `)}
+          </Text>
         </View>
 
         {/* ─────────────────── PASS CARD ─────────────────── */}

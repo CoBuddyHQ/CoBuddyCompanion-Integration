@@ -55,7 +55,7 @@ export function DisputeCenterScreen(): React.JSX.Element {
               onPress={() => navigation.navigate(Routes.DISPUTE_DETAIL, {disputeId: d.id})}
               activeOpacity={0.80}>
               <View style={s.disputeHeader}>
-                <Text style={s.disputeTitle}> {t('support.session')} {d.sessionId}</Text>
+                <Text style={[s.disputeTitle, { flexShrink: 1, marginRight: 8 }]} numberOfLines={1} ellipsizeMode="middle"> {t('support.session')} {d.sessionId}</Text>
                 <View style={s.statusBadgeAmber}>
                   <Text style={s.statusBadgeAmberText}>{d.status}</Text>
                 </View>
@@ -77,7 +77,7 @@ export function DisputeCenterScreen(): React.JSX.Element {
           pastDisputes.map(d => (
             <View key={d.id} style={s.resolvedCard}>
               <View style={s.disputeHeader}>
-                <Text style={s.disputeTitle}> {t('support.session')} {d.sessionId}</Text>
+                <Text style={[s.disputeTitle, { flexShrink: 1, marginRight: 8 }]} numberOfLines={1} ellipsizeMode="middle"> {t('support.session')} {d.sessionId}</Text>
                 <View style={s.statusBadgeGreen}>
                   <Text style={s.statusBadgeGreenText}>{d.status}</Text>
                 </View>

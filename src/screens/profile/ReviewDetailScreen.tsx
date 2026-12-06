@@ -1,7 +1,7 @@
 /**
  * ReviewDetailScreen (CPN-157)
  */
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert, StyleSheet, StatusBar, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,9 +15,7 @@ import { radius } from '../../theme/radius';
 import { useReviewsStore } from '../../store/slices/reviewsStore';
 import { useTranslation } from "react-i18next";
 
-function categoryLabel(cat: string): string {
-  return AdminConfig.categoryDetails[cat]?.label ?? cat;
-}
+const categoryLabel = formatCategoryLabel;
 
 export function ReviewDetailScreen(): React.JSX.Element {
   const { t } = useTranslation();
@@ -112,7 +110,8 @@ export function ReviewDetailScreen(): React.JSX.Element {
           <View style={s.sessionTag}>
             <Icon name="local-activity" size={13} color={colors.textMuted} />
             <Text style={s.sessionTagText}>
-               {t('profile.session')} {categoryLabel(sessionCategory)}{t("content.profile.ReviewDetailScreen.text")}{Math.round(durationMinutes / 60)}  {t('profile.hrs')} </Text>
+              {t('profile.session')} {categoryLabel(sessionCategory)} {t("content.profile.ReviewDetailScreen.text")} {Math.round(durationMinutes / 60)} {t('profile.hrs')}
+            </Text>
           </View>
 
           {/* Reply section */}
