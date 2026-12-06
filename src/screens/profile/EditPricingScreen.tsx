@@ -12,12 +12,18 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useProfileStore } from '../../store/slices/profileStore';
 import { useTranslation } from "react-i18next";
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 import { RUPEE } from '../../utils/currency';
 
 export function EditPricingScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
+  const admin = useAdminConfig();
+
+  React.useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
 
   const profile = useProfileStore((s) => s.profile);
   const updateProfile = useProfileStore((s) => s.updateProfile);
@@ -28,8 +34,11 @@ export function EditPricingScreen(): React.JSX.Element {
   const [focused, setFocused] = useState(false);
 
   const rate = parseFloat(rateText) || 0;
-  const fee = Math.round(rate * (AdminConfig.commission.platformFeePercentage / 100));
+  const feePct = admin.commission.platformFeePercentage ?? 20;
+  const fee = Math.round(rate * (feePct / 100));
   const earnings = rate - fee;
+  const minSuggested = admin.pricing.newCitySuggestedRateFallback?.min ?? admin.pricing.baseHourlyRateLimit?.min ?? 300;
+  const maxSuggested = admin.pricing.newCitySuggestedRateFallback?.max ?? admin.pricing.baseHourlyRateLimit?.max ?? 800;
 
   const handleSave = () => {
     if (rate > 0) {updateProfile({ hourlyRate: rate });}
@@ -62,7 +71,7 @@ export function EditPricingScreen(): React.JSX.Element {
           </View>
           <View style={s.strip}>
             <Icon name="info-outline" size={13} color={colors.gold} />
-            <Text style={s.stripText}> {t('profile.recommended_for_your_city_300_800')} </Text>
+            <Text style={s.stripText}> Suggested range: {RUPEE}{minSuggested} – {RUPEE}{maxSuggested}/hr </Text>
           </View>
           <View style={s.quickRow}>
             {[300, 400, 500, 600, 800].map((v) =>
@@ -75,7 +84,7 @@ export function EditPricingScreen(): React.JSX.Element {
           <Text style={s.secLabel}> {t('profile.earnings_breakdown')} </Text>
           <View style={s.card}>
             <View style={s.row}><Text style={s.key}> {t('profile.you_charge')} </Text><Text style={s.val}>{RUPEE}{rate.toLocaleString('en-IN')} {t('profile.hr')} </Text></View>
-            <View style={s.row}><Text style={s.key}> {t('profile.platform_fee')} ({AdminConfig.commission.platformFeePercentage}%) </Text><Text style={[s.val, { color: '#E74C3C' }]}>-{RUPEE}{fee.toLocaleString('en-IN')}</Text></View>
+            <View style={s.row}><Text style={s.key}> {t('profile.platform_fee')} ({feePct}%) </Text><Text style={[s.val, { color: '#E74C3C' }]}>-{RUPEE}{fee.toLocaleString('en-IN')}</Text></View>
             <View style={s.divider} />
             <View style={s.row}>
               <Text style={[s.key, { fontFamily: fontFamily.interBold, color: colors.textPrimary }]}> {t('profile.you_earn')} </Text>
@@ -85,12 +94,12 @@ export function EditPricingScreen(): React.JSX.Element {
 
           <Text style={[s.secLabel, { marginTop: spacing.lg }]}> {t('profile.category_rates') || "CATEGORY RATES (PER HOUR)"} </Text>
           <View style={s.card}>
-            {Object.entries(AdminConfig.categoryPriceMultipliers).map(([category, multiplier], idx, arr) => {
+            {Object.entries(admin.categoryPriceMultipliers).map(([category, multiplier], idx, arr) => {
               const categoryRate = Math.round(rate * multiplier);
               return (
                 <View key={category}>
                   <View style={s.row}>
-                    <Text style={[s.key, { textTransform: 'capitalize' }]}>{AdminConfig.categoryDetails[category as keyof typeof AdminConfig.categoryDetails]?.label ?? category.replace('_', ' ')}</Text>
+                    <Text style={[s.key, { textTransform: 'capitalize' }]}>{admin.categoryDetails[category]?.label ?? category.replace('_', ' ')}</Text>
                     <Text style={s.val}>{RUPEE}{categoryRate.toLocaleString('en-IN')}</Text>
                   </View>
                   {idx < arr.length - 1 && <View style={s.divider} />}

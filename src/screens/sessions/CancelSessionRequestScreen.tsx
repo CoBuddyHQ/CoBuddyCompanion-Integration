@@ -15,13 +15,17 @@ import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import { useTranslation } from "react-i18next";
 
-import { AdminConfig } from '../../config/adminValues';
-
-const REASONS = AdminConfig.sessionReasons
-  .filter(r => r.appliesTo.includes('COMPANION_CANCEL') || r.appliesTo.includes('ANY'));
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 
 export function CancelSessionRequestScreen(): React.JSX.Element {
   const { t } = useTranslation();
+  const admin = useAdminConfig();
+  React.useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
+  const REASONS = admin.sessionReasons
+    .filter(r => r.appliesTo.includes('COMPANION_CANCEL') || r.appliesTo.includes('ANY'));
 
   const navigation = useNavigation<any>();
 

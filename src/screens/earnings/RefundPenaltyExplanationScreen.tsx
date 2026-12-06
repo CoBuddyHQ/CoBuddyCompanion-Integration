@@ -13,12 +13,17 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import { useTranslation } from "react-i18next";
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 
 const ERR = '#E74C3C';
 
 export function RefundPenaltyExplanationScreen(): React.JSX.Element {
   const { t } = useTranslation();
+  const admin = useAdminConfig();
+  React.useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
   const navigation = useNavigation<any>();
   const route = require('@react-navigation/native').useRoute();
   const txId = route.params?.transactionId || 'UNKNOWN';
@@ -40,7 +45,7 @@ export function RefundPenaltyExplanationScreen(): React.JSX.Element {
   const penaltyReason = fetchedTx?.description ?? t('earnings.late_cancellation_of_session_ses_8821_as_per_policy_cancellations_within_2_hours_of_the_session_start_time_incur_a_penalty_of_150');
 
   
-  const penaltyTierFallback = AdminConfig.refundTiers
+  const penaltyTierFallback = admin.refundTiers
     .map((tier: any) => `${100 - tier.refundPercent}% penalty (${tier.label})`)
     .join(', ');
 

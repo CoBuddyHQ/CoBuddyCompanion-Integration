@@ -39,19 +39,24 @@ import { Routes } from '../../navigation/routes';
 import { navigateToMissingRequirementReturn, cancelMissingRequirementFixAndReturn } from '../../navigation/missingRequirementNavigation';
 import { navigateToNextApplicationStep } from '../../navigation/applicationFlowResolver';
 import { RUPEE } from '../../utils/currency';
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.COMPANION_PRICING>;
-const MIN_RATE = AdminConfig.pricing.baseHourlyRateLimit.min;
-const MAX_RATE = AdminConfig.pricing.baseHourlyRateLimit.max;
 const DEFAULT_RATE = 749;
-const PLATFORM_FEE_PERCENT = AdminConfig.commission.platformFeePercentage;
-const DURATIONS = AdminConfig.sessionDurations;
 export function CompanionPricingScreen({
   navigation
 }: Props): React.JSX.Element {
   const {
     t
   } = useTranslation();
+  const admin = useAdminConfig();
+  React.useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
+  const MIN_RATE = admin.pricing.baseHourlyRateLimit?.min ?? 200;
+  const MAX_RATE = admin.pricing.baseHourlyRateLimit?.max ?? 2000;
+  const PLATFORM_FEE_PERCENT = admin.commission.platformFeePercentage ?? 20;
+  const DURATIONS = admin.sessionDurations;
   const {
     setPricing,
     setCurrentStage,
@@ -75,14 +80,14 @@ export function CompanionPricingScreen({
     if (n >= MIN_RATE && n <= MAX_RATE) {
       setRate(n);
     }
-  }, []);
+  }, [MIN_RATE, MAX_RATE]);
   const handleSliderStep = useCallback((dir: 'dec' | 'inc') => {
     setRate((r) => {
       const next = dir === 'inc' ? Math.min(r + 50, MAX_RATE) : Math.max(r - 50, MIN_RATE);
       setCustomInput(String(next));
       return next;
     });
-  }, []);
+  }, [MIN_RATE, MAX_RATE]);
   const handleContinue = useCallback(async () => {
     const err = validateSessionRate(rate);
     if (err) {
@@ -193,12 +198,12 @@ export function CompanionPricingScreen({
           {/* Category-wise Price Breakdown */}
           <View style={{ marginTop: spacing.md }}>
             <Text style={[styles.cardTitle, { marginBottom: spacing.sm }]}>{t("application.category_rates") || "CATEGORY RATES (PER HOUR)"}</Text>
-            {Object.entries(AdminConfig.categoryPriceMultipliers).map(([category, multiplier]) => {
-              const categoryRate = Math.round(rate * multiplier);
+            {Object.entries(admin.categoryPriceMultipliers).map(([category, multiplier]) => {
+              const categoryRate = Math.round(rate * Number(multiplier || 1));
               return (
                 <View key={category} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: spacing.xs, borderBottomWidth: 1, borderBottomColor: colors.borderSurface }}>
                   <Text style={[textStyles.bodySm, { color: colors.textSecondary, textTransform: 'capitalize' }]}>
-                    {AdminConfig.categoryDetails[category as keyof typeof AdminConfig.categoryDetails]?.label ?? category.replace('_', ' ')}
+                    {admin.categoryDetails[category]?.label ?? category.replace('_', ' ')}
                   </Text>
                   <Text style={[textStyles.bodySm, { color: colors.textPrimary }]}>
                     {RUPEE}{categoryRate.toLocaleString('en-IN')}

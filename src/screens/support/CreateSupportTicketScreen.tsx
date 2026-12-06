@@ -17,15 +17,19 @@ import { Routes } from '../../navigation/routes';
 import { useSupportStore } from '../../store/slices/supportStore';
 import { UploadsService } from '../../services/api/services/uploads.service';
 import { useTranslation } from "react-i18next";
-import { AdminConfig } from "../../config/adminValues";
-
-const CATEGORIES = AdminConfig.ticketCategories as any[];
+import { useAdminConfig } from "../../config/adminValues";
+import { MasterDataService } from "../../services/api/services/masterData.service";
 
 const PRIORITIES = ["Normal", "High", "Urgent"] as any[];
 const PRIORITY_COLORS: Record<string, string> = { Normal: colors.textMuted, High: colors.softWarning, Urgent: '#E74C3C' };
 
 export function CreateSupportTicketScreen(): React.JSX.Element {
   const { t } = useTranslation();
+  const admin = useAdminConfig();
+  React.useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
+  const CATEGORIES = admin.ticketCategories as any[];
 
   const navigation = useNavigation<any>();
   const [category, setCategory] = useState('');

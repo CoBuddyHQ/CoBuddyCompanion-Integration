@@ -25,7 +25,7 @@ export const MasterDataService = {
 export const ConfigService = {
   getAllConfig: async () => {
     try {
-      return await apiGet(Endpoints.CONFIG.GET_ALL);
+      return await apiGet(`${Endpoints.CONFIG.GET_ALL}?refresh=1`);
     } catch {
       return AdminConfig;
     }

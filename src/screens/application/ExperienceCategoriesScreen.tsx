@@ -31,21 +31,28 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 
 import { useApplicationStore } from '../../store/slices/applicationStore';
-import { ExperienceCategoriesContent } from '../../content/applicationKycContent';
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig } from '../../config/adminValues';
 import { ProfileService } from '../../services/api/services/profile.service';
 import { MasterDataService } from '../../services/api/services/masterData.service';
 
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.EXPERIENCE_CATEGORIES>;
 
 const ExperienceCategoriesScreen: React.FC<Props> = ({ navigation }) => {const { t } = useTranslation();
-  const [categories, setCategories] = React.useState(ExperienceCategoriesContent.CATEGORIES);
+  const admin = useAdminConfig();
 
   React.useEffect(() => {
-    MasterDataService.fetchMasterData().then(() => {
-      setCategories([...ExperienceCategoriesContent.CATEGORIES]);
-    });
+    MasterDataService.fetchMasterData(true).catch(() => {});
   }, []);
+
+  const categories = React.useMemo(
+    () =>
+      Object.entries(admin.categoryDetails).map(([id, d]) => ({
+        id,
+        icon: d.icon,
+        label: d.label,
+      })),
+    [admin.categoryDetails],
+  );
 
   const {
     experienceCategories, toggleExperienceCategory, setCurrentStage,
@@ -53,9 +60,10 @@ const ExperienceCategoriesScreen: React.FC<Props> = ({ navigation }) => {const {
     missingRequirementFixContext, completeMissingRequirementFix, clearMissingRequirementFix
   } = useApplicationStore();
 
-  const MAX_SELECT = AdminConfig.companionCategorySelectionLimits?.max ?? 3;
+  const MIN_SELECT = admin.companionCategorySelectionLimits?.min ?? 1;
+  const MAX_SELECT = admin.companionCategorySelectionLimits?.max ?? 3;
   const count = experienceCategories.length;
-  const canContinue = count >= 1 && count <= MAX_SELECT;
+  const canContinue = count >= MIN_SELECT && count <= MAX_SELECT;
 
   const handleContinue = async () => {
     if (!canContinue) {return;}

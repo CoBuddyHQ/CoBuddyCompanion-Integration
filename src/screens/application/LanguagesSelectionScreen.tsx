@@ -46,6 +46,8 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import type { ApplicationStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 import {
   navigateToMissingRequirementReturn,
   cancelMissingRequirementFixAndReturn } from
@@ -54,10 +56,21 @@ import { navigateToNextApplicationStep } from '../../navigation/applicationFlowR
 
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.LANGUAGES_SELECTION>;
 
-const ALL_LANGUAGES = ['Hindi', 'English', 'Hinglish', 'Bengali', 'Marathi', 'Telugu', 'Tamil', 'Gujarati', 'Urdu', 'Kannada', 'Odia', 'Malayalam', 'Punjabi'];
+const DEFAULT_LANGUAGES = ['Hindi', 'English', 'Hinglish', 'Bengali', 'Marathi', 'Telugu', 'Tamil', 'Gujarati', 'Urdu', 'Kannada', 'Odia', 'Malayalam', 'Punjabi'];
 
 export function LanguagesSelectionScreen({ navigation }: Props): React.JSX.Element {
   const { t } = useTranslation();
+  const admin = useAdminConfig();
+  React.useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
+  const ALL_LANGUAGES = React.useMemo(
+    () =>
+      admin.spokenLanguages.length > 0
+        ? admin.spokenLanguages.map((l) => l.name)
+        : DEFAULT_LANGUAGES,
+    [admin.spokenLanguages],
+  );
   const {
     setLanguages,
     setCurrentStage,
@@ -244,7 +257,7 @@ export function LanguagesSelectionScreen({ navigation }: Props): React.JSX.Eleme
           <Text style={styles.cardTitle}>{t('application.languages_primary_title').toUpperCase()}</Text>
           <Text style={styles.cardBody}>{t('application.languages_primary_subtitle')}</Text>
           <View style={styles.radioList}>
-            {(primaryOptions.length > 0 ? primaryOptions : ['Hindi', 'English', 'Hinglish']).map(
+            {(primaryOptions.length > 0 ? primaryOptions : ALL_LANGUAGES.slice(0, 3)).map(
               (lang, index) => {
                 const isSelected = primaryLang === lang;
                 

@@ -14,8 +14,8 @@ import { spacing } from '../../theme/spacing';
 import { Routes } from '../../navigation/routes';
 import { useSafetyStore } from '../../store/slices/safetyStore';
 import { useTranslation } from "react-i18next";
-
-const HOLD_SECONDS = 3;
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 
 const INFO_ROWS = [
 { emoji: '📍', text: 'Your live location will be shared' },
@@ -25,10 +25,22 @@ const INFO_ROWS = [
 
 export function SOSScreen(): React.JSX.Element {
   const { t } = useTranslation();
+  const admin = useAdminConfig();
+  const HOLD_SECONDS = Math.max(1, Number(admin.safety?.sosHoldToTriggerSeconds ?? 3));
   const navigation = useNavigation<any>();
   const triggerSOS = useSafetyStore((s) => s.triggerSOS);
   const [holding, setHolding] = useState(false);
   const [countdown, setCountdown] = useState(HOLD_SECONDS);
+
+  useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!holding) {
+      setCountdown(HOLD_SECONDS);
+    }
+  }, [HOLD_SECONDS, holding]);
 
   // 3 concentric pulse rings
   const r1 = useRef(new Animated.Value(1)).current;
@@ -113,7 +125,11 @@ export function SOSScreen(): React.JSX.Element {
       </View>
 
       <Text style={s.holdHint}>
-        {holding ? `Sending in ${countdown}s… release to cancel` : t("content.safety.SOSScreen.hold_for_3_seconds_to_send_sos")}
+        {holding
+          ? `Sending in ${countdown}s… release to cancel`
+          : HOLD_SECONDS === 3
+            ? t("content.safety.SOSScreen.hold_for_3_seconds_to_send_sos")
+            : `Hold for ${HOLD_SECONDS} seconds to send SOS`}
       </Text>
 
       {/* Info rows */}

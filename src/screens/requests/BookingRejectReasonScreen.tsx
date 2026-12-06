@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 /**
  * CPN-086 — Booking Reject Reason Screen
  * Companion selects a reason before declining a booking request.
@@ -25,16 +26,13 @@ import { RequestsService } from '../../services/api/services/requests.service';
 
 type Props = StackScreenProps<RequestsStackParamList, typeof Routes.BOOKING_REJECT_REASON>;
 
-const REASONS = AdminConfig.sessionReasons.filter(r => r.appliesTo.includes('COMPANION_REJECT'));
-
-
-
-
-
-
-
 export function BookingRejectReasonScreen({ route, navigation }: Props): React.JSX.Element {const { t } = useTranslation();
   const { requestId } = route.params;
+  const admin = useAdminConfig();
+  React.useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
+  const REASONS = admin.sessionReasons.filter(r => r.appliesTo.includes('COMPANION_REJECT') || r.appliesTo.includes('ANY'));
   const updateRequestStatus = useRequestStore((s) => s.updateRequestStatus);
   const request = useRequestStore(
     (s) => s.pendingRequests.find((r) => r.requestId === requestId) ?? null
@@ -45,12 +43,12 @@ export function BookingRejectReasonScreen({ route, navigation }: Props): React.J
   const [loading, setLoading] = useState(false);
 
   const canDecline = selected !== null && !loading && (
-  selected !== 'Other' || otherText.trim().length > 0);
+  String(selected).toLowerCase() !== 'other' || otherText.trim().length > 0);
 
   const handleDecline = async () => {
     if (!canDecline) {return;}
     
-    const effectiveReason = selected === 'other' ? otherText.trim() : selected!;
+    const effectiveReason = String(selected).toLowerCase() === 'other' ? otherText.trim() : selected!;
     
     setLoading(true);
     try {
@@ -118,7 +116,7 @@ export function BookingRejectReasonScreen({ route, navigation }: Props): React.J
         </View>
 
         {/* ── Other text input ── */}
-        {selected === 'other' &&
+        {String(selected).toLowerCase() === 'other' &&
         <View style={styles.otherWrap}>
             <Text style={styles.otherLabel}>{t("application.additional_details_required")}</Text>
             <TextInput

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 /**
  * CPN-030 — CommunicationActivityPreferencesScreen
  * Stitch ref: service_style_preferences_screen_fixed_theme/code.html
@@ -42,6 +43,10 @@ import { ProfileService } from '../../services/api/services/profile.service';
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.SERVICE_STYLE_PREFERENCES>;
 
 const CommunicationActivityPreferencesScreen: React.FC<Props> = ({ navigation }) => {const { t } = useTranslation();
+  const admin = useAdminConfig();
+  React.useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
   const {
     commActivityPrefs, updateCommActivityPrefs, setCurrentStage,
     missingRequirementFixContext, completeMissingRequirementFix, clearMissingRequirementFix
@@ -124,13 +129,13 @@ const CommunicationActivityPreferencesScreen: React.FC<Props> = ({ navigation })
           {/* Communication style */}
           <GlassCard style={styles.card}>
             <Text style={styles.cardTitle}>{t("content.application_kyc.CommActivityPreferencesContent.COMM_TITLE")}</Text>
-            {renderOptionRow(AdminConfig.communicationStyles as any, 'commStyle')}
+            {renderOptionRow(admin.communicationStyles as any, 'commStyle')}
           </GlassCard>
 
           {/* Activity pace */}
           <GlassCard style={styles.card}>
             <Text style={styles.cardTitle}>{t("content.application_kyc.CommActivityPreferencesContent.PACE_TITLE")}</Text>
-            {renderOptionRow(AdminConfig.activityPaces as any, 'activityPace')}
+            {renderOptionRow(admin.activityPaces as any, 'activityPace')}
           </GlassCard>
 
           

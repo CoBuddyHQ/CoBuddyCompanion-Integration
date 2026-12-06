@@ -15,6 +15,7 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import { useTranslation } from "react-i18next";
+import { MasterDataService } from '../../services/api/services/masterData.service';
 
 export function TrainingHubScreen(): React.JSX.Element {
   const { t } = useTranslation();
@@ -24,6 +25,7 @@ export function TrainingHubScreen(): React.JSX.Element {
 
   useFocusEffect(
     React.useCallback(() => {
+      MasterDataService.fetchMasterData(true).catch(() => {});
       fetchLessons();
     }, [fetchLessons])
   );
@@ -33,19 +35,12 @@ export function TrainingHubScreen(): React.JSX.Element {
 
   // ── Derived progress ──────────────────────────────────────────────────────
   const completedRequired = completedLessons.filter((id) => REQUIRED_IDS.includes(id)).length;
-  const progressPercent = Math.min(completedRequired / TOTAL_REQUIRED * 100, 100);
+  const progressPercent = TOTAL_REQUIRED > 0 ? Math.min(completedRequired / TOTAL_REQUIRED * 100, 100) : 100;
   const isProUnlocked = completedRequired >= TOTAL_REQUIRED;
-  const isLesson1Done = completedLessons.includes('1');
-  const isLesson2Done = completedLessons.includes('2');
-  const isLesson3Done = completedLessons.includes('3');
 
   const getLessonStatus = (lesson: Lesson): 'completed' | 'pending' | 'locked' => {
-    if (lesson.id === '1') {return isLesson1Done ? 'completed' : 'pending';}
-    if (lesson.id === '2') {return isLesson2Done ? 'completed' : 'pending';}
-    if (lesson.id === '3') {
-      if (!isProUnlocked) {return 'locked';}
-      return isLesson3Done ? 'completed' : 'pending';
-    }
+    if (completedLessons.includes(lesson.id)) {return 'completed';}
+    if (!lesson.required && !isProUnlocked) {return 'locked';}
     return 'pending';
   };
 

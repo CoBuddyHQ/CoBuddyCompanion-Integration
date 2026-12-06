@@ -38,9 +38,10 @@ const App: React.FC = () => {
   // ── Restore auth on mount & start AppState sync ───────────────────────────
   useEffect(() => {
     queryClient.initPersistence().catch(() => {});
-    MasterDataService.fetchMasterData().catch(() => {});
+    MasterDataService.fetchMasterData(true).catch(() => {});
     restoreAuth();
     const cleanup = initAppStateSync(async () => {
+      await MasterDataService.fetchMasterData(true).catch(() => {});
       if (useAuthStore.getState().authStatus !== 'unauthenticated') {
         await useAuthStore.getState().restoreAuth();
       }

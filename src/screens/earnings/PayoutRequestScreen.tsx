@@ -21,6 +21,8 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import { useTranslation } from "react-i18next";
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -28,13 +30,15 @@ function fmtINR(n: number): string {
   return `₹${n.toLocaleString('en-IN')}`;
 }
 
-// Minimum payout threshold (business rule)
-const MIN_PAYOUT = 100;
-
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function PayoutRequestScreen(): React.JSX.Element {
   const { t } = useTranslation();
+  const admin = useAdminConfig();
+  React.useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
+  const MIN_PAYOUT = admin.commission.minimumPayoutThreshold ?? admin.commission.minimumWithdrawalAmount ?? 100;
 
   const navigation = useNavigation<any>();
 

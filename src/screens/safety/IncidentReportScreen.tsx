@@ -17,7 +17,8 @@ import {useSafetyStore} from '../../store/slices/safetyStore';
 import { SafetyService } from '../../services/api/services';
 import { pickMedia } from '../../utils/mediaPicker';
 import { useTranslation } from "react-i18next";
-import { AdminConfig } from "../../config/adminValues";
+import { useAdminConfig } from "../../config/adminValues";
+import { MasterDataService } from "../../services/api/services/masterData.service";
 
 
 
@@ -25,6 +26,10 @@ const WHEN_OPTS = ['During session', 'After session'];
 
 export function IncidentReportScreen(): React.JSX.Element {
     const { t } = useTranslation();
+    const admin = useAdminConfig();
+    React.useEffect(() => {
+      MasterDataService.fetchMasterData(true).catch(() => {});
+    }, []);
    
   const navigation = useNavigation<any>();
    
@@ -103,7 +108,7 @@ export function IncidentReportScreen(): React.JSX.Element {
         {/* Incident type grid */}
         <Text style={s.sectionLabel}> {t('safety.incident_type')} </Text>
         <View style={s.typeGrid}>
-          {AdminConfig.incidentTypes.map(item => (
+          {admin.incidentTypes.map(item => (
             <TouchableOpacity accessibilityRole="button" key={item.code}
               style={[s.typeCard, incidentType === item.code && s.typeCardActive]}
               onPress={() => setIncidentType(item.code)} activeOpacity={0.75}>

@@ -12,10 +12,15 @@ import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useTranslation } from "react-i18next";
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 
 export function TaxInvoiceDetailsScreen(): React.JSX.Element {
   const { t } = useTranslation();
+  const admin = useAdminConfig();
+  React.useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const invoiceId: string = route.params?.invoiceId ?? 'INV-UNKNOWN';
@@ -34,15 +39,17 @@ export function TaxInvoiceDetailsScreen(): React.JSX.Element {
 
   // Derive all amounts from the session base amount passed via params
   const baseAmount: number = fetchedInvoice?.baseAmount ?? route.params?.amount ?? 1000;
-  const platformFee = fetchedInvoice?.platformFee ?? Math.round(baseAmount * (AdminConfig.commission.platformFeePercentage / 100));
-  const gst = fetchedInvoice?.gstAmount ?? Math.round(platformFee * 0.18);
+  const feePct = fetchedInvoice?.platformFeePercentage ?? admin.commission.platformFeePercentage ?? 20;
+  const taxPct = fetchedInvoice?.taxPercentage ?? admin.commission.taxPercentage ?? 18;
+  const platformFee = fetchedInvoice?.platformFee ?? Math.round(baseAmount * (feePct / 100));
+  const gst = fetchedInvoice?.gstAmount ?? Math.round(platformFee * (taxPct / 100));
   const netPayout = fetchedInvoice?.netPayout ?? (baseAmount - platformFee - gst);
   const fmt = (n: number) => `\u20B9${n.toLocaleString('en-IN')}`;
 
   const LINE_ITEMS = [
     { label: "earnings.session_amount", sign: 1, value: fmt(baseAmount) },
-    { label: "earnings.platform_fee_15", sign: -1, value: `-${fmt(platformFee)}` },
-    { label: "earnings.gst_on_fee_18", sign: -1, value: `-${fmt(gst)}` }
+    { label: `${t("earnings.platform_fee", { defaultValue: "Platform Fee" })} (${feePct}%)`, sign: -1, value: `-${fmt(platformFee)}` },
+    { label: `${t("earnings.gst_on_fee", { defaultValue: "GST" })} (${taxPct}%)`, sign: -1, value: `-${fmt(gst)}` }
   ];
 
 

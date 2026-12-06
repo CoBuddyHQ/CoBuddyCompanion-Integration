@@ -16,6 +16,8 @@ import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useTranslation } from "react-i18next";
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -30,6 +32,7 @@ interface PolicySection {
   title: string;
   body: string;
   badge?: string;
+  isRaw?: boolean;
 }
 
 const POLICIES: PolicySection[] = [
@@ -117,10 +120,10 @@ function PolicyCard({ section }: {section: PolicySection;}) {
           <Icon name={section.icon as any} size={20} color={section.iconColor} />
         </View>
         <View style={s.cardTitleWrap}>
-          <Text style={s.cardTitle}>{i18next.t(section.title)}</Text>
+          <Text style={s.cardTitle}>{section.isRaw ? section.title : i18next.t(section.title)}</Text>
           {section.badge && (
             <View style={[s.badge, { backgroundColor: section.accentColor, borderColor: section.iconColor + '55' }]}>
-              <Text style={[s.badgeText, { color: section.iconColor }]}>{i18next.t(section.badge)}</Text>
+              <Text style={[s.badgeText, { color: section.iconColor }]}>{section.isRaw ? section.badge : i18next.t(section.badge)}</Text>
             </View>
           )}
         </View>
@@ -131,7 +134,7 @@ function PolicyCard({ section }: {section: PolicySection;}) {
       {expanded && (
         <View style={s.cardBody}>
           <View style={s.bodyDivider} />
-          <Text style={s.bodyText}>{i18next.t(section.body)}</Text>
+          <Text style={s.bodyText}>{section.isRaw ? section.body : i18next.t(section.body)}</Text>
         </View>
       )}
     </View>
@@ -142,6 +145,36 @@ function PolicyCard({ section }: {section: PolicySection;}) {
 export function PolicyCenterScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
+  const admin = useAdminConfig();
+
+  React.useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
+
+  const sections: PolicySection[] = React.useMemo(() => {
+    if (!Array.isArray(admin.publishedPolicies) || admin.publishedPolicies.length === 0) {
+      return POLICIES;
+    }
+    return admin.publishedPolicies.map((doc, idx) => {
+      const palette = [
+        { icon: 'verified-user', iconColor: '#7B61FF', accentColor: 'rgba(123,97,255,0.10)' },
+        { icon: 'gavel', iconColor: colors.gold, accentColor: 'rgba(214,168,79,0.10)' },
+        { icon: 'security', iconColor: colors.safetyGreen, accentColor: 'rgba(109,214,165,0.10)' },
+        { icon: 'policy', iconColor: '#E74C3C', accentColor: 'rgba(231,76,60,0.12)' },
+      ][idx % 4];
+      return {
+        id: doc.id || doc.docKey || `policy-${idx}`,
+        icon: palette.icon,
+        iconColor: palette.iconColor,
+        accentColor: palette.accentColor,
+        title: doc.title,
+        body: doc.content,
+        badge: doc.version ? `v${doc.version}` : undefined,
+        isRaw: true,
+      };
+    });
+  }, [admin.publishedPolicies]);
+
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
@@ -158,7 +191,7 @@ export function PolicyCenterScreen(): React.JSX.Element {
         </View>
 
         {/* Policy sections */}
-        {POLICIES.map((section) =>
+        {sections.map((section) =>
         <PolicyCard key={section.id} section={section} />
         )}
 

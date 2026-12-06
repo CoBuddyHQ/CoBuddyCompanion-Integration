@@ -13,23 +13,28 @@ import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useTranslation } from "react-i18next";
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 
-const LANGUAGES: {id: any; label: string; sub: string;}[] = [{ id: "en", label: "English", sub: "English" }];
-
-
-
-
-
-
+const DEFAULT_LANGUAGES: {id: any; label: string; sub: string;}[] = [{ id: "en", label: "English", sub: "English" }];
 
 import { apiPut } from '../../services/api/client';
 import { Endpoints } from '../../services/api/endpoints';
 
 export function AppLanguageSettingsScreen(): React.JSX.Element {
   const { t } = useTranslation();
+  const admin = useAdminConfig();
   const navigation = useNavigation<any>();
   const language = useUIStore((s) => s.language);
   const setLanguage = useUIStore((s) => s.setLanguage);
+
+  React.useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
+
+  const LANGUAGES = admin.appLanguages.length > 0
+    ? admin.appLanguages.map((al) => ({ id: al.code || al.id, label: al.name, sub: al.name }))
+    : DEFAULT_LANGUAGES;
 
   const handleSave = async () => {
     try {

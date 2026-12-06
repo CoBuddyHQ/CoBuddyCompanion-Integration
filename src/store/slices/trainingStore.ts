@@ -78,9 +78,32 @@ export const useTrainingStore = create<TrainingState>((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       const res = await TrainingService.getModules();
-      const lessons = Array.isArray(res) ? res : (res as any).modules ?? [];
-      if (lessons.length > 0) {
-        set({ lessons });
+      const rawLessons = Array.isArray(res) ? res : (res as any).modules ?? [];
+      if (rawLessons.length > 0) {
+        const normalized: Lesson[] = rawLessons.map((m: any) => ({
+          id: m.id || m.moduleId,
+          title: m.title || 'Training Module',
+          duration: m.duration || `${m.durationMinutes || 20} min`,
+          required: Boolean(m.required ?? m.isRequired),
+          body: Array.isArray(m.body)
+            ? m.body
+            : m.description
+              ? [m.description]
+              : [],
+          takeaways: Array.isArray(m.takeaways)
+            ? m.takeaways
+            : m.description
+              ? [m.description]
+              : [],
+        }));
+        const completedIds = rawLessons
+          .filter((m: any) => m.isCompleted)
+          .map((m: any) => m.id || m.moduleId)
+          .filter(Boolean);
+        set({
+          lessons: normalized,
+          completedLessons: completedIds.length > 0 ? completedIds : get().completedLessons,
+        });
       }
     } catch (e: unknown) {
       set({ error: e instanceof Error ? e.message : 'Failed to fetch training modules' });

@@ -10,6 +10,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { configureApiClient } from '../../services/api/client';
 import { AuthService } from '../../services/api/services/auth.service';
 import { KycService, ProfileService } from '../../services/api/services';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 import { useApplicationStore } from './applicationStore';
 import { useSessionStore } from './sessionStore';
 import { useRequestStore } from './requestStore';
@@ -234,6 +235,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // Wire API client with live token providers
       _wireApiClient(get);
 
+      MasterDataService.fetchMasterData(true).catch(() => null);
       const calculatedStatus = await syncProgressWithBackend();
 
       // Only update authStatus to trigger RootNavigator switch if user is an existing companion with PIN set
@@ -318,6 +320,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         hasCompletedOnboarding: true,
       });
       await AsyncStorage.setItem(K.AUTH_STATUS, 'applying');
+      MasterDataService.fetchMasterData(true).catch(() => null);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Failed to save terms acceptance';
       set({ error: msg });
@@ -380,6 +383,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       hasCompletedOnboarding: false,
       error: null,
     });
+    MasterDataService.fetchMasterData(true).catch(() => null);
   },
 
   // ── restoreAuth — call in App.tsx on mount ─────────────────────────────────
@@ -393,6 +397,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         set({ token, refreshToken, companionId });
         _wireApiClient(get);
 
+        MasterDataService.fetchMasterData(true).catch(() => null);
         const calculatedStatus = await syncProgressWithBackend();
         set({ authStatus: calculatedStatus });
         await AsyncStorage.setItem(K.AUTH_STATUS, calculatedStatus);

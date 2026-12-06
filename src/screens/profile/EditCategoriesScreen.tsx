@@ -12,29 +12,25 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useProfileStore } from '../../store/slices/profileStore';
 import { useTranslation } from "react-i18next";
-import { AdminConfig } from '../../config/adminValues';
-
-const MAX_SELECT = AdminConfig.companionCategorySelectionLimits?.max ?? 3;
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 
 interface Category {id: string;label: string;icon: string;}
-const CATEGORIES: Category[] = Object.entries(AdminConfig.categoryDetails).map(([id, d]) => ({ id, icon: d.icon, label: d.label }));
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 export function EditCategoriesScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
+  const admin = useAdminConfig();
+
+  React.useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
+
+  const MAX_SELECT = admin.companionCategorySelectionLimits?.max ?? 3;
+  const CATEGORIES: Category[] = React.useMemo(
+    () => Object.entries(admin.categoryDetails).map(([id, d]) => ({ id, icon: d.icon, label: d.label })),
+    [admin.categoryDetails],
+  );
 
   const profile = useProfileStore((s) => s.profile);
   const updateProfile = useProfileStore((s) => s.updateProfile);

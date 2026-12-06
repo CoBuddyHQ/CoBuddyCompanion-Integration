@@ -43,25 +43,39 @@ import { radius } from '../../theme/radius';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { ProfileService } from '../../services/api/services/profile.service';
 import { CITY_BROAD_AREAS } from '../../content/applicationKycContent';
+import { useAdminConfig } from '../../config/adminValues';
 import { MasterDataService } from '../../services/api/services/masterData.service';
 
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.CITY_SERVICE_AREA>;
 
-const BROAD_AREA_MIN = 1;
-const BROAD_AREA_MAX = 8;
-
 const CityServiceAreaScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
-
-  const [broadAreasMap, setBroadAreasMap] = useState<Record<string, string[]>>(CITY_BROAD_AREAS);
+  const admin = useAdminConfig();
 
   React.useEffect(() => {
-    MasterDataService.fetchMasterData().then(bundle => {
-      if (bundle) {
-        setBroadAreasMap({ ...CITY_BROAD_AREAS });
-      }
-    });
+    MasterDataService.fetchMasterData(true).catch(() => {});
   }, []);
+
+  const broadAreasMap = React.useMemo<Record<string, string[]>>(() => {
+    if (Array.isArray(admin.cities) && admin.cities.length > 0) {
+      const map: Record<string, string[]> = {};
+      for (const c of admin.cities) {
+        const directAreas = Array.isArray(c.areas) ? c.areas.map((a) => a.name).filter(Boolean) : [];
+        const linkedAreas = Array.isArray(admin.areas)
+          ? admin.areas.filter((a) => a.cityId === c.id).map((a) => a.name).filter(Boolean)
+          : [];
+        const merged = Array.from(new Set([...directAreas, ...linkedAreas]));
+        if (c.name) {
+          map[c.name] = merged.length > 0 ? merged : (CITY_BROAD_AREAS[c.name] ?? ['City Center']);
+        }
+      }
+      if (Object.keys(map).length > 0) return map;
+    }
+    return CITY_BROAD_AREAS;
+  }, [admin.cities, admin.areas]);
+
+  const BROAD_AREA_MIN = admin.companionServiceAreaLimits?.min ?? 1;
+  const BROAD_AREA_MAX = admin.companionServiceAreaLimits?.max ?? 8;
 
   const CITY_OPTIONS = Object.keys(broadAreasMap);
 

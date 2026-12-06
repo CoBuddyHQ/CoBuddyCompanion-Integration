@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 /**
 * CPN-036 — Government ID Type Selection Screen
 * Phase 4B Visual Consistency Polish
@@ -51,9 +52,13 @@ export function GovernmentIDTypeScreen({
   const {
     setSelectedIdType
   } = useApplicationStore();
-  const [selectedId, setSelectedId] = useState<IDOptionId>('AADHAAR');
+  const admin = useAdminConfig();
+  React.useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
+  const [selectedId, setSelectedId] = useState<IDOptionId>(admin.kycDocumentTypes[0]?.code || 'AADHAAR');
   const handleContinue = useCallback(() => {
-    const option = AdminConfig.kycDocumentTypes.find((o) => o.code === selectedId);
+    const option = admin.kycDocumentTypes.find((o) => o.code === selectedId);
     if (!option) {
       return;
     }
@@ -93,7 +98,7 @@ export function GovernmentIDTypeScreen({
           <Text style={styles.cardTitle}>{t("content.application_kyc.GovernmentIDTypeContent.SELECT_TITLE").toUpperCase()}</Text>
           <Text style={styles.cardBody}>{t("content.application_kyc.GovernmentIDTypeContent.SELECT_SUBTITLE")}</Text>
           <View style={styles.radioGroup} accessibilityRole="radiogroup">
-            {AdminConfig.kycDocumentTypes.map((option) => {
+            {admin.kycDocumentTypes.map((option) => {
             const isSelected = selectedId === option.code;
             return <TouchableOpacity  key={option.code} style={[styles.radioRow, isSelected && styles.radioRowSelected]} onPress={() => setSelectedId(option.code)} accessibilityRole="radio" accessibilityState={{
               selected: isSelected

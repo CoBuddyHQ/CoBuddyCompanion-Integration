@@ -15,12 +15,17 @@ import {radius} from '../../theme/radius';
 import {Routes} from '../../navigation/routes';
 import { useTranslation } from "react-i18next";
 import { SafetyService } from '../../services/api/services/index';
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 
 
 
 export function ReportCustomerScreen(): React.JSX.Element {
     const { t } = useTranslation();
+    const admin = useAdminConfig();
+    React.useEffect(() => {
+      MasterDataService.fetchMasterData(true).catch(() => {});
+    }, []);
    
   const navigation = useNavigation<any>();
    
@@ -72,7 +77,7 @@ export function ReportCustomerScreen(): React.JSX.Element {
 
         {/* Report categories */}
         <Text style={s.sectionLabel}> {t('safety.report_category')} </Text>
-        {AdminConfig.incidentTypes.map(cat => (
+        {admin.incidentTypes.map(cat => (
           <TouchableOpacity accessibilityRole="button" key={cat.code}
             style={[s.categoryCard, category === cat.code && s.categoryCardActive]}
             onPress={() => setCategory(cat.code)} activeOpacity={0.75}>

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 import React, { useState } from 'react';
 import {
   View,
@@ -20,23 +21,17 @@ import { useRequestStore, FilterState, DEFAULT_FILTER } from '../../store/slices
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 
-const EXPERIENCE_CATEGORIES = Object.entries(AdminConfig.categoryDetails).map(([id, details]) => ({
-  id,
-  label: details.label,
-  icon: details.icon
-}));
-
-
-
-
-
-
-
-
-
-
 export function BookingRequestsFilterScreen() {const { t } = useTranslation();
   const navigation = useNavigation();
+  const admin = useAdminConfig();
+  React.useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
+  const EXPERIENCE_CATEGORIES = Object.entries(admin.categoryDetails).map(([id, details]) => ({
+    id,
+    label: details.label,
+    icon: details.icon,
+  }));
 
   const { storeFilter, setStoreFilter, resetStoreFilter } = useRequestStore(
     useShallow((s) => ({

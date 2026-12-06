@@ -12,8 +12,10 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useProfileStore } from '../../store/slices/profileStore';
 import { useTranslation } from "react-i18next";
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 
-const ALL_LANGUAGES = ["English", "Hindi", "Hinglish", "Bengali", "Marathi", "Telugu", "Tamil", "Gujarati", "Urdu", "Kannada", "Odia", "Malayalam", "Punjabi", "French", "Spanish"] as any[];
+const DEFAULT_LANGUAGES = ["English", "Hindi", "Hinglish", "Bengali", "Marathi", "Telugu", "Tamil", "Gujarati", "Urdu", "Kannada", "Odia", "Malayalam", "Punjabi", "French", "Spanish"] as any[];
 
 
 
@@ -26,6 +28,17 @@ const ItemSeparator = () => <View style={s.sep} />;
 export function EditLanguagesScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
+  const admin = useAdminConfig();
+  React.useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
+  const ALL_LANGUAGES = useMemo(
+    () =>
+      admin.spokenLanguages.length > 0
+        ? admin.spokenLanguages.map((l) => l.name)
+        : DEFAULT_LANGUAGES,
+    [admin.spokenLanguages],
+  );
 
   const profile = useProfileStore((s) => s.profile);
   const updateProfile = useProfileStore((s) => s.updateProfile);
@@ -36,7 +49,7 @@ export function EditLanguagesScreen(): React.JSX.Element {
 
   const filtered = useMemo(() =>
   ALL_LANGUAGES.filter((l) => l.toLowerCase().includes(query.toLowerCase())),
-  [query]
+  [ALL_LANGUAGES, query]
   );
 
   const toggle = (lang: string) => {

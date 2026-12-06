@@ -18,14 +18,19 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import { useTranslation } from "react-i18next";
-import { AdminConfig } from '../../config/adminValues';
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 
 const STAR_LABELS = ["", "Very Poor", "Poor", "Okay", "Good", "Excellent!"] as any[];
-const PRAISE_TAGS = AdminConfig.feedbackTags.praise;
-const CONCERN_TAGS = AdminConfig.feedbackTags.concern;
 
 export function CustomerRatingFeedbackScreen(): React.JSX.Element {
   const { t } = useTranslation();
+  const admin = useAdminConfig();
+  React.useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
+  const PRAISE_TAGS = admin.feedbackTags.praise;
+  const CONCERN_TAGS = admin.feedbackTags.concern;
 
   const navigation = useNavigation<any>();
 
@@ -37,7 +42,7 @@ export function CustomerRatingFeedbackScreen(): React.JSX.Element {
   const customerInitials = (session?.customer?.displayInitials ?? 'C').slice(0, 2);
   const customerName = session?.customer?.displayInitials ?? 'Customer';
   const activityLabel = session?.category ?
-  AdminConfig.categoryDetails[session.category]?.label ?? session.category : t("content.sessions.CustomerRatingFeedbackScreen.session");
+  admin.categoryDetails[session.category]?.label ?? session.category : t("content.sessions.CustomerRatingFeedbackScreen.session");
 
 
   const [rating, setRating] = useState(0);

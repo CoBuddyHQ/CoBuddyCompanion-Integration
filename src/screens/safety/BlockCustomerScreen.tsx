@@ -15,13 +15,8 @@ import { radius } from '../../theme/radius';
 import { useSafetyStore } from '../../store/slices/safetyStore';
 import { useTranslation } from "react-i18next";
 
-import { AdminConfig } from '../../config/adminValues';
-
-const BLOCK_REASONS = AdminConfig.blockReasons;
-
-
-
-
+import { useAdminConfig } from '../../config/adminValues';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 
 const IMPACT_ROWS = [
 { icon: 'person-off', text: 'Customer cannot see your profile' },
@@ -31,6 +26,11 @@ const IMPACT_ROWS = [
 
 export function BlockCustomerScreen(): React.JSX.Element {
   const { t } = useTranslation();
+  const admin = useAdminConfig();
+  React.useEffect(() => {
+    MasterDataService.fetchMasterData(true).catch(() => {});
+  }, []);
+  const BLOCK_REASONS = admin.blockReasons;
 
   const navigation = useNavigation<any>();
 

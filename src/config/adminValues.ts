@@ -1,12 +1,34 @@
 /**
- * Centralized Admin Configuration Values.
- * 
- * TODO: These values should eventually be fetched from the backend via the CONFIG and MASTER_DATA endpoints.
- * For now, they are hardcoded here to unblock development.
+ * Centralized Admin Configuration Values — CoBuddy Companion App
+ * Live-synced from Admin Panel via /master-data and /companion/config.
  */
+import { useEffect, useState } from 'react';
+
+export interface CompanionCityItem {
+  id: string;
+  cityCode: string;
+  name: string;
+  state?: string;
+  serviceHoursOpen?: string;
+  serviceHoursClose?: string;
+  areas: Array<{ id: string; name: string }>;
+}
+
+export interface CompanionPolicyDoc {
+  id: string;
+  docKey: string;
+  type?: string;
+  version: string;
+  title: string;
+  content: string;
+  effectiveOn?: string;
+  updatedAt?: string;
+}
 
 export const AdminConfig = {
-  serviceHours: { start: '06:00', end: '23:00' },
+  version: 0,
+  serviceHours: { start: '08:00', end: '23:00' },
+  safety: { sosHoldToTriggerSeconds: 3 },
   refundTiers: [
     { code: 'tier_48h', label: '48+ hrs notice', refundPercent: 100 },
     { code: 'tier_24_48h', label: '24-48 hrs notice', refundPercent: 50 },
@@ -53,40 +75,42 @@ export const AdminConfig = {
     { code: 'feedback', label: 'Feedback & Suggestions', icon: 'feedback' },
   ],
   kycDocumentTypes: [
-    { code: 'AADHAAR', label: 'Aadhaar Card', icon: 'badge', recommended: true },
-    { code: 'DRIVING_LICENSE', label: 'Driving Licence', icon: 'directions-car', recommended: false },
-    { code: 'VOTER_ID', label: 'Voter ID', icon: 'how-to-vote', recommended: false },
-    { code: 'PASSPORT', label: 'Passport', icon: 'flight', recommended: false },
+    { code: 'AADHAAR', label: 'Aadhaar Card', icon: 'badge', recommended: true, requiresBackDoc: true },
+    { code: 'DRIVING_LICENSE', label: 'Driving Licence', icon: 'directions-car', recommended: false, requiresBackDoc: true },
+    { code: 'VOTER_ID', label: 'Voter ID', icon: 'how-to-vote', recommended: false, requiresBackDoc: true },
+    { code: 'PASSPORT', label: 'Passport', icon: 'flight', recommended: false, requiresBackDoc: false },
   ],
   companionCategorySelectionLimits: { min: 1, max: 3 },
-
+  companionServiceAreaLimits: { min: 1, max: 8 },
   commission: {
-    platformFeePercentage: 15, // %
+    platformFeePercentage: 20,
+    minimumWithdrawalAmount: 1000,
+    minimumPayoutThreshold: 100,
+    taxPercentage: 18,
   },
   pricing: {
-    baseHourlyRateLimit: {
-      min: 200,
-      max: 2000,
-    },
+    baseHourlyRateLimit: { min: 200, max: 2000 },
+    newCitySuggestedRateFallback: { min: 500, max: 900 },
+    cancellationFeePercentage: 10,
   },
   feedbackTags: {
     praise: [
       { code: 'punctual', label: 'Punctual' },
       { code: 'respectful', label: 'Respectful' },
       { code: 'good_communicator', label: 'Good Communicator' },
-      { code: 'fun', label: 'Fun' }
+      { code: 'fun', label: 'Fun' },
     ],
     concern: [
       { code: 'late', label: 'Late' },
       { code: 'rude_unprofessional', label: 'Rude / Unprofessional' },
       { code: 'made_uncomfortable', label: 'Made me uncomfortable' },
-      { code: 'no_show_risk', label: 'No-show risk' }
-    ]
+      { code: 'no_show_risk', label: 'No-show risk' },
+    ],
   },
-  sessionDurations: [60, 90, 120, 180, 240, 300, 360, 480, 720, 1440], // minutes
+  sessionDurations: [60, 120, 180, 240],
   sessionReasons: [
-      { code: 'other', label: 'Other', appliesTo: ['COMPANION_REJECT'] },
-{ code: 'schedule_conflict', label: 'Schedule conflict / Unavailable', appliesTo: ['COMPANION_REJECT'] },
+    { code: 'other', label: 'Other', appliesTo: ['COMPANION_REJECT'] },
+    { code: 'schedule_conflict', label: 'Schedule conflict / Unavailable', appliesTo: ['COMPANION_REJECT'] },
     { code: 'location_too_far', label: 'Location is too far', appliesTo: ['COMPANION_REJECT'] },
     { code: 'not_comfortable_activity', label: 'Not comfortable with activity type', appliesTo: ['COMPANION_REJECT'] },
     { code: 'incomplete_profile', label: 'Customer profile seems incomplete', appliesTo: ['COMPANION_REJECT'] },
@@ -103,8 +127,16 @@ export const AdminConfig = {
     'Inappropriate behavior',
     'Harassment',
     'Repeated cancellations',
-    'Other'
+    'Other',
   ],
+  cities: [] as CompanionCityItem[],
+  areas: [] as Array<{ id: string; cityId?: string; name: string }>,
+  spokenLanguages: [] as Array<{ code: string; name: string }>,
+  appLanguages: [{ id: 'en', code: 'en', name: 'English' }] as Array<{ id: string; code: string; name: string }>,
+  placeTypes: [] as Array<{ id: string; typeName: string; isAllowed?: boolean }>,
+  publishedPolicies: [] as CompanionPolicyDoc[],
+  specialEvents: [] as any[],
+  trainingModules: [] as any[],
   categoryPriceMultipliers: {
     'INT-1': 1.0,
     'INT-2': 1.2,
@@ -137,6 +169,21 @@ export const AdminConfig = {
   } as Record<string, { label: string; icon: string }>,
 };
 
+const listeners = new Set<() => void>();
+
+export function subscribeAdminConfig(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function useAdminConfig() {
+  const [, setTick] = useState(AdminConfig.version);
+  useEffect(() => subscribeAdminConfig(() => setTick(AdminConfig.version)), []);
+  return AdminConfig;
+}
+
 function labelText(val: any, fallback = ''): string {
   if (typeof val === 'string') return val.trim() || fallback;
   if (val && typeof val === 'object') {
@@ -147,95 +194,232 @@ function labelText(val: any, fallback = ''): string {
   return fallback;
 }
 
+function mapCategoryIcon(rawIcon?: string, name?: string): string {
+  const s = `${rawIcon || ''} ${name || ''}`.toLowerCase();
+  if (s.includes('coffee') || s.includes('cafe')) return 'local-cafe';
+  if (s.includes('silverware') || s.includes('food') || s.includes('dining')) return 'restaurant';
+  if (s.includes('cupcake') || s.includes('bakery') || s.includes('dessert')) return 'cake';
+  if (s.includes('map') || s.includes('walk') || s.includes('city')) return 'directions-walk';
+  if (s.includes('palette') || s.includes('art') || s.includes('museum')) return 'palette';
+  if (s.includes('movie') || s.includes('cinema')) return 'movie';
+  if (s.includes('shopping') || s.includes('style')) return 'shopping-bag';
+  if (s.includes('dumbbell') || s.includes('fitness')) return 'fitness-center';
+  if (s.includes('briefcase') || s.includes('tech') || s.includes('network')) return 'work';
+  if (s.includes('gamepad') || s.includes('gaming') || s.includes('comic')) return 'sports-esports';
+  if (s.includes('book') || s.includes('study')) return 'menu-book';
+  if (s.includes('music') || s.includes('concert')) return 'music-note';
+  return 'category';
+}
+
 export function updateAdminConfig(bundle: any) {
-  if (!bundle) return;
-  if (bundle.defaults) {
-    if (bundle.defaults.serviceHoursOpen && bundle.defaults.serviceHoursClose) {
-      AdminConfig.serviceHours = {
-        start: String(bundle.defaults.serviceHoursOpen),
-        end: String(bundle.defaults.serviceHoursClose),
-      };
-    }
-    if (typeof bundle.defaults.platformFeePercent === 'number') {
-      AdminConfig.commission.platformFeePercentage = bundle.defaults.platformFeePercent;
-    }
+  if (!bundle || typeof bundle !== 'object') return;
+  const cfg = bundle.adminConfig && typeof bundle.adminConfig === 'object' ? bundle.adminConfig : {};
+  const src = { ...bundle, ...cfg };
+  const sysCfg = src.systemConfig || {};
+
+  if (Array.isArray(src.cities) && src.cities.length > 0) {
+    AdminConfig.cities = src.cities.map((c: any) => ({
+      id: c.id,
+      cityCode: c.cityCode || '',
+      name: labelText(c.name, c.cityCode || ''),
+      state: c.state,
+      serviceHoursOpen: c.serviceHoursOpen,
+      serviceHoursClose: c.serviceHoursClose,
+      areas: Array.isArray(c.areas)
+        ? c.areas.map((a: any) => ({ id: a.id, name: labelText(a.name) }))
+        : [],
+    }));
   }
-  if (Array.isArray(bundle.cancellationRefundTiers) && bundle.cancellationRefundTiers.length > 0) {
-    AdminConfig.refundTiers = bundle.cancellationRefundTiers;
+  if (Array.isArray(src.areas) && src.areas.length > 0) {
+    AdminConfig.areas = src.areas.map((a: any) => ({
+      id: a.id,
+      cityId: a.cityId,
+      name: labelText(a.name),
+    }));
   }
-  if (Array.isArray(bundle.sessionDurations) && bundle.sessionDurations.length > 0) {
-    AdminConfig.sessionDurations = bundle.sessionDurations.map((d: any) => typeof d === 'number' ? d : d.minutes || 60);
+  if (Array.isArray(src.languages) && src.languages.length > 0) {
+    AdminConfig.spokenLanguages = src.languages.map((l: any) => ({
+      code: l.code || l.id,
+      name: labelText(l.name, l.code || ''),
+    }));
   }
-  if (Array.isArray(bundle.cancellationReasons) && bundle.cancellationReasons.length > 0) {
-    AdminConfig.sessionReasons = bundle.cancellationReasons.map((r: any) => ({
+  if (Array.isArray(src.appLanguages) && src.appLanguages.length > 0) {
+    AdminConfig.appLanguages = src.appLanguages.map((al: any) => ({
+      id: al.id || al.code,
+      code: al.code || al.id,
+      name: labelText(al.name, al.code || ''),
+    }));
+  }
+  if (Array.isArray(src.placeTypes) && src.placeTypes.length > 0) {
+    AdminConfig.placeTypes = src.placeTypes;
+  }
+
+  const serviceHours = src.serviceHours || sysCfg.serviceHours;
+  if (serviceHours?.openTime && serviceHours?.closeTime) {
+    AdminConfig.serviceHours = {
+      start: String(serviceHours.openTime),
+      end: String(serviceHours.closeTime),
+    };
+  } else if (src.defaults?.serviceHoursOpen && src.defaults?.serviceHoursClose) {
+    AdminConfig.serviceHours = {
+      start: String(src.defaults.serviceHoursOpen),
+      end: String(src.defaults.serviceHoursClose),
+    };
+  }
+
+  const commission = src.commission || sysCfg.commission;
+  if (commission?.platformFeePercentage != null) {
+    AdminConfig.commission.platformFeePercentage = Number(commission.platformFeePercentage);
+  } else if (typeof src.defaults?.platformFeePercent === 'number') {
+    AdminConfig.commission.platformFeePercentage = src.defaults.platformFeePercent;
+  }
+  if (commission?.minimumWithdrawalAmount != null) {
+    AdminConfig.commission.minimumWithdrawalAmount = Number(commission.minimumWithdrawalAmount);
+  }
+  if (commission?.minimumPayoutThreshold != null) {
+    AdminConfig.commission.minimumPayoutThreshold = Number(commission.minimumPayoutThreshold);
+  }
+  if (commission?.taxPercentage != null) {
+    AdminConfig.commission.taxPercentage = Number(commission.taxPercentage);
+  }
+
+  const pricing = src.pricing || sysCfg.pricing;
+  if (pricing?.baseHourlyRateLimit?.min != null && pricing?.baseHourlyRateLimit?.max != null) {
+    AdminConfig.pricing.baseHourlyRateLimit = {
+      min: Number(pricing.baseHourlyRateLimit.min),
+      max: Number(pricing.baseHourlyRateLimit.max),
+    };
+  }
+  if (pricing?.newCitySuggestedRateFallback?.min != null && pricing?.newCitySuggestedRateFallback?.max != null) {
+    AdminConfig.pricing.newCitySuggestedRateFallback = {
+      min: Number(pricing.newCitySuggestedRateFallback.min),
+      max: Number(pricing.newCitySuggestedRateFallback.max),
+    };
+  }
+  if (pricing?.cancellationFeePercentage != null) {
+    AdminConfig.pricing.cancellationFeePercentage = Number(pricing.cancellationFeePercentage);
+  }
+
+  const catLimits = src.companionCategorySelectionLimits || sysCfg.companionCategorySelectionLimits;
+  if (catLimits?.min != null && catLimits?.max != null) {
+    AdminConfig.companionCategorySelectionLimits = {
+      min: Number(catLimits.min),
+      max: Number(catLimits.max),
+    };
+  }
+  const areaLimits = src.companionServiceAreaLimits || sysCfg.companionServiceAreaLimits;
+  if (areaLimits?.min != null && areaLimits?.max != null) {
+    AdminConfig.companionServiceAreaLimits = {
+      min: Number(areaLimits.min),
+      max: Number(areaLimits.max),
+    };
+  }
+  const safety = src.safety || sysCfg.safety;
+  if (safety?.sosHoldToTriggerSeconds != null) {
+    AdminConfig.safety.sosHoldToTriggerSeconds = Number(safety.sosHoldToTriggerSeconds);
+  }
+
+  if (Array.isArray(src.cancellationRefundTiers) && src.cancellationRefundTiers.length > 0) {
+    AdminConfig.refundTiers = src.cancellationRefundTiers;
+  }
+  if (Array.isArray(src.sessionDurations) && src.sessionDurations.length > 0) {
+    AdminConfig.sessionDurations = src.sessionDurations
+      .map((d: any) => (typeof d === 'number' ? d : d.minutes || 60))
+      .sort((a: number, b: number) => a - b);
+  }
+  if (Array.isArray(src.cancellationReasons) && src.cancellationReasons.length > 0) {
+    AdminConfig.sessionReasons = src.cancellationReasons.map((r: any) => ({
       code: r.code,
-      label: labelText(r.label, labelText(r.reason, r.code)),
+      label: labelText(r.labelText, labelText(r.label, labelText(r.reason, r.code))),
       appliesTo: r.appliesTo ? [String(r.appliesTo)] : ['ANY'],
     }));
   }
-  if (Array.isArray(bundle.ticketCategories) && bundle.ticketCategories.length > 0) {
-    AdminConfig.ticketCategories = bundle.ticketCategories.map((tc: any) => ({
+  if (Array.isArray(src.ticketCategories) && src.ticketCategories.length > 0) {
+    AdminConfig.ticketCategories = src.ticketCategories.map((tc: any) => ({
       code: tc.code,
-      label: labelText(tc.label, labelText(tc.name, tc.code)),
+      label: labelText(tc.labelText, labelText(tc.label, labelText(tc.name, tc.code))),
       icon: tc.icon || 'help-outline',
     }));
   }
-  if (Array.isArray(bundle.incidentTypes) && bundle.incidentTypes.length > 0) {
-    AdminConfig.incidentTypes = bundle.incidentTypes.map((it: any) => ({
+  if (Array.isArray(src.incidentTypes) && src.incidentTypes.length > 0) {
+    AdminConfig.incidentTypes = src.incidentTypes.map((it: any) => ({
       code: it.code,
-      label: labelText(it.label, labelText(it.name, it.code)),
+      label: labelText(it.labelText, labelText(it.label, labelText(it.name, it.code))),
     }));
   }
-  if (Array.isArray(bundle.kycDocumentTypes) && bundle.kycDocumentTypes.length > 0) {
-    AdminConfig.kycDocumentTypes = bundle.kycDocumentTypes.map((kd: any) => ({
+  if (Array.isArray(src.kycDocumentTypes) && src.kycDocumentTypes.length > 0) {
+    AdminConfig.kycDocumentTypes = src.kycDocumentTypes.map((kd: any) => ({
       code: kd.code,
-      label: labelText(kd.label, labelText(kd.name, kd.code)),
+      label: labelText(kd.name, labelText(kd.label, kd.code)),
       icon: kd.icon || 'badge',
       recommended: kd.code === 'AADHAAR',
+      requiresBackDoc:
+        kd.requiresBackDoc !== undefined
+          ? Boolean(kd.requiresBackDoc)
+          : ['AADHAAR', 'DRIVING_LICENSE', 'DL', 'VOTER_ID'].includes(String(kd.code).toUpperCase()),
     }));
   }
-  if (Array.isArray(bundle.communicationStyles) && bundle.communicationStyles.length > 0) {
-    AdminConfig.communicationStyles = bundle.communicationStyles.map((cs: any) => ({
+  if (Array.isArray(src.communicationStyles) && src.communicationStyles.length > 0) {
+    AdminConfig.communicationStyles = src.communicationStyles.map((cs: any) => ({
       code: cs.code,
       label: labelText(cs.label, labelText(cs.name, cs.code)),
       icon: cs.icon || 'chat',
     }));
   }
-  if (Array.isArray(bundle.activityPaces) && bundle.activityPaces.length > 0) {
-    AdminConfig.activityPaces = bundle.activityPaces.map((ap: any) => ({
+  if (Array.isArray(src.activityPaces) && src.activityPaces.length > 0) {
+    AdminConfig.activityPaces = src.activityPaces.map((ap: any) => ({
       code: ap.code,
       label: labelText(ap.label, labelText(ap.name, ap.code)),
       icon: ap.icon || 'directions-walk',
     }));
   }
-  if (Array.isArray(bundle.reviewTags) && bundle.reviewTags.length > 0) {
-    const applicable = bundle.reviewTags.filter(
+  if (Array.isArray(src.reviewTags) && src.reviewTags.length > 0) {
+    const applicable = src.reviewTags.filter(
       (r: any) => !r.appliesTo || r.appliesTo === 'COMPANION_RATING_CUSTOMER' || r.appliesTo === 'BOTH',
     );
-    const source = applicable.length > 0 ? applicable : bundle.reviewTags;
+    const source = applicable.length > 0 ? applicable : src.reviewTags;
     const praise = source
       .filter((r: any) => String(r.polarity || '').toUpperCase() === 'PRAISE')
-      .map((r: any) => ({ code: r.code, label: labelText(r.label, r.code) }))
+      .map((r: any) => ({ code: r.code, label: labelText(r.labelText, labelText(r.label, r.code)) }))
       .filter((r: any) => r.code);
     const concern = source
       .filter((r: any) => String(r.polarity || '').toUpperCase() === 'CONCERN')
-      .map((r: any) => ({ code: r.code, label: labelText(r.label, r.code) }))
+      .map((r: any) => ({ code: r.code, label: labelText(r.labelText, labelText(r.label, r.code)) }))
       .filter((r: any) => r.code);
     if (praise.length > 0) AdminConfig.feedbackTags.praise = praise;
     if (concern.length > 0) AdminConfig.feedbackTags.concern = concern;
   }
-  if (Array.isArray(bundle.interests) && bundle.interests.length > 0) {
+  if (Array.isArray(src.interests) && src.interests.length > 0) {
     const details: Record<string, { label: string; icon: string }> = {};
     const multipliers: Record<string, number> = {};
-    bundle.interests.forEach((item: any, idx: number) => {
+    src.interests.forEach((item: any, idx: number) => {
       const id = item.id || `INT-${idx + 1}`;
+      const label = labelText(item.name, labelText(item.label, id));
       details[id] = {
-        label: labelText(item.name, labelText(item.label, id)),
-        icon: item.icon || 'category',
+        label,
+        icon: mapCategoryIcon(item.icon, label),
       };
-      multipliers[id] = item.multiplier || 1.0;
+      multipliers[id] = Number(item.multiplier ?? item.basePriceMultiplier ?? 1) || 1.0;
     });
     AdminConfig.categoryDetails = details;
     AdminConfig.categoryPriceMultipliers = multipliers;
   }
+  if (Array.isArray(bundle.publishedPolicies)) {
+    AdminConfig.publishedPolicies = bundle.publishedPolicies;
+  }
+  if (Array.isArray(bundle.specialEvents)) {
+    AdminConfig.specialEvents = bundle.specialEvents;
+  }
+  if (Array.isArray(bundle.trainingModules)) {
+    AdminConfig.trainingModules = bundle.trainingModules;
+  }
+
+  AdminConfig.version += 1;
+  listeners.forEach((cb) => {
+    try {
+      cb();
+    } catch {
+      // Ignore individual subscriber errors
+    }
+  });
 }
