@@ -229,6 +229,7 @@
     "your_profile_will_be_hidden_from_search_results_and_you_won_t_receive_new_booking_requests_existing_confirmed_sessions_will_not_be_affected": "Your profile will be hidden from search results and you won't receive new booking requests. Existing confirmed sessions will not be affected."
   },
   "earnings": {
+    "add_bank": "Link Account",
     "after_platform_fees": "After platform fees",
     "amount_exceeds_your_available_balance": "Amount exceeds your available balance.",
     "amount_to_withdraw": "Amount to Withdraw",
@@ -236,6 +237,8 @@
     "available_for_withdrawal": "Available for Withdrawal",
     "balance_payouts": "Balance & payouts",
     "bank_account_could_not_be_verified_ensure_your_account_details_are_correct": "Bank account could not be verified. Ensure your account details are correct.",
+    "bank_required_msg": "Please link a verified bank account before requesting a withdrawal.",
+    "bank_required_title": "Bank Account Required",
     "billed_to": "Billed To",
     "breakdown": "Breakdown",
     "change": "Change",
@@ -307,6 +310,7 @@
     "transaction": "transaction",
     "transaction_history": "Transaction History",
     "transaction_info": "Transaction Info",
+    "verified": "Verified",
     "transactions_will_appear_here_after_your_sessions_are_completed": "Transactions will appear here after your sessions are completed.",
     "transfer_details": "Transfer Details",
     "understand_deductions_refunds_penalties": "Understand deductions, refunds & penalties",

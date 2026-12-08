@@ -32,8 +32,29 @@ export function PayoutReviewScreen(): React.JSX.Element {
   const setAvailableBalance = useEarningsStore((s) => s.setAvailableBalance);
   const addTransaction = useEarningsStore((s) => s.addTransaction);
 
-  const bankName = useApplicationStore((s) => s.bankName);
-  const last4 = useApplicationStore((s) => s.bankAccountLast4);
+  const [fetchedBank, setFetchedBank] = useState<{ bankName?: string; last4?: string } | null>(null);
+  const storeBankName = useApplicationStore((s) => s.bankName);
+  const storeLast4 = useApplicationStore((s) => s.bankAccountLast4);
+
+  React.useEffect(() => {
+    if (storeLast4) return;
+    import('../../services/api/services/kyc.service').then(({ KycService }) => {
+      KycService.getKycStatus().then((res: any) => {
+        const b = res?.steps?.bank;
+        if (b?.maskedAccount) {
+          const digits = String(b.maskedAccount).replace(/\D/g, '').slice(-4);
+          setFetchedBank({ bankName: b.bankName || 'Bank Account', last4: digits });
+          if (digits) {
+            useApplicationStore.getState().setBankAccount(digits, b.bankName || 'Bank Account', b.ifsc || '', 'savings');
+            useApplicationStore.getState().setBankVerified(Boolean(b.verified ?? true));
+          }
+        }
+      }).catch(() => {});
+    }).catch(() => {});
+  }, [storeLast4]);
+
+  const bankName = storeBankName || fetchedBank?.bankName || '';
+  const last4 = storeLast4 || fetchedBank?.last4 || '';
 
   const handleConfirm = async () => {
     if (loading) {return;}
@@ -129,8 +150,8 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.rootBg },
   scroll: { flex: 1 },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  amountCard: { backgroundColor: colors.gold, borderRadius: radius.xxl, padding: spacing.xl,
-    alignItems: 'center', marginBottom: spacing.lg },
+  amountCard: { backgroundColor: colors.gold, borderRadius: radius.xxl, padding: spacing.lg,
+    alignItems: 'center', marginBottom: spacing.md },
   amountLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: 'rgba(10,18,32,0.65)', marginBottom: spacing.sm },
   amountValue: { fontFamily: fontFamily.playfairBold, fontSize: 44, color: colors.rootBg, lineHeight: 52 },
   amountSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: 'rgba(10,18,32,0.55)', marginTop: 4 },

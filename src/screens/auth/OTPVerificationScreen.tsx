@@ -144,9 +144,9 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
     }
   };
 
-  const resendTimerLabel = canResend ? t("content.auth_onboarding.OTPContent.RESEND_LABEL") :
-
-  t("content.auth_onboarding.OTPContent.RESEND_TIMER").replace('{seconds}', String(resendSecs).padStart(2, '0'));
+  const resendTimerLabel = canResend
+    ? t('auth.ready_to_resend', { defaultValue: 'Did not receive the code?' })
+    : t('content.auth_onboarding.OTPContent.RESEND_TIMER').replace('{seconds}', String(resendSecs).padStart(2, '0'));
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -246,25 +246,25 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
           </View>
         </View>
 
-        {/* CTA */}
-        <View style={styles.ctaArea}>
-          <ActionButton
-            label={t("content.auth_onboarding.OTPContent.CTA_PRIMARY")}
-            onPress={handleVerify}
-            loading={loading}
-            disabled={otpValue.length < OTP_LENGTH}
-            accessibilityLabel={t("accessibility.verify_otp_and_continue")} />
-          
-          <TouchableOpacity accessibilityRole="button"
-            style={styles.ghostBtn}
-            onPress={() => navigation.goBack()}>
-            <Text style={styles.ghostBtnText}>{t("content.auth_onboarding.OTPContent.USE_ANOTHER_NUMBER")}</Text>
-          </TouchableOpacity>
-        </View>
-
         <Text style={styles.disclaimer}>
            {t('auth.having_trouble_contact_cobuddy_support_for_help_with_otp_verification')} </Text>
       </ScrollView>
+
+      {/* Pinned CTA */}
+      <View style={styles.footer}>
+        <ActionButton
+          label={t("content.auth_onboarding.OTPContent.CTA_PRIMARY")}
+          onPress={handleVerify}
+          loading={loading}
+          disabled={otpValue.length < OTP_LENGTH}
+          accessibilityLabel={t("accessibility.verify_otp_and_continue")} />
+
+        <TouchableOpacity accessibilityRole="button"
+          style={styles.ghostBtn}
+          onPress={() => navigation.goBack()}>
+          <Text style={styles.ghostBtnText}>{t("content.auth_onboarding.OTPContent.USE_ANOTHER_NUMBER")}</Text>
+        </TouchableOpacity>
+      </View>
     </SafeAreaView>);
 
 };
@@ -402,7 +402,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(184, 192, 204, 0.10)',
     borderRadius: radius.lg,
     padding: spacing.lg,
-    marginBottom: spacing.xxxl
+    marginBottom: spacing.lg
   },
   securityContent: {
     flex: 1,
@@ -417,9 +417,14 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     lineHeight: 18
   },
-  ctaArea: {
-    gap: spacing.md,
-    marginBottom: spacing.xl
+  footer: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: colors.rootBg,
+    gap: spacing.sm
   },
   ghostBtn: {
     alignItems: 'center',

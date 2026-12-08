@@ -10,11 +10,12 @@ import {
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 
 import AppHeader from '../../components/layout/AppHeader';
 import { useEarningsStore } from '../../store/slices/earningsStore';
 import { useApplicationStore } from '../../store/slices/applicationStore';
+import { KycService } from '../../services/api/services/kyc.service';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -44,8 +45,35 @@ export function PayoutRequestScreen(): React.JSX.Element {
 
   const availableBalance = useEarningsStore((s) => s.availableBalance);
   const pendingClearance = useEarningsStore((s) => s.pendingClearance);
-  const bankName = useApplicationStore((s) => s.bankName);
-  const last4 = useApplicationStore((s) => s.bankAccountLast4);
+  const storeBankName = useApplicationStore((s) => s.bankName);
+  const storeLast4 = useApplicationStore((s) => s.bankAccountLast4);
+  const [kycBank, setKycBank] = useState<{ bankName?: string; last4?: string } | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      KycService.getKycStatus()
+        .then((res: any) => {
+          const b = res?.steps?.bank;
+          if (b?.maskedAccount) {
+            const digits = String(b.maskedAccount).replace(/\D/g, '').slice(-4);
+            setKycBank({ bankName: b.bankName || 'Bank Account', last4: digits });
+            if (digits) {
+              useApplicationStore.getState().setBankAccount(
+                digits,
+                b.bankName || 'Bank Account',
+                b.ifsc || '',
+                'savings',
+              );
+              useApplicationStore.getState().setBankVerified(Boolean(b.verified ?? true));
+            }
+          }
+        })
+        .catch(() => {});
+    }, []),
+  );
+
+  const bankName = storeBankName || kycBank?.bankName || '';
+  const last4 = storeLast4 || kycBank?.last4 || '';
 
   const [amountText, setAmountText] = useState('');
   const [focused, setFocused] = useState(false);
@@ -190,7 +218,11 @@ export function PayoutRequestScreen(): React.JSX.Element {
                ══════════════════════════════════════════ */}
           <View style={styles.card}>
             <Text style={styles.cardSectionTitle}> {t('earnings.destination_account')} </Text>
-            <View style={styles.bankRow}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              activeOpacity={0.8}
+              style={styles.bankRow}
+              onPress={() => navigation.navigate(Routes.BANK_DETAILS)}>
               <View style={styles.bankIconWrap}>
                 <Icon name="account-balance" size={20} color={colors.gold} />
               </View>
@@ -202,15 +234,14 @@ export function PayoutRequestScreen(): React.JSX.Element {
                 {last4 ? (
                   <View style={styles.verifiedBadge}>
                     <Icon name="verified" size={11} color={colors.safetyGreen} />
-                    <Text style={styles.verifiedText}> {t('earnings.verified')} </Text>
+                    <Text style={styles.verifiedText}> {t('earnings.verified') || 'Verified'} </Text>
                   </View>
                 ) : null}
-                <TouchableOpacity accessibilityRole="button" style={{ marginTop: 4 }}
-                onPress={() => navigation.navigate(Routes.BANK_DETAILS)}>
-                  <Text style={styles.editLink}> {last4 ? t('earnings.change') : t('earnings.add_bank', { defaultValue: 'Link Account' })} </Text>
-                </TouchableOpacity>
+                <View style={styles.editLinkPill}>
+                  <Text style={styles.editLink}> {last4 ? (t('earnings.change') || 'Change') : (t('earnings.add_bank') || 'Link Account')} </Text>
+                </View>
               </View>
-            </View>
+            </TouchableOpacity>
           </View>
 
           {/* ══════════════════════════════════════════
@@ -391,10 +422,10 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     marginRight: spacing.md, flexShrink: 0
   },
-  bankMid: { flex: 1 },
+  bankMid: { flex: 1, paddingRight: spacing.sm },
   bankName: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary },
   bankAcct: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  bankRightCol: { alignItems: 'flex-end' },
+  bankRightCol: { alignItems: 'flex-end', flexShrink: 0 },
   verifiedBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 3,
     backgroundColor: 'rgba(109,214,165,0.12)',
@@ -402,6 +433,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7, paddingVertical: 2
   },
   verifiedText: { fontFamily: fontFamily.interSemiBold, fontSize: 10, color: colors.safetyGreen },
+  editLinkPill: {
+    marginTop: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radius.full,
+    backgroundColor: colors.goldSubtle,
+    borderWidth: 1,
+    borderColor: 'rgba(214,168,79,0.28)',
+  },
   editLink: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.gold },
 
   // Fee rows

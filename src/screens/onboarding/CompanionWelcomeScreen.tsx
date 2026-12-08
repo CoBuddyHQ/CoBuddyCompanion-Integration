@@ -119,26 +119,26 @@ const CompanionWelcomeScreen: React.FC<Props> = ({ navigation }) => {
              {t('onboarding.everything_you_need_to_manage_availability_sessions_support_and_growth_in_one_place')} </Text>
         </View>
 
-        {/* CTA */}
-        <View style={styles.ctaArea}>
-          <ActionButton
-            label={t("content.auth_onboarding.CompanionWelcomeContent.CTA_PRIMARY")}
-            onPress={handleContinue}
-            rightIcon="arrow-forward"
-            style={styles.primaryBtn}
-            accessibilityLabel={t("accessibility.continue_to_companion_onboarding")} />
-          
-          <TouchableOpacity accessibilityRole="button"
-            style={styles.signInLink}
-            onPress={() => navigation.navigate(Routes.PHONE_LOGIN as any)}>
-            <Text style={styles.signInText}> {t('onboarding.already_onboarded')} {' '}</Text>
-            <Text style={styles.signInCta}> {t('onboarding.sign_in')} </Text>
-          </TouchableOpacity>
-        </View>
-
         <Text style={styles.disclaimer}>
            {t('onboarding.by_continuing_you_agree_to_cobuddy_companion_standards_and_safety_policies')} </Text>
       </ScrollView>
+
+      {/* Pinned Bottom CTA */}
+      <View style={styles.footer}>
+        <ActionButton
+          label={t("content.auth_onboarding.CompanionWelcomeContent.CTA_PRIMARY")}
+          onPress={handleContinue}
+          rightIcon="arrow-forward"
+          style={styles.primaryBtn}
+          accessibilityLabel={t("accessibility.continue_to_companion_onboarding")} />
+
+        <TouchableOpacity accessibilityRole="button"
+          style={styles.signInLink}
+          onPress={() => navigation.navigate(Routes.PHONE_LOGIN as any)}>
+          <Text style={styles.signInText}> {t('onboarding.already_onboarded')} {' '}</Text>
+          <Text style={styles.signInCta}> {t('onboarding.sign_in')} </Text>
+        </TouchableOpacity>
+      </View>
     </SafeAreaView>);
 
 };
@@ -163,15 +163,15 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xxl,
-    paddingBottom: spacing.xxxl,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.xl,
     alignItems: 'center'
   },
   brandHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    marginBottom: spacing.xxxl
+    marginBottom: spacing.lg
   },
   brandIconCircle: {
     width: 48,
@@ -265,11 +265,17 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     maxWidth: 280
   },
-  ctaArea: {
+  footer: {
     width: '100%',
-    gap: spacing.md,
+    zIndex: 2,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: colors.rootBg,
+    gap: spacing.sm,
     alignItems: 'center',
-    marginBottom: spacing.xl
   },
   primaryBtn: {
     width: '100%',

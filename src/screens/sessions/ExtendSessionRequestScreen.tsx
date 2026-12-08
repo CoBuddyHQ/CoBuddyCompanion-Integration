@@ -103,7 +103,7 @@ export function ExtendSessionRequestScreen(): React.JSX.Element {
         <View style={s.infoStrip}>
           <Icon name="info" size={14} color={colors.gold} style={{ flexShrink: 0, marginTop: 1 }} />
           <Text style={s.infoText}>
-             {t('sessions.extension_unavailable_until_payment', 'Extension requests are unavailable until customer approval and verified payment are connected. No session time or earnings will change.')} </Text>
+             {t('sessions.extension_info', 'Extending the session immediately updates the scheduled end time and adds pro-rata earnings for both parties.')} </Text>
         </View>
 
         <View style={{ height: 100 }} />

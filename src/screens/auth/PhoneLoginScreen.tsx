@@ -237,20 +237,6 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
           </View>
         </View>
 
-        {/* CTA */}
-        <View style={styles.ctaArea}>
-          <ActionButton
-            label={t("content.auth_onboarding.PhoneLoginContent.CTA_PRIMARY")}
-            onPress={handleContinue}
-            loading={loading}
-            disabled={phone.length < 10}
-            accessibilityLabel={t("accessibility.send_otp_to_verify_mobile_number")} />
-          
-          <TouchableOpacity accessibilityRole="button" style={styles.helpBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Text style={styles.helpText}>{t("content.auth_onboarding.PhoneLoginContent.HELP_LINK")}</Text>
-          </TouchableOpacity>
-        </View>
-
         {/* Terms footer */}
         <Text style={styles.termsText}>
            {t('auth.by_continuing_you_agree_to_cobuddy_companion')} {' '}
@@ -259,6 +245,20 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
           <Text style={styles.termsLink}>{t("content.auth_onboarding.PhoneLoginContent.PRIVACY_POLICY")}</Text>.
         </Text>
       </ScrollView>
+
+      {/* Pinned CTA */}
+      <View style={styles.footer}>
+        <ActionButton
+          label={t("content.auth_onboarding.PhoneLoginContent.CTA_PRIMARY")}
+          onPress={handleContinue}
+          loading={loading}
+          disabled={phone.length < 10}
+          accessibilityLabel={t("accessibility.send_otp_to_verify_mobile_number")} />
+
+        <TouchableOpacity accessibilityRole="button" style={styles.helpBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <Text style={styles.helpText}>{t("content.auth_onboarding.PhoneLoginContent.HELP_LINK")}</Text>
+        </TouchableOpacity>
+      </View>
 
       {/* Country code picker modal */}
       <Modal
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
   subBody: {
     ...textStyles.bodyMd,
     color: colors.textSecondary,
-    marginBottom: spacing.xxl,
+    marginBottom: spacing.lg,
     lineHeight: 22
   },
   phoneCard: {
@@ -470,7 +470,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(184, 192, 204, 0.12)',
     borderRadius: radius.lg,
     padding: spacing.lg,
-    marginBottom: spacing.xxxl
+    marginBottom: spacing.lg
   },
   infoIconWrap: {
     width: 40,
@@ -494,9 +494,14 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     lineHeight: 18
   },
-  ctaArea: {
-    gap: spacing.md,
-    marginBottom: spacing.xxl
+  footer: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: colors.rootBg,
+    gap: spacing.xs
   },
   helpBtn: {
     alignItems: 'center',

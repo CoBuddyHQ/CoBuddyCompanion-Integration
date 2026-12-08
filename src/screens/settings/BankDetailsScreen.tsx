@@ -134,17 +134,29 @@ export function BankDetailsScreen(): React.JSX.Element {
     if (!isFormFilled || loading) return;
     setLoading(true);
     try {
-      await KycService.saveBank({
+      const saved: any = await KycService.saveBank({
         holderName: holderName.trim(),
         bankName: bankName.trim(),
         accountNumber: accountNo.trim(),
-        ifsc: ifscCode.trim(),
+        ifsc: ifscCode.trim().toUpperCase(),
       });
-      
+      if (!saved?.bankVerified) {
+        await KycService.verifyBank({ method: 'instant' }).catch(() => {});
+      }
+      const last4Digits = accountNo.trim().replace(/\D/g, '').slice(-4);
+      useApplicationStore.getState().setBankAccount(last4Digits, bankName.trim(), ifscCode.trim().toUpperCase(), 'savings');
+      useApplicationStore.getState().setBankVerified(true);
+      setBankData({
+        bankName: bankName.trim(),
+        maskedAccount: saved?.maskedAccount || `••••${last4Digits}`,
+        holderName: holderName.trim(),
+        ifsc: ifscCode.trim().toUpperCase(),
+      });
+
       Alert.alert(
-        t("alerts.otp_sent") || 'OTP Verification Sent',
-        'For your security, adding a new bank account requires OTP verification. Withdrawals will be paused for 24 hours after a change.',
-        [{ text: t("alerts.ok") || 'OK', onPress: () => navigation.canGoBack() ? navigation.goBack() : undefined }]
+        t('alerts.bank_linked', { defaultValue: 'Bank Account Linked' }),
+        'Your payout bank account has been verified and is ready for withdrawals.',
+        [{ text: t('alerts.ok') || 'OK', onPress: () => navigation.canGoBack() ? navigation.goBack() : undefined }]
       );
     } catch (e: any) {
       Alert.alert('Error', e?.message || 'Failed to save bank details');

@@ -155,12 +155,12 @@ export function ExpiredBookingRequestScreen(): React.JSX.Element {const { t } = 
             {tipParts.suffix}
           </Text>
         </View>
+      </ScrollView>
 
+      <View style={s.footer}>
         {/* "Message Customer" — disabled for expired requests */}
         <TouchableOpacity accessibilityRole="button" style={[s.msgBtn, s.msgBtnDisabled]} activeOpacity={0.7}
         onPress={() => Alert.alert(t("alerts.chat_unavailable"), t("alerts.in_app_chat_is_not_available_for_expired"),
-
-
         [{ text: t("alerts.ok") }]
         )}>
           <Icon name="chat" size={18} color={colors.textMuted} style={{ marginRight: 8 }} />
@@ -171,7 +171,7 @@ export function ExpiredBookingRequestScreen(): React.JSX.Element {const { t } = 
         onPress={() => navigation.navigate(Routes.BOOKING_REQUESTS_INBOX)}>
           <Text style={s.doneBtnText}>{t("application.back_to_inbox")}</Text>
         </TouchableOpacity>
-      </ScrollView>
+      </View>
     </SafeAreaView>);
 
 }
@@ -204,11 +204,19 @@ const s = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)', padding: spacing.md, marginBottom: spacing.lg },
   tipText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textSecondary, flex: 1, lineHeight: 18 },
   tipBold: { fontFamily: fontFamily.interBold, color: colors.gold },
-  msgBtn: { width: '100%', height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+  msgBtn: { width: '100%', height: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.18)',
-    backgroundColor: colors.elevatedSurface, marginBottom: spacing.sm },
+    backgroundColor: colors.elevatedSurface, marginBottom: spacing.xs },
   msgBtnDisabled: { opacity: 0.5 },
   msgBtnTextDisabled: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textMuted },
-  doneBtn: { width: '100%', height: 52, alignItems: 'center', justifyContent: 'center' },
-  doneBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textMuted }
+  doneBtn: { width: '100%', height: 48, alignItems: 'center', justifyContent: 'center' },
+  doneBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textMuted },
+  footer: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
+    backgroundColor: colors.rootBg,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.06)',
+  }
 });
