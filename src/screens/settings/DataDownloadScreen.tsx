@@ -1,8 +1,9 @@
 /**
  * DataDownloadScreen (CPN-148)
  */
-import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Alert, StyleSheet, StatusBar } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, TouchableOpacity, ScrollView, Alert, StyleSheet, StatusBar, Share } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
@@ -13,28 +14,66 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useTranslation } from "react-i18next";
 
-import { useState } from 'react';
-import { apiPost, apiGet } from '../../services/api/client';
+import { apiPost } from '../../services/api/client';
 import { Endpoints } from '../../services/api/endpoints';
+
+const DATA_EXPORT_HISTORY_KEY = '@cobuddy_companion_data_exports';
+
+type ExportRecord = { id: string; date: string; status: string; archiveText?: string };
 
 export function DataDownloadScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
-  const [requests, setRequests] = useState<Array<{ id: string; date: string; status: string }>>([]);
+  const [requests, setRequests] = useState<ExportRecord[]>([]);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    AsyncStorage.getItem(DATA_EXPORT_HISTORY_KEY)
+      .then((raw) => {
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) setRequests(parsed);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handleRequest = async () => {
     if (loading) return;
     setLoading(true);
     try {
-      await apiPost(Endpoints.ACCOUNT.DATA_EXPORT, {});
+      const res: any = await apiPost(Endpoints.ACCOUNT.DATA_EXPORT, {});
       const now = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-      setRequests((prev) => [{ id: String(Date.now()), date: now, status: 'Processing' }, ...prev]);
+      const archiveText = res?.archive
+        ? JSON.stringify(res.archive, null, 2)
+        : (res?.downloadLink || res?.message || `Exported at ${now}`);
+      const newEntry: ExportRecord = {
+        id: String(Date.now()),
+        date: now,
+        status: 'Ready',
+        archiveText,
+      };
+      setRequests((prev) => {
+        const next = [newEntry, ...prev].slice(0, 10);
+        AsyncStorage.setItem(DATA_EXPORT_HISTORY_KEY, JSON.stringify(next)).catch(() => {});
+        return next;
+      });
       
       Alert.alert(
-        t("alerts.request_submitted") || 'Request Submitted',
-        'We will prepare your complete account data archive and email a secure download link to your registered email address within 24 hours.',
-        [{ text: t("alerts.ok") || 'OK' }]
+        t("alerts.request_submitted") || 'Export Ready',
+        res?.message || 'Your CoBuddy Companion data archive has been compiled.',
+        [
+          { text: t("alerts.ok") || 'Close', style: 'cancel' },
+          {
+            text: 'Share Summary',
+            onPress: () => {
+              Share.share({
+                title: 'CoBuddy Companion Data Export',
+                message: `CoBuddy Companion Data Export\n\n${archiveText}`,
+              }).catch(() => {});
+            },
+          },
+        ]
       );
     } catch (e: any) {
       Alert.alert('Error', e?.message || 'Failed to submit data download request');
@@ -98,13 +137,24 @@ export function DataDownloadScreen(): React.JSX.Element {
             {requests.map((req, i) => (
               <View key={req.id}>
                 {i > 0 && <View style={s.sep} />}
-                <View style={s.row}>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  style={s.row}
+                  onPress={() => {
+                    if (req.archiveText) {
+                      Share.share({
+                        title: `CoBuddy Export (${req.date})`,
+                        message: `CoBuddy Companion Data Export (${req.date})\n\n${req.archiveText}`,
+                      }).catch(() => {});
+                    }
+                  }}
+                  activeOpacity={req.archiveText ? 0.75 : 1}>
                   <Icon name="cloud-done" size={20} color={colors.gold} />
                   <View style={{ flex: 1 }}>
                     <Text style={s.rowLabel}>Data Archive ({req.date})</Text>
-                    <Text style={{ fontSize: 12, color: colors.safetyGreen }}>{req.status}</Text>
+                    <Text style={{ fontSize: 12, color: colors.safetyGreen }}>{req.status}{req.archiveText ? ' • Tap to Share' : ''}</Text>
                   </View>
-                </View>
+                </TouchableOpacity>
               </View>
             ))}
           </View>

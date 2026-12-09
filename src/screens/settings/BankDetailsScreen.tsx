@@ -18,6 +18,8 @@ import { useProfileStore } from '../../store/slices/profileStore';
 import { useEarningsStore } from '../../store/slices/earningsStore';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { KycService } from '../../services/api/services/kyc.service';
+import { apiGet } from '../../services/api/client';
+import { Endpoints } from '../../services/api/endpoints';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -101,17 +103,27 @@ export function BankDetailsScreen(): React.JSX.Element {
   } | null>(null);
 
   React.useEffect(() => {
-    KycService.getKycStatus().then((res: any) => {
-      const b = res?.steps?.bank;
-      if (b && b.maskedAccount) {
+    let active = true;
+    Promise.all([
+      KycService.getKycStatus().catch(() => null),
+      apiGet<any>(Endpoints.SETTINGS.GET_BANK).catch(() => null),
+    ]).then(([kycRes, settingsBank]: [any, any]) => {
+      if (!active) return;
+      const b = kycRes?.steps?.bank || kycRes?.payoutDetails || {};
+      const masked = b.maskedAccount || settingsBank?.maskedBankAccount || '';
+      const name = b.bankName || settingsBank?.bankName || '';
+      const holder = b.holderName || settingsBank?.bankHolderName || profile?.displayName || 'Account Holder';
+      const ifsc = b.ifsc || settingsBank?.bankIfsc || '';
+      if (masked || name) {
         setBankData({
-          bankName: b.bankName || 'HDFC Bank',
-          maskedAccount: b.maskedAccount,
-          holderName: b.holderName || profile?.displayName || 'Account Holder',
-          ifsc: b.ifsc || 'HDFC0001234',
+          bankName: name || 'Bank Account',
+          maskedAccount: masked || '••••',
+          holderName: holder,
+          ifsc: ifsc || '—',
         });
       }
-    }).catch(() => {});
+    });
+    return () => { active = false; };
   }, [profile]);
 
   const hasBank = Boolean(bankData?.maskedAccount || currentLast4);
@@ -140,12 +152,14 @@ export function BankDetailsScreen(): React.JSX.Element {
         accountNumber: accountNo.trim(),
         ifsc: ifscCode.trim().toUpperCase(),
       });
-      if (!saved?.bankVerified) {
-        await KycService.verifyBank({ method: 'instant' }).catch(() => {});
+      let isVerified = Boolean(saved?.bankVerified);
+      if (!isVerified) {
+        const verifiedRes: any = await KycService.verifyBank({ method: 'instant' });
+        isVerified = Boolean(verifiedRes?.bankVerified ?? true);
       }
       const last4Digits = accountNo.trim().replace(/\D/g, '').slice(-4);
       useApplicationStore.getState().setBankAccount(last4Digits, bankName.trim(), ifscCode.trim().toUpperCase(), 'savings');
-      useApplicationStore.getState().setBankVerified(true);
+      useApplicationStore.getState().setBankVerified(isVerified);
       setBankData({
         bankName: bankName.trim(),
         maskedAccount: saved?.maskedAccount || `••••${last4Digits}`,

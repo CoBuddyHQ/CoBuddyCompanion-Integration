@@ -270,7 +270,8 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
   }: {
     item: BookingRequest;
   }) => <RequestCard request={item} onReview={() => handleReview(item.requestId)} onDecline={() => handleDecline(item.requestId)} />;
-  return <SafeAreaView style={styles.root} edges={['top']}>
+  const isTabRoot = Boolean((navigation.getParent()?.getState()?.routeNames || []).includes('DashboardTab'));
+  return <SafeAreaView style={styles.root} edges={isTabRoot ? ['top'] : ['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
       <AppHeader tabScreen title={i18next.t("application.requests")} subtitle={i18next.t("application.your_booking_inbox")} rightIcon={i18next.t("application.inbox")} showBack={false} onRightPress={() => navigation.navigate(Routes.BOOKING_REQUESTS_FILTER)} rightBadge={hasActiveFilters ? 1 : 0} />
 

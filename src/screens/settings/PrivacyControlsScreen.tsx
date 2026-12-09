@@ -2,8 +2,8 @@
  * PrivacyControlsScreen (CPN-144)
  * Privacy settings persist to settingsStore. Includes a sticky Save footer.
  */
-import React, {useState} from 'react';
-import {View, Text, Switch, ScrollView, TouchableOpacity, StyleSheet, StatusBar} from 'react-native';
+import React, {useState, useEffect} from 'react';
+import {View, Text, Switch, ScrollView, TouchableOpacity, StyleSheet, StatusBar, Alert} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import {useNavigation} from '@react-navigation/native';
@@ -27,17 +27,35 @@ export function PrivacyControlsScreen(): React.JSX.Element {
     const { t } = useTranslation();
   const navigation          = useNavigation<any>();  
   const storedPrivacy       = useSettingsStore(s => s.privacySettings);
+  const fetchSettings         = useSettingsStore(s => s.fetchSettings);
   const updatePrivacySettings = useSettingsStore(s => s.updatePrivacySettings);
 
   // Local state mirrors store — committed on Save
   const [values, setValues] = useState(storedPrivacy);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    fetchSettings();
+  }, [fetchSettings]);
+
+  useEffect(() => {
+    setValues(storedPrivacy);
+  }, [storedPrivacy]);
 
   const toggle = (key: ToggleDef['key']) =>
     setValues(v => ({...v, [key]: !v[key]}));
 
-  const handleSave = () => {
-    updatePrivacySettings(values);
-    navigation.canGoBack() ? navigation.goBack() : undefined;
+  const handleSave = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await updatePrivacySettings(values);
+      navigation.canGoBack() ? navigation.goBack() : undefined;
+    } catch (e: any) {
+      Alert.alert(t('alerts.error') || 'Error', e?.message || 'Unable to save privacy settings.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -76,10 +94,10 @@ export function PrivacyControlsScreen(): React.JSX.Element {
 
       {/* Sticky Save Footer */}
       <View style={s.stickyBar}>
-        <TouchableOpacity accessibilityRole="button" style={s.saveBtn} onPress={handleSave} activeOpacity={0.85}
+        <TouchableOpacity accessibilityRole="button" style={[s.saveBtn, saving && { opacity: 0.6 }]} onPress={handleSave} disabled={saving} activeOpacity={0.85}
           accessibilityLabel={t("accessibility.save_privacy")}>
           <Icon name="check-circle" size={18} color={colors.rootBg} style={{marginRight: 8}} />
-          <Text style={s.saveBtnText}> {t('settings.save_changes')} </Text>
+          <Text style={s.saveBtnText}> {saving ? (t('common.saving') || 'Saving...') : t('settings.save_changes')} </Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>

@@ -9,13 +9,16 @@ import type { NotificationPrefs, PrivacySettings } from '../../../store/slices/s
 
 export const SettingsService = {
   getSettings: () =>
-    apiGet<{ notificationPrefs: NotificationPrefs; privacySettings: PrivacySettings }>(Endpoints.ACCOUNT.SETTINGS),
+    apiGet<any>(Endpoints.ACCOUNT.SETTINGS),
 
   updateNotificationPrefs: (dto: Partial<NotificationPrefs>) =>
     apiPut(Endpoints.ACCOUNT.NOTIFICATION_PREFS, dto),
 
   updatePrivacySettings: (dto: Partial<PrivacySettings>) =>
     apiPut(Endpoints.ACCOUNT.PRIVACY_CONTROLS, dto),
+
+  changePin: (currentPin: string, newPin: string) =>
+    apiPost<{ success: boolean; message: string }>(Endpoints.SETTINGS.CHANGE_PIN, { currentPin, newPin }),
 
   deleteAccount: () =>
     apiPost<{ success: boolean; message: string }>(Endpoints.SETTINGS.ACCOUNT_DELETE, {}),

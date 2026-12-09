@@ -5,6 +5,20 @@
  */
 
 import {create} from 'zustand';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const UI_PREFS_KEY = '@cobuddy_companion_ui_prefs';
+
+function persistUiPrefs(patch: Partial<{isDarkMode: boolean; language: AppLanguage; textSize: TextSize; highContrast: boolean}>) {
+  try {
+    AsyncStorage?.getItem?.(UI_PREFS_KEY)
+      ?.then((raw) => {
+        const cur = raw ? JSON.parse(raw) : {};
+        return AsyncStorage?.setItem?.(UI_PREFS_KEY, JSON.stringify({ ...cur, ...patch }));
+      })
+      ?.catch?.(() => {});
+  } catch {}
+}
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 export type AppLanguage = 'en' | 'hi' | 'mr' | 'gu' | 'ta';
@@ -77,8 +91,35 @@ export const useUIStore = create<UIState>(set => ({
   setActiveModal:   modal  => set({activeModal: modal}),
 
   // Display preference setters
-  setDarkMode:    val  => set({isDarkMode: val}),
-  setLanguage:    lang => set({language: lang}),
-  setTextSize:    size => set({textSize: size}),
-  setHighContrast:val  => set({highContrast: val}),
+  setDarkMode: val => {
+    set({isDarkMode: val});
+    persistUiPrefs({isDarkMode: val});
+  },
+  setLanguage: lang => {
+    set({language: lang});
+    persistUiPrefs({language: lang});
+  },
+  setTextSize: size => {
+    set({textSize: size});
+    persistUiPrefs({textSize: size});
+  },
+  setHighContrast: val => {
+    set({highContrast: val});
+    persistUiPrefs({highContrast: val});
+  },
 }));
+
+try {
+  AsyncStorage?.getItem?.(UI_PREFS_KEY)
+    ?.then((raw) => {
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      useUIStore.setState({
+        ...(typeof parsed.isDarkMode === 'boolean' ? {isDarkMode: parsed.isDarkMode} : {}),
+        ...(parsed.language ? {language: parsed.language} : {}),
+        ...(parsed.textSize ? {textSize: parsed.textSize} : {}),
+        ...(typeof parsed.highContrast === 'boolean' ? {highContrast: parsed.highContrast} : {}),
+      });
+    })
+    ?.catch?.(() => {});
+} catch {}

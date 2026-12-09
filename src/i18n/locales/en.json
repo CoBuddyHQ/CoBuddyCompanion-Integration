@@ -1,5 +1,7 @@
 {
   "common": {
+    "call_112": "Call 112",
+    "selection_required": "Selection Required",
     "cancel": "Cancel",
     "confirm": "Confirm",
     "save": "Save",
@@ -20,6 +22,8 @@
     "ok": "OK"
   },
   "dashboard": {
+    "announcements_unavailable": "Announcements are currently unavailable.",
+    "no_announcements": "No announcements at the moment.",
     "announcements": "Announcements",
     "available_slots": "Available slots",
     "booking_requests": "Booking Requests",
@@ -316,6 +320,8 @@
     "understand_deductions_refunds_penalties": "Understand deductions, refunds & penalties",
     "update_bank_details": "Update Bank Details",
     "verified": "Verified",
+    "gst_on_fee": "GST on Fee",
+    "platform_fee": "Platform Fee",
     "view_all": "View All",
     "view_cancellation_policy": "View Cancellation Policy",
     "view_full_transaction_history": "View Full Transaction History",
@@ -328,6 +334,7 @@
     "your_transfer_of": "Your transfer of"
   },
   "onboarding": {
+    "select_work_preference_hint": "Select your preferred working days, time slots, and durations.",
     "already_onboarded": "Already onboarded?",
     "by_continuing_you_agree_to_cobuddy_companion_standards_and_safety_policies": "By continuing, you agree to CoBuddy Companion standards and safety policies.",
     "cobuddy_companion": "CoBuddy Companion",
@@ -455,6 +462,8 @@
     "trust_scores_are_updated_every_monday": "Trust scores are updated every Monday.",
     "verified": "Verified",
     "verified_identity": "Verified Identity",
+    "gst_on_fee": "GST on Fee",
+    "platform_fee": "Platform Fee",
     "view_all": "View All",
     "view_on_map": "View on Map",
     "view_score_summary": "View Score Summary",
@@ -612,6 +621,8 @@
     "total": "total"
   },
   "safety": {
+    "sos_failed": "SOS Trigger Failed",
+    "sos_failed_desc": "Unable to send SOS alert. Please dial emergency services (112) immediately.",
     "2_minutes": "~2 minutes",
     "active_safety_features": "Active Safety Features",
     "add_at_least_one_contact_so_we_can_reach_them_during_an_sos": "Add at least one contact so we can reach them during an SOS.",
@@ -707,6 +718,8 @@
     "upload_photos_or_screenshots_to_support_your_report": "Upload photos or screenshots to support your report.",
     "use_the": "Use the",
     "venue_rules": "Venue Rules",
+    "gst_on_fee": "GST on Fee",
+    "platform_fee": "Platform Fee",
     "view_all": "View All",
     "view_sos_screen": "View SOS Screen",
     "what_happened": "What happened?",
@@ -721,6 +734,19 @@
     "start_timer": "Start Timer"
   },
   "sessions": {
+    "active_booking_chat": "Active Booking Chat",
+    "complete": "Complete",
+    "complete_checklist_before_arrival": "Complete checklist before arrival",
+    "complete_session": "Complete Session",
+    "customer_waiting_at_venue": "Customer waiting at venue",
+    "elapsed_time": "Elapsed Time",
+    "extension_info": "Extensions add pro-rata time once approved by the customer.",
+    "heading_to_venue": "Heading to venue",
+    "invalid_pin": "Invalid PIN. Please verify the 4-digit check-in code with the customer.",
+    "minutes": "minutes",
+    "overdue": "Overdue",
+    "overdue_notice": "This session has passed its scheduled end time. Complete or extend it now.",
+    "time_remaining": "Time Remaining",
     "15_minutes_before": "15 minutes before",
     "2_30_pm": "2:30 PM",
     "2_4_hours": "2–4 hours",
@@ -1515,6 +1541,14 @@
     "save_continue": "Save & Continue"
   },
   "auth": {
+    "biometric_unavailable_body": "Biometric authentication is not available on this device. You can unlock the app with your PIN.",
+    "biometric_unavailable_title": "Biometrics Unavailable",
+    "notifications_blocked": "Notifications are blocked in device settings. Open Settings to enable booking and safety alerts.",
+    "notifications_denied": "Notification permission was denied. You can enable it later in Settings.",
+    "notifications_not_enabled": "Notifications Not Enabled",
+    "notifications_unavailable": "Notification permissions are not available on this device.",
+    "ready_to_resend": "Ready to resend",
+    "use_pin_only": "Use PIN Only",
     "cobuddy_does_not_store_your_fingerprint_or_face_data_your_device_handles_biometric_verification_securely": "CoBuddy does not store your fingerprint or face data. Your device handles biometric verification securely.",
     "keep_your_pin_private_cobuddy_will_never_ask_you_to_share_it": "Keep your PIN private. CoBuddy will never ask you to share it.",
     "your_language_preference_is_saved_locally_and_can_be_changed_anytime_from_settings": "Your language preference is saved locally and can be changed anytime from Settings.",
@@ -5504,6 +5538,7 @@
     }
   },
   "accessibility": {
+    "complete_session": "Complete session",
     "field_masked": "This field is masked for your security",
     "save_privacy": "Save privacy settings",
     "icon_action": "{{icon}} action",
@@ -5835,7 +5870,8 @@
     "session_expired": "Session Expired",
     "are_you_sure_delete_account": "This will permanently delete your account and all associated data. This action cannot be undone.",
     "delete_account_failed": "Failed to delete account. Please try again or contact support.",
-    "please_log_in_again_to_delete_account": "Your session has expired. Please log in again and try deleting your account."
+    "please_log_in_again_to_delete_account": "Your session has expired. Please log in again and try deleting your account.",
+    "bank_linked": "Bank Account Linked"
   },
   "datetime": {
     "just_now": "Just now",

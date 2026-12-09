@@ -83,8 +83,10 @@ export const SafetyService = {
   blockCustomer: (customerId: string, dto: { reason: string }) =>
     apiPost(buildPath(Endpoints.SAFETY.BLOCK_CUSTOMER, { customerId }), dto),
 
-  reportCustomer: (customerId: string, dto: { reason: string; details?: string }) =>
-    apiPost(buildPath(Endpoints.SAFETY.REPORT_CUSTOMER, { customerId }), dto),
+  reportCustomer: (
+    customerId: string,
+    dto: { category: string; description: string; alsoBlock?: boolean; sessionId?: string },
+  ) => apiPost(buildPath(Endpoints.SAFETY.REPORT_CUSTOMER, { customerId }), dto),
 
   fileIncident: (dto: IncidentReportDto): Promise<{ reportId: string }> =>
     // TODO: confirm exact response shape with backend team — assuming { reportId: string } for now

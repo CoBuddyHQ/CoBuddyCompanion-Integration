@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { useAuthStore } from '../../store/slices/authStore';
+import { SettingsService } from '../../services/api/services/settings.service';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -77,39 +77,33 @@ const f = StyleSheet.create({
 export function ChangePinScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
-  const [mode, setMode] = useState<Mode>('pin');
+  const [mode] = useState<Mode>('pin');
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
 
-  const reset = () => {setCurrent('');setNext('');setConfirm('');};
-  const switchMode = (m: Mode) => {setMode(m);reset();};
-
   const isPin = mode === 'pin';
-  const allFilled = current.length > 0 && next.length > 0 && confirm.length > 0;
+  const allFilled = current.length === 4 && next.length === 4 && confirm.length === 4;
   const pinsMatch = next === confirm;
   const notSame = current !== next;
   const canSubmit = allFilled && pinsMatch && notSame;
   const [loading, setLoading] = useState(false);
 
   const handleUpdate = async () => {
+    if (loading) return;
     if (!allFilled) {
       Alert.alert(t("alerts.incomplete"), t("alerts.please_fill_in_all_fields"));return;
     }
     if (!pinsMatch) {
-      Alert.alert(t("alerts.mismatch"), t("alerts.new_v0_and_confirmation_don_t_match", { v0: isPin ? t("content.settings.ChangePinScreen.pin") : 'password' }));return;
+      Alert.alert(t("alerts.mismatch"), t("alerts.new_v0_and_confirmation_don_t_match", { v0: t("content.settings.ChangePinScreen.pin") }));return;
     }
     if (!notSame) {
-      Alert.alert(t("alerts.same_value"), t("alerts.new_v0_must_be_different_from_the_curren", { v0: isPin ? t("content.settings.ChangePinScreen.pin") : 'password' }));return;
+      Alert.alert(t("alerts.same_value"), t("alerts.new_v0_must_be_different_from_the_curren", { v0: t("content.settings.ChangePinScreen.pin") }));return;
     }
     
     setLoading(true);
     try {
-      if (isPin) {
-        await useAuthStore.getState().setPin(next, confirm);
-      } else {
-        // Password change logic would go here if backend supported it
-      }
+      await SettingsService.changePin(current, next);
       
       Alert.alert(t("alerts.success"), t("alerts.your_security_details_have_been_updated"), [
       {
@@ -120,7 +114,7 @@ export function ChangePinScreen(): React.JSX.Element {
       }]
       );
     } catch (e: any) {
-      Alert.alert(t("alerts.error"), e.message || t("alerts.failed_to_update"));
+      Alert.alert(t("alerts.error"), e?.message || t("alerts.failed_to_update"));
     } finally {
       setLoading(false);
     }
@@ -136,18 +130,14 @@ export function ChangePinScreen(): React.JSX.Element {
         <ScrollView style={s.scroll} contentContainerStyle={s.content}
         keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
-          {/* Mode toggle */}
+          {/* Header pill */}
           <View style={s.toggleRow}>
-            {(['pin', 'password'] as Mode[]).map((m) =>
-            <TouchableOpacity accessibilityRole="button" key={m} style={[s.togglePill, mode === m && s.togglePillActive]}
-            onPress={() => switchMode(m)} activeOpacity={0.75}>
-                <Icon name={m === 'pin' ? 'pin' : 'lock'}
-              size={16} color={mode === m ? colors.gold : colors.textMuted} />
-                <Text style={[s.toggleText, mode === m && s.toggleTextActive]}>
-                  {m === 'pin' ? t("content.settings.ChangePinScreen.change_pin") : t("content.settings.ChangePinScreen.change_password")}
-                </Text>
-              </TouchableOpacity>
-            )}
+            <View style={[s.togglePill, s.togglePillActive]}>
+              <Icon name="pin" size={16} color={colors.gold} />
+              <Text style={[s.toggleText, s.toggleTextActive]}>
+                {t("content.settings.ChangePinScreen.change_pin")}
+              </Text>
+            </View>
           </View>
 
           {/* Info banner */}
@@ -194,8 +184,8 @@ export function ChangePinScreen(): React.JSX.Element {
           }
 
           {/* CTA */}
-          <TouchableOpacity accessibilityRole="button" style={[s.btn, !canSubmit && s.btnDisabled]}
-          onPress={handleUpdate} disabled={!canSubmit} activeOpacity={0.85}>
+          <TouchableOpacity accessibilityRole="button" style={[s.btn, (!canSubmit || loading) && s.btnDisabled]}
+          onPress={handleUpdate} disabled={!canSubmit || loading} activeOpacity={0.85}>
             <Icon name="check" size={18} color={canSubmit ? colors.rootBg : colors.textMuted}
             style={{ marginRight: 8 }} />
             <Text style={[s.btnText, !canSubmit && s.btnTextDisabled]}> {t('settings.update_details')} </Text>

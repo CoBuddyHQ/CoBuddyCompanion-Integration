@@ -3,7 +3,7 @@
  * Report a customer for policy violations.
  */
 import React, {useState} from 'react';
-import {View, Text, ScrollView, TouchableOpacity, TextInput, StyleSheet, StatusBar} from 'react-native';
+import {View, Text, ScrollView, TouchableOpacity, TextInput, StyleSheet, StatusBar, Alert} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import {useNavigation, useRoute} from '@react-navigation/native';
@@ -47,17 +47,18 @@ export function ReportCustomerScreen(): React.JSX.Element {
     setSubmitting(true);
     try {
       await SafetyService.reportCustomer(customerId, {
-        reason: category,
-        details: description
+        category,
+        description: description.trim(),
+        alsoBlock,
       });
       if (alsoBlock) {
         await SafetyService.blockCustomer(customerId, { reason: category });
       }
       setSubmitting(false);
       navigation.navigate(Routes.INCIDENT_SUBMITTED, {type: 'report'});
-    } catch (e) {
-      console.warn('Report failed:', e);
+    } catch (e: any) {
       setSubmitting(false);
+      Alert.alert(t('alerts.error') || 'Error', e?.message || 'Unable to submit customer report.');
     }
   };
 

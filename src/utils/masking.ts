@@ -15,7 +15,12 @@ export function maskPhone(phone: string): string {
   const digits = phone.replace(/\D/g, '');
   if (digits.length < 4) return '••••••••••';
   const last4 = digits.slice(-4);
-  const countryCode = phone.startsWith('+91') ? '+91' : '+--';
+  const ccLen = digits.length > 10 ? digits.length - 10 : 0;
+  const countryCode = phone.trim().startsWith('+91') || (ccLen > 0 && digits.startsWith('91'))
+    ? '+91'
+    : ccLen > 0
+      ? `+${digits.slice(0, ccLen)}`
+      : '+91';
   return `${countryCode} ••••••${last4}`;
 }
 

@@ -77,6 +77,31 @@ import {CustomerNoShowScreen}            from '../screens/sessions/CustomerNoSho
 import {PostSessionNotesScreen}          from '../screens/sessions/PostSessionNotesScreen';
 import {SessionCompleteScreen}           from '../screens/sessions/SessionCompleteScreen';
 import {CustomerRatingFeedbackScreen}    from '../screens/sessions/CustomerRatingFeedbackScreen';
+import {HelpArticleScreen}               from '../screens/support/HelpArticleScreen';
+import {LiveSupportChatScreen}           from '../screens/support/LiveSupportChatScreen';
+import {DisputeCenterScreen}             from '../screens/support/DisputeCenterScreen';
+import {DisputeDetailScreen}             from '../screens/support/DisputeDetailScreen';
+import {AppealDecisionScreen}            from '../screens/support/AppealDecisionScreen';
+import {DigitalSessionPassScreen}        from '../screens/sessions/DigitalSessionPassScreen';
+import {SessionReminderScreen}           from '../screens/sessions/SessionReminderScreen';
+import {VenueMeetingPointDetailScreen}   from '../screens/sessions/VenueMeetingPointDetailScreen';
+import {SessionPrepChecklistScreen}      from '../screens/sessions/SessionPrepChecklistScreen';
+import {CustomerProfileSafetySummaryScreen} from '../screens/sessions/CustomerProfileSafetySummaryScreen';
+import {PublicVenueRulesScreen}          from '../screens/safety/PublicVenueRulesScreen';
+import {ReportCustomerScreen}            from '../screens/safety/ReportCustomerScreen';
+import {BlockCustomerScreen}             from '../screens/safety/BlockCustomerScreen';
+import {CompletedPayoutsScreen}          from '../screens/earnings/CompletedPayoutsScreen';
+import {DailyEarningsBreakdownScreen}    from '../screens/earnings/DailyEarningsBreakdownScreen';
+import {PayoutHistoryScreen}             from '../screens/earnings/PayoutHistoryScreen';
+import {TransactionDetailScreen}         from '../screens/earnings/TransactionDetailScreen';
+import {RefundPenaltyExplanationScreen}  from '../screens/earnings/RefundPenaltyExplanationScreen';
+import {AddTrustedContactScreen}         from '../screens/safety/AddTrustedContactScreen';
+import {TrustedContactsScreen}           from '../screens/safety/TrustedContactsScreen';
+import {EditTrustedContactScreen}        from '../screens/safety/EditTrustedContactScreen';
+import {IncidentReportScreen}            from '../screens/safety/IncidentReportScreen';
+import {TrustScoreDashboardScreen}       from '../screens/profile/TrustScoreDashboardScreen';
+import {BadgesAchievementsScreen}        from '../screens/profile/BadgesAchievementsScreen';
+import {ProfilePreviewScreen}            from '../screens/profile/ProfilePreviewScreen';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
@@ -419,6 +444,32 @@ const RootNavigator: React.FC = () => {
         component={CustomerRatingFeedbackScreen as any}
         options={{headerShown: false, gestureEnabled: false}}
       />
+      {/* ── Cross-tab Support, Session, Safety, Earnings & Profile routes ── */}
+      <Stack.Screen name={Routes.HELP_ARTICLE} component={HelpArticleScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.LIVE_SUPPORT_CHAT} component={LiveSupportChatScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.DISPUTE_CENTER} component={DisputeCenterScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.DISPUTE_DETAIL} component={DisputeDetailScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.APPEAL_DECISION} component={AppealDecisionScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.DIGITAL_SESSION_PASS} component={DigitalSessionPassScreen as any} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.SESSION_REMINDER} component={SessionReminderScreen as any} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.VENUE_MEETING_POINT_DETAIL} component={VenueMeetingPointDetailScreen as any} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.SESSION_PREP_CHECKLIST} component={SessionPrepChecklistScreen as any} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.CUSTOMER_PROFILE_SAFETY_SUMMARY} component={CustomerProfileSafetySummaryScreen as any} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.PUBLIC_VENUE_RULES} component={PublicVenueRulesScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.REPORT_CUSTOMER} component={ReportCustomerScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.BLOCK_CUSTOMER} component={BlockCustomerScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.COMPLETED_PAYOUTS} component={CompletedPayoutsScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.DAILY_EARNINGS_BREAKDOWN} component={DailyEarningsBreakdownScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.TRANSACTION_HISTORY} component={PayoutHistoryScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.TRANSACTION_DETAIL} component={TransactionDetailScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.REFUND_PENALTY_EXPLANATION} component={RefundPenaltyExplanationScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.ADD_TRUSTED_CONTACT} component={AddTrustedContactScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.TRUSTED_CONTACTS} component={TrustedContactsScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.EDIT_TRUSTED_CONTACT} component={EditTrustedContactScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.INCIDENT_REPORT} component={IncidentReportScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.TRUST_SCORE_DASHBOARD} component={TrustScoreDashboardScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.BADGES_ACHIEVEMENTS} component={BadgesAchievementsScreen} options={{headerShown: false}} />
+      <Stack.Screen name={Routes.PROFILE_PREVIEW} component={ProfilePreviewScreen} options={{headerShown: false}} />
     </Stack.Navigator>
   );
 };

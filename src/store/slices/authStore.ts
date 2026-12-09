@@ -11,6 +11,7 @@ import { configureApiClient } from '../../services/api/client';
 import { AuthService } from '../../services/api/services/auth.service';
 import { KycService, ProfileService } from '../../services/api/services';
 import { MasterDataService } from '../../services/api/services/masterData.service';
+import { maskPhone } from '../../utils/masking';
 import { useApplicationStore } from './applicationStore';
 import { useSessionStore } from './sessionStore';
 import { useRequestStore } from './requestStore';
@@ -228,7 +229,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         token: res.accessToken,
         refreshToken: res.refreshToken,
         companionId: res.companionId,
-        maskedPhone: res.phone,
+        maskedPhone: res.phone ? maskPhone(res.phone) : null,
         pinSet: res.hasPIN,
       });
 

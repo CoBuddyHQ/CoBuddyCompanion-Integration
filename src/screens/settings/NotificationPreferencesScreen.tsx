@@ -3,10 +3,10 @@ import i18next from "i18next"; /**
 * Companion controls push/email notification preferences per event category.
 * Accessed from: AccountSettingsScreen → Preferences → "Notification Preferences".
 */
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,
-  Switch, StyleSheet, StatusBar, ActivityIndicator } from
+  Switch, StyleSheet, StatusBar, ActivityIndicator, Alert } from
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -39,7 +39,12 @@ interface NotifGroup {
   items: NotifItem[];
 }
 
-const GROUPS: NotifGroup[] = [{ title: "content.settings.NotificationPreferencesScreen.groups.0.title", icon: "event-available", items: "content.settings.NotificationPreferencesScreen.groups.0.items" }, { title: "content.settings.NotificationPreferencesScreen.groups.1.title", icon: "shield", items: "content.settings.NotificationPreferencesScreen.groups.1.items" }, { title: "content.settings.NotificationPreferencesScreen.groups.2.title", icon: "account-balance-wallet", iconColor: "content.settings.NotificationPreferencesScreen.groups.2.iconColor", items: "content.settings.NotificationPreferencesScreen.groups.2.items" }, { title: "content.settings.NotificationPreferencesScreen.groups.3.title", icon: "campaign", items: "content.settings.NotificationPreferencesScreen.groups.3.items" }] as any[];
+const GROUPS: NotifGroup[] = [
+  { title: "content.settings.NotificationPreferencesScreen.groups.0.title", icon: "event-available", iconColor: colors.gold, items: "content.settings.NotificationPreferencesScreen.groups.0.items" },
+  { title: "content.settings.NotificationPreferencesScreen.groups.1.title", icon: "shield", iconColor: colors.safetyGreen, items: "content.settings.NotificationPreferencesScreen.groups.1.items" },
+  { title: "content.settings.NotificationPreferencesScreen.groups.2.title", icon: "account-balance-wallet", iconColor: "#8EABFF", items: "content.settings.NotificationPreferencesScreen.groups.2.items" },
+  { title: "content.settings.NotificationPreferencesScreen.groups.3.title", icon: "campaign", iconColor: "#C084FC", items: "content.settings.NotificationPreferencesScreen.groups.3.items" },
+] as any[];
 
 
 
@@ -243,24 +248,34 @@ export function NotificationPreferencesScreen(): React.JSX.Element {
   const navigation = useNavigation<any>();
 
   const storedPrefs = useSettingsStore((s) => s.notificationPrefs);
+  const fetchSettings = useSettingsStore((s) => s.fetchSettings);
   const updateNotificationPrefs = useSettingsStore((s) => s.updateNotificationPrefs);
 
   const [prefs, setPrefs] = useState(storedPrefs);
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    fetchSettings();
+  }, [fetchSettings]);
+
+  useEffect(() => {
+    setPrefs(storedPrefs);
+  }, [storedPrefs]);
+
   const toggle = (key: string) =>
   setPrefs((prev) => ({ ...prev, [key]: !prev[key as keyof typeof prev] }));
 
-  const handleSave = () => {
-
+  const handleSave = async () => {
     if (loading) {return;}
     setLoading(true);
-    // Persist to global settingsStore
-    updateNotificationPrefs(prefs);
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      await updateNotificationPrefs(prefs);
       navigation.canGoBack() ? navigation.goBack() : undefined;
-    }, 400); // brief visual feedback only
+    } catch (e: any) {
+      Alert.alert(t('alerts.error') || 'Error', e?.message || 'Unable to save notification preferences.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Count active across all groups

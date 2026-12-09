@@ -131,9 +131,6 @@ export function SuggestDifferentTimeScreen(): React.JSX.Element {const { t } = u
       const newEnd = new Date(`${newDate} ${end}`).toISOString();
       
       const payload: any = { newStart, newEnd };
-      if (rate) {
-        payload.newRate = Number(rate);
-      }
       await RequestsService.counterPropose(requestId, payload);
       
       // Persist counter-proposal to store (moves request from pending → reviewed as counter_proposed)
@@ -190,12 +187,12 @@ export function SuggestDifferentTimeScreen(): React.JSX.Element {const { t } = u
             value={end} options={ENDS} onChange={setEnd} flex={1} />
           </View>
 
-          <Text style={s.secLabel}>{i18next.t("application.proposed_rate")}</Text>
-          <View style={s.rateCard}>
-            <Text style={s.currencyPrefix}>₹</Text>
-            <TextInput style={s.rateInput} value={rate} onChangeText={setRate}
-            keyboardType="numeric" placeholder="250" placeholderTextColor={colors.textMuted}
-            selectionColor={colors.gold} />
+          <Text style={s.secLabel}>{i18next.t("application.optional_message") || 'Note'}</Text>
+          <View style={s.previewCard}>
+            <Icon name="info-outline" size={15} color={colors.gold} />
+            <Text style={s.previewText}>
+              Counter-proposals use your current active profile hourly rate.
+            </Text>
           </View>
 
           {/* ── Preview pill ── */}

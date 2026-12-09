@@ -67,28 +67,30 @@ const DEFAULT_PRIVACY: PrivacySettings = {
 
 // ─── Store ────────────────────────────────────────────────────────────────────
 
-export const useSettingsStore = create<SettingsState>(set => ({
+export const useSettingsStore = create<SettingsState>((set, get) => ({
   notificationPrefs: DEFAULT_NOTIF_PREFS,
   privacySettings:   DEFAULT_PRIVACY,
 
   updateNotificationPrefs: async updates => {
-    // Optimistic update
+    const previous = get().notificationPrefs;
     set(state => ({
       notificationPrefs: {
         ...state.notificationPrefs,
         ...updates,
-        safety_alerts: true, // enforce
+        safety_alerts: true,
       },
     }));
     try {
       const { SettingsService } = require('../../services/api/services/settings.service');
-      await SettingsService.updateNotificationPrefs(updates);
+      await SettingsService.updateNotificationPrefs({ ...updates, safety_alerts: true });
     } catch (e) {
-      // Ignore or revert on error
+      set({ notificationPrefs: previous });
+      throw e;
     }
   },
 
   updatePrivacySettings: async updates => {
+    const previous = get().privacySettings;
     set(state => ({
       privacySettings: {...state.privacySettings, ...updates},
     }));
@@ -96,20 +98,22 @@ export const useSettingsStore = create<SettingsState>(set => ({
       const { SettingsService } = require('../../services/api/services/settings.service');
       await SettingsService.updatePrivacySettings(updates);
     } catch (e) {
-      // Ignore or revert on error
+      set({ privacySettings: previous });
+      throw e;
     }
   },
   
   fetchSettings: async () => {
     try {
       const { SettingsService } = require('../../services/api/services/settings.service');
-      const settings = await SettingsService.getSettings();
+      const raw: any = await SettingsService.getSettings();
+      const payload = raw?.settings ?? raw ?? {};
       set({
-        notificationPrefs: { ...DEFAULT_NOTIF_PREFS, ...(settings.notificationPrefs || {}) },
-        privacySettings: { ...DEFAULT_PRIVACY, ...(settings.privacySettings || {}) }
+        notificationPrefs: { ...DEFAULT_NOTIF_PREFS, ...(payload.notificationPrefs || {}) },
+        privacySettings: { ...DEFAULT_PRIVACY, ...(payload.privacySettings || {}) }
       });
     } catch (e) {
-      // Ignore fetch error
+      // Ignore transient fetch error
     }
   }
 }));

@@ -243,8 +243,10 @@ export function UpcomingSessionsScreen(): React.JSX.Element {
 
 
 
+  const isTabRoot = Boolean((navigation.getParent()?.getState()?.routeNames || []).includes('DashboardTab'));
+
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={isTabRoot ? ['top'] : ['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
       <AppHeader
         tabScreen

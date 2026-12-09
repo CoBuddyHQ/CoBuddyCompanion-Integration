@@ -23,6 +23,7 @@ import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
+import { maskPhone } from '../../utils/masking';
 import { useTranslation } from "react-i18next";
 
 // ─── Section card ─────────────────────────────────────────────────────────────
@@ -106,7 +107,8 @@ export function AccountSettingsScreen(): React.JSX.Element {
   }, []);
 
   const displayName = profile?.displayName ?? 'Companion';
-  const phone = maskedPhone ?? profile?.maskedPhone ?? '';
+  const rawPhone = maskedPhone ?? profile?.maskedPhone ?? '';
+  const phone = rawPhone ? maskPhone(rawPhone) : '';
   const initials = displayName.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
 
   const confirmLogout = () => {
