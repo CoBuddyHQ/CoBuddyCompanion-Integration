@@ -264,9 +264,6 @@ export async function apiUpload<T>(
 ): Promise<T> {
   const response = await apiClient.post<{ success?: boolean; data?: T }>(path, formData, {
     timeout: timeoutMs,
-    headers: {
-      'Content-Type': 'multipart/form-data',
-    },
     transformRequest: [(data) => data],
   });
   return response.data?.success && response.data?.data !== undefined ? response.data.data : (response.data as unknown as T);
