@@ -1210,7 +1210,7 @@
     "application_readiness": "APPLICATION READINESS",
     "incomplete_required_items": "INCOMPLETE REQUIRED ITEMS",
     "tap_any_item_below_to_complete_it_you_must_finish_all_required_items_before_submitting": "Tap any item below to complete it. You must finish all required items before submitting.",
-    "all_required_items_complete_ready_to_submit": "All required items complete � ready to submit",
+    "all_required_items_complete_ready_to_submit": "All required items complete — ready to submit",
     "complete": "Complete",
     "confirmed": "confirmed",
     "account": "Account",
@@ -1317,7 +1317,7 @@
     "refresh": "refresh",
     "adding_address_proof_may_help_speed_up_v": "Adding address proof may help speed up verification, but it is not required to continue.",
     "tap_any_item_below_to_complete_it_you_mu": "Tap any item below to complete it. You must finish all required items before submitting.",
-    "all_required_items_complete_ready_to_sub": "All required items complete � ready to submit",
+    "all_required_items_complete_ready_to_sub": "All required items complete — ready to submit",
     "select_your_city_first_to_choose_broad_s": "Select your city first to choose broad service areas.",
     "choose_a_professional_rate_for_verified": "Choose a professional rate for verified public experiences. Pricing is reviewed before your profile goes live.",
     "set_your_standard_price_for_a_verified_p": "Set your standard price for a verified public companion session.",
@@ -5279,7 +5279,7 @@
       },
       "AddBankAccountScreen": {},
       "AddressVerificationScreen": {
-        "proof_added_tap_to_change": "Proof added � tap to change"
+        "proof_added_tap_to_change": "Proof added — tap to change"
       },
       "BackgroundDeclarationScreen": {},
       "BankAccountVerificationScreen": {},
@@ -5324,7 +5324,7 @@
         "professional_presentation": "Professional presentation",
         "no_inappropriate_content": "No inappropriate content",
         "choose_from_gallery": "Choose from Gallery",
-        "photo_added_tap_to_retake": "Photo added � tap to retake",
+        "photo_added_tap_to_retake": "Photo added — tap to retake",
         "tap_to_upload_profile_photo": "Tap to upload profile photo"
       },
       "ProfileReviewPendingScreen": {

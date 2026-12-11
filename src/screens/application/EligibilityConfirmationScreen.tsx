@@ -158,7 +158,7 @@ const EligibilityConfirmationScreen: React.FC<Props> = ({ navigation }) => {
             {((Array.isArray(t("content.application_kyc.EligibilityContent.CONFIRMATIONS", { returnObjects: true })) ? (t("content.application_kyc.EligibilityContent.CONFIRMATIONS", { returnObjects: true }) as any[]) : [])).filter(
               (c) => eligibilityConfirmed[c.id as EligibilityKey]
             ).length}{' '}
-            / {((Array.isArray(t("content.application_kyc.EligibilityContent.CONFIRMATIONS", { returnObjects: true })) ? (t("content.application_kyc.EligibilityContent.CONFIRMATIONS", { returnObjects: true }) as any[]) : [])).length}{t("application.confirmed")}
+            / {((Array.isArray(t("content.application_kyc.EligibilityContent.CONFIRMATIONS", { returnObjects: true })) ? (t("content.application_kyc.EligibilityContent.CONFIRMATIONS", { returnObjects: true }) as any[]) : [])).length}{' '}{t("application.confirmed")}
           </Text>
         </View>
 

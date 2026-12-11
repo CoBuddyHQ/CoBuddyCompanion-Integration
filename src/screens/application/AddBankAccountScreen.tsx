@@ -73,8 +73,8 @@ export function AddBankAccountScreen({ navigation }: Props): React.JSX.Element {
   } = useApplicationStore();
 
   const [holderName, setHolderName] = useState('');
-  const [accountNum, setAccountNum] = useState(''); // SENSITIVE � local only
-  const [confirmNum, setConfirmNum] = useState(''); // SENSITIVE � local only
+  const [accountNum, setAccountNum] = useState(''); // SENSITIVE - local only
+  const [confirmNum, setConfirmNum] = useState(''); // SENSITIVE - local only
   const [ifsc, setIFSC] = useState('');
   const [detectedBank, setDetectedBank] = useState('');
   const [accountType, setAccountType] = useState<BankAccountType>('savings');
@@ -308,7 +308,7 @@ export function AddBankAccountScreen({ navigation }: Props): React.JSX.Element {
               <View style={styles.precheckContent}>
                 <Text style={styles.precheckLabel}>{t("content.application_kyc.AddBankAccountContent.PRECHECK_IFSC")}</Text>
                 <Text style={styles.precheckHint}>
-                  {detectedBank ? `${detectedBank} � branch confirmed` : t("content.application_kyc.AddBankAccountContent.PRECHECK_IFSC_HINT")}
+                  {detectedBank ? `${detectedBank} — branch confirmed` : t("content.application_kyc.AddBankAccountContent.PRECHECK_IFSC_HINT")}
                 </Text>
               </View>
             </View>

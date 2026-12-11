@@ -66,7 +66,10 @@ const CityServiceAreaScreen: React.FC<Props> = ({ navigation }) => {
           : [];
         const merged = Array.from(new Set([...directAreas, ...linkedAreas]));
         if (c.name) {
-          map[c.name] = merged.length > 0 ? merged : (CITY_BROAD_AREAS[c.name] ?? ['City Center']);
+          const fallbackAreas = CITY_BROAD_AREAS[c.name];
+          map[c.name] = merged.length > 0
+            ? merged
+            : (Array.isArray(fallbackAreas) && fallbackAreas.length > 0 ? fallbackAreas : ['City Center']);
         }
       }
       if (Object.keys(map).length > 0) return map;
@@ -84,6 +87,7 @@ const CityServiceAreaScreen: React.FC<Props> = ({ navigation }) => {
     missingRequirementFixContext, completeMissingRequirementFix, clearMissingRequirementFix
   } = useApplicationStore();
 
+  const scrollViewRef = React.useRef<ScrollView>(null);
   const [showCityPicker, setShowCityPicker] = useState(false);
 
   // Derived: areas for selected city
@@ -151,6 +155,7 @@ const CityServiceAreaScreen: React.FC<Props> = ({ navigation }) => {
       
 
       <ScrollView
+        ref={scrollViewRef}
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}>
@@ -177,7 +182,13 @@ const CityServiceAreaScreen: React.FC<Props> = ({ navigation }) => {
 
           <TouchableOpacity accessibilityRole="button"
             style={[styles.cityButton, city ? styles.cityButtonSelected : null]}
-            onPress={() => setShowCityPicker(!showCityPicker)}
+            onPress={() => {
+              const next = !showCityPicker;
+              setShowCityPicker(next);
+              if (next) {
+                setTimeout(() => scrollViewRef.current?.scrollTo({ y: 240, animated: true }), 80);
+              }
+            }}
             activeOpacity={0.8}
             
             accessibilityLabel={city || t('application.city_service_city_placeholder')}>

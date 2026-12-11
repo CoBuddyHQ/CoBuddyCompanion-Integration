@@ -386,7 +386,10 @@ export function updateDynamicKycContent(bundle: any) {
       const cityAreas = bundle.areas
         .filter((a: any) => a.cityId === city.id)
         .map((a: any) => typeof a.name === 'object' ? a.name.en || a.name : a.name);
-      grouped[cityName] = cityAreas.length > 0 ? cityAreas : (CITY_BROAD_AREAS[cityName] || []);
+      const existingAreas = CITY_BROAD_AREAS[cityName];
+      grouped[cityName] = cityAreas.length > 0
+        ? cityAreas
+        : (Array.isArray(existingAreas) && existingAreas.length > 0 ? existingAreas : ['City Center']);
     }
     Object.assign(CITY_BROAD_AREAS, grouped);
   }

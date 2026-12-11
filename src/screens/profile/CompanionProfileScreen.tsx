@@ -54,7 +54,7 @@ export function CompanionProfileScreen(): React.JSX.Element {
   // Display values — fall back gracefully; never show another companion's data
   const bio = profile?.bio || applicationBio || '';
   const displayName = profile?.displayName ?? 'Companion';
-  const tagline = bio;
+  const tagline = (profile as any)?.tagline || bio;
   const rating = profile?.rating ?? 0;
   const totalReviews = profile?.totalReviews ?? 0;
   const sessionsCount = profile?.totalSessions ?? 0; // authoritative lifetime aggregate
@@ -127,7 +127,7 @@ export function CompanionProfileScreen(): React.JSX.Element {
 
           {/* Name & tagline */}
           <Text style={styles.heroName}>{displayName}</Text>
-          <Text style={styles.heroTagline}>{tagline}</Text>
+          <Text style={styles.heroTagline} numberOfLines={2}>{tagline}</Text>
 
           {/* Badges */}
           <View style={styles.badgesRow}>
@@ -489,7 +489,7 @@ const styles = StyleSheet.create({
   },
   heroTagline: {
     fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textMuted,
-    fontStyle: 'italic', marginTop: 4, textAlign: 'center'
+    fontStyle: 'italic', marginTop: 4, textAlign: 'center', paddingHorizontal: spacing.xl
   },
 
   badgesRow: {

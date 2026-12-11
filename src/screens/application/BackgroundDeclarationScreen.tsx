@@ -148,7 +148,7 @@ const BackgroundDeclarationScreen: React.FC<Props> = ({ navigation }) => {const 
             {((Array.isArray(t("content.application_kyc.BackgroundDeclarationContent.DECLARATIONS", { returnObjects: true })) ? (t("content.application_kyc.BackgroundDeclarationContent.DECLARATIONS", { returnObjects: true }) as any[]) : [])).filter(
               (d) => backgroundDeclaration[d.id as DeclKey]
             ).length}{' '}
-            / {((Array.isArray(t("content.application_kyc.BackgroundDeclarationContent.DECLARATIONS", { returnObjects: true })) ? (t("content.application_kyc.BackgroundDeclarationContent.DECLARATIONS", { returnObjects: true }) as any[]) : [])).length}{t("application.confirmed")}
+            / {((Array.isArray(t("content.application_kyc.BackgroundDeclarationContent.DECLARATIONS", { returnObjects: true })) ? (t("content.application_kyc.BackgroundDeclarationContent.DECLARATIONS", { returnObjects: true }) as any[]) : [])).length}{' '}{t("application.confirmed")}
           </Text>
         </View>
 
