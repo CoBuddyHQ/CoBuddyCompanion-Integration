@@ -69,6 +69,28 @@ jobs:
           echo "COBUDDY_VERSION_NAME=$version" >> "$GITHUB_ENV"
           echo "COBUDDY_VERSION_CODE=$code" >> "$GITHUB_ENV"
           printf "export const CURRENT_RELEASE_VERSION = '%s';\n" "$version" > src/config/releaseBuild.ts
+      - name: Write production Azure .env for APK bundle
+        env:
+          API_BASE_URL: ${{ vars.COBUDDY_API_BASE_URL || 'https://cobuddy-companion-api-avinash-huhdawdkgjhedsgy.indiasouthcentral-01.azurewebsites.net/api/v1' }}
+          SOCKET_URL: ${{ vars.COBUDDY_SOCKET_URL || 'https://cobuddy-companion-api-avinash-huhdawdkgjhedsgy.indiasouthcentral-01.azurewebsites.net' }}
+          GOOGLE_MAPS_API_KEY: ${{ secrets.COBUDDY_GOOGLE_MAPS_API_KEY }}
+          RAZORPAY_KEY_ID: ${{ vars.COBUDDY_RAZORPAY_KEY_ID || 'rzp_test_TLCpKIamWxQBYy' }}
+          FCM_SENDER_ID: ${{ vars.COBUDDY_FCM_SENDER_ID }}
+          FIREBASE_APP_ID: ${{ vars.COBUDDY_FIREBASE_APP_ID }}
+        shell: bash
+        run: |
+          {
+            printf 'API_BASE_URL="%s"\n' "$API_BASE_URL"
+            printf 'SOCKET_URL="%s"\n' "$SOCKET_URL"
+            printf 'APP_ENV="production"\n'
+            printf 'GOOGLE_MAPS_API_KEY="%s"\n' "$GOOGLE_MAPS_API_KEY"
+            printf 'RAZORPAY_KEY_ID="%s"\n' "$RAZORPAY_KEY_ID"
+            printf 'FCM_SENDER_ID="%s"\n' "$FCM_SENDER_ID"
+            printf 'FIREBASE_APP_ID="%s"\n' "$FIREBASE_APP_ID"
+            printf 'ENABLE_LOGGING="false"\n'
+            printf 'DEFAULT_LANGUAGE="en"\n'
+            printf 'REQUEST_TIMEOUT_MS="15000"\n'
+          } > .env
       - name: Build signed Android APK
         working-directory: android
         env:
