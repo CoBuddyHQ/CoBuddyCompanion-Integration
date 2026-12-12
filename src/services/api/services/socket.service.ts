@@ -52,6 +52,7 @@ class SocketService {
 
   private messageQueue: QueuedMessage[] = [];
   private currentSessionId: string | null = null;
+  private lastRefreshAt = 0;
 
   // Callbacks
   private onSessionMessage: ((msg: ChatMessage) => void) | null = null;
@@ -80,7 +81,12 @@ class SocketService {
   // ─── App Socket (Global Notifications & Booking Alerts) ─────────────────────
 
   connectApp(): void {
-    if (this.appSocket?.connected) return;
+    if (this.appSocket) {
+      if (!this.appSocket.connected && !this.appSocket.active) {
+        this.appSocket.connect();
+      }
+      return;
+    }
     const token = this.getToken();
     if (!token) return;
 
@@ -157,6 +163,9 @@ class SocketService {
   }
 
   private refreshSessionState(): void {
+    const now = Date.now();
+    if (now - this.lastRefreshAt < 4000) return;
+    this.lastRefreshAt = now;
     queryClient.invalidateQueries(['requests']);
     queryClient.invalidateQueries(['sessions']);
     queryClient.invalidateQueries(['earnings']);

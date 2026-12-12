@@ -251,13 +251,35 @@ export function HomeDashboardScreen(): React.JSX.Element {
                 SECTION 1 — PROFILE STATUS HERO
              ══════════════════════════════════════════ */}
         <View style={styles.heroCard}>
-          <Text style={styles.heroTitle}> {i18next.t('dashboard.your_profile_is_live')} </Text>
+          <Text style={styles.heroTitle}>
+            {isPublished
+              ? ` ${i18next.t('dashboard.your_profile_is_live')} `
+              : profile?.verificationStatus === 'pending_review'
+                ? 'Verification Under Review'
+                : profile?.verificationStatus === 'rejected'
+                  ? 'Verification Action Needed'
+                  : 'Complete Your Profile'}
+          </Text>
           <Text style={styles.heroSubtitle}>
-             {i18next.t('dashboard.you_are_visible_to_vetted_clients_and_ready_to_receive_verified_requests')} </Text>
+            {isPublished
+              ? ` ${i18next.t('dashboard.you_are_visible_to_vetted_clients_and_ready_to_receive_verified_requests')} `
+              : profile?.verificationStatus === 'pending_review'
+                ? 'Your KYC & profile are under admin review. You will appear in customer discovery once approved.'
+                : profile?.verificationStatus === 'rejected'
+                  ? 'Please review and resubmit your verification documents to go live in discovery.'
+                  : 'Finish verification steps to publish your profile and start receiving bookings.'}
+          </Text>
           <View style={styles.chipRow}>
-            {isPublished &&
-            <Chip icon="check-circle" label={i18next.t('dashboard.published')} color={colors.safetyGreen} bg={colors.safetyGreenSubtle} />
-            }
+            {isPublished ? (
+              <Chip icon="check-circle" label={i18next.t('dashboard.published')} color={colors.safetyGreen} bg={colors.safetyGreenSubtle} />
+            ) : (
+              <Chip
+                icon="hourglass-top"
+                label={profile?.verificationStatus === 'pending_review' ? 'Pending Review' : 'Not Live Yet'}
+                color={colors.gold}
+                bg={colors.goldSubtle}
+              />
+            )}
             {isSafetyActive &&
             <Chip icon="shield" label={i18next.t('dashboard.safety_active')} color={colors.safetyGreen} bg={colors.safetyGreenSubtle} />
             }
@@ -270,8 +292,14 @@ export function HomeDashboardScreen(): React.JSX.Element {
             <View style={{ marginLeft: 12, flex: 1 }}>
               <Text style={styles.heroName}>{displayName}</Text>
               <View style={styles.heroVerifiedRow}>
-                <Icon name="verified" size={12} color={colors.gold} />
-                <Text style={styles.heroVerified}>  {i18next.t('dashboard.verified_companion')} </Text>
+                <Icon name={isPublished ? 'verified' : 'schedule'} size={12} color={colors.gold} />
+                <Text style={styles.heroVerified}>
+                  {isPublished
+                    ? `  ${i18next.t('dashboard.verified_companion')} `
+                    : profile?.verificationStatus === 'pending_review'
+                      ? '  Pending Admin Approval '
+                      : '  Verification Incomplete '}
+                </Text>
               </View>
               <Text style={styles.heroCity}>{city}</Text>
             </View>
