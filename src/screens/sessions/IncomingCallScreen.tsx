@@ -15,6 +15,7 @@ import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { Routes } from '../../navigation/routes';
+import { companionCallManager } from '../../services/api/services/callManager';
 import type { RootStackParamList } from '../../types/navigation.types';
 import { useTranslation } from "react-i18next";
 
@@ -60,6 +61,35 @@ export function IncomingCallScreen(): React.JSX.Element {
   const navigation = useNavigation<any>();
   const route = useRoute<RouteType>();
   const customerName = route.params?.customerName ?? 'Customer';
+  const sessionId = (route.params as any)?.sessionId ?? '';
+  const handledRef = useRef(false);
+
+  useEffect(() => {
+    const unsub = companionCallManager.subscribe((callState) => {
+      if (callState.status === 'ended' && !handledRef.current) {
+        handledRef.current = true;
+        if (navigation.canGoBack()) navigation.goBack();
+      }
+    });
+    return unsub;
+  }, [navigation]);
+
+  const handleDecline = () => {
+    handledRef.current = true;
+    void companionCallManager.declineIncomingCall();
+    if (navigation.canGoBack()) navigation.goBack();
+  };
+
+  const handleAccept = async () => {
+    handledRef.current = true;
+    await companionCallManager.acceptIncomingCall();
+    navigation.replace(Routes.IN_SESSION_CALL, {
+      sessionId: sessionId || companionCallManager.getState().sessionId,
+      customerName,
+      callId: (route.params as any)?.callId || companionCallManager.getState().callId || undefined,
+      isIncoming: true,
+    });
+  };
 
   // Extract initials from name
   const initials = customerName.
@@ -97,7 +127,7 @@ export function IncomingCallScreen(): React.JSX.Element {
           <View style={s.actionWrap}>
             <TouchableOpacity accessibilityRole="button"
               style={s.declineBtn}
-              onPress={() => navigation.canGoBack() ? navigation.goBack() : undefined}
+              onPress={handleDecline}
               activeOpacity={0.8}
               accessibilityLabel={t("accessibility.decline_call")}>
               <Icon name="call-end" size={32} color={colors.white} />
@@ -109,7 +139,7 @@ export function IncomingCallScreen(): React.JSX.Element {
           <View style={s.actionWrap}>
             <TouchableOpacity accessibilityRole="button"
               style={s.acceptBtn}
-              onPress={() => navigation.replace(Routes.IN_SESSION_CALL, { sessionId: (route.params as any)?.sessionId, customerName })}
+              onPress={() => void handleAccept()}
               activeOpacity={0.8}
               accessibilityLabel={t("accessibility.accept_call")}>
               <Icon name="call" size={32} color={colors.white} />

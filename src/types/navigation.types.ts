@@ -404,7 +404,7 @@ export type RootStackParamList = {
   [Routes.MAINTENANCE_MODE]: undefined;
   [Routes.FORCE_UPDATE]: undefined;
   // Session incoming call
-  [Routes.INCOMING_CALL]: {customerName?: string};
+  [Routes.INCOMING_CALL]: {callId?: string; sessionId?: string; customerName?: string};
   // Live Session Lifecycle screens (globally accessible so SessionDetail & deep links can reach them)
   [Routes.PRE_ARRIVAL]: {sessionId: string};
   [Routes.NAVIGATION_TO_VENUE]: {sessionId: string};
@@ -412,7 +412,7 @@ export type RootStackParamList = {
   [Routes.CUSTOMER_ARRIVAL_VERIFICATION]: {sessionId: string};
   [Routes.ACTIVE_SESSION]: {sessionId: string};
   [Routes.IN_SESSION_CHAT]: {sessionId: string; customerName?: string};
-  [Routes.IN_SESSION_CALL]: {sessionId: string; customerName?: string};
+  [Routes.IN_SESSION_CALL]: {sessionId: string; customerName?: string; callId?: string; isIncoming?: boolean};
   [Routes.LIVE_LOCATION_SHARING]: {sessionId: string};
   [Routes.EXTEND_SESSION_REQUEST]: {sessionId: string};
   [Routes.EXTEND_SESSION_CONFIRMATION]: {sessionId: string; extendedMinutes: number};

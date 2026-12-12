@@ -6,10 +6,12 @@ import { NavigationContainer, DefaultTheme, createNavigationContainerRef } from 
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import RootNavigator from './src/navigation/RootNavigator';
+import { Routes } from './src/navigation/routes';
 import { colors } from './src/theme/colors';
 import { useAuthStore } from './src/store/slices/authStore';
 import { useNotificationStore } from './src/store/slices/notificationStore';
 import { socketService } from './src/services/api/services/socket.service';
+import { companionCallManager } from './src/services/api/services/callManager';
 import { firebaseService } from './src/services/firebase/firebase.service';
 import { MasterDataService } from './src/services/api/services/masterData.service';
 import { FlowTracker } from './src/services/flowTracker';
@@ -38,6 +40,14 @@ const App: React.FC = () => {
 
   // ── Restore auth on mount & start AppState sync ───────────────────────────
   useEffect(() => {
+    companionCallManager.registerNavigationHandler((screen, params) => {
+      if (!navigationRef.isReady()) return;
+      if (screen === 'incoming') {
+        (navigationRef.navigate as any)(Routes.INCOMING_CALL, params);
+      } else {
+        (navigationRef.navigate as any)(Routes.IN_SESSION_CALL, params);
+      }
+    });
     queryClient.initPersistence().catch(() => {});
     MasterDataService.fetchMasterData(true).catch(() => {});
     restoreAuth();

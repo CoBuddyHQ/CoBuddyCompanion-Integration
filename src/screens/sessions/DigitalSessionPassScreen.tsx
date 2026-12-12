@@ -61,9 +61,10 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
   const sessionId: string = route.params?.sessionId ?? '';
 
   const session = useSessionStore((s) =>
-  [...s.upcomingSessions, ...(s.activeSession ? [s.activeSession] : [])].
-  find((ses) => ses.sessionId === sessionId) ?? null
+  [...s.upcomingSessions, ...(s.activeSession ? [s.activeSession] : []), ...s.sessionHistory].
+  find((ses) => ses.sessionId === sessionId || (ses as any).requestId === sessionId) ?? null
   );
+  const isTerminalSession = !!session && ['completed', 'cancelled', 'no_show', 'disputed'].includes(session.status);
 
   const passCode = session?.sessionPassCode ?? 'PASS-???';
   const activity = session ? categoryLabel(session.category) : '—';
@@ -104,11 +105,20 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
 
           {/* QR Code */}
           <View style={styles.qrWrap}>
-            <QRPlaceholder size={180} />
+            {isTerminalSession ? (
+              <View style={{ alignItems: 'center', paddingVertical: 20 }}>
+                <Icon name="block" size={44} color={colors.softWarning} />
+                <Text style={{ fontFamily: fontFamily.interBold, color: colors.softWarning, marginTop: 8 }}>
+                  Pass Inactive ({session?.status?.replace('_', ' ').toUpperCase()})
+                </Text>
+              </View>
+            ) : (
+              <QRPlaceholder size={180} />
+            )}
           </View>
 
           {/* Pass code */}
-          <Text style={styles.passCode}>{passCode}</Text>
+          <Text style={styles.passCode}>{isTerminalSession ? 'EXPIRED' : passCode}</Text>
 
           <View style={styles.passDividerDashed} />
 

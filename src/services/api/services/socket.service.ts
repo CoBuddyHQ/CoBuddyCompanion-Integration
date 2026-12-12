@@ -21,6 +21,7 @@ import { useSessionStore } from '../../../store/slices/sessionStore';
 import { useRequestStore } from '../../../store/slices/requestStore';
 import { useEarningsStore } from '../../../store/slices/earningsStore';
 import { Routes } from '../../../navigation/routes';
+import { companionCallManager } from './callManager';
 import type { AppNotification } from '../../../store/types/store.types';
 
 const SOCKET_URL = ENV.SOCKET_URL;
@@ -152,6 +153,10 @@ class SocketService {
       this.refreshSessionState();
     });
 
+    this.appSocket.on('call_signal', (signal: any) => {
+      void companionCallManager.handleInboundSignal(signal);
+    });
+
     this.appSocket.on('connect_error', (_err: Error) => {
       console.warn('[Socket] App connection failed.');
     });
@@ -227,6 +232,10 @@ class SocketService {
     this.sessionSocket.on('receive_message', (msg: ChatMessage) => {
       console.log('[Socket] Message received:', msg.senderId);
       this.onSessionMessage?.(msg);
+    });
+
+    this.sessionSocket.on('call_signal', (signal: any) => {
+      void companionCallManager.handleInboundSignal(signal);
     });
 
     this.sessionSocket.on('typing', (data: { isTyping: boolean; userId: string }) => {

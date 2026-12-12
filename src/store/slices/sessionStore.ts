@@ -12,13 +12,16 @@ import { SessionsService } from '../../services/api/services/sessions.service';
 
 export interface ChatMessage {
   id: string;
+  clientMessageId?: string;
   senderId?: string;
   senderType?: 'companion' | 'customer';
   sender?: 'companion' | 'customer'; // legacy support for UI
   text: string;
+  attachmentUrl?: string | null;
+  attachmentType?: string | null;
   time?: string;
   timestamp?: string;
-  status?: 'sent' | 'read';
+  status?: 'sending' | 'sent' | 'read';
 }
 
 interface SessionState {
@@ -60,7 +63,10 @@ interface SessionState {
   saveNotes: (sessionId: string, notes: string, isPrivate?: boolean, mood?: string, tags?: string[]) => Promise<void>;
   rateCustomer: (sessionId: string, rating: number, highlights?: string[], comment?: string, isPublic?: boolean) => Promise<void>;
   fetchChatMessages: (sessionId: string) => Promise<void>;
-  sendChatMessage: (sessionId: string, message: string) => Promise<void>;
+  sendChatMessage: (
+    sessionId: string,
+    payload: string | { text?: string; attachmentUrl?: string; attachmentType?: string; clientMessageId?: string },
+  ) => Promise<void>;
   getCallToken: (sessionId: string) => Promise<string>;
   updateLocation: (sessionId: string, latitude: number, longitude: number, accuracy?: number) => Promise<void>;
   stopLocationSharing: (sessionId: string) => Promise<void>;
@@ -338,21 +344,76 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     try {
       const res = await SessionsService.getChatHistory(sessionId);
       if (res && Array.isArray(res)) {
-        get().setChatMessages(res);
+        const mapped = res.map((m: any) => ({
+          id: m.id,
+          clientMessageId: m.clientMessageId,
+          senderId: m.senderId,
+          senderType: m.senderType,
+          sender: (m.senderType === 'companion' || m.sender === 'companion' ? 'companion' : 'customer') as 'companion' | 'customer',
+          text: m.text || '',
+          attachmentUrl: m.attachmentUrl || null,
+          attachmentType: m.attachmentType || null,
+          timestamp: m.timestamp || m.createdAt,
+          time: m.time || new Date(m.timestamp || m.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          status: m.status || 'sent',
+        }));
+        const pendingOptimistic = get().chatMessages.filter(
+          (local) =>
+            local.status === 'sending' &&
+            !mapped.some(
+              (srv) =>
+                srv.id === local.id ||
+                (local.clientMessageId && srv.clientMessageId === local.clientMessageId),
+            ),
+        );
+        get().setChatMessages([...mapped, ...pendingOptimistic]);
       }
     } catch (e: unknown) {
       set({ error: e instanceof Error ? e.message : 'Failed to fetch chat messages' });
     }
   },
 
-  sendChatMessage: async (sessionId, text) => {
+  sendChatMessage: async (sessionId, input) => {
     set({ error: null });
-    try {
-      const res = await SessionsService.sendChatMessage(sessionId, { message: text });
+    const payload = typeof input === 'string' ? { text: input } : input;
+    const cleanText = payload.text?.trim() || (payload.attachmentUrl ? '[Attachment]' : '');
+    const clientMessageId =
+      payload.clientMessageId ||
+      `comp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
-      get().addChatMessage(res);
+    get().addChatMessage({
+      id: clientMessageId,
+      clientMessageId,
+      senderType: 'companion',
+      sender: 'companion',
+      text: cleanText,
+      attachmentUrl: payload.attachmentUrl || null,
+      attachmentType: payload.attachmentType || null,
+      timestamp: new Date().toISOString(),
+      status: 'sending',
+    });
+
+    try {
+      const res = await SessionsService.sendChatMessage(sessionId, {
+        text: cleanText,
+        attachmentUrl: payload.attachmentUrl,
+        attachmentType: payload.attachmentType,
+        clientMessageId,
+      });
+
+      const resObj = res && typeof res === 'object' ? (res as Record<string, any>) : { text: cleanText };
+      get().addChatMessage({
+        ...resObj,
+        clientMessageId: resObj.clientMessageId || clientMessageId,
+        status: 'sent',
+      });
     } catch (e: unknown) {
-      set({ error: e instanceof Error ? e.message : 'Failed to send message' });
+      set(state => ({
+        chatMessages: state.chatMessages.filter(
+          m => m.id !== clientMessageId && m.clientMessageId !== clientMessageId,
+        ),
+        error: e instanceof Error ? e.message : 'Failed to send message',
+      }));
       throw e;
     }
   },
@@ -467,18 +528,58 @@ export const useSessionStore = create<SessionState>((set, get) => ({
 
   // ── Chat Actions ───────────────────────────────────────────────────────────
   addChatMessage: (msg: any) => {
-    // Map backend format to UI format if needed
+    const incomingId = msg.id || msg.clientMessageId || String(Date.now());
+    const incomingClientId = msg.clientMessageId;
     const mapped: ChatMessage = {
-      id: msg.id || String(Date.now()),
-      text: msg.text,
+      id: incomingId,
+      clientMessageId: incomingClientId,
+      senderId: msg.senderId,
+      senderType: msg.senderType,
       sender: msg.senderType === 'companion' || msg.sender === 'companion' ? 'companion' : 'customer',
-      time: msg.time || new Date(msg.timestamp || Date.now()).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+      text: msg.text || '',
+      attachmentUrl: msg.attachmentUrl || null,
+      attachmentType: msg.attachmentType || null,
+      timestamp: msg.timestamp || msg.createdAt,
+      time: msg.time || new Date(msg.timestamp || msg.createdAt || Date.now()).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
       status: msg.status || 'sent',
     };
-    set(state => ({ chatMessages: [...state.chatMessages, mapped] }));
+    set(state => {
+      const existingIdx = state.chatMessages.findIndex(
+        m =>
+          m.id === mapped.id ||
+          (incomingClientId && (m.clientMessageId === incomingClientId || m.id === incomingClientId)),
+      );
+      if (existingIdx >= 0) {
+        const next = [...state.chatMessages];
+        next[existingIdx] = {
+          ...next[existingIdx],
+          ...mapped,
+          attachmentUrl: mapped.attachmentUrl || next[existingIdx].attachmentUrl,
+          attachmentType: mapped.attachmentType || next[existingIdx].attachmentType,
+        };
+        return { chatMessages: next };
+      }
+      return { chatMessages: [...state.chatMessages, mapped] };
+    });
   },
-  
-  setChatMessages: (msgs: ChatMessage[]) => set({ chatMessages: msgs }),
+
+  setChatMessages: (msgs: ChatMessage[]) =>
+    set(() => {
+      const deduped: ChatMessage[] = [];
+      for (const item of msgs) {
+        const dupIdx = deduped.findIndex(
+          m =>
+            m.id === item.id ||
+            (item.clientMessageId && (m.clientMessageId === item.clientMessageId || m.id === item.clientMessageId)),
+        );
+        if (dupIdx >= 0) {
+          deduped[dupIdx] = { ...deduped[dupIdx], ...item };
+        } else {
+          deduped.push(item);
+        }
+      }
+      return { chatMessages: deduped };
+    }),
 
   updateSessionStatus: (sessionId, status) =>
     set(state => {

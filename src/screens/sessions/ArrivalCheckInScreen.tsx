@@ -29,15 +29,17 @@ export function ArrivalCheckInScreen({ route, navigation }: Props): React.JSX.El
   const { t } = useTranslation();
   const sessionId = route.params?.sessionId ?? '';
   const session = useSessionStore((s) =>
-  [...s.upcomingSessions, ...(s.activeSession ? [s.activeSession] : [])].find((ses) => ses.sessionId === sessionId) ?? null
+  [...s.upcomingSessions, ...(s.activeSession ? [s.activeSession] : []), ...s.sessionHistory].find((ses) => ses.sessionId === sessionId || (ses as any).requestId === sessionId) ?? null
   );
 
   const fetchUpcomingSessions = useSessionStore((s) => s.fetchUpcomingSessions);
+  const fetchSessionHistory = useSessionStore((s) => s.fetchSessionHistory);
   React.useEffect(() => {
     if (!session && sessionId) {
       fetchUpcomingSessions();
+      fetchSessionHistory();
     }
-  }, [session, sessionId, fetchUpcomingSessions]);
+  }, [session, sessionId, fetchUpcomingSessions, fetchSessionHistory]);
 
   const [pin, setPin] = useState<string[]>(Array(PIN_LENGTH).fill(''));
   const [pinError, setPinError] = useState('');
@@ -45,8 +47,22 @@ export function ArrivalCheckInScreen({ route, navigation }: Props): React.JSX.El
   const startSession = useSessionStore((s) => s.startSession);
   const inputRefs = useRef<(TextInput | null)[]>([]);
 
+  const resolvedSessionId = session?.sessionId || sessionId;
+  const isTerminal = !!session && ['completed', 'cancelled', 'no_show', 'disputed'].includes(session.status);
+
+  React.useEffect(() => {
+    if (!session) return;
+    if (session.status === 'active' || session.status === 'checked_in' || session.status === 'extending') {
+      navigation.replace(Routes.ACTIVE_SESSION, { sessionId: resolvedSessionId });
+    } else if (session.status === 'completed') {
+      navigation.replace(Routes.SESSION_COMPLETE, { sessionId: resolvedSessionId });
+    } else if (['cancelled', 'no_show', 'disputed'].includes(session.status)) {
+      navigation.replace(Routes.SESSION_DETAIL, { sessionId: resolvedSessionId });
+    }
+  }, [session, resolvedSessionId, navigation]);
+
   const pinValue = pin.join('');
-  const canStart = pinValue.length === PIN_LENGTH;
+  const canStart = pinValue.length === PIN_LENGTH && !isTerminal;
 
   const handleDigit = (index: number, val: string) => {
     const digit = val.replace(/[^0-9]/g, '').slice(-1);
@@ -66,15 +82,15 @@ export function ArrivalCheckInScreen({ route, navigation }: Props): React.JSX.El
   };
 
   const handleStart = async () => {
-    if (!canStart || starting) {return;}
+    if (!canStart || starting || isTerminal) {return;}
     setStarting(true);
     setPinError('');
     try {
-      await startSession(sessionId, pinValue);
-      navigation.replace(Routes.ACTIVE_SESSION, { sessionId });
+      await startSession(resolvedSessionId, pinValue);
+      navigation.replace(Routes.ACTIVE_SESSION, { sessionId: resolvedSessionId });
     } catch (e: any) {
       if (e?.message?.toLowerCase().includes('active')) {
-        navigation.replace(Routes.ACTIVE_SESSION, { sessionId });
+        navigation.replace(Routes.ACTIVE_SESSION, { sessionId: resolvedSessionId });
         return;
       }
       const msg = e?.message || t('sessions.invalid_pin', 'Invalid 4-digit PIN. Please verify with customer.');

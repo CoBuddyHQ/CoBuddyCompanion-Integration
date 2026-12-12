@@ -46,15 +46,19 @@ export function PreArrivalScreen(): React.JSX.Element {
   const checkInSession = useSessionStore((s) => s.checkInSession);
   const [loading, setLoading] = React.useState(false);
 
-  // Auto-navigate if session already checked in or active
+  // Auto-navigate if session already checked in, active, or terminal
   React.useEffect(() => {
     if (!session) return;
-    if (session.status === 'active') {
-      navigation.replace(Routes.ACTIVE_SESSION, { sessionId });
+    if (session.status === 'active' || session.status === 'extending') {
+      navigation.replace(Routes.ACTIVE_SESSION, { sessionId: session.sessionId });
     } else if (session.status === 'checked_in') {
-      navigation.replace(Routes.ARRIVAL_CHECK_IN, { sessionId });
+      navigation.replace(Routes.ARRIVAL_CHECK_IN, { sessionId: session.sessionId });
+    } else if (session.status === 'completed') {
+      navigation.replace(Routes.SESSION_COMPLETE, { sessionId: session.sessionId });
+    } else if (['cancelled', 'no_show', 'disputed'].includes(session.status)) {
+      navigation.replace(Routes.SESSION_DETAIL, { sessionId: session.sessionId });
     }
-  }, [session?.status, sessionId, navigation]);
+  }, [session, navigation]);
 
 
   // ── Not found fallback ────────────────────────────────────────────────────

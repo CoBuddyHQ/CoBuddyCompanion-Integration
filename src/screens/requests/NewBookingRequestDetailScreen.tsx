@@ -4,12 +4,13 @@ import { useTranslation } from 'react-i18next';
  * Full details of a single pending booking request.
  * Accessed via "Review Request" from the Inbox (CPN-081).
  */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
   ScrollView,
   TouchableOpacity,
+  ActivityIndicator,
   StyleSheet,
   StatusBar } from
 'react-native';
@@ -94,8 +95,21 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
   const requestId: string = route.params?.requestId ?? '';
 
   const request = useRequestStore(
-    (s) => s.pendingRequests.find((r) => r.requestId === requestId) ?? null
+    (s) => [...s.pendingRequests, ...s.reviewedRequests].find((r) => r.requestId === requestId) ?? null
   );
+  const fetchRequests = useRequestStore((s) => s.fetchRequests);
+  const [loadingReq, setLoadingReq] = useState(!request && Boolean(requestId));
+
+  useEffect(() => {
+    let active = true;
+    if (!request && requestId) {
+      setLoadingReq(true);
+      fetchRequests(true).finally(() => {
+        if (active) setLoadingReq(false);
+      });
+    }
+    return () => { active = false; };
+  }, [request, requestId, fetchRequests]);
 
   // ── Not found ───────────────────────────────────────────────────────────────
   if (!request) {
@@ -104,17 +118,26 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
         <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
         <AppHeader title={t("application.request_detail")} showBack />
         <View style={styles.notFoundWrap}>
-          <Icon name="search-off" size={48} color={colors.textMuted} />
-          <Text style={styles.notFoundTitle}>{t("application.request_not_found")}</Text>
-          <Text style={styles.notFoundSub}>{t("application.this_request_may_have_expired_or_been_re")}
+          {loadingReq ? (
+            <>
+              <ActivityIndicator size="large" color={colors.gold} />
+              <Text style={styles.notFoundTitle}>Loading request...</Text>
+            </>
+          ) : (
+            <>
+              <Icon name="search-off" size={48} color={colors.textMuted} />
+              <Text style={styles.notFoundTitle}>{t("application.request_not_found")}</Text>
+              <Text style={styles.notFoundSub}>{t("application.this_request_may_have_expired_or_been_re")}
 
-          </Text>
-          <TouchableOpacity accessibilityRole="button"
-            style={styles.notFoundBtn}
-            onPress={() => navigation.goBack()}
-            activeOpacity={0.8}>
-            <Text style={styles.notFoundBtnText}>{t("application.go_back")}</Text>
-          </TouchableOpacity>
+              </Text>
+              <TouchableOpacity accessibilityRole="button"
+                style={styles.notFoundBtn}
+                onPress={() => navigation.goBack()}
+                activeOpacity={0.8}>
+                <Text style={styles.notFoundBtnText}>{t("application.go_back")}</Text>
+              </TouchableOpacity>
+            </>
+          )}
         </View>
       </SafeAreaView>);
 

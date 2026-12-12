@@ -71,14 +71,22 @@ export function BookingAcceptConfirmationScreen({ route, navigation }: Props): R
   const { requestId } = route.params;
 
   const updateRequestStatus = useRequestStore((s) => s.updateRequestStatus);
+  const fetchRequests = useRequestStore((s) => s.fetchRequests);
   const request = useRequestStore(
-    (s) => s.pendingRequests.find((r) => r.requestId === requestId) ?? null
+    (s) => [...s.pendingRequests, ...s.reviewedRequests].find((r) => r.requestId === requestId) ?? null
   );
+
+  React.useEffect(() => {
+    if (!request && requestId) {
+      fetchRequests(true).catch(() => {});
+    }
+  }, [request, requestId, fetchRequests]);
 
   const [check1, setCheck1] = useState(false);
   const [check2, setCheck2] = useState(false);
   const [loading, setLoading] = useState(false);
-  const canConfirm = check1 && check2 && !loading;
+  const isActionableRequest = !!request && (request.status === 'pending' || request.status === 'counter_proposed');
+  const canConfirm = check1 && check2 && !loading && isActionableRequest;
 
   const upcomingSessions = useSessionStore(s => s.upcomingSessions);
 

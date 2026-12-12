@@ -3,9 +3,9 @@ import i18next from "i18next";
  * CPN-097 — Session Detail Screen
  * Full details and management hub for a specific session.
  */
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity,
+  View, Text, ScrollView, TouchableOpacity, ActivityIndicator,
   StyleSheet, StatusBar, Animated } from
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -75,31 +75,76 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
 
   const session = useSessionStore((s) =>
   [...s.upcomingSessions, ...(s.activeSession ? [s.activeSession] : []), ...s.sessionHistory].
-  find((ses) => ses.sessionId === sessionId) ?? null
+  find((ses) => ses.sessionId === sessionId || (ses as any).requestId === sessionId) ?? null
   );
+  const upsertSession = useSessionStore((s) => s.upsertSession);
+  const [loadingRemote, setLoadingRemote] = useState(!session && Boolean(sessionId));
 
-  // ── Not found ───────────────────────────────────────────────────────────────
+  useEffect(() => {
+    let active = true;
+    if (!session && sessionId) {
+      setLoadingRemote(true);
+      SessionsService.getDetail(sessionId)
+        .then((fetched) => {
+          if (active && fetched?.sessionId) {
+            upsertSession(fetched);
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (active) setLoadingRemote(false);
+        });
+    }
+    return () => { active = false; };
+  }, [session, sessionId, upsertSession]);
+
+  // ── Loading / Not found ───────────────────────────────────────────────────
   if (!session) {
     return (
       <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
         <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
         <AppHeader title={i18next.t('sessions.session_details')} showBack />
         <View style={styles.centeredMsg}>
-          <Icon name="search-off" size={44} color={colors.textMuted} />
-          <Text style={styles.centeredTitle}> {i18next.t('sessions.session_not_found_1')} </Text>
-          <TouchableOpacity accessibilityRole="button" style={styles.backBtn} onPress={() => navigation.goBack()}>
-            <Text style={styles.backBtnText}> {i18next.t('sessions.go_back_1')} </Text>
-          </TouchableOpacity>
+          {loadingRemote ? (
+            <>
+              <ActivityIndicator size="large" color={colors.gold} />
+              <Text style={styles.centeredTitle}>Loading session...</Text>
+            </>
+          ) : (
+            <>
+              <Icon name="search-off" size={44} color={colors.textMuted} />
+              <Text style={styles.centeredTitle}> {i18next.t('sessions.session_not_found_1')} </Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={[styles.backBtn, { marginBottom: spacing.sm, borderColor: colors.gold }]}
+                onPress={() => {
+                  if (!sessionId) return;
+                  setLoadingRemote(true);
+                  SessionsService.getDetail(sessionId)
+                    .then((fetched) => { if (fetched?.sessionId) upsertSession(fetched); })
+                    .catch(() => {})
+                    .finally(() => setLoadingRemote(false));
+                }}>
+                <Text style={[styles.backBtnText, { color: colors.gold }]}>Retry</Text>
+              </TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" style={styles.backBtn} onPress={() => navigation.goBack()}>
+                <Text style={styles.backBtnText}> {i18next.t('sessions.go_back_1')} </Text>
+              </TouchableOpacity>
+            </>
+          )}
         </View>
       </SafeAreaView>);
 
   }
 
-  const { status, category, customer, venue, scheduledStart, scheduledEnd,
+  const { sessionId: resolvedSessionId, status, category, customer, venue, scheduledStart, scheduledEnd,
     estimatedTotal, sessionPassCode, durationMinutes } = session;
 
-  const isActive = status === 'active' || status === 'checked_in';
-  const isUpcoming = status === 'upcoming' || status === 'pre_arrival';
+  const isActive = status === 'active' || status === 'checked_in' || status === 'extending';
+  const isCompleted = status === 'completed';
+  const isCancelled = status === 'cancelled' || status === 'no_show' || status === 'disputed';
+  const isTerminal = isCompleted || isCancelled;
+  const isUpcoming = !isActive && !isTerminal;
   const canContact = isActive || isUpcoming;
 
   return (
@@ -113,17 +158,33 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
         {/* ══════════════════════════════════════════
                 SECTION 1 — STATUS BANNER
              ══════════════════════════════════════════ */}
-        {isActive ?
-        <View style={styles.bannerGreen}>
+        {isActive ? (
+          <View style={styles.bannerGreen}>
             <PulsingDot />
             <Text style={styles.bannerGreenText}> {i18next.t('sessions.session_is_active')} </Text>
-          </View> :
-
-        <View style={styles.bannerGold}>
+          </View>
+        ) : isCompleted ? (
+          <View style={styles.bannerGreen}>
+            <Icon name="check-circle" size={16} color={colors.safetyGreen} />
+            <Text style={styles.bannerGreenText}> Session Completed </Text>
+          </View>
+        ) : isCancelled ? (
+          <View style={styles.bannerRed}>
+            <Icon name="cancel" size={16} color={colors.softWarning} />
+            <Text style={styles.bannerRedText}>
+              {status === 'no_show'
+                ? 'Customer No-Show'
+                : status === 'disputed'
+                ? 'Session Under Dispute'
+                : 'Session Cancelled'}
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.bannerGold}>
             <Icon name="event" size={15} color={colors.gold} />
             <Text style={styles.bannerGoldText}> {i18next.t('sessions.upcoming_session')} </Text>
           </View>
-        }
+        )}
 
         {/* ══════════════════════════════════════════
                 SECTION 1 — CUSTOMER CARD
@@ -212,13 +273,15 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
             <Text style={styles.detailLabel}> {i18next.t('sessions.meet_at')} </Text>
             <View style={styles.meetRow}>
               <Text style={[styles.detailValue, { flex: 1 }]}>{venue.meetingPoint}</Text>
-              <TouchableOpacity accessibilityRole="button"
-                style={styles.navigateLink}
-                onPress={() => (navigation as any).navigate(Routes.NAVIGATION_TO_VENUE, { sessionId })}
-                accessibilityLabel={i18next.t("accessibility.navigate_to_venue")}>
-                <Icon name="navigation" size={13} color={colors.gold} />
-                <Text style={styles.navigateLinkText}> {i18next.t('sessions.navigate')} </Text>
-              </TouchableOpacity>
+              {!isTerminal && (
+                <TouchableOpacity accessibilityRole="button"
+                  style={styles.navigateLink}
+                  onPress={() => (navigation as any).navigate(Routes.NAVIGATION_TO_VENUE, { sessionId: resolvedSessionId })}
+                  accessibilityLabel={i18next.t("accessibility.navigate_to_venue")}>
+                  <Icon name="navigation" size={13} color={colors.gold} />
+                  <Text style={styles.navigateLinkText}> {i18next.t('sessions.navigate')} </Text>
+                </TouchableOpacity>
+              )}
             </View>
           </View>
 
@@ -250,7 +313,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
         </GlassCard>
 
         {/* ── Session Pass Code ── */}
-        {sessionPassCode &&
+        {sessionPassCode && !isTerminal &&
         <View style={styles.passCodeCard}>
             <Icon name="vpn-key" size={16} color={colors.gold} />
             <Text style={styles.passCodeLabel}> {i18next.t('sessions.session_pass_code')} </Text>
@@ -262,24 +325,39 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
                 SECTION 3 — SAFETY & CHECKLIST
              ══════════════════════════════════════════ */}
         <GlassCard style={styles.card}>
+          {!isTerminal && (
+            <>
+              <NavRow
+                icon="place"
+                label={i18next.t('sessions.view_meeting_point')}
+                onPress={() => (navigation as any).navigate(Routes.VENUE_MEETING_POINT_DETAIL, { sessionId: resolvedSessionId })} />
+              <View style={styles.navDivider} />
+              <NavRow
+                icon="navigation"
+                label={i18next.t('sessions.navigate_to_venue')}
+                onPress={() => (navigation as any).navigate(Routes.NAVIGATION_TO_VENUE, { sessionId: resolvedSessionId })} />
+              <View style={styles.navDivider} />
+              <NavRow
+                icon="checklist"
+                label={i18next.t('sessions.session_prep_checklist')}
+                onPress={() => (navigation as any).navigate(Routes.SESSION_PREP_CHECKLIST, { sessionId: resolvedSessionId })} />
+              <View style={styles.navDivider} />
+            </>
+          )}
           <NavRow
-            icon="place"
-            label={i18next.t('sessions.view_meeting_point')}
-            onPress={() => (navigation as any).navigate(Routes.VENUE_MEETING_POINT_DETAIL, { sessionId })} />
-          
+            icon="chat"
+            label={isTerminal ? 'View Session Messages' : 'Chat with Customer'}
+            onPress={() => (navigation as any).navigate(Routes.IN_SESSION_CHAT, { sessionId: resolvedSessionId })} />
           <View style={styles.navDivider} />
-          <NavRow
-            icon="navigation"
-            label={i18next.t('sessions.navigate_to_venue')}
-            onPress={() => (navigation as any).navigate(Routes.NAVIGATION_TO_VENUE, { sessionId })} />
-          
-          <View style={styles.navDivider} />
-          <NavRow
-            icon="checklist"
-            label={i18next.t('sessions.session_prep_checklist')}
-            onPress={() => (navigation as any).navigate(Routes.SESSION_PREP_CHECKLIST, { sessionId })} />
-          
-          <View style={styles.navDivider} />
+          {isCompleted && (
+            <>
+              <NavRow
+                icon="star"
+                label="Rate Customer & Feedback"
+                onPress={() => (navigation as any).navigate(Routes.CUSTOMER_RATING_FEEDBACK, { sessionId: resolvedSessionId })} />
+              <View style={styles.navDivider} />
+            </>
+          )}
           <NavRow
             icon="person-search"
             label={i18next.t('sessions.customer_safety_summary')}
@@ -308,31 +386,36 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
             icon="block"
             label={i18next.t('sessions.block_customer')}
             onPress={() => (navigation as any).navigate(Routes.BLOCK_CUSTOMER, { customerName: customer.displayInitials ?? 'Customer', customerId: customer.customerId })} />
-          
-          <View style={styles.navDivider} />
-          <NavRow
-            icon="notifications"
-            label={i18next.t('sessions.set_session_reminder')}
-            onPress={() => (navigation as any).navigate(Routes.SESSION_REMINDER, { sessionId })} />
-          
+
+          {!isTerminal && (
+            <>
+              <View style={styles.navDivider} />
+              <NavRow
+                icon="notifications"
+                label={i18next.t('sessions.set_session_reminder')}
+                onPress={() => (navigation as any).navigate(Routes.SESSION_REMINDER, { sessionId: resolvedSessionId })} />
+            </>
+          )}
         </GlassCard>
 
         {/* ══════════════════════════════════════════
                 SECTION 4 — DIGITAL PASS
              ══════════════════════════════════════════ */}
-        <TouchableOpacity accessibilityRole="button"
-          style={styles.passCard}
-          onPress={() => (navigation as any).navigate(Routes.DIGITAL_SESSION_PASS, { sessionId })}
-          activeOpacity={0.8}>
-          <View style={styles.passIconWrap}>
-            <Icon name="qr-code" size={28} color={colors.gold} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.passCardTitle}> {i18next.t('sessions.digital_session_pass')} </Text>
-            <Text style={styles.passCardSub}> {i18next.t('sessions.required_for_entry_at_premium_venues')} </Text>
-          </View>
-          <Icon name="arrow-forward-ios" size={14} color={colors.textMuted} />
-        </TouchableOpacity>
+        {!isTerminal && (
+          <TouchableOpacity accessibilityRole="button"
+            style={styles.passCard}
+            onPress={() => (navigation as any).navigate(Routes.DIGITAL_SESSION_PASS, { sessionId: resolvedSessionId })}
+            activeOpacity={0.8}>
+            <View style={styles.passIconWrap}>
+              <Icon name="qr-code" size={28} color={colors.gold} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.passCardTitle}> {i18next.t('sessions.digital_session_pass')} </Text>
+              <Text style={styles.passCardSub}> {i18next.t('sessions.required_for_entry_at_premium_venues')} </Text>
+            </View>
+            <Icon name="arrow-forward-ios" size={14} color={colors.textMuted} />
+          </TouchableOpacity>
+        )}
 
         <View style={{ height: 16 }} />
       </ScrollView>
@@ -341,28 +424,48 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
               BOTTOM STICKY ACTION BAR
            ══════════════════════════════════════════ */}
       <View style={styles.footer}>
-        {isActive ?
-        <TouchableOpacity accessibilityRole="button"
-          style={styles.btnRed}
-          onPress={async () => {
-            try {
-              await SessionsService.completeSession(sessionId);
-              navigation.navigate(Routes.SESSION_COMPLETE, { sessionId });
-            } catch (e: any) {
-              console.warn(e);
-            }
-          }}
-          activeOpacity={0.85}
-          accessibilityLabel={i18next.t("accessibility.end_session")}>
+        {isActive ? (
+          <TouchableOpacity accessibilityRole="button"
+            style={styles.btnRed}
+            onPress={async () => {
+              try {
+                await SessionsService.completeSession(resolvedSessionId);
+                navigation.navigate(Routes.SESSION_COMPLETE, { sessionId: resolvedSessionId });
+              } catch (e: any) {
+                console.warn(e);
+              }
+            }}
+            activeOpacity={0.85}
+            accessibilityLabel={i18next.t("accessibility.end_session")}>
             <Icon name="stop-circle" size={18} color={colors.white} style={{ marginRight: 8 }} />
             <Text style={styles.btnRedText}> {i18next.t('sessions.end_session')} </Text>
-          </TouchableOpacity> :
-
-        <>
+          </TouchableOpacity>
+        ) : isTerminal ? (
+          <>
+            {isCompleted && (
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={[styles.btnGold, { marginBottom: spacing.sm }]}
+                onPress={() => (navigation as any).navigate(Routes.CUSTOMER_RATING_FEEDBACK, { sessionId: resolvedSessionId })}
+                activeOpacity={0.85}>
+                <Icon name="star" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+                <Text style={styles.btnGoldText}>Rate Customer & Summary</Text>
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={styles.btnOutline}
+              onPress={() => navigation.goBack()}
+              activeOpacity={0.8}>
+              <Text style={styles.btnOutlineText}> {i18next.t('sessions.go_back_1')} </Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          <>
             {/* Secondary: Get Directions */}
             <TouchableOpacity accessibilityRole="button"
             style={styles.btnOutline}
-            onPress={() => (navigation as any).navigate(Routes.NAVIGATION_TO_VENUE, { sessionId })}
+            onPress={() => (navigation as any).navigate(Routes.NAVIGATION_TO_VENUE, { sessionId: resolvedSessionId })}
             activeOpacity={0.8}
             accessibilityLabel={i18next.t("accessibility.get_directions_to_venue")}>
               <Icon name="navigation" size={17} color={colors.gold} style={{ marginRight: 8 }} />
@@ -372,7 +475,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
             {/* Primary: I've Arrived */}
             <TouchableOpacity accessibilityRole="button"
             style={[styles.btnGold, { marginTop: spacing.sm }]}
-            onPress={() => (navigation as any).navigate(Routes.PRE_ARRIVAL, { sessionId })}
+            onPress={() => (navigation as any).navigate(Routes.PRE_ARRIVAL, { sessionId: resolvedSessionId })}
             activeOpacity={0.85}
             accessibilityLabel={i18next.t("accessibility.arrived_at_venue")}>
               <Icon name="location-on" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
@@ -382,12 +485,12 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
             {/* Tertiary: Cancel link */}
             <TouchableOpacity accessibilityRole="button"
             style={styles.cancelLink}
-            onPress={() => (navigation as any).navigate(Routes.CANCEL_SESSION_REQUEST, { sessionId })}
+            onPress={() => (navigation as any).navigate(Routes.CANCEL_SESSION_REQUEST, { sessionId: resolvedSessionId })}
             accessibilityLabel={i18next.t("accessibility.cancel_session")}>
               <Text style={styles.cancelLinkText}> {i18next.t('sessions.cancel_session')} </Text>
             </TouchableOpacity>
           </>
-        }
+        )}
       </View>
     </SafeAreaView>);
 
@@ -417,6 +520,13 @@ const styles = StyleSheet.create({
     borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md
   },
   bannerGreenText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.safetyGreen },
+  bannerRed: {
+    flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+    backgroundColor: 'rgba(217,108,108,0.12)',
+    borderWidth: 1, borderColor: 'rgba(217,108,108,0.35)',
+    borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md
+  },
+  bannerRedText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.softWarning },
   pulseDot: {
     width: 9, height: 9, borderRadius: 5, backgroundColor: colors.safetyGreen
   },

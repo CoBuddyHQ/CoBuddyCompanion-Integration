@@ -15,6 +15,7 @@ import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import { useTranslation } from "react-i18next";
 
+import { useSessionStore } from '../../store/slices/sessionStore';
 import { useAdminConfig } from '../../config/adminValues';
 import { MasterDataService } from '../../services/api/services/masterData.service';
 
@@ -31,8 +32,20 @@ export function CancelSessionRequestScreen(): React.JSX.Element {
 
   const route = useRoute<any>();
   const sessionId: string = route.params?.sessionId ?? '';
+  const session = useSessionStore((s) =>
+    [...s.upcomingSessions, ...(s.activeSession ? [s.activeSession] : []), ...s.sessionHistory]
+      .find((ses) => ses.sessionId === sessionId || (ses as any).requestId === sessionId) ?? null
+  );
+  const isTerminalSession = !!session && ['completed', 'cancelled', 'no_show', 'disputed'].includes(session.status);
+
+  React.useEffect(() => {
+    if (isTerminalSession && session) {
+      navigation.replace(Routes.SESSION_DETAIL, { sessionId: session.sessionId });
+    }
+  }, [isTerminalSession, session, navigation]);
+
   const [selected, setSelected] = useState<string | null>(null);
-  const isValid = !!selected;
+  const isValid = !!selected && !isTerminalSession;
   const effectiveReason = selected ?? '';
 
   return (

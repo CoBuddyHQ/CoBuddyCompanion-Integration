@@ -127,6 +127,7 @@ export const Endpoints = {
     CHAT_GET:             '/companion/sessions/:sessionId/chat',              // GET
     CHAT_SEND:            '/companion/sessions/:sessionId/chat',              // POST
     CALL_TOKEN:           '/companion/sessions/:sessionId/call/token',        // POST
+    CALL_SIGNAL:          '/companion/sessions/:sessionId/call/signal',       // POST
     UPDATE_LOCATION:      '/companion/sessions/:sessionId/location',          // POST
     STOP_LOCATION:        '/companion/sessions/:sessionId/location/stop',     // POST
   },
@@ -265,6 +266,7 @@ export const Endpoints = {
     KYC_ADDRESS:   '/companion/uploads/kyc/address',      // POST multipart/form-data
     KYC_POLICE:    '/companion/uploads/kyc/police',       // POST multipart/form-data
     EVIDENCE:      '/companion/uploads/evidence',         // POST multipart/form-data
+    CHAT_MEDIA:    '/companion/uploads/chat',             // POST multipart/form-data
   },
 
   // ═══════════════════════════════════════════════════════════════════

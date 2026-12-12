@@ -48,7 +48,11 @@ export interface LocationUpdateDto {
 }
 
 export interface ChatMessageDto {
-  message: string;
+  text?: string;
+  message?: string;
+  attachmentUrl?: string;
+  attachmentType?: string;
+  clientMessageId?: string;
 }
 
 // ─── Service ──────────────────────────────────────────────────────────────────
@@ -129,6 +133,12 @@ export const SessionsService = {
   /** POST /companion/sessions/:sessionId/call/token */
   getCallToken: (sessionId: string) =>
     apiPost(buildPath(Endpoints.SESSIONS.CALL_TOKEN, { sessionId }), {}),
+
+  /** POST /companion/sessions/:sessionId/call/signal */
+  sendCallSignal: (
+    sessionId: string,
+    dto: { callId: string; event: string; data?: any },
+  ) => apiPost(buildPath(Endpoints.SESSIONS.CALL_SIGNAL, { sessionId }), dto),
 
   /** POST /companion/sessions/:sessionId/location */
   updateLocation: (sessionId: string, dto: LocationUpdateDto) =>

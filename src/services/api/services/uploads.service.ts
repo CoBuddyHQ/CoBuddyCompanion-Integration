@@ -120,4 +120,20 @@ export const UploadsService = {
 
     return apiUpload<any>(Endpoints.UPLOADS.EVIDENCE, formData, 60_000);
   },
+
+  uploadChatPhoto: async (file: any) => {
+    const uri = extractUri(file);
+    if (!isValidMediaUri(uri)) {
+      throw new Error('No valid image file provided');
+    }
+
+    const formData = new FormData();
+    formData.append('photo', {
+      uri,
+      type: file?.type || 'image/jpeg',
+      name: file?.name || `chat_${Date.now()}.jpg`,
+    } as any);
+
+    return apiUpload<any>(Endpoints.UPLOADS.CHAT_MEDIA, formData, 60_000);
+  },
 };

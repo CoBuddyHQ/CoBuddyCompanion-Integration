@@ -33,6 +33,24 @@ export function NavigationToVenueScreen(): React.JSX.Element {
   const session = useSessionStore((s) =>
   [...s.upcomingSessions, ...(s.activeSession ? [s.activeSession] : []), ...s.sessionHistory].
   find((ses) => ses.sessionId === sessionId) ?? null);
+  const fetchSessionById = useSessionStore((s) => s.fetchUpcomingSessions);
+  const isTerminalSession = !!session && ['completed', 'cancelled', 'no_show', 'disputed'].includes(session.status);
+
+  React.useEffect(() => {
+    if (!session && sessionId) {
+      fetchSessionById();
+    }
+  }, [session, sessionId, fetchSessionById]);
+
+  React.useEffect(() => {
+    if (isTerminalSession && session) {
+      if (session.status === 'completed') {
+        navigation.replace(Routes.SESSION_COMPLETE, { sessionId: session.sessionId });
+      } else {
+        navigation.replace(Routes.SESSION_DETAIL, { sessionId: session.sessionId });
+      }
+    }
+  }, [isTerminalSession, session, navigation]);
   const venueLine = session?.venue?.name ?
   [session.venue.name, session.venue.area, session.venue.city].filter(Boolean).join(', ') : t("content.sessions.NavigationToVenueScreen.venue_address_unavailable");
 
@@ -87,13 +105,15 @@ export function NavigationToVenueScreen(): React.JSX.Element {
       <View style={{ flex: 1 }} />
 
       {/* Sticky bar */}
-      <View style={s.bar}>
-        <TouchableOpacity accessibilityRole="button" style={s.btn}
-        onPress={() => navigation.navigate(Routes.ARRIVAL_CHECK_IN, { sessionId })} activeOpacity={0.85}>
-          <Icon name="check-circle" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
-          <Text style={s.btnText}> {t('sessions.i_ve_arrived')} </Text>
-        </TouchableOpacity>
-      </View>
+      {!isTerminalSession && (
+        <View style={s.bar}>
+          <TouchableOpacity accessibilityRole="button" style={s.btn}
+          onPress={() => navigation.navigate(Routes.ARRIVAL_CHECK_IN, { sessionId })} activeOpacity={0.85}>
+            <Icon name="check-circle" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+            <Text style={s.btnText}> {t('sessions.i_ve_arrived')} </Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </SafeAreaView>);
 
 }

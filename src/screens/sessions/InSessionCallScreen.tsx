@@ -17,6 +17,7 @@ import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import { useTranslation } from "react-i18next";
 import { useSessionStore } from '../../store/slices/sessionStore';
+import { companionCallManager, type ActiveCallState } from '../../services/api/services/callManager';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const fmt = (s: number) => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
@@ -29,17 +30,18 @@ export function InSessionCallScreen(): React.JSX.Element {
   const route = useRoute<any>();
   const sessionId: string = route.params?.sessionId ?? '';
   const customerName: string = route.params?.customerName ?? 'Customer';
+  const isIncoming: boolean = Boolean(route.params?.isIncoming);
   const initials = customerName.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase();
 
+  const [callState, setCallState] = useState<ActiveCallState>(() => companionCallManager.getState());
   const [elapsed, setElapsed] = useState(0);
-  const [muted, setMuted] = useState(false);
-  const [speaker, setSpeaker] = useState(false);
 
   // Three concentric pulse rings
   const ring1 = useRef(new Animated.Value(1)).current;
   const ring2 = useRef(new Animated.Value(1)).current;
   const ring3 = useRef(new Animated.Value(1)).current;
   const getCallToken = useSessionStore((s) => s.getCallToken);
+  const closedByRemoteRef = useRef(false);
 
   const makeLoop = (val: Animated.Value, delay: number) =>
   Animated.loop(Animated.sequence([
@@ -52,29 +54,63 @@ export function InSessionCallScreen(): React.JSX.Element {
     makeLoop(ring1, 0).start();
     makeLoop(ring2, 300).start();
     makeLoop(ring3, 600).start();
-    
+
+    const unsub = companionCallManager.subscribe((next) => {
+      setCallState(next);
+      if (next.status === 'ended' && !closedByRemoteRef.current) {
+        closedByRemoteRef.current = true;
+        setTimeout(() => {
+          if (navigation.canGoBack()) navigation.goBack();
+        }, 650);
+      }
+    });
+
     if (sessionId) {
-      getCallToken(sessionId).catch(() => console.warn('Failed to obtain a call session token.'));
+      getCallToken(sessionId).catch(() => {});
+      if (!isIncoming) {
+        companionCallManager.startOutgoingCall(sessionId, customerName).catch(() => {});
+      }
     }
+    return () => {
+      unsub();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    const id = setInterval(() => setElapsed((v) => v + 1), 1000);
+    if (callState.status !== 'connected' || !callState.startedAtMs) {
+      return;
+    }
+    const updateTick = () => {
+      setElapsed(Math.max(0, Math.floor((Date.now() - (callState.startedAtMs || Date.now())) / 1000)));
+    };
+    updateTick();
+    const id = setInterval(updateTick, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [callState.status, callState.startedAtMs]);
 
   const handleEndCall = () => {
-    Alert.alert(t("alerts.end_call"), t("alerts.this_will_disconnect_the_secured_call"),
-
-
-    [
-    { text: t("alerts.cancel"), style: 'cancel' },
-    { text: t("alerts.end_call_1"), style: 'destructive',
-      onPress: () => navigation.canGoBack() ? navigation.goBack() : undefined }]
-
-    );
+    closedByRemoteRef.current = true;
+    void companionCallManager.endCall('Call ended');
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
   };
+
+  const muted = callState.isMuted;
+  const speaker = callState.isSpeaker;
+  const statusSubtitle =
+    callState.status === 'ringing_out'
+      ? 'Calling customer...'
+      : callState.status === 'ringing_in'
+      ? 'Incoming call...'
+      : callState.status === 'connecting'
+      ? 'Connecting audio...'
+      : callState.status === 'ended'
+      ? callState.endReason || 'Call ended'
+      : callState.hasAudioStream
+      ? 'Connected · WebRTC Voice'
+      : 'Connected';
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
@@ -101,12 +137,14 @@ export function InSessionCallScreen(): React.JSX.Element {
         </View>
 
         <Text style={s.customerName}>{customerName}</Text>
-        <Text style={s.securedLabel}> {t('sessions.secured_session_call')} </Text>
+        <Text style={s.securedLabel}>{statusSubtitle}</Text>
 
         {/* Timer */}
         <View style={s.timerRow}>
           <View style={s.greenDot} />
-          <Text style={s.timerText}>{fmt(elapsed)}</Text>
+          <Text style={s.timerText}>
+            {callState.status === 'connected' ? fmt(elapsed) : statusSubtitle}
+          </Text>
         </View>
       </View>
 
@@ -116,7 +154,7 @@ export function InSessionCallScreen(): React.JSX.Element {
         <View style={s.ctrlCol}>
           <TouchableOpacity accessibilityRole="button"
             style={[s.ctrlBtn, muted && s.ctrlBtnRed]}
-            onPress={() => setMuted((v) => !v)}
+            onPress={() => companionCallManager.toggleMute()}
             accessibilityLabel={t("accessibility.toggle_mute")}>
             <Icon name={muted ? 'mic-off' : 'mic'} size={24} color="#fff" />
           </TouchableOpacity>
@@ -136,7 +174,7 @@ export function InSessionCallScreen(): React.JSX.Element {
         <View style={s.ctrlCol}>
           <TouchableOpacity accessibilityRole="button"
             style={[s.ctrlBtn, speaker && s.ctrlBtnGold]}
-            onPress={() => setSpeaker((v) => !v)}
+            onPress={() => companionCallManager.toggleSpeaker()}
             accessibilityLabel={t("accessibility.toggle_speaker")}>
             <Icon name={speaker ? 'volume-up' : 'volume-off'} size={24}
             color={speaker ? colors.rootBg : '#fff'} />

@@ -69,8 +69,11 @@ interface SessionCardProps {
 
 const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetails, onReminder }) => {
   const { t } = useTranslation();
-  const soon = isStartingSoon(session.scheduledStart);
-  const isActive = session.status === 'checked_in' || session.status === 'active';
+  const isCompleted = session.status === 'completed';
+  const isCancelled = session.status === 'cancelled' || session.status === 'no_show' || session.status === 'disputed';
+  const isTerminal = isCompleted || isCancelled;
+  const isActive = session.status === 'checked_in' || session.status === 'active' || session.status === 'extending';
+  const soon = !isTerminal && isStartingSoon(session.scheduledStart);
 
   return (
     <View style={styles.card}>
@@ -79,23 +82,36 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
         <Text style={styles.cardDateTime}>
           {formatSessionTime(session.scheduledStart, session.scheduledEnd)}
         </Text>
-        {soon || isActive ?
-        <View style={styles.chipGreen}>
+        {isCompleted ? (
+          <View style={styles.chipGreen}>
+            <Icon name="check-circle" size={12} color={colors.safetyGreen} />
+            <Text style={styles.chipGreenText}>Completed</Text>
+          </View>
+        ) : isCancelled ? (
+          <View style={styles.chipRed}>
+            <Text style={styles.chipRedText}>
+              {session.status === 'no_show' ? 'No Show' : session.status === 'disputed' ? 'Disputed' : 'Cancelled'}
+            </Text>
+          </View>
+        ) : soon || isActive ? (
+          <View style={styles.chipGreen}>
             <View style={styles.pulseDot} />
             <Text style={styles.chipGreenText}>{isActive ? i18next.t("content.sessions.UpcomingSessionsScreen.active") : i18next.t("content.sessions.UpcomingSessionsScreen.starting_soon")}</Text>
-          </View> :
-
-        <View style={styles.chipGold}>
+          </View>
+        ) : (
+          <View style={styles.chipGold}>
             <Text style={styles.chipGoldText}>{i18next.t("content.sessions.UpcomingSessionsScreen.confirmed")}</Text>
           </View>
-        }
-        <TouchableOpacity accessibilityRole="button"
-          style={styles.reminderBtn}
-          onPress={onReminder}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          accessibilityLabel={i18next.t("accessibility.set_session_reminder")}>
-          <Icon name="notifications-none" size={18} color={colors.textMuted} />
-        </TouchableOpacity>
+        )}
+        {!isTerminal && (
+          <TouchableOpacity accessibilityRole="button"
+            style={styles.reminderBtn}
+            onPress={onReminder}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityLabel={i18next.t("accessibility.set_session_reminder")}>
+            <Icon name="notifications-none" size={18} color={colors.textMuted} />
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* ── Activity title ── */}
@@ -128,7 +144,7 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
       )}
 
       {/* ── Pass code ── */}
-      {session.sessionPassCode ?
+      {session.sessionPassCode && !isTerminal ?
       <View style={styles.passCodeRow}>
           <Icon name="vpn-key" size={13} color={colors.gold} />
           <Text style={styles.passCodeText}>
@@ -150,20 +166,24 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
 
       {/* ── Action buttons ── */}
       <View style={styles.actionRow}>
-        <TouchableOpacity accessibilityRole="button"
-          style={styles.btnPass}
-          onPress={onViewPass}
-          activeOpacity={0.75}
-          accessibilityLabel={i18next.t("accessibility.view_digital_session_pass")}>
-          <Icon name="confirmation-number" size={15} color={colors.gold} style={{ marginRight: 5 }} />
-          <Text style={styles.btnPassText}>{i18next.t("content.sessions.UpcomingSessionsScreen.digital_pass")}</Text>
-        </TouchableOpacity>
+        {!isTerminal && (
+          <TouchableOpacity accessibilityRole="button"
+            style={styles.btnPass}
+            onPress={onViewPass}
+            activeOpacity={0.75}
+            accessibilityLabel={i18next.t("accessibility.view_digital_session_pass")}>
+            <Icon name="confirmation-number" size={15} color={colors.gold} style={{ marginRight: 5 }} />
+            <Text style={styles.btnPassText}>{i18next.t("content.sessions.UpcomingSessionsScreen.digital_pass")}</Text>
+          </TouchableOpacity>
+        )}
         <TouchableOpacity accessibilityRole="button"
           style={styles.btnDetails}
           onPress={onDetails}
           activeOpacity={0.8}
           accessibilityLabel={i18next.t("accessibility.view_session_details")}>
-          <Text style={styles.btnDetailsText}>{i18next.t("content.sessions.UpcomingSessionsScreen.session_details")}</Text>
+          <Text style={styles.btnDetailsText}>
+            {isTerminal ? 'View Summary' : i18next.t("content.sessions.UpcomingSessionsScreen.session_details")}
+          </Text>
           <Icon name="arrow-forward" size={15} color={colors.rootBg} style={{ marginLeft: 5 }} />
         </TouchableOpacity>
       </View>
@@ -373,6 +393,15 @@ const styles = StyleSheet.create({
   },
   chipGreenText: {
     fontFamily: fontFamily.interSemiBold, fontSize: 11, color: colors.safetyGreen
+  },
+  chipRed: {
+    backgroundColor: 'rgba(217,108,108,0.12)',
+    borderWidth: 1, borderColor: 'rgba(217,108,108,0.35)',
+    borderRadius: radius.full,
+    paddingHorizontal: 10, paddingVertical: 3
+  },
+  chipRedText: {
+    fontFamily: fontFamily.interSemiBold, fontSize: 11, color: colors.softWarning
   },
   pulseDot: {
     width: 7, height: 7, borderRadius: 4, backgroundColor: colors.safetyGreen
