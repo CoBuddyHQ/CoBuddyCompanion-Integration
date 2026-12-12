@@ -63,7 +63,12 @@ const;
 export function GovernmentIDUploadScreen({ navigation, route }: Props): React.JSX.Element {
   const { t } = useTranslation();
   const idType = (route.params as {idType?: string;})?.idType ?? 'Government ID';
-  const displayIdType = AdminConfig.kycDocumentTypes.find(x => x.code === idType)?.label || idType;
+  const matchedDocConfig = AdminConfig.kycDocumentTypes.find(
+    (x) => x.code.toUpperCase() === idType.toUpperCase() || x.label.toUpperCase() === idType.toUpperCase(),
+  );
+  const displayIdType = matchedDocConfig?.label || idType;
+  const requiresBackDoc =
+    matchedDocConfig?.requiresBackDoc ?? !idType.toUpperCase().includes('PASSPORT');
 
   const {
     setIdSubmitted, setCurrentStage, setApplicationResumeTarget, setDraftSaved,
@@ -76,7 +81,7 @@ export function GovernmentIDUploadScreen({ navigation, route }: Props): React.JS
 
   const frontUri = frontFile?.uri ?? null;
   const backUri = backFile?.uri ?? null;
-  const canSubmit = !!frontUri && !!backUri;
+  const canSubmit = !!frontUri && (!requiresBackDoc || !!backUri);
 
   const pickImage = useCallback((side: 'front' | 'back') => {
     Alert.alert(
@@ -109,8 +114,13 @@ export function GovernmentIDUploadScreen({ navigation, route }: Props): React.JS
   }, [idType, t]);
 
   const handleSubmit = useCallback(async () => {
-    if (!frontFile || !backFile) {
-      Alert.alert(t('alerts.error'), 'Please capture or select both front and back sides of your Government ID.');
+    if (!frontFile || (requiresBackDoc && !backFile)) {
+      Alert.alert(
+        t('alerts.error'),
+        requiresBackDoc
+          ? 'Please capture or select both front and back sides of your Government ID.'
+          : 'Please capture or select the front side of your Government ID.',
+      );
       return;
     }
     setIsSubmitting(true);
@@ -120,22 +130,24 @@ export function GovernmentIDUploadScreen({ navigation, route }: Props): React.JS
         type: frontFile.type || 'image/jpeg',
         name: frontFile.name || `id_front_${Date.now()}.jpg`,
       };
-      const backUpload = {
-        uri: backFile.uri,
-        type: backFile.type || 'image/jpeg',
-        name: backFile.name || `id_back_${Date.now()}.jpg`,
-      };
-
       const frontRes: any = await UploadsService.uploadKycIdentity(frontUpload);
-      const backRes: any = await UploadsService.uploadKycIdentity(backUpload);
-      
       const frontUrl = frontRes?.url || frontRes?.photoUrl || frontFile.uri;
-      const backUrl = backRes?.url || backRes?.photoUrl || backFile.uri;
+
+      let backUrl: string | undefined;
+      if (requiresBackDoc && backFile) {
+        const backUpload = {
+          uri: backFile.uri,
+          type: backFile.type || 'image/jpeg',
+          name: backFile.name || `id_back_${Date.now()}.jpg`,
+        };
+        const backRes: any = await UploadsService.uploadKycIdentity(backUpload);
+        backUrl = backRes?.url || backRes?.photoUrl || backFile.uri;
+      }
 
       await KycService.submitGovernmentId({
         documentType: idType || 'Aadhaar Card',
         frontUrl,
-        backUrl,
+        ...(backUrl ? { backUrl } : {}),
       });
 
       setFrontFile(null);
@@ -150,7 +162,7 @@ export function GovernmentIDUploadScreen({ navigation, route }: Props): React.JS
     } finally {
       setIsSubmitting(false);
     }
-  }, [frontFile, backFile, idType, missingRequirementFixContext, navigation, setCurrentStage, setIdSubmitted, completeMissingRequirementFix, t]);
+  }, [frontFile, backFile, requiresBackDoc, idType, missingRequirementFixContext, navigation, setCurrentStage, setIdSubmitted, completeMissingRequirementFix, t]);
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
@@ -235,32 +247,36 @@ export function GovernmentIDUploadScreen({ navigation, route }: Props): React.JS
             
           </TouchableOpacity>
 
-          <View style={styles.slotDivider} />
+          {requiresBackDoc && (
+            <>
+              <View style={styles.slotDivider} />
 
-          {/* Back side */}
-          <TouchableOpacity accessibilityRole="button"
-            style={[styles.uploadSlot, backUri && styles.uploadSlotFilled]}
-            onPress={() => pickImage('back')}
-            accessibilityLabel={t("accessibility.upload_back_side_of_id")}>
-            <View style={[styles.uploadIconWrap, backUri && styles.uploadIconWrapFilled]}>
-              <Icon
-                name={backUri ? 'check-circle' : 'add-photo-alternate'}
-                size={spacing.iconMd}
-                color={backUri ? colors.safetyGreen : colors.gold} />
-              
-            </View>
-            <View style={styles.uploadSlotInfo}>
-              <Text style={styles.uploadSlotLabel}>{t("content.application_kyc.GovernmentIDUploadContent.BACK_LABEL")}</Text>
-              <Text style={styles.uploadSlotHint}>
-                {backUri ? t("content.application.GovernmentIDUploadScreen.image_added_tap_to_replace") : t("content.application_kyc.GovernmentIDUploadContent.BACK_HINT")}
-              </Text>
-            </View>
-            <Icon
-              name="chevron-right"
-              size={20}
-              color={colors.textMuted} />
-            
-          </TouchableOpacity>
+              {/* Back side */}
+              <TouchableOpacity accessibilityRole="button"
+                style={[styles.uploadSlot, backUri && styles.uploadSlotFilled]}
+                onPress={() => pickImage('back')}
+                accessibilityLabel={t("accessibility.upload_back_side_of_id")}>
+                <View style={[styles.uploadIconWrap, backUri && styles.uploadIconWrapFilled]}>
+                  <Icon
+                    name={backUri ? 'check-circle' : 'add-photo-alternate'}
+                    size={spacing.iconMd}
+                    color={backUri ? colors.safetyGreen : colors.gold} />
+                  
+                </View>
+                <View style={styles.uploadSlotInfo}>
+                  <Text style={styles.uploadSlotLabel}>{t("content.application_kyc.GovernmentIDUploadContent.BACK_LABEL")}</Text>
+                  <Text style={styles.uploadSlotHint}>
+                    {backUri ? t("content.application.GovernmentIDUploadScreen.image_added_tap_to_replace") : t("content.application_kyc.GovernmentIDUploadContent.BACK_HINT")}
+                  </Text>
+                </View>
+                <Icon
+                  name="chevron-right"
+                  size={20}
+                  color={colors.textMuted} />
+                
+              </TouchableOpacity>
+            </>
+          )}
         </GlassCard>
 
         {/* ── Upload Guidelines Card ── */}

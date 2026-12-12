@@ -50,11 +50,29 @@ export function TrustScoreDashboardScreen(): React.JSX.Element {
           </View>
 
           <View style={s.statusBadge}>
-            <Icon name="verified-user" size={16} color={colors.safetyGreen} />
-            <Text style={s.statusText}> {t('profile.excellent_trust_status')} </Text>
+            <Icon
+              name={score >= 60 ? 'verified-user' : 'shield'}
+              size={16}
+              color={score >= 60 ? colors.safetyGreen : colors.gold}
+            />
+            <Text style={s.statusText}>
+              {' '}
+              {score >= 85
+                ? t('profile.excellent_trust_status')
+                : score >= 60
+                  ? 'Good Trust Status'
+                  : score > 0
+                    ? 'Building Trust Status'
+                    : 'Trust Score Initializing'}{' '}
+            </Text>
           </View>
 
-          <Text style={s.heroSub}> {t('profile.your_score_is_in_the_top')} {score >= 95 ? '10' : score >= 85 ? '25' : '50'} {t('profile.of_all_companions')} </Text>
+          <Text style={s.heroSub}>
+            {' '}
+            {score >= 50
+              ? `${t('profile.your_score_is_in_the_top')} ${score >= 95 ? '10' : score >= 85 ? '25' : '50'}% ${t('profile.of_all_companions').replace(/^%\s*/, '')}`
+              : 'Complete verified sessions and KYC steps to build your ranking.'}{' '}
+          </Text>
         </View>
 
         {/* Stat pills */}
