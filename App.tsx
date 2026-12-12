@@ -1,3 +1,4 @@
+import { GitHubUpdatePrompt } from './src/components/system/GitHubUpdatePrompt';
 import React, { useEffect } from 'react';
 import './src/i18n';
 import { StatusBar, StyleSheet } from 'react-native';
@@ -98,6 +99,7 @@ const App: React.FC = () => {
         >
           <RootNavigator />
         </NavigationContainer>
+        <GitHubUpdatePrompt />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
