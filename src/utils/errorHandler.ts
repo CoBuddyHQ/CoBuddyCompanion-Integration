@@ -128,8 +128,9 @@ export function handleError(error: unknown, context?: string): CoBuddyError {
       const serverCode = data?.code;
       const errorCode = httpStatusToCode(status, serverCode);
       const base = ERROR_MAP[errorCode];
-      const finalMessage = data?.message && typeof data.message === 'string' && data.message.trim().length > 0
-        ? data.message
+      const rawMsg = data?.message && typeof data.message === 'string' ? data.message.trim() : '';
+      const finalMessage = status < 500 && rawMsg.length > 0
+        ? rawMsg
         : base.message;
       return { ...base, message: finalMessage, raw: data?.message };
     }

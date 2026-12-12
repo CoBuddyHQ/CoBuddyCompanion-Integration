@@ -1,4 +1,5 @@
 import { getOtpVerificationErrorMessage } from '../utils/otpVerificationError';
+import { handleError } from '../utils/errorHandler';
 
 describe('OTP verification errors', () => {
   it('distinguishes expired and missing OTP challenges', () => {
@@ -19,5 +20,20 @@ describe('OTP verification errors', () => {
   it('uses the server message for other failures and has a safe fallback', () => {
     expect(getOtpVerificationErrorMessage(new Error('Account suspended'))).toBe('Account suspended');
     expect(getOtpVerificationErrorMessage(null)).toMatch(/unable to verify/i);
+  });
+
+  it('masks raw 5xx server messages cleanly while keeping 4xx client guidance', () => {
+    const server503 = handleError({
+      response: { status: 503, data: { message: 'Internal server error' } },
+      config: { url: '/auth/companion/otp/send' },
+    });
+    expect(server503.code).toBe('SERVER_MAINTENANCE');
+    expect(server503.message).not.toBe('Internal server error');
+
+    const forbidden403 = handleError({
+      response: { status: 403, data: { message: 'This companion account has been deleted. Please contact support.' } },
+      config: { url: '/auth/companion/otp/verify' },
+    });
+    expect(forbidden403.message).toContain('deleted');
   });
 });

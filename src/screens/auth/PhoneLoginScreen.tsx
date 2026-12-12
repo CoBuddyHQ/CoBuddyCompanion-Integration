@@ -107,8 +107,15 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
   }, []);
 
   const handlePhoneChange = (raw: string) => {
-    const digits = raw.replace(/\D/g, '').slice(0, 10);
-    setPhone(digits);
+    let digits = raw.replace(/\D/g, '');
+    const ccDigits = country.code.replace(/\D/g, '');
+    if (digits.length > 10 && ccDigits && digits.startsWith(ccDigits)) {
+      digits = digits.slice(ccDigits.length);
+    }
+    if (digits.length > 10 && digits.startsWith('0')) {
+      digits = digits.slice(1);
+    }
+    setPhone(digits.slice(0, 10));
     if (error) {setError(null);}
   };
 
@@ -202,7 +209,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
                 placeholder={t("content.auth_onboarding.PhoneLoginContent.PHONE_PLACEHOLDER")}
                 placeholderTextColor={colors.textMuted}
                 keyboardType="phone-pad"
-                maxLength={11}
+                maxLength={16}
                 returnKeyType="done"
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}

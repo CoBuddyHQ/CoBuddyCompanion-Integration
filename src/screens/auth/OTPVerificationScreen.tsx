@@ -92,7 +92,17 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
   };
 
   const handleDigitChange = (value: string, index: number) => {
-    const digit = value.replace(/\D/g, '').slice(-1);
+    const cleaned = value.replace(/\D/g, '');
+    if (cleaned.length > 1) {
+      const pasted = cleaned.slice(0, OTP_LENGTH).split('');
+      const next = Array.from({ length: OTP_LENGTH }, (_, i) => pasted[i] ?? '');
+      setDigits(next);
+      if (error) {setError(null);}
+      const focusIdx = Math.min(pasted.length - 1, OTP_LENGTH - 1);
+      inputRefs.current[focusIdx]?.focus();
+      return;
+    }
+    const digit = cleaned.slice(-1);
     const next = [...digits];
     next[index] = digit;
     setDigits(next);
@@ -211,7 +221,7 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
             onChangeText={(v) => handleDigitChange(v, idx)}
             onKeyPress={(e) => handleKeyPress(e, idx)}
             keyboardType="number-pad"
-            maxLength={1}
+            maxLength={idx === 0 ? OTP_LENGTH : 1}
             textAlign="center"
             selectionColor={colors.gold}
             accessibilityLabel={t("accessibility.otp_digit", { digit: idx + 1 })}
