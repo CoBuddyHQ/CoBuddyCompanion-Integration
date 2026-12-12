@@ -113,16 +113,36 @@ apiClient.interceptors.request.use(
 
 // ─── Response Interceptor — Error Mapping + Auto Token Refresh ───────────────
 
-let _isRefreshing = false;
-let _refreshQueue: Array<(token: string) => void> = [];
+type RefreshQueueWaiter = {
+  resolve: (token: string) => void;
+  reject: (error: unknown) => void;
+};
 
-/** Queue requests while a refresh is in-flight, then replay them. */
-function enqueueRefresh(resolve: (token: string) => void) {
-  _refreshQueue.push(resolve);
+let _isRefreshing = false;
+let _refreshQueue: RefreshQueueWaiter[] = [];
+
+/** Queue requests while a refresh is in-flight, then replay or reject them all. */
+function enqueueRefresh(resolve: (token: string) => void, reject: (error: unknown) => void) {
+  _refreshQueue.push({ resolve, reject });
 }
 function drainQueue(token: string) {
-  _refreshQueue.forEach(cb => cb(token));
+  const queued = _refreshQueue;
   _refreshQueue = [];
+  queued.forEach(waiter => waiter.resolve(token));
+}
+function rejectQueue(error: unknown) {
+  const queued = _refreshQueue;
+  _refreshQueue = [];
+  queued.forEach(waiter => waiter.reject(error));
+}
+
+function isAuthCredentialEndpoint(url?: string): boolean {
+  if (!url) {return false;}
+  return (
+    url.includes('/auth/companion/otp/') ||
+    url.includes('/auth/companion/token/refresh') ||
+    url.includes('/auth/companion/pin/verify')
+  );
 }
 
 apiClient.interceptors.response.use(
@@ -148,15 +168,22 @@ apiClient.interceptors.response.use(
       return Promise.resolve({ status: 200, data: { success: true, message: 'Logged out' } } as AxiosResponse);
     }
 
-    // 401 — attempt silent token refresh before logging out
-    if (status === 401 && !originalRequest._retry) {
+    // 401 — attempt silent token refresh only for protected endpoints (never OTP/PIN/refresh calls)
+    if (status === 401 && originalRequest && !originalRequest._retry && !isAuthCredentialEndpoint(originalRequest.url)) {
       if (_isRefreshing) {
-        // Wait for ongoing refresh, then retry
-        return new Promise<AxiosResponse>(resolve => {
-          enqueueRefresh((newToken: string) => {
-            originalRequest.headers.Authorization = `Bearer ${newToken}`;
-            resolve(apiClient(originalRequest));
-          });
+        // Wait for ongoing refresh, then retry (or reject promptly if refresh fails)
+        return new Promise<AxiosResponse>((resolve, reject) => {
+          enqueueRefresh(
+            (newToken: string) => {
+              if (originalRequest.headers) {
+                originalRequest.headers.Authorization = `Bearer ${newToken}`;
+              }
+              resolve(apiClient(originalRequest));
+            },
+            (queueError: unknown) => {
+              reject(queueError);
+            },
+          );
         });
       }
 
@@ -171,6 +198,7 @@ apiClient.interceptors.response.use(
         const res = await axios.post<{ success: boolean, data: { accessToken: string; refreshToken: string } }>(
           `${BASE_URL}/auth/companion/token/refresh`,
           { refreshToken },
+          { timeout: TIMEOUT_MS },
         );
         // The backend wraps responses in { success: true, data: ... }
         const newToken = res.data.data?.accessToken || (res.data as any).accessToken;
@@ -178,12 +206,14 @@ apiClient.interceptors.response.use(
         if (!newToken) throw new Error('refresh_token_missing_in_response');
         _onTokenRefreshed?.(newToken, newRefreshToken);
         drainQueue(newToken);
-        originalRequest.headers.Authorization = `Bearer ${newToken}`;
+        if (originalRequest.headers) {
+          originalRequest.headers.Authorization = `Bearer ${newToken}`;
+        }
         return apiClient(originalRequest);
       } catch {
-        _refreshQueue = [];
-        _onUnauthorized?.();
         const cobError: CoBuddyError = handleError(error, 'ApiClient');
+        rejectQueue(cobError);
+        _onUnauthorized?.();
         return Promise.reject(cobError);
       } finally {
         _isRefreshing = false;

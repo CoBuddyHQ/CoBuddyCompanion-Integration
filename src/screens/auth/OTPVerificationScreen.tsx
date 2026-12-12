@@ -62,6 +62,13 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
   const [canResend, setCanResend] = useState(false);
 
   const inputRefs = useRef<Array<TextInput | null>>(Array(OTP_LENGTH).fill(null));
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (resendSecs === 0) {setCanResend(true);return;}
@@ -105,6 +112,7 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
   const otpValue = digits.join('');
 
   const handleVerify = useCallback(async () => {
+    if (loading) {return;}
     const validationError = validateOTP(otpValue);
     if (validationError) {
       setError(t("content.auth_onboarding.OTPContent.ERROR_INVALID"));
@@ -124,11 +132,15 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
       if (rawMsg.includes('NAVIGATE') || rawMsg.includes('not handled')) {
         return;
       }
-      setError(getOtpVerificationErrorMessage(e));
+      if (mountedRef.current) {
+        setError(getOtpVerificationErrorMessage(e));
+      }
     } finally {
-      setLoading(false);
+      if (mountedRef.current) {
+        setLoading(false);
+      }
     }
-  }, [otpValue, navigation, phoneNumber, t]);
+  }, [loading, otpValue, navigation, phoneNumber, t]);
 
   const handleResend = async () => {
     if (!canResend) {return;}

@@ -217,6 +217,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       const res = await AuthService.verifyOtp({ phone, otp, deviceId });
+      const normalizedAccountStatus = (res.accountStatus || 'active').toLowerCase();
+      if (['deleted', 'suspended', 'deactivated'].includes(normalizedAccountStatus)) {
+        const inactiveMsg =
+          normalizedAccountStatus === 'suspended'
+            ? 'This companion account is temporarily suspended. Please contact support.'
+            : normalizedAccountStatus === 'deactivated'
+              ? 'This companion account is deactivated. Please contact support to reactivate.'
+              : 'This companion account has been deleted. Please contact support.';
+        throw new Error(inactiveMsg);
+      }
 
       // Persist tokens one-by-one (RN AsyncStorage API)
       await AsyncStorage.setItem(K.TOKEN,        res.accessToken);
@@ -237,14 +247,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       _wireApiClient(get);
 
       MasterDataService.fetchMasterData(true).catch(() => null);
-      const calculatedStatus = await syncProgressWithBackend();
 
-      // Only update authStatus to trigger RootNavigator switch if user is an existing companion with PIN set
-      // For new companions or missing PIN, keep in AuthNavigator until PIN & onboarding step 1 finish
+      // Only update authStatus to trigger RootNavigator switch if user is an existing companion with PIN set.
+      // For new companions or missing PIN, keep in AuthNavigator until PIN & onboarding finish without blocking navigation.
       if (!res.isNewCompanion && res.hasPIN) {
+        const calculatedStatus = await syncProgressWithBackend();
+        if (!get().token) {
+          throw new Error('Your companion account could not be verified. Please contact support or try again.');
+        }
         set({
           authStatus: calculatedStatus,
         });
+      } else {
+        syncProgressWithBackend().catch(() => null);
       }
 
       return {
@@ -400,6 +415,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
         MasterDataService.fetchMasterData(true).catch(() => null);
         const calculatedStatus = await syncProgressWithBackend();
+        if (!get().token) {
+          return;
+        }
         set({ authStatus: calculatedStatus });
         await AsyncStorage.setItem(K.AUTH_STATUS, calculatedStatus);
       }
