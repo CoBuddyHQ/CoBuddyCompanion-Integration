@@ -87,12 +87,14 @@ jobs:
       if: matrix.language == 'swift'
       uses: ruby/setup-ruby@v1
       with:
-        bundler-cache: true
+        ruby-version: '3.2'
 
     - name: Install CocoaPods dependencies for iOS
       if: matrix.language == 'swift'
-      working-directory: ios
-      run: bundle exec pod install
+      run: |
+        bundle install
+        cd ios
+        bundle exec pod install
 
     # Initializes the CodeQL tools for scanning.
     - name: Initialize CodeQL
