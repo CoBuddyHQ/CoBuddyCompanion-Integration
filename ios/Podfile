@@ -29,5 +29,16 @@ target 'CoBuddyCompanion' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # Match the upstream RNFB podspec workaround for static-framework React imports.
+    # Keep this scoped to the Firebase consumer targets, not the app or other pods.
+    rnfb_targets = %w[RNFBApp RNFBAuth RNFBMessaging]
+    installer.pods_project.targets.each do |pod_target|
+      next unless rnfb_targets.include?(pod_target.name)
+
+      pod_target.build_configurations.each do |build_config|
+        build_config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
+      end
+    end
   end
 end
