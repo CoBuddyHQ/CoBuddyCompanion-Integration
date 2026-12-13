@@ -3,7 +3,7 @@
  * Full-screen takeover shown when a customer initiates a call.
  * gestureEnabled: false — cannot be dismissed by swipe.
  */
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, StatusBar,
   Animated, Easing } from
@@ -63,6 +63,7 @@ export function IncomingCallScreen(): React.JSX.Element {
   const customerName = route.params?.customerName ?? 'Customer';
   const sessionId = (route.params as any)?.sessionId ?? '';
   const handledRef = useRef(false);
+  const [accepting, setAccepting] = useState(false);
 
   useEffect(() => {
     const unsub = companionCallManager.subscribe((callState) => {
@@ -81,7 +82,9 @@ export function IncomingCallScreen(): React.JSX.Element {
   };
 
   const handleAccept = async () => {
+    if (handledRef.current || accepting) return;
     handledRef.current = true;
+    setAccepting(true);
     await companionCallManager.acceptIncomingCall();
     navigation.replace(Routes.IN_SESSION_CALL, {
       sessionId: sessionId || companionCallManager.getState().sessionId,

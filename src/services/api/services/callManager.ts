@@ -1,5 +1,6 @@
 import { PermissionsAndroid, Platform } from 'react-native';
 import { SessionsService } from './sessions.service';
+import { callAudio } from './callAudio';
 
 export type CallStatus =
   | 'idle'
@@ -15,6 +16,8 @@ export interface ActiveCallState {
   peerName: string;
   direction: 'outgoing' | 'incoming';
   status: CallStatus;
+  isPeerRinging?: boolean;
+  iceState?: string;
   startedAtMs: number | null;
   isMuted: boolean;
   isSpeaker: boolean;
@@ -22,9 +25,11 @@ export interface ActiveCallState {
   endReason?: string;
 }
 
-const ICE_SERVERS = [
+const DEFAULT_ICE_SERVERS = [
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: 'stun:stun2.l.google.com:19302' },
+  { urls: 'stun:stun3.l.google.com:19302' },
 ];
 
 function loadWebRtc(): any | null {
@@ -38,9 +43,14 @@ function loadWebRtc(): any | null {
 async function ensureAudioPermission(): Promise<boolean> {
   if (Platform.OS !== 'android') return true;
   try {
+    const already = await PermissionsAndroid.check?.(
+      PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+    );
+    if (already) return true;
     const granted = await PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
     );
+    if (granted === undefined) return true;
     return granted === PermissionsAndroid.RESULTS.GRANTED;
   } catch {
     return false;
@@ -54,6 +64,7 @@ class CompanionCallManager {
     peerName: 'Customer',
     direction: 'outgoing',
     status: 'idle',
+    isPeerRinging: false,
     startedAtMs: null,
     isMuted: false,
     isSpeaker: false,
@@ -68,7 +79,12 @@ class CompanionCallManager {
   private pendingIce: any[] = [];
   private pendingOffer: any = null;
   private ringTimeout: ReturnType<typeof setTimeout> | null = null;
+  private connectTimeout: ReturnType<typeof setTimeout> | null = null;
+  private iceRestartAttempted = false;
   private seenSignals = new Set<string>();
+  private handledCallIds = new Set<string>();
+  private cachedIceServers: any[] | null = null;
+  private iceCachedAt = 0;
 
   registerNavigationHandler(handler: (screen: 'incoming' | 'active', params: any) => void) {
     this.navHandler = handler;
@@ -97,10 +113,29 @@ class CompanionCallManager {
       clearTimeout(this.ringTimeout);
       this.ringTimeout = null;
     }
+    if (this.connectTimeout) {
+      clearTimeout(this.connectTimeout);
+      this.connectTimeout = null;
+    }
+  }
+
+  private markConnected(hasAudio = true) {
+    if (this.connectTimeout) {
+      clearTimeout(this.connectTimeout);
+      this.connectTimeout = null;
+    }
+    callAudio.startCallAudio(this.state.isSpeaker);
+    this.emitState({
+      status: 'connected',
+      hasAudioStream: hasAudio || this.state.hasAudioStream,
+      startedAtMs: this.state.startedAtMs ?? Date.now(),
+      iceState: 'connected',
+    });
   }
 
   private cleanupRtc() {
     this.clearTimeoutRef();
+    callAudio.stopCallAudio();
     try {
       this.localStream?.getTracks?.()?.forEach?.((t: any) => t.stop?.());
     } catch {}
@@ -115,6 +150,28 @@ class CompanionCallManager {
     this.peerConnection = null;
     this.pendingIce = [];
     this.pendingOffer = null;
+    this.iceRestartAttempted = false;
+  }
+
+  private async resolveIceServers(): Promise<any[]> {
+    if (this.cachedIceServers && Date.now() - this.iceCachedAt < 5 * 60 * 1000) {
+      return this.cachedIceServers;
+    }
+    try {
+      const getter = (SessionsService as any)?.getIceServers;
+      if (typeof getter === 'function') {
+        const res = await Promise.race([
+          getter(),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 2000)),
+        ]);
+        if (Array.isArray(res?.iceServers) && res.iceServers.length > 0) {
+          this.cachedIceServers = res.iceServers;
+          this.iceCachedAt = Date.now();
+          return res.iceServers;
+        }
+      }
+    } catch {}
+    return DEFAULT_ICE_SERVERS;
   }
 
   private async setupPeerConnection(sessionId: string, callId: string): Promise<any | null> {
@@ -129,7 +186,8 @@ class CompanionCallManager {
       return null;
     }
 
-    const pc = new webrtc.RTCPeerConnection({ iceServers: ICE_SERVERS });
+    const iceServers = await this.resolveIceServers();
+    const pc = new webrtc.RTCPeerConnection({ iceServers });
     this.peerConnection = pc;
 
     pc.onicecandidate = (event: any) => {
@@ -143,25 +201,42 @@ class CompanionCallManager {
     };
 
     pc.ontrack = (event: any) => {
-      const stream = event?.streams?.[0];
-      if (stream) {
-        this.remoteStream = stream;
-        this.emitState({
-          hasAudioStream: true,
-          status: 'connected',
-          startedAtMs: this.state.startedAtMs ?? Date.now(),
-        });
+      if (this.state.callId !== callId) return;
+      const stream =
+        event?.streams?.[0] ||
+        (event?.track && webrtc.MediaStream ? new webrtc.MediaStream([event.track]) : null);
+      if (stream || event?.track) {
+        if (stream) this.remoteStream = stream;
+        this.markConnected(true);
+      }
+    };
+
+    pc.oniceconnectionstatechange = async () => {
+      if (this.state.callId !== callId || !this.peerConnection) return;
+      const iceState = pc.iceConnectionState;
+      this.emitState({ iceState });
+      if (iceState === 'connected' || iceState === 'completed') {
+        this.markConnected(true);
+      } else if (iceState === 'failed' && !this.iceRestartAttempted && this.state.direction === 'outgoing') {
+        this.iceRestartAttempted = true;
+        try {
+          const offer = await pc.createOffer({ iceRestart: true, offerToReceiveAudio: true });
+          await pc.setLocalDescription(offer);
+          await SessionsService.sendCallSignal(sessionId, {
+            callId,
+            event: 'webrtc_offer',
+            data: offer,
+          });
+        } catch {}
       }
     };
 
     pc.onconnectionstatechange = () => {
-      const cs = pc.connectionState;
-      if (cs === 'connected') {
-        this.emitState({
-          status: 'connected',
-          hasAudioStream: true,
-          startedAtMs: this.state.startedAtMs ?? Date.now(),
-        });
+      if (this.state.callId !== callId) return;
+      if (pc.connectionState === 'connected') {
+        this.markConnected(true);
+      } else if (pc.connectionState === 'failed' && this.iceRestartAttempted) {
+        void this.endCall('Audio connection failed');
       }
     };
 
@@ -174,8 +249,15 @@ class CompanionCallManager {
       });
     } catch {
       this.cleanupRtc();
+      this.emitState({ endReason: 'Microphone unavailable' });
       return null;
     }
+
+    this.connectTimeout = setTimeout(() => {
+      if (this.state.callId === callId && this.state.status === 'connecting') {
+        void this.endCall('Connection timed out');
+      }
+    }, 25000);
 
     return pc;
   }
@@ -220,6 +302,8 @@ class CompanionCallManager {
       peerName,
       direction: 'outgoing',
       status: 'ringing_out',
+      isPeerRinging: false,
+      iceState: undefined,
       startedAtMs: null,
       isMuted: false,
       isSpeaker: false,
@@ -244,7 +328,17 @@ class CompanionCallManager {
     if (!callId || !sessionId) return;
 
     this.clearTimeoutRef();
-    this.emitState({ status: 'connecting', endReason: undefined });
+    callAudio.stopTones();
+    this.emitState({ status: 'connecting', isPeerRinging: false, endReason: undefined });
+
+    const webrtc = loadWebRtc();
+    if (webrtc) {
+      const hasPerm = await ensureAudioPermission();
+      if (!hasPerm) {
+        await this.endCall('Microphone permission required');
+        return;
+      }
+    }
 
     await SessionsService.sendCallSignal(sessionId, {
       callId,
@@ -252,23 +346,19 @@ class CompanionCallManager {
     }).catch(() => {});
 
     const pc = await this.setupPeerConnection(sessionId, callId);
-    if (pc && this.pendingOffer) {
-      const offer = this.pendingOffer;
-      this.pendingOffer = null;
-      await this.applyOfferAndAnswer(offer, sessionId, callId).catch(() => {});
-    }
-
-    if (this.state.callId === callId && this.state.status === 'connecting') {
-      this.emitState({
-        status: 'connected',
-        startedAtMs: this.state.startedAtMs ?? Date.now(),
-        hasAudioStream: Boolean(pc),
-      });
+    if (pc) {
+      callAudio.startCallAudio(this.state.isSpeaker);
+      if (this.pendingOffer) {
+        const offer = this.pendingOffer;
+        this.pendingOffer = null;
+        await this.applyOfferAndAnswer(offer, sessionId, callId).catch(() => {});
+      }
     }
   }
 
   async declineIncomingCall() {
     const { callId, sessionId } = this.state;
+    if (callId) this.handledCallIds.add(callId);
     this.cleanupRtc();
     if (callId && sessionId) {
       await SessionsService.sendCallSignal(sessionId, {
@@ -276,11 +366,12 @@ class CompanionCallManager {
         event: 'call_decline',
       }).catch(() => {});
     }
-    this.emitState({ status: 'ended', callId: null, endReason: 'Declined' });
+    this.emitState({ status: 'ended', callId: null, isPeerRinging: false, iceState: undefined, endReason: 'Declined' });
   }
 
   async endCall(reason = 'Call ended') {
     const { callId, sessionId } = this.state;
+    if (callId) this.handledCallIds.add(callId);
     this.cleanupRtc();
     if (callId && sessionId) {
       await SessionsService.sendCallSignal(sessionId, {
@@ -292,6 +383,8 @@ class CompanionCallManager {
     this.emitState({
       status: 'ended',
       callId: null,
+      isPeerRinging: false,
+      iceState: undefined,
       startedAtMs: null,
       hasAudioStream: false,
       endReason: reason,
@@ -311,12 +404,24 @@ class CompanionCallManager {
 
   toggleSpeaker(): boolean {
     const nextSpeaker = !this.state.isSpeaker;
-    try {
-      const webrtc = loadWebRtc();
-      webrtc?.RTCAudioSession?.setCategory?.(nextSpeaker ? 'Playback' : 'PlayAndRecord');
-    } catch {}
+    callAudio.setSpeaker(nextSpeaker);
     this.emitState({ isSpeaker: nextSpeaker });
     return nextSpeaker;
+  }
+
+  async checkPendingCall() {
+    if (['ringing_out', 'ringing_in', 'connecting', 'connected'].includes(this.state.status)) {
+      return;
+    }
+    try {
+      const getter = (SessionsService as any)?.getPendingIncomingCall;
+      if (typeof getter !== 'function') return;
+      const res = await getter();
+      const pending = res?.pendingCall;
+      if (pending?.callId && !this.handledCallIds.has(pending.callId)) {
+        await this.handleInboundSignal(pending);
+      }
+    } catch {}
   }
 
   async handleInboundSignal(signal: any) {
@@ -336,6 +441,21 @@ class CompanionCallManager {
 
     switch (signal.event) {
       case 'call_initiate': {
+        if (this.handledCallIds.has(signal.callId)) return;
+        const alreadyBusy =
+          this.state.callId &&
+          this.state.callId !== signal.callId &&
+          ['ringing_out', 'ringing_in', 'connecting', 'connected'].includes(this.state.status);
+        if (alreadyBusy) {
+          if (sessionId) {
+            SessionsService.sendCallSignal(sessionId, {
+              callId: signal.callId,
+              event: 'call_busy',
+            }).catch(() => {});
+          }
+          return;
+        }
+
         this.cleanupRtc();
         this.emitState({
           callId: signal.callId,
@@ -343,12 +463,15 @@ class CompanionCallManager {
           peerName: signal.fromName || 'Customer',
           direction: 'incoming',
           status: 'ringing_in',
+          isPeerRinging: false,
+          iceState: undefined,
           startedAtMs: null,
           isMuted: false,
           isSpeaker: false,
           hasAudioStream: false,
           endReason: undefined,
         });
+        callAudio.startIncomingRing();
         if (sessionId) {
           SessionsService.sendCallSignal(sessionId, {
             callId: signal.callId,
@@ -363,15 +486,27 @@ class CompanionCallManager {
         break;
       }
 
+      case 'call_ringing': {
+        if (this.state.callId !== signal.callId) return;
+        if (this.state.status === 'ringing_out' && !this.state.isPeerRinging) {
+          callAudio.startOutgoingRingback();
+          this.emitState({ isPeerRinging: true });
+        }
+        break;
+      }
+
       case 'call_accept': {
         if (this.state.callId !== signal.callId) return;
         this.clearTimeoutRef();
+        callAudio.stopTones();
         this.emitState({
           status: 'connecting',
+          isPeerRinging: false,
           endReason: undefined,
         });
         const pc = await this.setupPeerConnection(sessionId, signal.callId);
         if (pc) {
+          callAudio.startCallAudio(this.state.isSpeaker);
           try {
             const offer = await pc.createOffer({ offerToReceiveAudio: true });
             await pc.setLocalDescription(offer);
@@ -381,12 +516,9 @@ class CompanionCallManager {
               data: offer,
             }).catch(() => {});
           } catch {}
+        } else if (loadWebRtc()) {
+          await this.endCall(this.state.endReason || 'Microphone access denied');
         }
-        this.emitState({
-          status: 'connected',
-          startedAtMs: this.state.startedAtMs ?? Date.now(),
-          hasAudioStream: Boolean(pc),
-        });
         break;
       }
 
@@ -421,14 +553,23 @@ class CompanionCallManager {
         break;
       }
 
+      case 'call_busy':
       case 'call_decline':
       case 'call_end': {
         if (this.state.callId !== signal.callId) return;
-        const reason = signal.event === 'call_decline' ? 'Call declined' : 'Call ended';
+        this.handledCallIds.add(signal.callId);
+        const reason =
+          signal.event === 'call_busy'
+            ? 'Customer is busy on another call'
+            : signal.event === 'call_decline'
+            ? 'Call declined'
+            : signal.data?.reason || 'Call ended';
         this.cleanupRtc();
         this.emitState({
           status: 'ended',
           callId: null,
+          isPeerRinging: false,
+          iceState: undefined,
           startedAtMs: null,
           hasAudioStream: false,
           endReason: reason,

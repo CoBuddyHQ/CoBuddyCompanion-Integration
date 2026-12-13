@@ -101,13 +101,17 @@ export function InSessionCallScreen(): React.JSX.Element {
   const speaker = callState.isSpeaker;
   const statusSubtitle =
     callState.status === 'ringing_out'
-      ? 'Calling customer...'
+      ? callState.isPeerRinging
+        ? 'Ringing...'
+        : 'Calling customer...'
       : callState.status === 'ringing_in'
       ? 'Incoming call...'
       : callState.status === 'connecting'
       ? 'Connecting audio...'
       : callState.status === 'ended'
       ? callState.endReason || 'Call ended'
+      : callState.iceState === 'disconnected'
+      ? 'Reconnecting audio...'
       : callState.hasAudioStream
       ? 'Connected · WebRTC Voice'
       : 'Connected';

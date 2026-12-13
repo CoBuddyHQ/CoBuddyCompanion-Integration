@@ -96,6 +96,7 @@ class SocketService {
     this.appSocket.on('connect', () => {
       console.log('[Socket] App connected');
       this.refreshSessionState();
+      void companionCallManager.checkPendingCall();
     });
 
     this.appSocket.on('disconnect', (reason) => {
@@ -330,8 +331,8 @@ class SocketService {
     this.onSupportMessage = null;
   }
 
-  sendSupportMessage(ticketId: string, text: string, attachmentUrl?: string): void {
-    const payload = { ticketId, text, attachmentUrl };
+  sendSupportMessage(ticketId: string, text: string, attachmentUrl?: string, clientMessageId?: string): void {
+    const payload = { ticketId, text, attachmentUrl, clientMessageId };
     if (this.supportSocket?.connected) {
       this.supportSocket.emit('send_support_message', payload);
     } else {

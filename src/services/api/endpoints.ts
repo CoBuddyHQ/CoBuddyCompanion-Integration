@@ -128,6 +128,8 @@ export const Endpoints = {
     CHAT_SEND:            '/companion/sessions/:sessionId/chat',              // POST
     CALL_TOKEN:           '/companion/sessions/:sessionId/call/token',        // POST
     CALL_SIGNAL:          '/companion/sessions/:sessionId/call/signal',       // POST
+    CALL_ICE_SERVERS:     '/companion/sessions/calls/ice-servers',            // GET
+    CALL_PENDING:         '/companion/sessions/calls/pending',                // GET
     UPDATE_LOCATION:      '/companion/sessions/:sessionId/location',          // POST
     STOP_LOCATION:        '/companion/sessions/:sessionId/location/stop',     // POST
   },

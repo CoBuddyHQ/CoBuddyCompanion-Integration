@@ -27,6 +27,7 @@ export function LiveSupportChatScreen(): React.JSX.Element {
 
   const [input, setInput] = useState('');
   const listRef = useRef<FlatList>(null);
+  const lastSendRef = useRef<{ text: string; at: number }>({ text: '', at: 0 });
 
   useEffect(() => {
     socketService.connectSupport('live_chat_default', (msg) => {
@@ -38,11 +39,16 @@ export function LiveSupportChatScreen(): React.JSX.Element {
   }, []);
 
   const sendMessage = (text: string) => {
-    if (!text.trim()) {return;}
-    // Emit via socket service
-    socketService.sendSupportMessage('live_chat_default', text.trim());
-    // Optimistic local update
-    sendLiveChatMessage(text.trim());
+    const clean = text.trim();
+    if (!clean) {return;}
+    const now = Date.now();
+    if (lastSendRef.current.text === clean && now - lastSendRef.current.at < 500) {
+      return;
+    }
+    lastSendRef.current = { text: clean, at: now };
+    const clientMessageId = `sup_${now}_${Math.random().toString(36).slice(2, 6)}`;
+    socketService.sendSupportMessage('live_chat_default', clean, undefined, clientMessageId);
+    sendLiveChatMessage(clean, clientMessageId);
     setInput('');
     setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 100);
   };

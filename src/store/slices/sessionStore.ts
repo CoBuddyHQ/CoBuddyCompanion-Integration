@@ -21,7 +21,7 @@ export interface ChatMessage {
   attachmentType?: string | null;
   time?: string;
   timestamp?: string;
-  status?: 'sending' | 'sent' | 'read';
+  status?: 'sending' | 'sent' | 'read' | 'failed';
 }
 
 interface SessionState {
@@ -359,7 +359,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
         }));
         const pendingOptimistic = get().chatMessages.filter(
           (local) =>
-            local.status === 'sending' &&
+            (local.status === 'sending' || local.status === 'failed') &&
             !mapped.some(
               (srv) =>
                 srv.id === local.id ||
@@ -409,8 +409,10 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       });
     } catch (e: unknown) {
       set(state => ({
-        chatMessages: state.chatMessages.filter(
-          m => m.id !== clientMessageId && m.clientMessageId !== clientMessageId,
+        chatMessages: state.chatMessages.map(m =>
+          m.id === clientMessageId || m.clientMessageId === clientMessageId
+            ? { ...m, status: 'failed' as const }
+            : m,
         ),
         error: e instanceof Error ? e.message : 'Failed to send message',
       }));
@@ -543,12 +545,26 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       time: msg.time || new Date(msg.timestamp || msg.createdAt || Date.now()).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
       status: msg.status || 'sent',
     };
+    const mappedMs = mapped.timestamp ? new Date(mapped.timestamp).getTime() : Date.now();
     set(state => {
-      const existingIdx = state.chatMessages.findIndex(
+      let existingIdx = state.chatMessages.findIndex(
         m =>
           m.id === mapped.id ||
           (incomingClientId && (m.clientMessageId === incomingClientId || m.id === incomingClientId)),
       );
+      if (existingIdx < 0) {
+        existingIdx = state.chatMessages.findIndex(m => {
+          const mMs = m.timestamp ? new Date(m.timestamp).getTime() : 0;
+          return (
+            m.sender === mapped.sender &&
+            (m.text || '') === (mapped.text || '') &&
+            (m.attachmentUrl || '') === (mapped.attachmentUrl || '') &&
+            mMs > 0 &&
+            mappedMs > 0 &&
+            Math.abs(mMs - mappedMs) < 2000
+          );
+        });
+      }
       if (existingIdx >= 0) {
         const next = [...state.chatMessages];
         next[existingIdx] = {
@@ -567,11 +583,25 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     set(() => {
       const deduped: ChatMessage[] = [];
       for (const item of msgs) {
-        const dupIdx = deduped.findIndex(
+        const itemMs = item.timestamp ? new Date(item.timestamp).getTime() : 0;
+        let dupIdx = deduped.findIndex(
           m =>
             m.id === item.id ||
             (item.clientMessageId && (m.clientMessageId === item.clientMessageId || m.id === item.clientMessageId)),
         );
+        if (dupIdx < 0) {
+          dupIdx = deduped.findIndex(m => {
+            const mMs = m.timestamp ? new Date(m.timestamp).getTime() : 0;
+            return (
+              m.sender === item.sender &&
+              (m.text || '') === (item.text || '') &&
+              (m.attachmentUrl || '') === (item.attachmentUrl || '') &&
+              mMs > 0 &&
+              itemMs > 0 &&
+              Math.abs(mMs - itemMs) < 2000
+            );
+          });
+        }
         if (dupIdx >= 0) {
           deduped[dupIdx] = { ...deduped[dupIdx], ...item };
         } else {

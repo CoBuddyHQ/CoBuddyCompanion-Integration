@@ -65,7 +65,7 @@ interface SupportState {
   fileDispute: (category: string, description: string, sessionId?: string) => Promise<void>;
   submitDisputeAppeal: (disputeId: string, reason: string) => Promise<void>;
   
-  sendLiveChatMessage: (text: string) => void;
+  sendLiveChatMessage: (text: string, clientMessageId?: string) => void;
   receiveLiveChatMessage: (msg: any) => void;
 }
 
@@ -270,23 +270,27 @@ export const useSupportStore = create<SupportState>((set, get) => ({
     }
   },
 
-  sendLiveChatMessage: (text) => {
-    const newMsg: Message = { id: genId('msg'), from: 'me', text, time: nowTime() };
-    set(state => ({ liveChatMessages: [...state.liveChatMessages, newMsg] }));
+  sendLiveChatMessage: (text, clientMessageId) => {
+    const id = clientMessageId || genId('msg');
+    set(state => {
+      if (state.liveChatMessages.some(m => m.id === id)) return state;
+      const newMsg: Message = { id, from: 'me', text, time: nowTime() };
+      return { liveChatMessages: [...state.liveChatMessages, newMsg] };
+    });
   },
 
   receiveLiveChatMessage: (msg: any) => {
-    // Ignore echo of own messages sent by companion (already added optimistically)
+    const clientMsgId = msg?.clientMessageId;
     if (msg?.senderType === 'companion') return;
 
     const text = typeof msg === 'string' ? msg : (msg?.text || msg?.message || '');
     if (!text) return;
 
-    const messageId = msg?.id || `agent-${text.slice(0, 15)}`;
+    const messageId = msg?.id || clientMsgId || `agent-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
     set(state => {
       const isDuplicate = state.liveChatMessages.some(
-        m => m.id === messageId || (m.text === text && m.from === 'agent')
+        m => m.id === messageId || (clientMsgId && m.id === clientMsgId),
       );
       if (isDuplicate) return state;
 

@@ -3,9 +3,11 @@
  * Top-level navigator that switches between Auth, Application, and MainApp flows.
  */
 
-import React from 'react';
+import React, { useEffect } from 'react';
+import { AppState } from 'react-native';
 import {createStackNavigator} from '@react-navigation/stack';
 import {useAuthStore} from '../store/slices/authStore';
+import { companionCallManager } from '../services/api/services/callManager';
 import {RootStackParamList} from '../types/navigation.types';
 import AuthNavigator from './AuthNavigator';
 import OnboardingNavigator from './OnboardingNavigator';
@@ -107,6 +109,29 @@ const Stack = createStackNavigator<RootStackParamList>();
 
 const RootNavigator: React.FC = () => {
   const {authStatus} = useAuthStore();
+
+  useEffect(() => {
+    const isLoggedIn =
+      authStatus === 'active' ||
+      authStatus === 'pending_verification' ||
+      authStatus === 'applying';
+    if (!isLoggedIn) return;
+
+    void companionCallManager.checkPendingCall();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        void companionCallManager.checkPendingCall();
+      }
+    });
+    const timer = setInterval(() => {
+      void companionCallManager.checkPendingCall();
+    }, 8000);
+    (timer as any)?.unref?.();
+    return () => {
+      sub.remove();
+      clearInterval(timer);
+    };
+  }, [authStatus]);
 
   return (
     <Stack.Navigator

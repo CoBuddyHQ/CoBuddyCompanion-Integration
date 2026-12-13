@@ -1,4 +1,3 @@
-import i18next from 'i18next';
 /**
  * CPN-005 — NotificationPermissionScreen
  * Visual parity: Stitch notification_permission_screen/code.html
@@ -23,6 +22,7 @@ import {
   StyleSheet,
   ScrollView,
   Alert,
+  Linking,
   TouchableOpacity } from
 'react-native';
 import { StackScreenProps } from '@react-navigation/stack';
@@ -44,17 +44,16 @@ import { useTranslation } from "react-i18next";
 
 type Props = StackScreenProps<AuthStackParamList, typeof Routes.NOTIFICATION_PERMISSION>;
 
-const BENEFITS = [
-{ icon: i18next.t("content.auth_onboarding.NotificationPermContent.BULLET_1_ICON"), text: i18next.t("content.auth_onboarding.NotificationPermContent.BULLET_1") },
-{ icon: i18next.t("content.auth_onboarding.NotificationPermContent.BULLET_2_ICON"), text: i18next.t("content.auth_onboarding.NotificationPermContent.BULLET_2") },
-{ icon: i18next.t("content.auth_onboarding.NotificationPermContent.BULLET_3_ICON"), text: i18next.t("content.auth_onboarding.NotificationPermContent.BULLET_3") },
-{ icon: i18next.t("content.auth_onboarding.NotificationPermContent.BULLET_4_ICON"), text: i18next.t("content.auth_onboarding.NotificationPermContent.BULLET_4") }];
-
-
 const NotificationPermissionScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
   const [requesting, setRequesting] = useState(false);
   const requestPending = useRef(false);
+  const BENEFITS = [
+    { icon: t("content.auth_onboarding.NotificationPermContent.BULLET_1_ICON"), text: t("content.auth_onboarding.NotificationPermContent.BULLET_1") },
+    { icon: t("content.auth_onboarding.NotificationPermContent.BULLET_2_ICON"), text: t("content.auth_onboarding.NotificationPermContent.BULLET_2") },
+    { icon: t("content.auth_onboarding.NotificationPermContent.BULLET_3_ICON"), text: t("content.auth_onboarding.NotificationPermContent.BULLET_3") },
+    { icon: t("content.auth_onboarding.NotificationPermContent.BULLET_4_ICON"), text: t("content.auth_onboarding.NotificationPermContent.BULLET_4") },
+  ];
   const handleAllow = async () => {
     if (requestPending.current) return;
     requestPending.current = true;
@@ -69,7 +68,14 @@ const NotificationPermissionScreen: React.FC<Props> = ({ navigation }) => {
           : result === 'denied'
             ? t('auth.notifications_denied', 'Notification permission was not granted. You can try again or select Skip for Now.')
             : t('auth.notifications_unavailable', 'Notification permission cannot be requested in this app on this device. You can select Skip for Now to continue.');
-        Alert.alert(t('auth.notifications_not_enabled', 'Notifications not enabled'), message);
+        if (result === 'blocked') {
+          Alert.alert(t('auth.notifications_not_enabled', 'Notifications not enabled'), message, [
+            { text: t('common.skip', 'Skip'), style: 'cancel', onPress: () => navigation.navigate(Routes.LOCATION_PERMISSION) },
+            { text: t('common.open_settings', 'Open Settings'), onPress: () => Linking.openSettings().catch(() => {}) },
+          ]);
+        } else {
+          Alert.alert(t('auth.notifications_not_enabled', 'Notifications not enabled'), message);
+        }
       }
     } finally {
       requestPending.current = false;

@@ -9,7 +9,6 @@ import {
   StyleSheet, StatusBar, KeyboardAvoidingView, Platform, Alert, ActivityIndicator } from
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { launchImageLibrary } from 'react-native-image-picker';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { colors } from '../../theme/colors';
@@ -23,70 +22,103 @@ import { useTranslation } from "react-i18next";
 import { socketService } from '../../services/api/services/socket.service';
 import { UploadsService } from '../../services/api/services/uploads.service';
 import { useSessionStore, ChatMessage } from '../../store/slices/sessionStore';
+import { pickMedia } from '../../utils/mediaPicker';
+import { extractLegacyAttachment, isAttachmentPlaceholderText, resolveChatMediaUrl } from '../../utils/chatMedia';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface Message extends ChatMessage {}
 
-function resolveChatMedia(msg: Message): { imageUrl: string | null; displayText: string } {
-  let rawUrl = msg.attachmentUrl ? String(msg.attachmentUrl).trim() : '';
-  let text = msg.text ? String(msg.text).trim() : '';
-
-  if (!rawUrl && text) {
-    const legacyMatch = text.match(/^\[Photo Attachment\]\s*(https?:\/\/\S+|\/\S+)$/i);
-    if (legacyMatch) {
-      rawUrl = legacyMatch[1];
-      text = '';
-    }
-  }
-
-  if (text === '[Attachment]' && rawUrl) {
-    text = '';
-  }
-
-  if (!rawUrl) {
-    return { imageUrl: null, displayText: text };
-  }
-
-  if (/^https?:\/\//i.test(rawUrl)) {
-    return { imageUrl: rawUrl, displayText: text };
-  }
-
-  const origin = ENV.API_BASE_URL.replace(/\/api\/v1\/?$/, '');
-  const normalized = rawUrl.startsWith('/') ? rawUrl : `/${rawUrl}`;
-  return { imageUrl: `${origin}${normalized}`, displayText: text };
+interface PendingUpload {
+  uri: string;
+  type?: string;
+  name?: string;
+  status: 'uploading' | 'failed';
+  errorMessage?: string;
 }
 
-const Bubble: React.FC<{ msg: Message; onPressImage?: (url: string) => void }> = ({ msg, onPressImage }) => {
+function resolveChatMedia(msg: Message): { imageUrl: string | null; displayText: string } {
+  const { rawUrl, cleanText } = extractLegacyAttachment(msg.attachmentUrl, msg.text);
+  const imageUrl = resolveChatMediaUrl(rawUrl, ENV.API_BASE_URL);
+  const displayText = imageUrl && isAttachmentPlaceholderText(cleanText) ? '' : cleanText;
+  return { imageUrl, displayText };
+}
+
+const Bubble: React.FC<{
+  msg: Message;
+  onPressImage?: (url: string) => void;
+  onRetryFailed?: (msg: Message) => void;
+}> = ({ msg, onPressImage, onRetryFailed }) => {
   const isMe = msg.sender === 'companion' || msg.senderType === 'companion';
   const displayTime = msg.time || (msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Now');
   const { imageUrl, displayText } = resolveChatMedia(msg);
   const showImage = Boolean(imageUrl) && msg.attachmentType !== 'video';
+  const [imgLoading, setImgLoading] = useState(false);
+  const [imgError, setImgError] = useState(false);
+  const [retrySeed, setRetrySeed] = useState(0);
 
   return (
     <View style={[s.bubbleWrap, isMe && s.bubbleWrapRight]}>
       {!isMe && <View style={s.customerDot} />}
-      <View style={[s.bubble, isMe ? s.bubbleMe : s.bubbleThem]}>
+      <View style={[s.bubble, isMe ? s.bubbleMe : s.bubbleThem, msg.status === 'failed' && { opacity: 0.8 }]}>
         {showImage && imageUrl ? (
-          <TouchableOpacity
-            activeOpacity={0.9}
-            onPress={() => onPressImage?.(imageUrl)}
-            accessibilityRole="button"
-            accessibilityLabel="View image preview">
-            <Image source={{ uri: imageUrl }} style={s.attachmentImage} resizeMode="cover" />
-          </TouchableOpacity>
+          imgError ? (
+            <TouchableOpacity
+              style={[s.imageErrorBox, isMe && { backgroundColor: 'rgba(0,0,0,0.16)' }]}
+              onPress={() => {
+                setImgError(false);
+                setRetrySeed((k) => k + 1);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Retry loading image"
+            >
+              <Icon name="broken-image" size={24} color={isMe ? colors.rootBg : colors.gold} />
+              <Text style={[s.imageErrorText, isMe && { color: colors.rootBg }]}>
+                Image unavailable · Tap to retry
+              </Text>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              activeOpacity={0.9}
+              onPress={() => onPressImage?.(imageUrl)}
+              accessibilityRole="button"
+              accessibilityLabel="View image preview">
+              <View style={s.imageWrap}>
+                <Image
+                  key={`${imageUrl}-${retrySeed}`}
+                  source={{ uri: imageUrl }}
+                  style={s.attachmentImage}
+                  resizeMode="cover"
+                  onLoadStart={() => setImgLoading(true)}
+                  onLoadEnd={() => setImgLoading(false)}
+                  onError={() => {
+                    setImgLoading(false);
+                    setImgError(true);
+                  }}
+                />
+                {imgLoading ? (
+                  <View style={s.imageLoaderOverlay}>
+                    <ActivityIndicator size="small" color="#fff" />
+                  </View>
+                ) : null}
+              </View>
+            </TouchableOpacity>
+          )
         ) : null}
         {displayText ? <Text style={[s.bubbleText, isMe && s.bubbleTextMe]}>{displayText}</Text> : null}
         <View style={s.bubbleMeta}>
           <Text style={[s.bubbleTime, isMe && s.bubbleTimeMe]}>{displayTime}</Text>
-          {isMe &&
-          <Icon
-            name={msg.status === 'read' ? 'done-all' : msg.status === 'sending' ? 'schedule' : 'done'}
-            size={12}
-            color={msg.status === 'read' ? colors.safetyGreen : 'rgba(0,0,0,0.40)'}
-            style={{ marginLeft: 3 }} />
-
-          }
+          {isMe && msg.status === 'failed' ? (
+            <TouchableOpacity onPress={() => onRetryFailed?.(msg)} style={{ marginLeft: 6 }}>
+              <Text style={{ fontSize: 10, color: '#7F1D1D', fontFamily: fontFamily.interBold }}>Retry</Text>
+            </TouchableOpacity>
+          ) : isMe ? (
+            <Icon
+              name={msg.status === 'read' ? 'done-all' : msg.status === 'sending' ? 'schedule' : 'done'}
+              size={12}
+              color={msg.status === 'read' ? colors.safetyGreen : 'rgba(0,0,0,0.40)'}
+              style={{ marginLeft: 3 }} />
+          ) : null}
         </View>
       </View>
     </View>);
@@ -114,8 +146,11 @@ export function InSessionChatScreen(): React.JSX.Element {
   const isTerminalSession = !!session && ['completed', 'cancelled', 'no_show', 'disputed'].includes(session.status);
   const [input, setInput] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [pendingUpload, setPendingUpload] = useState<PendingUpload | null>(null);
+  const [attachSheetVisible, setAttachSheetVisible] = useState(false);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
   const listRef = useRef<FlatList>(null);
+  const lastSendRef = useRef<{ text: string; at: number }>({ text: '', at: 0 });
 
   // Connect socket and fetch real message history on mount
   useEffect(() => {
@@ -147,7 +182,12 @@ export function InSessionChatScreen(): React.JSX.Element {
 
   const handleSend = () => {
     const text = input.trim();
-    if (!text || isTerminalSession) {return;}
+    if (!text || isTerminalSession || uploading) {return;}
+    const now = Date.now();
+    if (lastSendRef.current.text === text && now - lastSendRef.current.at < 500) {
+      return;
+    }
+    lastSendRef.current = { text, at: now };
 
     setInput('');
     useSessionStore.getState().sendChatMessage(sessionId, { text }).catch((e: any) => {
@@ -156,34 +196,65 @@ export function InSessionChatScreen(): React.JSX.Element {
     setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 80);
   };
 
-  const handleAttachPhoto = async () => {
-    if (uploading || !sessionId || isTerminalSession) return;
+  const handleRetryMessage = (msg: Message) => {
+    if (!sessionId || isTerminalSession) return;
+    useSessionStore.getState().sendChatMessage(sessionId, {
+      text: msg.text || (msg.attachmentUrl ? '[Attachment]' : ''),
+      attachmentUrl: msg.attachmentUrl || undefined,
+      attachmentType: msg.attachmentType || undefined,
+      clientMessageId: msg.clientMessageId || msg.id,
+    }).catch((e: any) => {
+      Alert.alert(t('alerts.error', { defaultValue: 'Send Failed' }), e?.message || 'Could not deliver message.');
+    });
+  };
+
+  const performPhotoUpload = async (item: PendingUpload) => {
+    setUploading(true);
+    setPendingUpload({ ...item, status: 'uploading', errorMessage: undefined });
     try {
-      const res = await launchImageLibrary({ mediaType: 'photo', quality: 0.8 });
-      if (res.didCancel || !res.assets?.[0]?.uri) return;
-      const asset = res.assets[0];
-      setUploading(true);
       const uploaded = await UploadsService.uploadChatPhoto({
-        uri: asset.uri,
-        type: asset.type || 'image/jpeg',
-        name: asset.fileName || `chat_${Date.now()}.jpg`,
+        uri: item.uri,
+        type: item.type || 'image/jpeg',
+        name: item.name || `chat_${Date.now()}.jpg`,
       });
       const fileUrl = uploaded?.url || uploaded?.filename;
       if (!fileUrl) {
-        Alert.alert('Upload Failed', 'Unable to upload attachment.');
-        return;
+        throw new Error('Server did not return uploaded image URL.');
       }
+      const caption = input.trim();
+      if (caption) setInput('');
+      setPendingUpload(null);
       await useSessionStore.getState().sendChatMessage(sessionId, {
-        text: '[Attachment]',
+        text: caption || '[Attachment]',
         attachmentUrl: fileUrl,
         attachmentType: 'image',
       });
       setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 80);
     } catch (e: any) {
-      Alert.alert('Attachment Error', e?.message || 'Could not send photo.');
+      const errMsg = e?.message || 'Could not send photo.';
+      setPendingUpload({ ...item, status: 'failed', errorMessage: errMsg });
+      Alert.alert('Attachment Error', errMsg);
     } finally {
       setUploading(false);
     }
+  };
+
+  const handlePickMode = async (mode: 'camera' | 'gallery') => {
+    setAttachSheetVisible(false);
+    if (uploading || !sessionId || isTerminalSession) return;
+    const media = await pickMedia(mode, { mediaType: 'photo', quality: 0.8 });
+    if (!media?.uri) return;
+    await performPhotoUpload({
+      uri: media.uri,
+      type: media.type,
+      name: media.name,
+      status: 'uploading',
+    });
+  };
+
+  const handleAttachPhoto = () => {
+    if (uploading || !sessionId || isTerminalSession) return;
+    setAttachSheetVisible(true);
   };
 
   return (
@@ -235,7 +306,9 @@ export function InSessionChatScreen(): React.JSX.Element {
           ref={listRef}
           data={messages}
           keyExtractor={(m, idx) => m.id || m.clientMessageId || String(idx)}
-          renderItem={({ item }) => <Bubble msg={item} onPressImage={setPreviewImageUrl} />}
+          renderItem={({ item }) => (
+            <Bubble msg={item} onPressImage={setPreviewImageUrl} onRetryFailed={handleRetryMessage} />
+          )}
           contentContainerStyle={s.listContent}
           initialNumToRender={12}
           maxToRenderPerBatch={10}
@@ -244,6 +317,35 @@ export function InSessionChatScreen(): React.JSX.Element {
           showsVerticalScrollIndicator={false}
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })} />
         
+
+        {/* ── Pending photo upload banner ── */}
+        {!isTerminalSession && pendingUpload ? (
+          <View style={s.pendingBanner}>
+            <Image source={{ uri: pendingUpload.uri }} style={s.pendingThumb} resizeMode="cover" />
+            <View style={{ flex: 1 }}>
+              <Text style={s.pendingTitle} numberOfLines={1}>
+                {pendingUpload.status === 'uploading' ? 'Uploading photo...' : 'Photo upload failed'}
+              </Text>
+              <Text style={s.pendingSub} numberOfLines={1}>
+                {pendingUpload.status === 'uploading'
+                  ? 'Sending attachment to customer'
+                  : pendingUpload.errorMessage || 'Tap retry to upload again'}
+              </Text>
+            </View>
+            {pendingUpload.status === 'uploading' ? (
+              <ActivityIndicator size="small" color={colors.gold} />
+            ) : (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <TouchableOpacity style={s.retryBtn} onPress={() => void performPhotoUpload(pendingUpload)}>
+                  <Text style={s.retryBtnText}>Retry</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => setPendingUpload(null)}>
+                  <Icon name="close" size={18} color={colors.textMuted} />
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+        ) : null}
 
         {/* ── Input bar ── */}
         {isTerminalSession ? (
@@ -278,15 +380,45 @@ export function InSessionChatScreen(): React.JSX.Element {
           
 
           <TouchableOpacity accessibilityRole="button"
-            style={[s.sendBtn, !input.trim() && s.sendBtnDisabled]}
+            style={[s.sendBtn, (!input.trim() || uploading) && s.sendBtnDisabled]}
             onPress={handleSend}
-            disabled={!input.trim()}
+            disabled={!input.trim() || uploading}
             accessibilityLabel={i18next.t("accessibility.send_message")}>
-            <Icon name="send" size={17} color={input.trim() ? colors.rootBg : colors.textMuted} />
+            <Icon name="send" size={17} color={input.trim() && !uploading ? colors.rootBg : colors.textMuted} />
           </TouchableOpacity>
         </View>
         )}
       </KeyboardAvoidingView>
+
+      {/* Camera / Gallery Picker Sheet */}
+      <Modal
+        visible={attachSheetVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setAttachSheetVisible(false)}>
+        <TouchableOpacity
+          style={s.sheetOverlay}
+          activeOpacity={1}
+          onPress={() => setAttachSheetVisible(false)}>
+          <View style={s.attachSheet}>
+            <Text style={s.attachSheetTitle}>Send Attachment</Text>
+            <View style={s.attachSheetRow}>
+              <TouchableOpacity style={s.attachSheetOption} onPress={() => void handlePickMode('camera')}>
+                <View style={s.attachSheetIcon}>
+                  <Icon name="photo-camera" size={24} color={colors.gold} />
+                </View>
+                <Text style={s.attachSheetLabel}>Camera</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={s.attachSheetOption} onPress={() => void handlePickMode('gallery')}>
+                <View style={s.attachSheetIcon}>
+                  <Icon name="photo-library" size={24} color={colors.gold} />
+                </View>
+                <Text style={s.attachSheetLabel}>Gallery</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </TouchableOpacity>
+      </Modal>
 
       <Modal
         visible={Boolean(previewImageUrl)}
@@ -381,7 +513,62 @@ const s = StyleSheet.create({
   },
   bubbleText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textPrimary, lineHeight: 20 },
   bubbleTextMe: { color: colors.rootBg },
-  attachmentImage: { width: 200, height: 150, borderRadius: 12, marginBottom: 6, backgroundColor: '#0D1B2E' },
+  imageWrap: { position: 'relative', borderRadius: 12, overflow: 'hidden', marginBottom: 6 },
+  attachmentImage: { width: 200, height: 150, borderRadius: 12, backgroundColor: '#0D1B2E' },
+  imageLoaderOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  imageErrorBox: {
+    width: 200,
+    height: 108,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 12,
+    marginBottom: 6,
+    gap: 6,
+  },
+  imageErrorText: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: colors.textMuted, textAlign: 'center' },
+  pendingBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    backgroundColor: '#132238',
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(214,168,79,0.2)',
+  },
+  pendingThumb: { width: 40, height: 40, borderRadius: 8, backgroundColor: '#0D1B2E' },
+  pendingTitle: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.textPrimary },
+  pendingSub: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted },
+  retryBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, backgroundColor: colors.gold },
+  retryBtnText: { fontFamily: fontFamily.interBold, fontSize: 11, color: colors.rootBg },
+  sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
+  attachSheet: {
+    backgroundColor: '#101D30',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 20,
+    paddingBottom: 32,
+  },
+  attachSheetTitle: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textPrimary, textAlign: 'center', marginBottom: 16 },
+  attachSheetRow: { flexDirection: 'row', justifyContent: 'space-around' },
+  attachSheetOption: { alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 20 },
+  attachSheetIcon: {
+    width: 56, height: 56, borderRadius: 28,
+    backgroundColor: 'rgba(214,168,79,0.14)', borderWidth: 1, borderColor: 'rgba(214,168,79,0.35)',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  attachSheetLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary },
   bubbleMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', marginTop: 4 },
   bubbleTime: { fontFamily: fontFamily.interRegular, fontSize: 10, color: colors.textMuted },
   bubbleTimeMe: { color: 'rgba(0,0,0,0.40)' },

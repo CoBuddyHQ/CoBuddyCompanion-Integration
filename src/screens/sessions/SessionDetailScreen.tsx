@@ -227,7 +227,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
               <TouchableOpacity accessibilityRole="button"
                 style={[styles.iconBtn, !canContact && styles.iconBtnMuted]}
                 disabled={!canContact}
-                onPress={() => (navigation as any).navigate(Routes.IN_SESSION_CALL, { sessionId })}
+                onPress={() => (navigation as any).navigate(Routes.IN_SESSION_CALL, { sessionId, customerName: customer.displayInitials || 'Customer' })}
                 accessibilityLabel={i18next.t("accessibility.call")}>
                 <Icon name="call" size={18} color={canContact ? colors.gold : colors.textMuted} />
               </TouchableOpacity>

@@ -140,6 +140,14 @@ export const SessionsService = {
     dto: { callId: string; event: string; data?: any },
   ) => apiPost(buildPath(Endpoints.SESSIONS.CALL_SIGNAL, { sessionId }), dto),
 
+  /** GET /companion/sessions/calls/ice-servers */
+  getIceServers: (): Promise<{ iceServers?: any[] }> =>
+    apiGet<{ iceServers?: any[] }>(Endpoints.SESSIONS.CALL_ICE_SERVERS),
+
+  /** GET /companion/sessions/calls/pending */
+  getPendingIncomingCall: (): Promise<{ pendingCall?: any }> =>
+    apiGet<{ pendingCall?: any }>(Endpoints.SESSIONS.CALL_PENDING),
+
   /** POST /companion/sessions/:sessionId/location */
   updateLocation: (sessionId: string, dto: LocationUpdateDto) =>
     apiPost(buildPath(Endpoints.SESSIONS.UPDATE_LOCATION, { sessionId }), dto),
