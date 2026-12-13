@@ -109,7 +109,7 @@ jobs:
       shell: bash
       run: |
         chmod +x gradlew
-        ./gradlew :app:compileDebugJavaWithJavac :app:compileDebugKotlin --no-daemon
+        ./gradlew :app:compileReleaseJavaWithJavac :app:compileReleaseKotlin --no-daemon
 
     - name: Build iOS Swift target for CodeQL
       if: matrix.language == 'swift'
