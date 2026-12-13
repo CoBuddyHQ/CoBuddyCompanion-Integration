@@ -10,6 +10,7 @@ This repository ships a **sideloaded beta APK** using GitHub Actions and GitHub 
    - `COBUDDY_RELEASE_STORE_PASSWORD`: keystore password
    - `COBUDDY_RELEASE_KEY_ALIAS`: signing key alias
    - `COBUDDY_RELEASE_KEY_PASSWORD`: key password
+   - `COBUDDY_RELEASE_TOKEN` (optional): a fine-grained token scoped to this repository with **Contents: read and write**, if repository or organization policy prevents `GITHUB_TOKEN` from creating releases
 3. Merge the feature PR into `main`.
 4. In **Actions → CoBuddy Android Beta Release → Run workflow**, run once to test signing, build and publishing. Successful runs publish a **pre-release**, not a production release.
 5. After verifying the APK on test devices, create repository **Actions variable** `COBUDDY_AUTO_BETA=true` to publish a new signed beta on each successful push to `main`. Without this variable, pushes run validation only.
