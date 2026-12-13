@@ -115,11 +115,16 @@ jobs:
       if: matrix.language == 'swift'
       shell: bash
       run: |
-        xcodebuild \
+        set -euo pipefail
+        # Compile the simulator architecture native to this runner. Keep diagnostics
+        # small enough for the Actions log and include all app Swift sources.
+        xcodebuild -quiet \
           -workspace ios/CoBuddyCompanion.xcworkspace \
           -scheme CoBuddyCompanion \
           -configuration Debug \
           -sdk iphonesimulator \
+          -destination 'generic/platform=iOS Simulator' \
+          ONLY_ACTIVE_ARCH=YES ARCHS="$(uname -m)" \
           CODE_SIGNING_ALLOWED=NO \
           COMPILER_INDEX_STORE_ENABLE=NO \
           build
