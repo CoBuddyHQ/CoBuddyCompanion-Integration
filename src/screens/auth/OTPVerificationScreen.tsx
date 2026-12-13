@@ -151,6 +151,8 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
         navigation.replace(Routes.CREATE_PIN as any);
       }
     } catch (e: any) {
+      const { useAccountStatusStore } = require('../../store/slices/accountStatusStore');
+      useAccountStatusStore.getState().captureAuthBlockFromError(e, phoneNumber);
       const rawMsg = typeof e?.message === 'string' ? e.message : '';
       if (rawMsg.includes('NAVIGATE') || rawMsg.includes('not handled')) {
         return;

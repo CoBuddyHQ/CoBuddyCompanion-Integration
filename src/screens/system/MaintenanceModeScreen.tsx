@@ -3,7 +3,7 @@
  * Full-screen takeover — shown during scheduled downtime.
  */
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { colors } from '../../theme/colors';
@@ -11,9 +11,11 @@ import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useTranslation } from "react-i18next";
+import { AdminConfig, useAdminConfig } from '../../config/adminValues';
 
 export function MaintenanceModeScreen(): React.JSX.Element {
   const { t } = useTranslation();
+  useAdminConfig();
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
@@ -26,7 +28,7 @@ export function MaintenanceModeScreen(): React.JSX.Element {
         </View>
         <Text style={s.title}> {t('system.we_ll_be_right_back')} </Text>
         <Text style={s.message}>
-           {t('system.cobuddy_is_currently_undergoing_scheduled_maintenance_to_improve_your_experience_we_apologise_for_the_inconvenience')} </Text>
+           {AdminConfig.appConfig.maintenanceMessage || t('system.cobuddy_is_currently_undergoing_scheduled_maintenance_to_improve_your_experience_we_apologise_for_the_inconvenience')} </Text>
 
         {/* ETA card */}
         <View style={s.etaCard}>
@@ -64,7 +66,7 @@ export function MaintenanceModeScreen(): React.JSX.Element {
 
         {/* CTA */}
         <TouchableOpacity accessibilityRole="button" style={s.statusBtn} activeOpacity={0.8}
-        onPress={() => Alert.alert(t("alerts.opening_browser"), t("alerts.redirecting_to_status_cobuddy_in"))}>
+        onPress={() => Linking.openURL('https://cobuddy.club').catch(() => {})}>
           <Icon name="open-in-browser" size={16} color={colors.textMuted} style={{ marginRight: 8 }} />
           <Text style={s.statusBtnText}> {t('system.check_status_page')} </Text>
         </TouchableOpacity>

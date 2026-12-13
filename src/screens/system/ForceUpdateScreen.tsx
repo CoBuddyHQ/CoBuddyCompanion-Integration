@@ -3,7 +3,7 @@
  * Full-screen takeover — shown when app version is below minimum required.
  */
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { colors } from '../../theme/colors';
@@ -11,6 +11,8 @@ import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useTranslation } from "react-i18next";
+import { AdminConfig, useAdminConfig } from '../../config/adminValues';
+import { APP_VERSION } from '../../utils/appVersion';
 
 const NEW_FEATURES = [
 { icon: 'bar-chart', text: 'New Earnings Dashboard with detailed analytics' },
@@ -21,6 +23,11 @@ const NEW_FEATURES = [
 
 export function ForceUpdateScreen(): React.JSX.Element {
   const { t } = useTranslation();
+  useAdminConfig();
+  const minVersion = AdminConfig.appConfig.minVersionAndroid || APP_VERSION;
+  const storeUrl =
+    AdminConfig.appConfig.storeUrlAndroid ||
+    'https://play.google.com/store/apps/details?id=com.cobuddycompanion';
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
@@ -35,11 +42,11 @@ export function ForceUpdateScreen(): React.JSX.Element {
         {/* Version badge */}
         <View style={s.versionRow}>
           <View style={s.versionChip}>
-            <Text style={s.versionOld}> {t('system.v2_4_1')} </Text>
+            <Text style={s.versionOld}>v{APP_VERSION}</Text>
           </View>
           <Icon name="arrow-forward" size={16} color={colors.textMuted} />
           <View style={[s.versionChip, s.versionChipNew]}>
-            <Text style={s.versionNew}> {t('system.v2_5_0')} </Text>
+            <Text style={s.versionNew}>v{minVersion}</Text>
           </View>
         </View>
 
@@ -65,7 +72,7 @@ export function ForceUpdateScreen(): React.JSX.Element {
 
         {/* CTA */}
         <TouchableOpacity accessibilityRole="button" style={s.updateBtn} activeOpacity={0.85}
-        onPress={() => Alert.alert(t("alerts.redirecting"), t("alerts.opening_app_store_google_play_store_to_u"))}>
+        onPress={() => Linking.openURL(storeUrl).catch(() => {})}>
           <Icon name="system-update" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
           <Text style={s.updateBtnText}> {t('system.update_now')} </Text>
         </TouchableOpacity>

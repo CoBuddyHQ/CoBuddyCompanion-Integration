@@ -1,7 +1,7 @@
 /**
  * AccountReactivationRequestScreen (CPN-199)
  */
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, StyleSheet, StatusBar, Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -12,6 +12,7 @@ import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useTranslation } from "react-i18next";
+import { useAccountStatusStore } from '../../store/slices/accountStatusStore';
 
 export function AccountReactivationRequestScreen(): React.JSX.Element {
   const { t } = useTranslation();
@@ -19,54 +20,105 @@ export function AccountReactivationRequestScreen(): React.JSX.Element {
   const navigation = useNavigation<any>();
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const submitLockRef = useRef(false);
+  const latestAppeal = useAccountStatusStore((st) => st.latestAppeal);
+  const appealEligible = useAccountStatusStore((st) => st.appealEligible);
+  const refreshStatus = useAccountStatusStore((st) => st.refreshStatus);
+  const submitAppeal = useAccountStatusStore((st) => st.submitAppeal);
 
-  const handleSubmit = () => {
-    if (!message.trim()) {Alert.alert(t('account.empty_appeal'), t('account.please_type_your_message_first'));return;}
+  useEffect(() => {
+    void refreshStatus();
+  }, [refreshStatus]);
+
+  const hasPendingAppeal =
+    Boolean(latestAppeal) &&
+    ['OPEN', 'REVIEWING', 'PENDING'].includes(String(latestAppeal?.status || '').toUpperCase());
+
+  const handleSubmit = async () => {
+    if (submitLockRef.current || loading || hasPendingAppeal) return;
+    const trimmed = message.trim();
+    if (trimmed.length < 5) {
+      Alert.alert(t('account.empty_appeal'), 'Please enter at least 5 characters explaining your appeal.');
+      return;
+    }
+    submitLockRef.current = true;
     setLoading(true);
-    setTimeout(() => {
+    try {
+      const res = await submitAppeal(trimmed);
+      Alert.alert(
+        t('account.appeal_sent'),
+        `Reference ${res.referenceCode || ''} (${res.status}). ${res.message}`,
+      );
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        'Could not submit reactivation appeal. Please check your connection and try again.';
+      Alert.alert('Appeal Not Submitted', msg);
+    } finally {
+      submitLockRef.current = false;
       setLoading(false);
-      Alert.alert(t('account.appeal_sent'), t('account.we_will_review_and_email_you_within_3_business_days'),
-      [{ text: t('account.ok'), onPress: () => navigation.canGoBack() ? navigation.goBack() : undefined }]);
-    }, 800);
+    }
   };
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
-      <AppHeader title={t('account.submit_appeal')} showBack onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
+      <AppHeader title={t('account.submit_appeal')} showBack={navigation.canGoBack()} onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <View style={s.titleBlock}>
-            <Icon name="send" size={28} color={colors.gold} />
-            <Text style={s.title}> {t('account.request_reactivation')} </Text>
-            <Text style={s.subtitle}> {t('account.our_team_reviews_all_appeals_manually_and_responds_within')} <Text style={s.bold}> {t('account.3_business_days')} </Text>.</Text>
+            <Icon name={hasPendingAppeal ? 'hourglass-empty' : 'send'} size={28} color={colors.gold} />
+            <Text style={s.title}>
+              {hasPendingAppeal ? 'Appeal Pending Review' : t('account.request_reactivation')}
+            </Text>
+            <Text style={s.subtitle}>
+              {hasPendingAppeal
+                ? `Reference ${latestAppeal?.referenceCode || ''} is currently ${latestAppeal?.status || 'OPEN'}. Your account remains restricted until Admin review finishes.`
+                : t('account.our_team_reviews_all_appeals_manually_and_responds_within')}
+            </Text>
           </View>
-          <View style={s.tipsCard}>
-            <Text style={s.tipsTitle}> {t('account.tips_for_a_strong_appeal')} </Text>
-            {[t('account.acknowledge_the_violation_clearly') as string, t('account.explain_any_misunderstanding') as string, t('account.commit_to_following_community_guidelines') as string].map((tip) =>
-            <View key={tip} style={s.tipRow}>
-                <Icon name="check-circle-outline" size={14} color={colors.safetyGreen} />
-                <Text style={s.tipText}>{tip}</Text>
+
+          {hasPendingAppeal ? (
+            <View style={s.tipsCard}>
+              <Text style={s.tipsTitle}>{`Reference: ${latestAppeal?.referenceCode || 'Pending'}`}</Text>
+              <Text style={s.tipText}>{`Status: ${latestAppeal?.status}`}</Text>
+              {latestAppeal?.reviewNote ? (
+                <Text style={[s.tipText, { marginTop: 6, color: colors.gold }]}>{latestAppeal.reviewNote}</Text>
+              ) : null}
+            </View>
+          ) : (
+            <>
+              <View style={s.tipsCard}>
+                <Text style={s.tipsTitle}> {t('account.tips_for_a_strong_appeal')} </Text>
+                {[t('account.acknowledge_the_violation_clearly') as string, t('account.explain_any_misunderstanding') as string, t('account.commit_to_following_community_guidelines') as string].map((tip) =>
+                <View key={tip} style={s.tipRow}>
+                    <Icon name="check-circle-outline" size={14} color={colors.safetyGreen} />
+                    <Text style={s.tipText}>{tip}</Text>
+                  </View>
+                )}
               </View>
-            )}
-          </View>
-          <Text style={s.inputLabel}> {t('account.your_message')} </Text>
-          <View style={s.inputCard}>
-            <TextInput style={s.input} value={message} onChangeText={(t) => setMessage(t.slice(0, 800))}
-            placeholder={t('account.type_your_appeal_message_here')} placeholderTextColor={colors.textMuted}
-            multiline textAlignVertical="top" selectionColor={colors.gold} />
-            <Text style={s.charCount}>{message.length}/800</Text>
-          </View>
+              <Text style={s.inputLabel}> {t('account.your_message')} </Text>
+              <View style={s.inputCard}>
+                <TextInput style={s.input} value={message} onChangeText={(txt) => setMessage(txt.slice(0, 800))}
+                placeholder={t('account.type_your_appeal_message_here')} placeholderTextColor={colors.textMuted}
+                multiline textAlignVertical="top" selectionColor={colors.gold} editable={appealEligible && !loading} />
+                <Text style={s.charCount}>{message.length}/800</Text>
+              </View>
+            </>
+          )}
           <View style={{ height: 24 }} />
         </ScrollView>
       </KeyboardAvoidingView>
-      <View style={s.footer}>
-        <TouchableOpacity accessibilityRole="button" style={[s.submitBtn, (!message.trim() || loading) && s.submitBtnDisabled]}
-        onPress={handleSubmit} disabled={!message.trim() || loading} activeOpacity={0.85}>
-          <Icon name="send" size={17} color={colors.rootBg} style={{ marginRight: 8 }} />
-          <Text style={s.submitBtnText}>{loading ? t('account.submitting') : t('account.submit_appeal_btn')}</Text>
-        </TouchableOpacity>
-      </View>
+      {!hasPendingAppeal && appealEligible ? (
+        <View style={s.footer}>
+          <TouchableOpacity accessibilityRole="button" style={[s.submitBtn, (!message.trim() || loading) && s.submitBtnDisabled]}
+          onPress={() => void handleSubmit()} disabled={!message.trim() || loading} activeOpacity={0.85}>
+            <Icon name="send" size={17} color={colors.rootBg} style={{ marginRight: 8 }} />
+            <Text style={s.submitBtnText}>{loading ? t('account.submitting') : t('account.submit_appeal_btn')}</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
     </SafeAreaView>);
 
 }

@@ -122,7 +122,12 @@ android {
     def hasReleaseSigning = requiredSigning.every { key ->
         project.hasProperty(key) && project.property(key).toString().trim()
     }
-    def releaseRequested = gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') }
+    // CodeQL compiles native sources without packaging an APK. Only these exact
+    // compiler tasks may run without keys. Mixed and distribution builds still require them.
+    def compileOnlyTasks = [':app:compileReleaseJavaWithJavac', ':app:compileReleaseKotlin']
+    def releaseRequested = gradle.startParameter.taskNames.any { task ->
+        task.toLowerCase().contains('release') && !compileOnlyTasks.contains(task)
+    }
     if (releaseRequested && !hasReleaseSigning) {
         throw new GradleException("Missing CoBuddy release signing properties. See docs/ANDROID_AUTO_UPDATE.md")
     }

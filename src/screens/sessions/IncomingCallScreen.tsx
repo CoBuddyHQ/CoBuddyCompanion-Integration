@@ -66,6 +66,13 @@ export function IncomingCallScreen(): React.JSX.Element {
   const [accepting, setAccepting] = useState(false);
 
   useEffect(() => {
+    const activeState = companionCallManager.getState();
+    const hasValidCall = Boolean((route.params as any)?.callId || (activeState.callId && activeState.status === 'ringing_in'));
+    if (!hasValidCall && !handledRef.current) {
+      handledRef.current = true;
+      if (navigation.canGoBack()) navigation.goBack();
+      return;
+    }
     const unsub = companionCallManager.subscribe((callState) => {
       if (callState.status === 'ended' && !handledRef.current) {
         handledRef.current = true;
@@ -73,7 +80,7 @@ export function IncomingCallScreen(): React.JSX.Element {
       }
     });
     return unsub;
-  }, [navigation]);
+  }, [navigation, route.params]);
 
   const handleDecline = () => {
     handledRef.current = true;

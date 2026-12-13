@@ -17,15 +17,19 @@ import { useTranslation } from "react-i18next"; /**
 * Use LocationPermContent from authOnboardingContent.ts exclusively.
 */
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   Modal,
-  TouchableOpacity } from
-'react-native';
+  TouchableOpacity,
+  Linking,
+  AppState,
+  PermissionsAndroid,
+  Platform,
+} from 'react-native';
 import { StackScreenProps } from '@react-navigation/stack';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -56,8 +60,26 @@ const LocationPermissionScreen: React.FC<Props> = ({ navigation }) => {const { t
     title: string;
     message: string;
     isApproximate?: boolean;
+    isBlocked?: boolean;
   } | null>(null);
   const requestPending = useRef(false);
+  const awaitingSettingsReturn = useRef(false);
+
+  useEffect(() => {
+    const sub = AppState?.addEventListener?.('change', async (state) => {
+      if (state === 'active' && awaitingSettingsReturn.current && Platform.OS === 'android') {
+        awaitingSettingsReturn.current = false;
+        const granted = await PermissionsAndroid.check(
+          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+        ).catch(() => false);
+        if (granted) {
+          setFeedbackModal(null);
+          navigation.navigate(Routes.CREATE_PIN);
+        }
+      }
+    });
+    return () => sub?.remove?.();
+  }, [navigation]);
 
   const handleAllow = async () => {
     if (requestPending.current) return;
@@ -83,6 +105,7 @@ const LocationPermissionScreen: React.FC<Props> = ({ navigation }) => {const { t
           title: t('auth.location_not_enabled', 'Location Access Needed'),
           message,
           isApproximate: false,
+          isBlocked: result === 'blocked',
         });
       }
     } finally {
@@ -204,12 +227,22 @@ const LocationPermissionScreen: React.FC<Props> = ({ navigation }) => {const { t
                   <TouchableOpacity
                     style={styles.modalPrimaryBtn}
                     onPress={() => {
+                      const blocked = feedbackModal?.isBlocked;
                       setFeedbackModal(null);
-                      handleAllow();
+                      if (blocked) {
+                        awaitingSettingsReturn.current = true;
+                        Linking.openSettings().catch(() => {});
+                      } else {
+                        handleAllow();
+                      }
                     }}
                     activeOpacity={0.8}
                   >
-                    <Text style={styles.modalPrimaryBtnText}>{t('common.retry', 'Try Again')}</Text>
+                    <Text style={styles.modalPrimaryBtnText}>
+                      {feedbackModal?.isBlocked
+                        ? t('common.open_settings', 'Open Settings')
+                        : t('common.retry', 'Try Again')}
+                    </Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity

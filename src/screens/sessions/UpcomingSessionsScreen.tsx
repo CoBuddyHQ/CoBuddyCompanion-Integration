@@ -19,6 +19,8 @@ import AppHeader from '../../components/layout/AppHeader';
 import { isTerminalSessionStatus, useSessionStore } from '../../store/slices/sessionStore';
 import type { Session, SessionStatus } from '../../store/types/store.types';
 import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
+import { formatPublicBookingId } from '../../utils/bookingRef';
+import { ResumeSessionBanner } from '../../components/sessions/ResumeSessionBanner';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -116,6 +118,14 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
 
       {/* ── Activity title ── */}
       <Text style={styles.activityTitle}>{categoryLabel(session.category)}</Text>
+      {(() => {
+        const publicBookingId = formatPublicBookingId(session.bookingRef);
+        return publicBookingId ? (
+          <Text style={{ fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.gold, marginBottom: 6 }} selectable>
+            Booking ID: {publicBookingId}
+          </Text>
+        ) : null;
+      })()}
 
       {/* ── Customer row ── */}
       <View style={styles.customerRow}>
@@ -305,11 +315,19 @@ export function UpcomingSessionsScreen(): React.JSX.Element {
       <FlatList<Session>
         data={filteredSessions}
         keyExtractor={(item) => item.sessionId}
+        ListHeaderComponent={<ResumeSessionBanner />}
         renderItem={({ item }) =>
         <SessionCard
           session={item}
           onViewPass={() => navigation.navigate(Routes.DIGITAL_SESSION_PASS, { sessionId: item.sessionId })}
-          onDetails={() => navigation.navigate(Routes.SESSION_DETAIL, { sessionId: item.sessionId })}
+          onDetails={() =>
+            navigation.navigate(
+              ['active', 'checked_in', 'extending'].includes(String(item.status).toLowerCase())
+                ? Routes.ACTIVE_SESSION
+                : Routes.SESSION_DETAIL,
+              { sessionId: item.sessionId },
+            )
+          }
           onReminder={() => navigation.navigate(Routes.SESSION_REMINDER, { sessionId: item.sessionId })} />
 
         }

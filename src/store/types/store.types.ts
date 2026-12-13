@@ -38,6 +38,13 @@ export interface CompanionProfile {
   sessionDuration?: number;      // e.g. 90 (minutes)
   sessionDurations?: number[];   // e.g. [60, 90, 120]
   travelRadius?: number;         // e.g. 10 (km)
+  willingToTravel?: boolean;
+  serviceCenter?: {
+    latitude: number;
+    longitude: number;
+    label?: string;
+    updatedAt?: string;
+  } | null;
   profileStatus: ProfileStatus;
   verificationStatus: VerificationStatus;
   trustScore: number;            // 0–100
@@ -114,6 +121,8 @@ export interface VenueDetail {
 
 export interface Session {
   sessionId: string;
+  requestId?: string | null;
+  bookingRef?: string | null;
   status: SessionStatus;
   category: ExperienceCategory;
   customer: CustomerSummary;
@@ -148,6 +157,7 @@ export type RequestStatus =
 
 export interface BookingRequest {
   requestId: string;
+  bookingRef?: string | null;
   status: RequestStatus;
   category: ExperienceCategory;
   customer: CustomerSummary;

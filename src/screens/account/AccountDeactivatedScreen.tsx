@@ -2,18 +2,34 @@
  * AccountDeactivatedScreen (CPN-197)
  * Full-screen state — account is deactivated (no back button).
  */
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Alert } from 'react-native';
+import React, { useEffect } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
+import { useNavigation } from '@react-navigation/native';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useTranslation } from "react-i18next";
+import { useAccountStatusStore } from '../../store/slices/accountStatusStore';
+import { useAuthStore } from '../../store/slices/authStore';
+import { Routes } from '../../navigation/routes';
 
 export function AccountDeactivatedScreen(): React.JSX.Element {
   const { t } = useTranslation();
+  const navigation = useNavigation<any>();
+  const reason = useAccountStatusStore((st) => st.reason);
+  const appealEligible = useAccountStatusStore((st) => st.appealEligible);
+  const latestAppeal = useAccountStatusStore((st) => st.latestAppeal);
+  const refreshStatus = useAccountStatusStore((st) => st.refreshStatus);
+  const clearAccountStatus = useAccountStatusStore((st) => st.clearAccountStatus);
+  const logout = useAuthStore((st) => st.logout);
+
+  useEffect(() => {
+    void refreshStatus();
+  }, [refreshStatus]);
+
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
@@ -25,7 +41,7 @@ export function AccountDeactivatedScreen(): React.JSX.Element {
         </View>
         <Text style={s.title}> {t('account.account_deactivated')} </Text>
         <Text style={s.message}>
-           {t('account.your_cobuddy_profile_is_no_longer_visible_to_customers_pending_payouts_will_be_processed_on_the_next_payout_cycle')} </Text>
+           {reason || t('account.your_cobuddy_profile_is_no_longer_visible_to_customers_pending_payouts_will_be_processed_on_the_next_payout_cycle')} </Text>
 
         {/* Status checklist */}
         <View style={s.statusCard}>
@@ -44,24 +60,40 @@ export function AccountDeactivatedScreen(): React.JSX.Element {
           )}
         </View>
 
-        {/* Reactivation note */}
-        <View style={s.noteCard}>
-          <Icon name="info-outline" size={15} color={colors.gold} style={{ flexShrink: 0, marginTop: 1 }} />
-          <Text style={s.noteText}>
-             {t('account.you_can_reactivate_your_account_anytime_by_logging_in')} {' '}
-            <Text style={s.noteBold}> {t('account.within_30_days')} </Text> {t('account.after_that_your_account_will_be_permanently_deleted')} </Text>
-        </View>
+        {latestAppeal ? (
+          <View style={s.noteCard}>
+            <Icon name="info-outline" size={15} color={colors.gold} style={{ flexShrink: 0, marginTop: 1 }} />
+            <Text style={s.noteText}>
+              {`Appeal ${latestAppeal.referenceCode || ''} · Status: ${latestAppeal.status}`}
+            </Text>
+          </View>
+        ) : null}
+
+        {appealEligible ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={s.exitBtn}
+            activeOpacity={0.85}
+            onPress={() => navigation.navigate(Routes.ACCOUNT_REACTIVATION_REQUEST)}
+          >
+            <Icon name="send" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+            <Text style={s.exitBtnText}>{latestAppeal ? 'View Appeal Status' : 'Request Reactivation'}</Text>
+          </TouchableOpacity>
+        ) : null}
 
         {/* CTA */}
-        <TouchableOpacity accessibilityRole="button" style={s.exitBtn} activeOpacity={0.85}
-        onPress={() => Alert.alert(t('account.redirecting_to_login'), t('account.you_will_be_taken_to_the_login_screen'))}>
-          <Icon name="login" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
-          <Text style={s.exitBtnText}> {t('account.exit_to_login')} </Text>
+        <TouchableOpacity accessibilityRole="button" style={[s.exitBtn, appealEligible ? { backgroundColor: 'rgba(255,255,255,0.08)' } : null]} activeOpacity={0.85}
+        onPress={async () => {
+          await clearAccountStatus();
+          await logout().catch(() => {});
+        }}>
+          <Icon name="login" size={18} color={appealEligible ? colors.textPrimary : colors.rootBg} style={{ marginRight: 8 }} />
+          <Text style={[s.exitBtnText, appealEligible ? { color: colors.textPrimary } : null]}> {t('account.exit_to_login')} </Text>
         </TouchableOpacity>
 
         <Text style={s.helpText}>
            {t('account.need_help_email')} {' '}
-          <Text style={s.helpEmail}> {t('account.support_cobuddy_in')} </Text>
+          <Text style={s.helpEmail}>support@cobuddy.club</Text>
         </Text>
       </View>
     </SafeAreaView>);

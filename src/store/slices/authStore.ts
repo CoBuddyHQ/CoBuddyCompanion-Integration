@@ -18,8 +18,98 @@ import { useSessionStore } from './sessionStore';
 import { useRequestStore } from './requestStore';
 import { useEarningsStore } from './earningsStore';
 import { useNotificationStore } from './notificationStore';
+import { useAvailabilityStore } from './availabilityStore';
+import { useReviewsStore } from './reviewsStore';
+import { useSafetyStore } from './safetyStore';
+import { useSupportStore } from './supportStore';
+import { useTrainingStore } from './trainingStore';
+import { useTrustStore } from './trustStore';
+import { queryClient } from '../../services/serverState';
 import { Routes } from '../../navigation/routes';
 import { FlowTracker } from '../../services/flowTracker';
+
+function resetCompanionAccountStores(): void {
+  useProfileStore.getState().clearProfile();
+  useSessionStore.setState({
+    upcomingSessions: [],
+    sessionHistory: [],
+    activeSession: null,
+    liveElapsedSeconds: 0,
+    safetyTimerActive: false,
+    nextCheckInAt: null,
+    chatMessages: [],
+  });
+  useRequestStore.setState({
+    pendingRequests: [],
+    reviewedRequests: [],
+    selectedRequest: null,
+    unreadCount: 0,
+  });
+  useEarningsStore.setState({
+    availableBalance: 0,
+    pendingClearance: 0,
+    lifetimeEarnings: 0,
+    recentTransactions: [],
+  });
+  useNotificationStore.setState({
+    notifications: [],
+    unreadCount: 0,
+  });
+  useAvailabilityStore.setState({
+    isAvailable: false,
+    vacationMode: { enabled: false, awayFrom: '', returnOn: '' },
+    dateOverrides: [],
+    slots: [],
+    isLoading: false,
+    error: null,
+  });
+  useReviewsStore.setState({
+    reviews: [],
+    ratingBreakdown: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
+    isLoading: false,
+    error: null,
+  });
+  useSafetyStore.setState({
+    sosStatus: 'idle',
+    sosTriggeredAt: null,
+    timer: {
+      status: 'idle',
+      durationMinutes: 0,
+      startedAt: null,
+      expiresAt: null,
+      sessionId: null,
+    },
+    trustedContacts: [],
+    incidentReports: [],
+    blockedCustomers: [],
+    currentVenueApproved: false,
+    currentVenueName: null,
+    isLoadingContacts: false,
+    error: null,
+  });
+  useSupportStore.setState({
+    tickets: [],
+    disputes: [],
+    liveChatMessages: [],
+    isLoading: false,
+    error: null,
+  });
+  useTrustStore.setState({
+    score: 0,
+    responseRate: 0,
+    cancellationRate: 0,
+    completedTasks: [],
+    unlockedBadges: [],
+    isLoading: false,
+    error: null,
+  });
+  useTrainingStore.setState({
+    completedLessons: [],
+    isLoading: false,
+    error: null,
+  });
+  void queryClient.clearAll();
+}
 
 let _restoreAuthInFlight: Promise<void> | null = null;
 
@@ -235,6 +325,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         throw new Error(inactiveMsg);
       }
 
+      const prevCompanionId = get().companionId;
+      if (prevCompanionId && prevCompanionId !== res.companionId) {
+        resetCompanionAccountStores();
+      }
+
       // Persist tokens concurrently instead of waiting sequentially
       await Promise.all([
         AsyncStorage.setItem(K.TOKEN, res.accessToken),
@@ -370,32 +465,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     
     useApplicationStore.getState().setApplicationEntryRoute(Routes.JOURNEY_INTRO as any);
     
-    // Clear all stores to prevent old user data leakage or leftover state on logout
-    useSessionStore.setState({
-      upcomingSessions: [],
-      sessionHistory: [],
-      activeSession: null,
-      liveElapsedSeconds: 0,
-      safetyTimerActive: false,
-      nextCheckInAt: null,
-      chatMessages: [],
-    });
-    useRequestStore.setState({
-      pendingRequests: [],
-      reviewedRequests: [],
-      selectedRequest: null,
-      unreadCount: 0,
-    });
-    useEarningsStore.setState({
-      availableBalance: 0,
-      pendingClearance: 0,
-      lifetimeEarnings: 0,
-      recentTransactions: [],
-    });
-    useNotificationStore.setState({
-      notifications: [],
-      unreadCount: 0,
-    });
+    // Clear all stores and caches to prevent old user data leakage across accounts
+    resetCompanionAccountStores();
+    void require('./accountStatusStore').useAccountStatusStore.getState().clearAccountStatus().catch(() => {});
 
 
     set({

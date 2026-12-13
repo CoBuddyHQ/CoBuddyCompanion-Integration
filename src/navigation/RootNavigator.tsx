@@ -108,13 +108,51 @@ import {ProfilePreviewScreen}            from '../screens/profile/ProfilePreview
 const Stack = createStackNavigator<RootStackParamList>();
 
 const RootNavigator: React.FC = () => {
-  const {authStatus} = useAuthStore();
+  const {authStatus, companionId} = useAuthStore();
+  const { useAccountStatusStore } = require('../store/slices/accountStatusStore');
+  const { AdminConfig, useAdminConfig } = require('../config/adminValues');
+  const { shouldForceUpdate } = require('../utils/appVersion');
+  const { MasterDataService } = require('../services/api/services/masterData.service');
+  useAdminConfig();
+  const accountStatus = useAccountStatusStore((st: any) => st.accountStatus);
+  const restoreStatus = useAccountStatusStore((st: any) => st.restoreStatus);
+
+  const maintenanceActive = Boolean(AdminConfig.configLoaded && AdminConfig.appConfig?.maintenanceMode);
+  const forceUpdateActive = shouldForceUpdate(AdminConfig.configLoaded, AdminConfig.appConfig);
+  const isHardBlocked = accountStatus === 'suspended' || accountStatus === 'deactivated';
+
+  useEffect(() => {
+    void restoreStatus();
+  }, [restoreStatus]);
+
+  useEffect(() => {
+    if (authStatus !== 'unauthenticated' && companionId) {
+      void useAccountStatusStore.getState().refreshStatus();
+    } else if (authStatus === 'unauthenticated' && accountStatus === 'active') {
+      void useAccountStatusStore.getState().clearAccountStatus();
+    }
+  }, [authStatus, companionId, accountStatus]);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        void MasterDataService.fetchMasterData(true).catch(() => null);
+        if (authStatus !== 'unauthenticated' || isHardBlocked) {
+          void useAccountStatusStore.getState().refreshStatus();
+        }
+      }
+    });
+    return () => sub.remove();
+  }, [authStatus, isHardBlocked]);
 
   useEffect(() => {
     const isLoggedIn =
-      authStatus === 'active' ||
-      authStatus === 'pending_verification' ||
-      authStatus === 'applying';
+      !isHardBlocked &&
+      !maintenanceActive &&
+      !forceUpdateActive &&
+      (authStatus === 'active' ||
+        authStatus === 'pending_verification' ||
+        authStatus === 'applying');
     if (!isLoggedIn) return;
 
     void companionCallManager.checkPendingCall();
@@ -131,12 +169,60 @@ const RootNavigator: React.FC = () => {
       sub.remove();
       clearInterval(timer);
     };
-  }, [authStatus]);
+  }, [authStatus, isHardBlocked, maintenanceActive, forceUpdateActive]);
 
   return (
     <Stack.Navigator
       screenOptions={defaultStackScreenOptions}>
-      {authStatus === 'unauthenticated' ? (
+      {maintenanceActive ? (
+        <Stack.Screen
+          name={Routes.MAINTENANCE_MODE}
+          component={MaintenanceModeScreen}
+          options={{headerShown: false, gestureEnabled: false}}
+        />
+      ) : forceUpdateActive ? (
+        <Stack.Screen
+          name={Routes.FORCE_UPDATE}
+          component={ForceUpdateScreen}
+          options={{headerShown: false, gestureEnabled: false}}
+        />
+      ) : accountStatus === 'suspended' ? (
+        <>
+          <Stack.Screen
+            name={Routes.ACCOUNT_SUSPENDED}
+            component={AccountSuspendedScreen}
+            options={{headerShown: false, gestureEnabled: false}}
+          />
+          <Stack.Screen
+            name={Routes.ACCOUNT_REACTIVATION_REQUEST}
+            component={AccountReactivationRequestScreen}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name={Routes.POLICY_VIOLATION_NOTICE}
+            component={PolicyViolationNoticeScreen}
+            options={{headerShown: false, gestureEnabled: false}}
+          />
+          <Stack.Screen
+            name={Routes.ACCOUNT_UNDER_MANUAL_REVIEW}
+            component={AccountUnderManualReviewScreen}
+            options={{headerShown: false}}
+          />
+        </>
+      ) : accountStatus === 'deactivated' ? (
+        <>
+          <Stack.Screen
+            name={Routes.ACCOUNT_DEACTIVATED}
+            component={AccountDeactivatedScreen}
+            options={{headerShown: false, gestureEnabled: false}}
+          />
+          <Stack.Screen
+            name={Routes.ACCOUNT_REACTIVATION_REQUEST}
+            component={AccountReactivationRequestScreen}
+            options={{headerShown: false}}
+          />
+        </>
+      ) : authStatus === 'unauthenticated' ? (
         <Stack.Screen name="Auth" component={AuthNavigator} />
       ) : authStatus === 'onboarding' ? (
         <Stack.Screen name="Onboarding" component={OnboardingNavigator} />
@@ -148,53 +234,35 @@ const RootNavigator: React.FC = () => {
         <Stack.Screen name="MainApp" component={CompanionTabNavigator} />
       )}
 
-      {/* System-level modal screens accessible from anywhere */}
-      <Stack.Screen
-        name={Routes.ACCOUNT_SUSPENDED}
-        component={AccountSuspendedScreen}
-        options={{headerShown: false, gestureEnabled: false}}
-      />
-      <Stack.Screen
-        name={Routes.ACCOUNT_DEACTIVATED}
-        component={AccountDeactivatedScreen}
-        options={{headerShown: false, gestureEnabled: false}}
-      />
-      <Stack.Screen
-        name={Routes.ACCOUNT_UNDER_MANUAL_REVIEW}
-        component={AccountUnderManualReviewScreen}
-        options={{headerShown: false}}
-      />
-      <Stack.Screen
-        name={Routes.ACCOUNT_REACTIVATION_REQUEST}
-        component={AccountReactivationRequestScreen}
-        options={{headerShown: false}}
-      />
-      <Stack.Screen
-        name={Routes.POLICY_VIOLATION_NOTICE}
-        component={PolicyViolationNoticeScreen}
-        options={{headerShown: false, gestureEnabled: false}}
-      />
-      <Stack.Screen
-        name={Routes.NETWORK_ERROR}
-        component={NetworkErrorScreen}
-        options={{headerShown: false, gestureEnabled: false}}
-      />
-      <Stack.Screen
-        name={Routes.MAINTENANCE_MODE}
-        component={MaintenanceModeScreen}
-        options={{headerShown: false, gestureEnabled: false}}
-      />
-      <Stack.Screen
-        name={Routes.FORCE_UPDATE}
-        component={ForceUpdateScreen}
-        options={{headerShown: false, gestureEnabled: false}}
-      />
-      <Stack.Screen
-        name={Routes.INCOMING_CALL}
-        component={IncomingCallScreen}
-        options={{headerShown: false, gestureEnabled: false, presentation: 'modal'}}
-      />
-      {/* ── Global cross-tab screens ── */}
+      {/* System-level modal screens gated behind active/authenticated app state */}
+      {!maintenanceActive && !forceUpdateActive && !isHardBlocked && (
+        <>
+          <Stack.Screen
+            name={Routes.ACCOUNT_UNDER_MANUAL_REVIEW}
+            component={AccountUnderManualReviewScreen}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name={Routes.ACCOUNT_REACTIVATION_REQUEST}
+            component={AccountReactivationRequestScreen}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name={Routes.POLICY_VIOLATION_NOTICE}
+            component={PolicyViolationNoticeScreen}
+            options={{headerShown: false, gestureEnabled: false}}
+          />
+          <Stack.Screen
+            name={Routes.NETWORK_ERROR}
+            component={NetworkErrorScreen}
+            options={{headerShown: false, gestureEnabled: false}}
+          />
+          <Stack.Screen
+            name={Routes.INCOMING_CALL}
+            component={IncomingCallScreen}
+            options={{headerShown: false, gestureEnabled: false, presentation: 'modal'}}
+          />
+          {/* ── Global cross-tab screens ── */}
       <Stack.Screen
         name={Routes.AVAILABILITY_CALENDAR}
         component={AvailabilityCalendarScreen}
@@ -495,6 +563,8 @@ const RootNavigator: React.FC = () => {
       <Stack.Screen name={Routes.TRUST_SCORE_DASHBOARD} component={TrustScoreDashboardScreen} options={{headerShown: false}} />
       <Stack.Screen name={Routes.BADGES_ACHIEVEMENTS} component={BadgesAchievementsScreen} options={{headerShown: false}} />
       <Stack.Screen name={Routes.PROFILE_PREVIEW} component={ProfilePreviewScreen} options={{headerShown: false}} />
+        </>
+      )}
     </Stack.Navigator>
   );
 };

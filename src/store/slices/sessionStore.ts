@@ -111,7 +111,13 @@ interface SessionState {
     payload: string | { text?: string; attachmentUrl?: string; attachmentType?: string; clientMessageId?: string },
   ) => Promise<void>;
   getCallToken: (sessionId: string) => Promise<string>;
-  updateLocation: (sessionId: string, latitude: number, longitude: number, accuracy?: number) => Promise<void>;
+  updateLocation: (
+    sessionId: string,
+    latitude: number,
+    longitude: number,
+    accuracy?: number,
+    meta?: { timestamp?: string; consentGranted?: boolean; provider?: string },
+  ) => Promise<void>;
   stopLocationSharing: (sessionId: string) => Promise<void>;
 
   // ── List actions (local state updates) ─────────────────────────────────────
@@ -244,13 +250,18 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       const sessions = Array.isArray(res) ? res : (res as any).sessions ?? [];
       
       const active = sessions.find((s: Session) => 
-        ['pre_arrival', 'checked_in', 'active'].includes(s.status)
+        ['checked_in', 'active', 'extending', 'pre_arrival'].includes(String(s.status || '').toLowerCase())
       );
       
       if (active) {
-        set({ activeSession: active, liveElapsedSeconds: 0 }); // reset timer locally on load
+        const startedAtStr = active.checkInTime || active.scheduledStart || active.createdAt;
+        const parsedStart = startedAtStr ? new Date(startedAtStr).getTime() : NaN;
+        const computedElapsed = Number.isFinite(parsedStart)
+          ? Math.max(0, Math.floor((Date.now() - parsedStart) / 1000))
+          : 0;
+        set({ activeSession: active, liveElapsedSeconds: computedElapsed });
       } else {
-        set({ activeSession: null });
+        set({ activeSession: null, liveElapsedSeconds: 0 });
       }
     } catch (e: unknown) {
       set({ error: e instanceof Error ? e.message : 'Failed to load active session' });
@@ -516,12 +527,15 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     }
   },
 
-  updateLocation: async (sessionId, latitude, longitude, accuracy) => {
-    try {
-      await SessionsService.updateLocation(sessionId, { latitude, longitude, accuracy });
-    } catch (e: unknown) {
-      console.warn('Failed to update location', e);
-    }
+  updateLocation: async (sessionId, latitude, longitude, accuracy, meta) => {
+    await SessionsService.updateLocation(sessionId, {
+      latitude,
+      longitude,
+      accuracy,
+      timestamp: meta?.timestamp || new Date().toISOString(),
+      consentGranted: meta?.consentGranted ?? true,
+      provider: meta?.provider,
+    });
   },
 
   stopLocationSharing: async (sessionId) => {

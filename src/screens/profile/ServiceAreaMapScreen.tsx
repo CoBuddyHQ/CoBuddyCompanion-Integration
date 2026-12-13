@@ -1,143 +1,399 @@
 /**
  * ServiceAreaMapScreen (CPN-186)
  */
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StatusBar } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Linking,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
-import { useTranslation } from "react-i18next";
+import { useProfileStore } from '../../store/slices/profileStore';
+import { InteractiveSlippyMap } from '../../components/map/InteractiveSlippyMap';
+import {
+  LatLng,
+  resolveCityViewportCenter,
+} from '../../components/map/mapGeometry';
+import { requestLocationAccess } from '../../services/devicePermissions';
+import { getCurrentDeviceLocation } from '../../services/deviceLocation';
 
 export function ServiceAreaMapScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
+  const profile = useProfileStore((s) => s.profile);
+  const fetchProfile = useProfileStore((s) => s.fetchProfile);
+  const updateProfile = useProfileStore((s) => s.updateProfile);
+
+  const savedCenter: LatLng | null =
+    profile?.serviceCenter &&
+    typeof profile.serviceCenter.latitude === 'number' &&
+    typeof profile.serviceCenter.longitude === 'number'
+      ? {
+          latitude: profile.serviceCenter.latitude,
+          longitude: profile.serviceCenter.longitude,
+        }
+      : null;
+
+  const [pin, setPin] = useState<LatLng | null>(savedCenter);
+  const [center, setCenter] = useState<LatLng>(
+    savedCenter || resolveCityViewportCenter(profile?.city),
+  );
+  const [zoom, setZoom] = useState<number>(12);
+  const [locating, setLocating] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    void fetchProfile(true);
+  }, [fetchProfile]);
+
+  useEffect(() => {
+    if (
+      profile?.serviceCenter &&
+      typeof profile.serviceCenter.latitude === 'number' &&
+      typeof profile.serviceCenter.longitude === 'number'
+    ) {
+      const next = {
+        latitude: profile.serviceCenter.latitude,
+        longitude: profile.serviceCenter.longitude,
+      };
+      setPin((prev) => prev || next);
+      setCenter((prev) => (pin ? prev : next));
+    }
+  }, [profile?.serviceCenter?.latitude, profile?.serviceCenter?.longitude]);
+
+  const radiusKm = Math.max(1, Number(profile?.travelRadius) || 10);
+  const areas = Array.isArray(profile?.serviceAreas) ? profile.serviceAreas : [];
+  const hasUnsavedCenterChanges =
+    Boolean(pin) &&
+    (!savedCenter ||
+      Math.abs(pin!.latitude - savedCenter.latitude) > 0.0001 ||
+      Math.abs(pin!.longitude - savedCenter.longitude) > 0.0001);
+
+  const handleRecenter = async () => {
+    if (locating) return;
+    setLocating(true);
+    setStatusMessage(null);
+    try {
+      const perm = await requestLocationAccess();
+      if (perm === 'granted' || perm === 'limited') {
+        const coords = await getCurrentDeviceLocation(10_000);
+        const gpsPoint = {
+          latitude: Number(coords.latitude.toFixed(6)),
+          longitude: Number(coords.longitude.toFixed(6)),
+        };
+        setCenter(gpsPoint);
+        setPin(gpsPoint);
+        setZoom(13);
+        setStatusMessage('Centered on current GPS. Tap Save Coverage to publish.');
+        return;
+      }
+      if (perm === 'blocked') {
+        Alert.alert(
+          'Location Permission Needed',
+          'Enable foreground location permission in Settings to center on your current position, or tap the map directly.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Open Settings', onPress: () => Linking.openSettings().catch(() => {}) },
+          ],
+        );
+      } else {
+        setStatusMessage('Location permission declined. Tap directly on the map to place your pin.');
+      }
+      if (pin || savedCenter) {
+        setCenter(pin || savedCenter!);
+      }
+    } catch (e: any) {
+      if (pin || savedCenter) {
+        setCenter(pin || savedCenter!);
+      }
+      setStatusMessage(e?.message || 'Unable to fetch GPS. Tap the map to place your service center.');
+    } finally {
+      setLocating(false);
+    }
+  };
+
+  const handleSaveCoverage = async () => {
+    if (saving || !pin) {
+      if (!pin) {
+        Alert.alert('Select Service Center', 'Tap anywhere on the map or use Recenter GPS to place your service center pin first.');
+      }
+      return;
+    }
+    setSaving(true);
+    setStatusMessage(null);
+    try {
+      await updateProfile({
+        serviceCenter: {
+          latitude: pin.latitude,
+          longitude: pin.longitude,
+          label: profile?.city || areas[0] || 'Service Center',
+        },
+        travelRadius: radiusKm,
+      });
+      setStatusMessage('Service area center saved to server.');
+    } catch (e: any) {
+      Alert.alert(
+        t('common.error', 'Error'),
+        e?.message || 'Unable to save service map center. Please try again.',
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor="#1A2D45" />
+      <StatusBar barStyle="light-content" backgroundColor="#0F172A" />
 
-      {/* Header overlays the map */}
       <View style={s.header}>
-        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.canGoBack() ? navigation.goBack() : undefined}
-        style={s.backBtn} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => (navigation.canGoBack() ? navigation.goBack() : undefined)}
+          style={s.backBtn}
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+        >
           <Icon name="arrow-back" size={22} color="#fff" />
         </TouchableOpacity>
-        <Text style={s.hTitle}> {t('profile.service_map')} </Text>
-        <View style={{ width: 40 }} />
+        <Text style={s.hTitle}>{t('profile.service_map', 'Service Map')}</Text>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Use current GPS"
+          style={s.gpsChip}
+          onPress={handleRecenter}
+          disabled={locating}
+        >
+          {locating ? (
+            <ActivityIndicator size="small" color={colors.gold} />
+          ) : (
+            <Icon name="gps-fixed" size={18} color={colors.gold} />
+          )}
+        </TouchableOpacity>
       </View>
 
-      {/* Map mockup */}
       <View style={s.mapArea}>
-        {/* Grid lines simulating a map */}
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
-        <View key={`h${i}`} style={[s.gridLineH, { top: `${i * 14 + 2}%` as any }]} />
-        )}
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
-        <View key={`v${i}`} style={[s.gridLineV, { left: `${i * 14 + 2}%` as any }]} />
-        )}
-
-        {/* Coverage circle */}
-        <View style={s.coverageRing2} />
-        <View style={s.coverageRing1} />
-        <View style={s.coverageCircle} />
-
-        {/* Center pin */}
-        <View style={s.pinWrap}>
-          <Icon name="location-on" size={52} color="#E74C3C" />
-          <View style={s.pinShadow} />
-        </View>
-
-        {/* Area labels */}
-        {[
-        { label: t("content.profile.ServiceAreaMapScreen.bandra"), top: '22%', left: '55%' },
-        { label: t("content.profile.ServiceAreaMapScreen.andheri"), top: '18%', left: '28%' },
-        { label: t("content.profile.ServiceAreaMapScreen.juhu"), top: '35%', left: '20%' },
-        { label: t("content.profile.ServiceAreaMapScreen.powai"), top: '30%', left: '70%' },
-        { label: t("content.profile.ServiceAreaMapScreen.colaba"), top: '68%', left: '52%' }].
-        map(({ label, top, left }) =>
-        <View key={label} style={[s.areaLabel, { top: top as any, left: left as any }]}>
-            <Text style={s.areaLabelText}>{label}</Text>
-          </View>
-        )}
+        <InteractiveSlippyMap
+          center={center}
+          pin={pin}
+          radiusKm={radiusKm}
+          zoom={zoom}
+          onCenterChange={setCenter}
+          onPinChange={(nextPin) => {
+            setPin(nextPin);
+            setStatusMessage('Service center moved. Tap Save Coverage to confirm.');
+          }}
+          onZoomChange={setZoom}
+          onRecenterPress={() => void handleRecenter()}
+        />
       </View>
 
-      {/* Bottom card */}
       <View style={s.bottomCard}>
+        {statusMessage ? (
+          <View style={s.statusBanner}>
+            <Icon name="info-outline" size={15} color={colors.gold} />
+            <Text style={s.statusBannerText}>{statusMessage}</Text>
+          </View>
+        ) : null}
+
         <View style={s.radiusRow}>
           <View style={s.radiusIconWrap}>
             <Icon name="radio-button-checked" size={20} color={colors.gold} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={s.radiusLabel}> {t('profile.current_coverage_radius')} </Text>
-            <Text style={s.radiusValue}> {t('profile.10_km')} </Text>
+            <Text style={s.radiusLabel}>
+              {t('profile.current_coverage_radius', 'Current coverage radius')}
+            </Text>
+            <Text style={s.radiusValue}>{radiusKm} km</Text>
+            <Text style={s.coordSub}>
+              {pin
+                ? `Center: ${pin.latitude.toFixed(4)}, ${pin.longitude.toFixed(4)}`
+                : 'Service center not set yet — tap map to choose'}
+            </Text>
           </View>
           <View style={s.areasBadge}>
-            <Text style={s.areasBadgeText}> {t('profile.3_areas')} </Text>
+            <Text style={s.areasBadgeText}>
+              {areas.length} {areas.length === 1 ? 'area' : 'areas'}
+            </Text>
           </View>
         </View>
 
-        <TouchableOpacity accessibilityRole="button" style={s.adjustBtn}
-        onPress={() => navigation.navigate(Routes.TRAVEL_RADIUS_PREFERENCE)}
-        activeOpacity={0.85}>
-          <Icon name="tune" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
-          <Text style={s.adjustBtnText}> {t('profile.adjust_radius')} </Text>
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>);
+        {areas.length > 0 ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={s.areaChipsRow}
+          >
+            {areas.map((a) => (
+              <View key={a} style={s.areaChip}>
+                <Text style={s.areaChipText}>{a}</Text>
+              </View>
+            ))}
+          </ScrollView>
+        ) : null}
 
+        <View style={s.actionsRow}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={[s.secondaryBtn, !hasUnsavedCenterChanges && !pin && s.btnDisabled]}
+            onPress={() => void handleSaveCoverage()}
+            disabled={saving || !pin}
+            activeOpacity={0.85}
+          >
+            {saving ? (
+              <ActivityIndicator size="small" color={colors.gold} />
+            ) : (
+              <>
+                <Icon name="save" size={17} color={colors.gold} style={{ marginRight: 6 }} />
+                <Text style={s.secondaryBtnText}>
+                  {hasUnsavedCenterChanges ? 'Save Coverage' : 'Saved on Server'}
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={s.adjustBtn}
+            onPress={() => navigation.navigate(Routes.TRAVEL_RADIUS_PREFERENCE)}
+            activeOpacity={0.85}
+          >
+            <Icon name="tune" size={17} color={colors.rootBg} style={{ marginRight: 6 }} />
+            <Text style={s.adjustBtnText}>
+              {t('profile.adjust_radius', 'Adjust Radius')}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </SafeAreaView>
+  );
 }
 export default ServiceAreaMapScreen;
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1A2D45' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-    position: 'absolute', top: 44, left: 0, right: 0, zIndex: 10 },
-  backBtn: { width: 40, height: 40, borderRadius: 20,
-    backgroundColor: 'rgba(0,0,0,0.40)', alignItems: 'center', justifyContent: 'center' },
-  hTitle: { fontFamily: fontFamily.interBold, fontSize: 17, color: '#fff',
-    textShadowColor: 'rgba(0,0,0,0.4)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
-  mapArea: { flex: 1, backgroundColor: '#1E3050', position: 'relative',
-    alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  gridLineH: { position: 'absolute', left: 0, right: 0, height: 1,
-    backgroundColor: 'rgba(255,255,255,0.06)' },
-  gridLineV: { position: 'absolute', top: 0, bottom: 0, width: 1,
-    backgroundColor: 'rgba(255,255,255,0.06)' },
-  coverageRing2: { position: 'absolute', width: 320, height: 320, borderRadius: 160,
-    backgroundColor: 'rgba(214,168,79,0.04)',
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.12)' },
-  coverageRing1: { position: 'absolute', width: 220, height: 220, borderRadius: 110,
-    backgroundColor: 'rgba(214,168,79,0.07)',
-    borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.20)' },
-  coverageCircle: { position: 'absolute', width: 130, height: 130, borderRadius: 65,
-    backgroundColor: 'rgba(214,168,79,0.14)',
-    borderWidth: 2, borderColor: 'rgba(214,168,79,0.35)' },
-  pinWrap: { alignItems: 'center', zIndex: 5 },
-  pinShadow: { width: 20, height: 6, borderRadius: 10,
-    backgroundColor: 'rgba(0,0,0,0.30)', marginTop: -8 },
-  areaLabel: { position: 'absolute', backgroundColor: 'rgba(10,18,32,0.65)',
-    borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 3,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
-  areaLabelText: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: '#fff' },
-  bottomCard: { backgroundColor: colors.cardSurface,
-    borderTopLeftRadius: radius.xxl, borderTopRightRadius: radius.xxl,
-    borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
-    padding: spacing.lg, paddingBottom: spacing.xl, gap: spacing.md },
-  radiusRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  radiusIconWrap: { width: 40, height: 40, borderRadius: 20,
-    backgroundColor: 'rgba(214,168,79,0.12)', borderWidth: 1,
-    borderColor: 'rgba(214,168,79,0.25)', alignItems: 'center', justifyContent: 'center' },
-  radiusLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginBottom: 2 },
-  radiusValue: { fontFamily: fontFamily.playfairBold, fontSize: 22, color: colors.gold },
-  areasBadge: { backgroundColor: 'rgba(109,214,165,0.12)', borderRadius: radius.full,
-    borderWidth: 1, borderColor: 'rgba(109,214,165,0.25)', paddingHorizontal: 10, paddingVertical: 4 },
-  areasBadgeText: { fontFamily: fontFamily.interBold, fontSize: 12, color: colors.safetyGreen },
-  adjustBtn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold },
-  adjustBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg }
+  root: { flex: 1, backgroundColor: '#0F172A' },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    backgroundColor: 'rgba(15,23,42,0.96)',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.08)',
+    zIndex: 20,
+  },
+  backBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  hTitle: { fontFamily: fontFamily.interBold, fontSize: 17, color: '#fff' },
+  gpsChip: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(214,168,79,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(214,168,79,0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mapArea: { flex: 1, overflow: 'hidden' },
+  bottomCard: {
+    backgroundColor: colors.rootBg,
+    borderTopLeftRadius: radius.xxl,
+    borderTopRightRadius: radius.xxl,
+    padding: spacing.lg,
+    paddingBottom: spacing.xl,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.08)',
+  },
+  statusBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(214,168,79,0.1)',
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 8,
+    marginBottom: spacing.md,
+  },
+  statusBannerText: {
+    flex: 1,
+    fontFamily: fontFamily.interMedium,
+    fontSize: 12,
+    color: colors.gold,
+  },
+  radiusRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.md },
+  radiusIconWrap: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: 'rgba(214,168,79,0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radiusLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted },
+  radiusValue: { fontFamily: fontFamily.interBold, fontSize: 18, color: colors.textPrimary },
+  coordSub: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textSecondary, marginTop: 2 },
+  areasBadge: {
+    backgroundColor: 'rgba(214,168,79,0.12)',
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderWidth: 1,
+    borderColor: 'rgba(214,168,79,0.25)',
+  },
+  areasBadgeText: { fontFamily: fontFamily.interBold, fontSize: 12, color: colors.gold },
+  areaChipsRow: { gap: 8, paddingBottom: spacing.md },
+  areaChip: {
+    backgroundColor: colors.cardSurface,
+    borderRadius: radius.full,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+  },
+  areaChipText: { fontFamily: fontFamily.interMedium, fontSize: 11, color: colors.textSecondary },
+  actionsRow: { flexDirection: 'row', gap: spacing.sm },
+  secondaryBtn: {
+    flex: 1,
+    height: 50,
+    borderRadius: radius.md,
+    borderWidth: 1.5,
+    borderColor: colors.gold,
+    backgroundColor: 'rgba(214,168,79,0.08)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  secondaryBtnText: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.gold },
+  btnDisabled: { opacity: 0.5 },
+  adjustBtn: {
+    flex: 1,
+    height: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.gold,
+    borderRadius: radius.md,
+  },
+  adjustBtnText: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.rootBg },
 });
