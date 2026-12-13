@@ -91,10 +91,14 @@ jobs:
 
     - name: Install CocoaPods dependencies for iOS
       if: matrix.language == 'swift'
+      env:
+        # RNFirebase 25 imports React bridge types that fail with prebuilt RNCore.
+        # Build the same React Native version from source for this analysis only.
+        RCT_USE_PREBUILT_RNCORE: '0'
       run: |
         bundle install
         cd ios
-        bundle exec pod install
+        bundle exec pod install --repo-update
 
     # Initializes the CodeQL tools for scanning.
     - name: Initialize CodeQL
