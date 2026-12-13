@@ -94,7 +94,8 @@ jobs:
       run: |
         bundle install
         cd ios
-        bundle exec pod install
+        # Refresh the CDN specs on clean CI runners before resolving FirebaseMessaging.
+        bundle exec pod install --repo-update
 
     # Initializes the CodeQL tools for scanning.
     - name: Initialize CodeQL
