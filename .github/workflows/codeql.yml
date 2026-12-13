@@ -109,7 +109,8 @@ jobs:
       shell: bash
       run: |
         chmod +x gradlew
-        ./gradlew :app:compileReleaseJavaWithJavac :app:compileReleaseKotlin --no-daemon
+        rm -rf ~/.gradle/caches/modules-2/metadata-* || true
+        ./gradlew :app:compileDebugJavaWithJavac :app:compileDebugKotlin --no-daemon --refresh-dependencies
 
     - name: Build iOS Swift target for CodeQL
       if: matrix.language == 'swift'
