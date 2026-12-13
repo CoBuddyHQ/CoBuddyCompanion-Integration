@@ -52,7 +52,17 @@ export class MasterDataService {
             ? rawConfig
             : null;
 
-        if (merged && (merged.cities || merged.interests || merged.systemConfig || merged.adminConfig)) {
+        if (
+          merged &&
+          (merged.cities ||
+            merged.interests ||
+            merged.systemConfig ||
+            merged.adminConfig ||
+            'maintenanceMode' in merged ||
+            'isMaintenanceMode' in merged ||
+            'forceUpdateAndroid' in merged ||
+            'minVersionAndroid' in merged)
+        ) {
           MasterDataService.cachedBundle = merged;
           MasterDataService.lastFetchedAt = Date.now();
           let nextFingerprint = '';

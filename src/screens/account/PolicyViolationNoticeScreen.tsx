@@ -2,8 +2,8 @@
  * PolicyViolationNoticeScreen (CPN-200)
  * Takeover notice — companion must acknowledge before continuing.
  */
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Alert, ScrollView } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, StatusBar, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
@@ -13,22 +13,41 @@ import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useTranslation } from "react-i18next";
+import { useAccountStatusStore } from '../../store/slices/accountStatusStore';
+import { Routes } from '../../navigation/routes';
 
 export function PolicyViolationNoticeScreen(): React.JSX.Element {
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
   const [acknowledged, setAcknowledged] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const policyViolation = useAccountStatusStore((st) => st.policyViolation);
+  const appealEligible = useAccountStatusStore((st) => st.appealEligible);
+  const refreshStatus = useAccountStatusStore((st) => st.refreshStatus);
+  const acknowledgeViolation = useAccountStatusStore((st) => st.acknowledgeViolation);
 
-  const handleAcknowledge = () => {
-    Alert.alert(t('account.thank_you'), t('account.acknowledgement_recorded'),
-    [{ text: t('account.continue'), onPress: () => navigation.canGoBack() ? navigation.goBack() : undefined }]);
+  useEffect(() => {
+    void refreshStatus();
+  }, [refreshStatus]);
+
+  const handleAcknowledge = async () => {
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      if (policyViolation?.id) {
+        await acknowledgeViolation(policyViolation.id);
+      }
+      if (navigation.canGoBack()) navigation.goBack();
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
-      <AppHeader title={t('account.important_notice')} showBack={false} />
+      <AppHeader title={t('account.important_notice')} showBack={navigation.canGoBack()} />
       <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
 
         {/* Hero */}
@@ -36,63 +55,90 @@ export function PolicyViolationNoticeScreen(): React.JSX.Element {
           <Icon name="warning" size={60} color={colors.softWarning} />
         </View>
         <Text style={s.title}> {t('account.policy_violation_warning')} </Text>
-        <Text style={s.message}>
-           {t('account.we_detected')} <Text style={s.highlight}> {t('account.inappropriate_language')} </Text>  {t('account.in_a_recent_session_this_is_a_formal_warning_a_second_violation_may_result_in_account_suspension')} </Text>
 
-        {/* Violation detail */}
-        <View style={s.violationCard}>
-          <View style={s.violationRow}>
-            <Icon name="report-problem" size={15} color={colors.softWarning} />
-            <Text style={s.violationLabel}> {t('account.violation_type')} </Text>
-            <Text style={s.violationValue}> {t('account.inappropriate_language_1')} </Text>
+        {!policyViolation ? (
+          <View style={s.violationCard}>
+            <Text style={s.violationValue}>No active policy violation notice is assigned to your account.</Text>
           </View>
-          <View style={s.sep} />
-          <View style={s.violationRow}>
-            <Icon name="event" size={15} color={colors.textMuted} />
-            <Text style={s.violationLabel}> {t('account.session_date')} </Text>
-            <Text style={s.violationValue}> {t('account.28_jun_2026')} </Text>
-          </View>
-          <View style={s.sep} />
-          <View style={s.violationRow}>
-            <Icon name="gavel" size={15} color={colors.textMuted} />
-            <Text style={s.violationLabel}> {t('account.warning_count')} </Text>
-            <Text style={[s.violationValue, { color: colors.softWarning }]}> {t('account.1_of_2')} </Text>
-          </View>
-        </View>
+        ) : (
+          <>
+            <Text style={s.message}>{policyViolation.description}</Text>
 
-        {/* Guidelines strip */}
-        <View style={s.guideCard}>
-          <Icon name="menu-book" size={15} color={colors.gold} style={{ flexShrink: 0 }} />
-          <Text style={s.guideText}>
-             {t('account.please_review_our')} {' '}
-            <Text style={s.guideLink}> {t('account.community_guidelines_3_1')} </Text>
-            {' '} {t('account.for_acceptable_language_and_conduct_during_sessions')} </Text>
-        </View>
+            {/* Violation detail */}
+            <View style={s.violationCard}>
+              <View style={s.violationRow}>
+                <Icon name="report-problem" size={15} color={colors.softWarning} />
+                <Text style={s.violationLabel}> {t('account.violation_type')} </Text>
+                <Text style={s.violationValue}>{policyViolation.category}</Text>
+              </View>
+              <View style={s.sep} />
+              <View style={s.violationRow}>
+                <Icon name="event" size={15} color={colors.textMuted} />
+                <Text style={s.violationLabel}> {t('account.session_date')} </Text>
+                <Text style={s.violationValue}>
+                  {new Date(policyViolation.issuedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                </Text>
+              </View>
+              {policyViolation.referenceCode ? (
+                <>
+                  <View style={s.sep} />
+                  <View style={s.violationRow}>
+                    <Icon name="gavel" size={15} color={colors.textMuted} />
+                    <Text style={s.violationLabel}>Reference</Text>
+                    <Text style={[s.violationValue, { color: colors.softWarning }]}>{policyViolation.referenceCode}</Text>
+                  </View>
+                </>
+              ) : null}
+            </View>
 
-        {/* Acknowledgement checkbox row */}
-        <TouchableOpacity accessibilityRole="button" style={s.checkRow} onPress={() => setAcknowledged((a) => !a)} activeOpacity={0.75}>
-          <View style={[s.checkbox, acknowledged && s.checkboxChecked]}>
-            {acknowledged && <Icon name="check" size={14} color={colors.rootBg} />}
-          </View>
-          <Text style={s.checkLabel}>
-             {t('account.i_have_read_and_understood_this_notice_i_acknowledge_the_violation_and_promise_to_comply_with_cobuddy_s_community_guidelines_going_forward')} </Text>
-        </TouchableOpacity>
+            {/* Acknowledgement checkbox row */}
+            <TouchableOpacity accessibilityRole="button" style={s.checkRow} onPress={() => setAcknowledged((a) => !a)} activeOpacity={0.75}>
+              <View style={[s.checkbox, acknowledged && s.checkboxChecked]}>
+                {acknowledged && <Icon name="check" size={14} color={colors.rootBg} />}
+              </View>
+              <Text style={s.checkLabel}>
+                {t('account.i_have_read_and_understood_this_notice_i_acknowledge_the_violation_and_promise_to_comply_with_cobuddy_s_community_guidelines_going_forward')}
+              </Text>
+            </TouchableOpacity>
+          </>
+        )}
 
         <View style={{ height: 24 }} />
       </ScrollView>
 
       <View style={s.footer}>
-        <TouchableOpacity accessibilityRole="button"
-          style={[s.ackBtn, !acknowledged && s.ackBtnDisabled]}
-          onPress={handleAcknowledge}
-          disabled={!acknowledged}
-          activeOpacity={0.85}>
-          <Icon name="check-circle" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
-          <Text style={s.ackBtnText}> {t('account.acknowledge')} </Text>
-        </TouchableOpacity>
+        {policyViolation ? (
+          <TouchableOpacity accessibilityRole="button"
+            style={[s.ackBtn, (!acknowledged || submitting) && s.ackBtnDisabled]}
+            onPress={() => void handleAcknowledge()}
+            disabled={!acknowledged || submitting}
+            activeOpacity={0.85}>
+            {submitting ? (
+              <ActivityIndicator color={colors.rootBg} />
+            ) : (
+              <>
+                <Icon name="check-circle" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+                <Text style={s.ackBtnText}> {t('account.acknowledge')} </Text>
+              </>
+            )}
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity accessibilityRole="button" style={s.ackBtn} onPress={() => navigation.canGoBack() ? navigation.goBack() : undefined}>
+            <Text style={s.ackBtnText}>Close</Text>
+          </TouchableOpacity>
+        )}
+
+        {policyViolation && appealEligible ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={{ marginTop: 10, paddingVertical: 12, alignItems: 'center' }}
+            onPress={() => navigation.navigate(Routes.ACCOUNT_REACTIVATION_REQUEST)}
+          >
+            <Text style={{ color: colors.gold, fontFamily: fontFamily.interSemiBold }}>Submit Appeal</Text>
+          </TouchableOpacity>
+        ) : null}
       </View>
     </SafeAreaView>);
-
 }
 export default PolicyViolationNoticeScreen;
 

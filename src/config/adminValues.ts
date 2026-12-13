@@ -137,6 +137,16 @@ export const AdminConfig = {
   publishedPolicies: [] as CompanionPolicyDoc[],
   specialEvents: [] as any[],
   trainingModules: [] as any[],
+  configLoaded: false,
+  appConfig: {
+    maintenanceMode: false,
+    maintenanceMessage: 'We are currently performing scheduled maintenance. Please check back shortly.',
+    forceUpdateIos: false,
+    minVersionIos: '1.0.0',
+    forceUpdateAndroid: false,
+    minVersionAndroid: '1.0.0',
+    storeUrlAndroid: 'https://play.google.com/store/apps/details?id=com.cobuddycompanion',
+  },
   categoryPriceMultipliers: {
     'INT-1': 1.0,
     'INT-2': 1.2,
@@ -413,6 +423,36 @@ export function updateAdminConfig(bundle: any) {
   if (Array.isArray(bundle.trainingModules)) {
     AdminConfig.trainingModules = bundle.trainingModules;
   }
+
+  const appCfg = src.appConfig || bundle.appConfig;
+  if (appCfg && typeof appCfg === 'object') {
+    AdminConfig.appConfig = {
+      maintenanceMode: Boolean(appCfg.maintenanceMode ?? appCfg.isMaintenanceMode ?? false),
+      maintenanceMessage: appCfg.maintenanceMessage || AdminConfig.appConfig.maintenanceMessage,
+      forceUpdateIos: Boolean(appCfg.forceUpdateIos ?? false),
+      minVersionIos: appCfg.minVersionIos || '1.0.0',
+      forceUpdateAndroid: Boolean(appCfg.forceUpdateAndroid ?? appCfg.forceUpdate ?? false),
+      minVersionAndroid: appCfg.minVersionAndroid || appCfg.minAppVersion || '1.0.0',
+      storeUrlAndroid: appCfg.storeUrlAndroid || AdminConfig.appConfig.storeUrlAndroid,
+    };
+  } else if (
+    'isMaintenanceMode' in bundle ||
+    'maintenanceMode' in bundle ||
+    'forceUpdateAndroid' in bundle ||
+    'minVersionAndroid' in bundle ||
+    'minAppVersion' in bundle
+  ) {
+    AdminConfig.appConfig = {
+      maintenanceMode: Boolean(bundle.isMaintenanceMode ?? bundle.maintenanceMode ?? false),
+      maintenanceMessage: bundle.maintenanceMessage || AdminConfig.appConfig.maintenanceMessage,
+      forceUpdateIos: Boolean(bundle.forceUpdateIos ?? false),
+      minVersionIos: bundle.minVersionIos || '1.0.0',
+      forceUpdateAndroid: Boolean(bundle.forceUpdateAndroid ?? bundle.forceUpdate ?? false),
+      minVersionAndroid: bundle.minVersionAndroid || bundle.minAppVersion || '1.0.0',
+      storeUrlAndroid: bundle.storeUrlAndroid || AdminConfig.appConfig.storeUrlAndroid,
+    };
+  }
+  AdminConfig.configLoaded = true;
 
   AdminConfig.version += 1;
   listeners.forEach((cb) => {

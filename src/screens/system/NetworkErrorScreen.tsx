@@ -2,32 +2,67 @@
  * NetworkErrorScreen (CPN-204)
  * Full-screen takeover — shown when the device loses connectivity.
  */
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Alert, Animated } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
+import { useNavigation } from '@react-navigation/native';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
+import { ENV } from '../../config/env';
 import { useTranslation } from "react-i18next";
 
 export function NetworkErrorScreen(): React.JSX.Element {
   const { t } = useTranslation();
+  const navigation = useNavigation<any>();
 
   const [retrying, setRetrying] = useState(false);
-  const spinValue = React.useRef(new Animated.Value(0)).current;
+  const spinValue = useRef(new Animated.Value(0)).current;
+  const mountedRef = useRef(true);
 
-  const handleRetry = () => {
-    setRetrying(true);
-    Animated.loop(
-      Animated.timing(spinValue, { toValue: 1, duration: 900, useNativeDriver: true })
-    ).start();
-    setTimeout(() => {
-      setRetrying(false);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
       spinValue.stopAnimation();
-      Alert.alert(t("alerts.still_offline"), t("alerts.could_not_reach_cobuddy_servers_please_c"), [{ text: t("alerts.ok") }]);
-    }, 2000);
+    };
+  }, [spinValue]);
+
+  const handleRetry = async () => {
+    if (retrying) return;
+    setRetrying(true);
+    const loop = Animated.loop(
+      Animated.timing(spinValue, { toValue: 1, duration: 900, useNativeDriver: true })
+    );
+    loop.start();
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    try {
+      const healthUrl = `${String(ENV.API_BASE_URL || '').replace(/\/api\/v1\/?$/, '')}/health`;
+      const res = await fetch(healthUrl, { method: 'GET', signal: controller.signal });
+      if (res.ok && mountedRef.current) {
+        if (navigation.canGoBack()) {
+          navigation.goBack();
+        }
+        return;
+      }
+      if (mountedRef.current) {
+        Alert.alert(t("alerts.still_offline"), t("alerts.could_not_reach_cobuddy_servers_please_c"), [{ text: t("alerts.ok") }]);
+      }
+    } catch {
+      if (mountedRef.current) {
+        Alert.alert(t("alerts.still_offline"), t("alerts.could_not_reach_cobuddy_servers_please_c"), [{ text: t("alerts.ok") }]);
+      }
+    } finally {
+      clearTimeout(timeoutId);
+      loop.stop();
+      spinValue.setValue(0);
+      if (mountedRef.current) {
+        setRetrying(false);
+      }
+    }
   };
 
   const rotate = spinValue.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });

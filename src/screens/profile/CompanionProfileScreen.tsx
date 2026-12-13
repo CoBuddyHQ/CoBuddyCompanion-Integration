@@ -402,39 +402,6 @@ export function CompanionProfileScreen(): React.JSX.Element {
             <Icon name="edit" size={18} color={colors.gold} />
           </TouchableOpacity>
 
-          {/* ══════════════════════════════════════════
-                   DEV DEBUG: System & Account States
-                   Only visible in __DEV__ (never shipped to production)
-                ══════════════════════════════════════════ */}
-          {__DEV__ &&
-          <View style={styles.section}>
-              <View style={styles.devSectionHeader}>
-                <Icon name="science" size={13} color={colors.textMuted} />
-                <Text style={styles.devSectionTitle}> {t('profile.developer_debug_system_account_states')} </Text>
-              </View>
-              {[
-            { icon: 'block', label: t("content.profile.CompanionProfileScreen.account_suspended"), route: Routes.ACCOUNT_SUSPENDED },
-            { icon: 'person-off', label: t("content.profile.CompanionProfileScreen.account_deactivated"), route: Routes.ACCOUNT_DEACTIVATED },
-            { icon: 'hourglass-empty', label: t("content.profile.CompanionProfileScreen.account_under_review"), route: Routes.ACCOUNT_UNDER_MANUAL_REVIEW },
-            { icon: 'send', label: t("content.profile.CompanionProfileScreen.submit_reactivation"), route: Routes.ACCOUNT_REACTIVATION_REQUEST },
-            { icon: 'warning', label: t("content.profile.CompanionProfileScreen.policy_violation_notice"), route: Routes.POLICY_VIOLATION_NOTICE },
-            { icon: 'wifi-off', label: t("content.profile.CompanionProfileScreen.network_error"), route: Routes.NETWORK_ERROR },
-            { icon: 'engineering', label: t("content.profile.CompanionProfileScreen.maintenance_mode"), route: Routes.MAINTENANCE_MODE },
-            { icon: 'system-update', label: t("content.profile.CompanionProfileScreen.force_update"), route: Routes.FORCE_UPDATE },
-            { icon: 'call', label: t("content.profile.CompanionProfileScreen.incoming_call_test"), route: Routes.INCOMING_CALL }].
-            map((item) =>
-            <TouchableOpacity accessibilityRole="button" key={item.label} style={styles.devMenuRow}
-            onPress={() => (navigation as any).navigate(item.route)} activeOpacity={0.7}>
-                  <View style={styles.devMenuIcon}>
-                    <Icon name={item.icon as any} size={16} color={colors.textMuted} />
-                  </View>
-                  <Text style={styles.devMenuLabel}>{item.label}</Text>
-                  <Icon name="chevron-right" size={16} color={colors.textMuted} />
-                </TouchableOpacity>
-            )}
-            </View>
-          }
-
           <View style={{ height: 100 }} />
         </View>
       </ScrollView>

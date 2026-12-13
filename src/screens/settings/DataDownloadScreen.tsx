@@ -16,19 +16,28 @@ import { useTranslation } from "react-i18next";
 
 import { apiPost } from '../../services/api/client';
 import { Endpoints } from '../../services/api/endpoints';
+import { useAuthStore } from '../../store/slices/authStore';
 
-const DATA_EXPORT_HISTORY_KEY = '@cobuddy_companion_data_exports';
+const getExportHistoryKey = (companionId?: string | null) =>
+  companionId ? `@cobuddy_companion_data_exports_${companionId}` : null;
 
 type ExportRecord = { id: string; date: string; status: string; archiveText?: string };
 
 export function DataDownloadScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
+  const companionId = useAuthStore((s) => s.companionId);
   const [requests, setRequests] = useState<ExportRecord[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(DATA_EXPORT_HISTORY_KEY)
+    const key = getExportHistoryKey(companionId);
+    if (!key) {
+      setRequests([]);
+      return;
+    }
+    setRequests([]);
+    AsyncStorage.getItem(key)
       .then((raw) => {
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -36,7 +45,7 @@ export function DataDownloadScreen(): React.JSX.Element {
         }
       })
       .catch(() => {});
-  }, []);
+  }, [companionId]);
 
   const handleRequest = async () => {
     if (loading) return;
@@ -53,9 +62,12 @@ export function DataDownloadScreen(): React.JSX.Element {
         status: 'Ready',
         archiveText,
       };
+      const scopedKey = getExportHistoryKey(companionId);
       setRequests((prev) => {
         const next = [newEntry, ...prev].slice(0, 10);
-        AsyncStorage.setItem(DATA_EXPORT_HISTORY_KEY, JSON.stringify(next)).catch(() => {});
+        if (scopedKey) {
+          AsyncStorage.setItem(scopedKey, JSON.stringify(next)).catch(() => {});
+        }
         return next;
       });
       

@@ -2,8 +2,8 @@
  * AccountSuspendedScreen (CPN-196)
  * Full-screen takeover — shown when account is suspended due to violations.
  */
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Alert, ScrollView } from 'react-native';
+import React, { useEffect } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, StatusBar, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
@@ -13,11 +13,25 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import { useTranslation } from "react-i18next";
+import { useAccountStatusStore } from '../../store/slices/accountStatusStore';
+import { useAuthStore } from '../../store/slices/authStore';
 
 export function AccountSuspendedScreen(): React.JSX.Element {
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
+  const reason = useAccountStatusStore((st) => st.reason);
+  const reviewStatus = useAccountStatusStore((st) => st.reviewStatus);
+  const appealEligible = useAccountStatusStore((st) => st.appealEligible);
+  const latestAppeal = useAccountStatusStore((st) => st.latestAppeal);
+  const policyViolation = useAccountStatusStore((st) => st.policyViolation);
+  const refreshStatus = useAccountStatusStore((st) => st.refreshStatus);
+  const clearAccountStatus = useAccountStatusStore((st) => st.clearAccountStatus);
+  const logout = useAuthStore((st) => st.logout);
+
+  useEffect(() => {
+    void refreshStatus();
+  }, [refreshStatus]);
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
@@ -30,51 +44,79 @@ export function AccountSuspendedScreen(): React.JSX.Element {
         </View>
         <Text style={s.title}> {t('account.account_suspended')} </Text>
         <Text style={s.message}>
-           {t('account.your_account_has_been_temporarily_suspended_due_to_multiple_policy_violations_you_cannot_accept_new_bookings_during_this_period')} </Text>
+          {t('account.your_account_has_been_temporarily_suspended_due_to_multiple_policy_violations_you_cannot_accept_new_bookings_during_this_period')}
+        </Text>
 
         {/* Reason card */}
-        <View style={s.reasonCard}>
-          <View style={s.reasonHeader}>
-            <Icon name="report-problem" size={16} color={colors.softWarning} />
-            <Text style={s.reasonHeaderText}> {t('account.violation_reason')} </Text>
-          </View>
-          <Text style={s.reasonBody}>
-             {t('account.sharing_personal_contact_information_phone_number_social_handle_with_a_customer_during_a_session_violates_cobuddy_community_guidelines_4_2')} </Text>
-        </View>
-
-        {/* Timeline */}
-        <View style={s.timelineCard}>
-          {[
-          { icon: 'gavel', label: t('account.suspension_issued') as string, value: '28 Jun 2026' },
-          { icon: 'event', label: t('account.review_deadline') as string, value: '12 Jul 2026' },
-          { icon: 'hourglass-empty', label: t('account.auto_lift_if_no_action') as string, value: '28 Jul 2026' }].
-          map((row, i, arr) =>
-          <View key={row.label}>
-              <View style={s.timelineRow}>
-                <Icon name={row.icon as any} size={15} color={colors.textMuted} />
-                <Text style={s.timelineLabel}>{row.label}</Text>
-                <Text style={s.timelineValue}>{row.value}</Text>
-              </View>
-              {i < arr.length - 1 && <View style={s.sep} />}
+        {reason ? (
+          <View style={s.reasonCard}>
+            <View style={s.reasonHeader}>
+              <Icon name="report-problem" size={16} color={colors.softWarning} />
+              <Text style={s.reasonHeaderText}> {t('account.violation_reason')} </Text>
             </View>
-          )}
-        </View>
+            <Text style={s.reasonBody}>{reason}</Text>
+          </View>
+        ) : null}
+
+        {/* Live appeal & review state */}
+        {(latestAppeal || reviewStatus) ? (
+          <View style={s.timelineCard}>
+            <View style={s.timelineRow}>
+              <Icon name="gavel" size={15} color={colors.textMuted} />
+              <Text style={s.timelineLabel}>Review Status</Text>
+              <Text style={s.timelineValue}>{latestAppeal?.status || reviewStatus || 'Restricted'}</Text>
+            </View>
+            {latestAppeal?.referenceCode ? (
+              <>
+                <View style={s.sep} />
+                <View style={s.timelineRow}>
+                  <Icon name="confirmation-number" size={15} color={colors.textMuted} />
+                  <Text style={s.timelineLabel}>Reference ID</Text>
+                  <Text style={s.timelineValue}>{latestAppeal.referenceCode}</Text>
+                </View>
+              </>
+            ) : null}
+            {latestAppeal?.reviewNote ? (
+              <>
+                <View style={s.sep} />
+                <View style={s.timelineRow}>
+                  <Icon name="notes" size={15} color={colors.textMuted} />
+                  <Text style={s.timelineLabel}>Note</Text>
+                  <Text style={[s.timelineValue, { flex: 1, textAlign: 'right' }]}>{latestAppeal.reviewNote}</Text>
+                </View>
+              </>
+            ) : null}
+          </View>
+        ) : null}
 
         {/* CTAs */}
-        <TouchableOpacity accessibilityRole="button" style={s.appealBtn} activeOpacity={0.85}
-        onPress={() => navigation.navigate(Routes.ACCOUNT_REACTIVATION_REQUEST)}>
-          <Icon name="send" size={17} color="#D96C6C" style={{ marginRight: 8 }} />
-          <Text style={s.appealBtnText}> {t('account.submit_appeal')} </Text>
-        </TouchableOpacity>
+        {policyViolation ? (
+          <TouchableOpacity accessibilityRole="button" style={[s.appealBtn, { borderColor: colors.softWarning, marginBottom: spacing.md }]} activeOpacity={0.85}
+          onPress={() => navigation.navigate(Routes.POLICY_VIOLATION_NOTICE)}>
+            <Icon name="warning" size={17} color={colors.softWarning} style={{ marginRight: 8 }} />
+            <Text style={[s.appealBtnText, { color: colors.softWarning }]}>View Violation Notice</Text>
+          </TouchableOpacity>
+        ) : null}
+
+        {appealEligible ? (
+          <TouchableOpacity accessibilityRole="button" style={s.appealBtn} activeOpacity={0.85}
+          onPress={() => navigation.navigate(Routes.ACCOUNT_REACTIVATION_REQUEST)}>
+            <Icon name="send" size={17} color="#D96C6C" style={{ marginRight: 8 }} />
+            <Text style={s.appealBtnText}>{latestAppeal ? 'View Appeal Status' : t('account.submit_appeal')}</Text>
+          </TouchableOpacity>
+        ) : null}
 
         <TouchableOpacity accessibilityRole="button" style={s.logoutBtn} activeOpacity={0.7}
-        onPress={() => Alert.alert(t('account.logging_out'), t('account.you_will_be_returned_to_the_login_screen'))}>
+        onPress={async () => {
+          await clearAccountStatus();
+          await logout().catch(() => {});
+        }}>
           <Text style={s.logoutBtnText}> {t('account.log_out')} </Text>
         </TouchableOpacity>
 
         <Text style={s.footerNote}>
            {t('account.questions_email')} {' '}
-          <Text style={s.footerEmail}> {t('account.trust_cobuddy_in')} </Text>
+          <Text style={s.footerEmail}>support@cobuddy.club</Text>
         </Text>
         <View style={{ height: 32 }} />
       </ScrollView>

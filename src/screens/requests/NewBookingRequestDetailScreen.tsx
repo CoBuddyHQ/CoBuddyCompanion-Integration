@@ -22,6 +22,7 @@ import AppHeader from '../../components/layout/AppHeader';
 import GlassCard from '../../components/cards/GlassCard';
 import { useRequestStore } from '../../store/slices/requestStore';
 import { useAdminConfig, formatCategoryLabel, formatVenueLocation } from '../../config/adminValues';
+import { copyBookingIdToClipboard, formatPublicBookingId } from '../../utils/bookingRef';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -98,6 +99,7 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
     (s) => [...s.pendingRequests, ...s.reviewedRequests].find((r) => r.requestId === requestId) ?? null
   );
   const fetchRequests = useRequestStore((s) => s.fetchRequests);
+  const [copiedRef, setCopiedRef] = useState(false);
   const [loadingReq, setLoadingReq] = useState(!request && Boolean(requestId));
 
   useEffect(() => {
@@ -220,6 +222,43 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
            ══════════════════════════════════════════ */}
         <GlassCard style={styles.card}>
           <SectionHeader title={t("application.booking_details")} />
+          {(() => {
+            const publicBookingId = formatPublicBookingId(request.bookingRef);
+            return (
+              <>
+                <View style={styles.detailRow}>
+                  <View style={styles.detailIconWrap}>
+                    <Icon name="confirmation-number" size={16} color={colors.gold} />
+                  </View>
+                  <Text style={styles.detailLabel}>Booking ID</Text>
+                  <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
+                    <Text style={[styles.detailValue, publicBookingId ? styles.detailValueGold : undefined]} selectable>
+                      {publicBookingId || 'Unavailable'}
+                    </Text>
+                    {publicBookingId ? (
+                      <TouchableOpacity
+                        accessibilityRole="button"
+                        accessibilityLabel="Copy Booking ID"
+                        onPress={async () => {
+                          if (await copyBookingIdToClipboard(publicBookingId)) {
+                            setCopiedRef(true);
+                            setTimeout(() => setCopiedRef(false), 2000);
+                          }
+                        }}
+                        style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, borderWidth: 1, borderColor: colors.goldDim }}
+                      >
+                        <Icon name={copiedRef ? 'check' : 'content-copy'} size={13} color={colors.gold} />
+                        <Text style={{ fontSize: 11, fontFamily: fontFamily.interSemiBold, color: colors.gold }}>
+                          {copiedRef ? 'Copied' : 'Copy'}
+                        </Text>
+                      </TouchableOpacity>
+                    ) : null}
+                  </View>
+                </View>
+                <View style={styles.rowDivider} />
+              </>
+            );
+          })()}
           <DetailRow icon="local-activity" label={t("application.activity")} value={formatCategoryLabel(category)} />
           <View style={styles.rowDivider} />
           <DetailRow

@@ -16,6 +16,7 @@ import AppHeader from '../../components/layout/AppHeader';
 import { useRequestStore, DEFAULT_FILTER } from '../../store/slices/requestStore';
 import type { BookingRequest } from '../../store/types/store.types';
 import { useAdminConfig, formatCategoryLabel, formatVenueLocation } from '../../config/adminValues';
+import { formatPublicBookingId } from '../../utils/bookingRef';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -71,6 +72,7 @@ const RequestCard: React.FC<RequestCardProps> = ({
   } = useTranslation();
   const minsLeft = minutesUntil(request.expiresAt);
   const isExpiringSoon = minsLeft <= 60 && minsLeft > 0;
+  const publicBookingId = formatPublicBookingId(request.bookingRef);
   return <View style={styles.card}>
       {/* ── Top row: chip + price ── */}
       <View style={styles.cardTopRow}>
@@ -92,6 +94,11 @@ const RequestCard: React.FC<RequestCardProps> = ({
 
       {/* ── Activity title ── */}
       <Text style={styles.activityTitle}>{formatCategoryLabel(request.category)}</Text>
+      {publicBookingId ? (
+        <Text style={{ fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.gold, marginBottom: 6 }} selectable>
+          Booking ID: {publicBookingId}
+        </Text>
+      ) : null}
 
       {/* ── Details ── */}
       <View style={styles.detailRow}>

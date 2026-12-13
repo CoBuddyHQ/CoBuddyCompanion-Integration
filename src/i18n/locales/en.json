@@ -3827,16 +3827,7 @@
         "training_development": "Training & Development",
         "safety_hub": "Safety Hub",
         "help_support": "Help & Support",
-        "policy_center": "Policy Center",
-        "account_suspended": "Account Suspended",
-        "account_deactivated": "Account Deactivated",
-        "account_under_review": "Account Under Review",
-        "submit_reactivation": "Submit Reactivation",
-        "policy_violation_notice": "Policy Violation Notice",
-        "network_error": "Network Error",
-        "maintenance_mode": "Maintenance Mode",
-        "force_update": "Force Update",
-        "incoming_call_test": "Incoming Call (test)"
+        "policy_center": "Policy Center"
       },
       "EditCategoriesScreen": {
         "categories": [

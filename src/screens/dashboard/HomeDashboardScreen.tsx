@@ -27,6 +27,7 @@ import { useAvailabilityStore } from '../../store/slices/availabilityStore';
 import { useNotificationStore } from '../../store/slices/notificationStore';
 import { useSafetyStore } from '../../store/slices/safetyStore';
 import { socketService } from '../../services/api/services/socket.service';
+import { ResumeSessionBanner } from '../../components/sessions/ResumeSessionBanner';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { Routes } from '../../navigation/routes';
@@ -256,6 +257,7 @@ export function HomeDashboardScreen(): React.JSX.Element {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.gold} />}>
+        <ResumeSessionBanner />
 
         {/* ══════════════════════════════════════════
                 SECTION 1 — PROFILE STATUS HERO
@@ -427,8 +429,20 @@ export function HomeDashboardScreen(): React.JSX.Element {
               <Text style={styles.cardTitle}> {i18next.t('dashboard.upcoming_session')} </Text>
             </View>
             {firstSession &&
-            <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('SessionsTab', { screen: Routes.SESSION_DETAIL, params: { sessionId: firstSession.sessionId } })}>
-                <Text style={styles.viewAll}> {i18next.t('dashboard.details')} </Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => {
+                const isLiveNow = ['active', 'checked_in', 'extending'].includes(String(firstSession.status).toLowerCase());
+                navigation.navigate('SessionsTab', {
+                  screen: isLiveNow ? Routes.ACTIVE_SESSION : Routes.SESSION_DETAIL,
+                  params: { sessionId: firstSession.sessionId },
+                });
+              }}>
+                <Text style={styles.viewAll}>
+                  {['active', 'checked_in', 'extending'].includes(String(firstSession.status).toLowerCase())
+                    ? 'Resume Session'
+                    : ` ${i18next.t('dashboard.details')} `}
+                </Text>
               </TouchableOpacity>
             }
           </View>

@@ -2,7 +2,7 @@
  * CPN-151 — Edit Basic Profile Screen
  * Lets the companion update their name, tagline, bio, and language preferences.
  */
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View, Text, ScrollView, TextInput, TouchableOpacity,
   StyleSheet, StatusBar, KeyboardAvoidingView, Platform,
@@ -14,6 +14,13 @@ import { useNavigation } from '@react-navigation/native';
 
 import AppHeader from '../../components/layout/AppHeader';
 import { useProfileStore } from '../../store/slices/profileStore';
+import { useAuthStore } from '../../store/slices/authStore';
+import {
+  clearPendingCompanionProfileEdit,
+  getPendingCompanionProfileEdit,
+  PendingCompanionProfileEdit,
+  savePendingCompanionProfileEdit,
+} from '../../services/pendingProfileEdits';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -102,6 +109,7 @@ export function EditBasicProfileScreen(): React.JSX.Element {
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
+  const companionId = useAuthStore((s) => s.companionId);
   const profile = useProfileStore((s) => s.profile);
   const updateProfile = useProfileStore((s) => s.updateProfile);
 
@@ -111,12 +119,29 @@ export function EditBasicProfileScreen(): React.JSX.Element {
   const [bio, setBio] = useState(profile?.bio ?? '');
   const [city, setCity] = useState(profile?.city ?? '');
   const [loading, setLoading] = useState(false);
+  const [pendingSync, setPendingSync] = useState<PendingCompanionProfileEdit | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    getPendingCompanionProfileEdit(companionId).then((pending) => {
+      if (!active) return;
+      setPendingSync(pending);
+      if (pending) {
+        if (pending.displayName !== undefined) setName(pending.displayName);
+        if (pending.tagline !== undefined) setTagline(pending.tagline);
+        if (pending.bio !== undefined) setBio(pending.bio);
+        if (pending.city !== undefined) setCity(pending.city);
+      }
+    });
+    return () => { active = false; };
+  }, [companionId]);
 
   const languages = profile?.languages ?? ['Hindi', 'English'];
   const initials = getInitials(name);
 
-  // Dirty flag — any field changed?
+  // Dirty flag — any field changed or queued offline?
   const isDirty =
+    Boolean(pendingSync) ||
     name !== (profile?.displayName ?? '') ||
     tagline !== (profile?.tagline ?? '') ||
     bio !== (profile?.bio ?? '') ||
@@ -125,13 +150,35 @@ export function EditBasicProfileScreen(): React.JSX.Element {
   const handleSave = async () => {
     if (loading || !isDirty) return;
     setLoading(true);
+    const payload = {
+      displayName: name.trim(),
+      tagline: tagline.trim(),
+      bio: bio.trim(),
+      city: city.trim(),
+    };
     try {
-      await updateProfile({ displayName: name.trim(), tagline: tagline.trim(), bio: bio.trim(), city: city.trim() });
+      await updateProfile(payload);
+      await clearPendingCompanionProfileEdit(companionId);
+      setPendingSync(null);
       if (navigation.canGoBack()) {
         navigation.goBack();
       }
     } catch (e: any) {
-      Alert.alert(t('common.error', 'Error'), e?.message || 'Unable to save profile changes. Please try again.');
+      const msg = String(e?.message || 'Unable to save profile changes.');
+      const isOffline =
+        e?.isNetworkError ||
+        !e?.response ||
+        /network|timeout|connect|unreachable|ECONN/i.test(msg);
+      if (isOffline) {
+        const queued = await savePendingCompanionProfileEdit(companionId, payload);
+        setPendingSync(queued);
+        Alert.alert(
+          'Pending Sync',
+          'Server unreachable. Your edits are marked Pending on this account until the server confirms.',
+        );
+      } else {
+        Alert.alert(t('common.error', 'Error'), msg);
+      }
     } finally {
       setLoading(false);
     }
@@ -167,7 +214,11 @@ export function EditBasicProfileScreen(): React.JSX.Element {
               {/* Online dot */}
               <View style={styles.onlineDot} />
             </View>
-            <TouchableOpacity accessibilityRole="button" style={styles.editPhotoBtn} activeOpacity={0.7}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={styles.editPhotoBtn}
+              activeOpacity={0.7}
+              onPress={() => navigation.navigate(Routes.GALLERY_PHOTO_MANAGER)}>
               <Icon name="camera-alt" size={14} color={colors.gold} />
               <Text style={styles.editPhotoText}> {t('profile.edit_photo')} </Text>
             </TouchableOpacity>
@@ -179,6 +230,25 @@ export function EditBasicProfileScreen(): React.JSX.Element {
                    FORM
                 ══════════════════════════════════════════ */}
           <View style={styles.formSection}>
+            {pendingSync ? (
+              <View
+                accessibilityRole="alert"
+                style={{
+                  backgroundColor: 'rgba(245,158,11,0.12)',
+                  borderWidth: 1,
+                  borderColor: colors.softWarning,
+                  borderRadius: radius.md,
+                  padding: spacing.md,
+                  marginBottom: spacing.md,
+                }}>
+                <Text style={{ color: colors.softWarning, fontFamily: fontFamily.interSemiBold, fontSize: 13 }}>
+                  Pending Server Sync
+                </Text>
+                <Text style={{ color: colors.textSecondary, fontFamily: fontFamily.interRegular, fontSize: 12, marginTop: 4 }}>
+                  Saved offline at {new Date(pendingSync.updatedAt).toLocaleTimeString()}. Tap Save Changes when online to confirm on server.
+                </Text>
+              </View>
+            ) : null}
             <LabelledInput
               label={t('profile.display_name')}
               value={name}

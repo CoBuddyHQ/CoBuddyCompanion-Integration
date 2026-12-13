@@ -214,7 +214,7 @@ export function AccountSettingsScreen(): React.JSX.Element {
           <ToggleRow
             icon="dark-mode"
             label={t('settings.dark_mode')}
-            subtitle={t('settings.currently_active')}
+            subtitle="Saved on this device only"
             value={isDarkMode}
             onValueChange={setDarkMode} />
           

@@ -22,43 +22,91 @@ export interface PickedMedia {
 
 export type PickerMode = 'camera' | 'gallery';
 
-const getPermissionForMode = (mode: PickerMode) => {
-  if (mode === 'camera') return PermissionsAndroid.PERMISSIONS.CAMERA;
-  return Number(Platform.Version) >= 33
-    ? PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES
-    : PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE;
+const getPermissionsForMode = (mode: PickerMode, mediaType: MediaType = 'photo'): string[] => {
+  if (mode === 'camera') return [PermissionsAndroid.PERMISSIONS.CAMERA];
+  if (Number(Platform.Version) < 33) {
+    return [PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE];
+  }
+  const P = PermissionsAndroid.PERMISSIONS as Record<string, string>;
+  if (mediaType === 'video' && P.READ_MEDIA_VIDEO) {
+    return [P.READ_MEDIA_VIDEO];
+  }
+  if (mediaType === 'mixed' && P.READ_MEDIA_VIDEO) {
+    return [P.READ_MEDIA_IMAGES, P.READ_MEDIA_VIDEO];
+  }
+  return [P.READ_MEDIA_IMAGES];
 };
 
-export async function requestPickerPermission(mode: PickerMode): Promise<boolean> {
+async function isGalleryPermissionGranted(perms: string[], mediaType: MediaType = 'photo'): Promise<boolean> {
+  const checks = await Promise.all(perms.map((p) => PermissionsAndroid.check(p as any).catch(() => false)));
+  if (checks.every(Boolean)) return true;
+  const P = PermissionsAndroid.PERMISSIONS as Record<string, string>;
+  if (Number(Platform.Version) >= 34 && mediaType !== 'video' && P.READ_MEDIA_VISUAL_USER_SELECTED) {
+    return await PermissionsAndroid.check(P.READ_MEDIA_VISUAL_USER_SELECTED as any).catch(() => false);
+  }
+  return false;
+}
+
+export async function requestPickerPermission(
+  mode: PickerMode,
+  mediaType: MediaType = 'photo',
+): Promise<boolean> {
   if (Platform.OS !== 'android') return true;
 
   try {
-    const perm = getPermissionForMode(mode);
-    const alreadyGranted = await PermissionsAndroid.check(perm);
+    const perms = getPermissionsForMode(mode, mediaType);
+    const alreadyGranted =
+      mode === 'camera'
+        ? await PermissionsAndroid.check(perms[0] as any)
+        : await isGalleryPermissionGranted(perms, mediaType);
     if (alreadyGranted) return true;
 
     const isCamera = mode === 'camera';
-    const result = await PermissionsAndroid.request(perm, {
-      title: isCamera ? 'Camera Permission' : 'Storage Permission',
-      message: isCamera
-        ? 'CoBuddy Companion needs camera access to capture verification documents.'
-        : 'CoBuddy Companion needs storage access to select photos from your gallery.',
-      buttonPositive: 'Allow',
-      buttonNegative: 'Deny',
-    });
+    const P = PermissionsAndroid.PERMISSIONS as Record<string, string>;
+    let allGranted = false;
+    let permanentlyDenied = false;
 
-    if (result === PermissionsAndroid.RESULTS.GRANTED) {
-      return true;
+    if (perms.length === 1) {
+      const result = await PermissionsAndroid.request(perms[0] as any, {
+        title: isCamera ? 'Camera Permission' : 'Photos & Media Permission',
+        message: isCamera
+          ? 'CoBuddy Companion needs camera access to take a clear photo.'
+          : 'CoBuddy Companion needs access to your photos or videos.',
+        buttonPositive: 'Allow',
+        buttonNegative: 'Deny',
+      });
+      if (result === PermissionsAndroid.RESULTS.GRANTED) {
+        allGranted = true;
+      } else if (result === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN) {
+        permanentlyDenied = true;
+      }
+    } else {
+      const results = await PermissionsAndroid.requestMultiple(perms as any);
+      allGranted = perms.every((p) => (results as any)[p] === PermissionsAndroid.RESULTS.GRANTED);
+      permanentlyDenied = perms.some(
+        (p) => (results as any)[p] === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN,
+      );
     }
 
-    if (result === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN) {
+    if (!allGranted && !isCamera && Number(Platform.Version) >= 34 && P.READ_MEDIA_VISUAL_USER_SELECTED) {
+      allGranted = await PermissionsAndroid.check(P.READ_MEDIA_VISUAL_USER_SELECTED as any).catch(() => false);
+    }
+    if (allGranted) return true;
+
+    if (permanentlyDenied) {
       Alert.alert(
         'Permission Required',
-        `CoBuddy needs ${isCamera ? 'Camera' : 'Storage'} permission to upload documents. Please enable it in Settings.`,
+        `CoBuddy Companion needs ${isCamera ? 'Camera' : 'Photos & Media'} permission. Enable it in Settings to continue.`,
         [
           { text: 'Cancel', style: 'cancel' },
-          { text: 'Open Settings', onPress: () => Linking.openSettings() },
+          { text: 'Open Settings', onPress: () => Linking.openSettings().catch(() => {}) },
         ],
+      );
+    } else {
+      Alert.alert(
+        `${isCamera ? 'Camera' : 'Photos'} Permission Denied`,
+        `Please allow ${isCamera ? 'Camera' : 'Photos & Media'} access when prompted so you can attach a file.`,
+        [{ text: 'OK' }],
       );
     }
     return false;
@@ -76,7 +124,8 @@ export async function pickMedia(
     durationLimit?: number;
   },
 ): Promise<PickedMedia | null> {
-  const granted = await requestPickerPermission(mode);
+  const requestedMediaType = options?.mediaType ?? ('photo' as MediaType);
+  const granted = await requestPickerPermission(mode, requestedMediaType);
   if (!granted) return null;
 
   const pickerOptions = {

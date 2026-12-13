@@ -40,7 +40,8 @@ export type CoBuddyErrorCode =
 'PAYOUT_FAILED'
 // Disputes
 | 'DISPUTE_ALREADY_OPEN' |
-'DISPUTE_WINDOW_CLOSED'
+'DISPUTE_WINDOW_CLOSED' |
+'FORBIDDEN'
 // Generic
 | 'VALIDATION_ERROR' |
 'UNKNOWN_ERROR';
@@ -82,19 +83,22 @@ const ERROR_MAP: Record<CoBuddyErrorCode, Omit<CoBuddyError, 'raw'>> = {
   DISPUTE_ALREADY_OPEN: { code: 'DISPUTE_ALREADY_OPEN', message: i18next.t("content.utils.errorHandler.a_dispute_is_already_open_for_this_sessi"), retryable: false, supportable: true },
   DISPUTE_WINDOW_CLOSED: { code: 'DISPUTE_WINDOW_CLOSED', message: i18next.t("content.utils.errorHandler.the_dispute_window_for_this_session_has"), retryable: false, supportable: true },
   VALIDATION_ERROR: { code: 'VALIDATION_ERROR', message: i18next.t("content.utils.errorHandler.please_check_the_information_you_entered"), retryable: true, supportable: false },
+  FORBIDDEN: { code: 'FORBIDDEN', message: 'You do not have permission to perform this action.', retryable: false, supportable: true },
   UNKNOWN_ERROR: { code: 'UNKNOWN_ERROR', message: i18next.t("content.utils.errorHandler.an_unexpected_error_occurred_please_try"), retryable: true, supportable: true }
 };
 
 // ─── HTTP Status → Error Code Map ────────────────────────────────────────────
 
 function httpStatusToCode(status: number, serverCode?: string): CoBuddyErrorCode {
+  if (serverCode === 'ACCOUNT_SUSPENDED') return 'AUTH_ACCOUNT_SUSPENDED';
+  if (serverCode === 'ACCOUNT_DEACTIVATED') return 'AUTH_ACCOUNT_DEACTIVATED';
   if (serverCode && serverCode in ERROR_MAP) {
     return serverCode as CoBuddyErrorCode;
   }
   switch (status) {
     case 400:return 'VALIDATION_ERROR';
     case 401:return 'AUTH_SESSION_EXPIRED';
-    case 403:return 'AUTH_ACCOUNT_SUSPENDED';
+    case 403:return 'FORBIDDEN';
     case 408:return 'NETWORK_TIMEOUT';
     case 409:return 'REQUEST_CONFLICT';
     case 503:return 'SERVER_MAINTENANCE';
@@ -116,8 +120,16 @@ export function handleError(error: unknown, context?: string): CoBuddyError {
   const errStatus = (error as any)?.response?.status || '';
   logger.error(`[${context ?? 'Error'}] ${errStatus ? `(${errStatus}) ` : ''} ${baseURL}${errUrl}`);
 
-  // Axios-shaped error
-  if (typeof error === 'object' && error !== null && 'response' in error) {
+  // Axios / network-shaped error
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    ('response' in error ||
+      'request' in error ||
+      'isAxiosError' in error ||
+      (error as any).code === 'ECONNABORTED' ||
+      (error as any).code === 'ERR_NETWORK')
+  ) {
     const axiosError = error as {
       response?: {status: number;data?: {code?: string;message?: string;};};
       code?: string;

@@ -30,7 +30,13 @@ export interface UpdateLanguagesDto {
 }
 
 export interface UpdateAreasDto {
-  serviceAreas: string[];
+  city?: string;
+  serviceAreas?: string[];
+  willingToTravel?: boolean;
+  travelRadius?: number;
+  latitude?: number;
+  longitude?: number;
+  centerLabel?: string;
 }
 
 export interface UpdatePricingDto {

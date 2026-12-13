@@ -2,7 +2,7 @@
  * AccountUnderManualReviewScreen (CPN-198)
  * Shown when the Trust & Safety team is reviewing profile updates.
  */
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -14,11 +14,19 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import { useTranslation } from "react-i18next";
+import { useAccountStatusStore } from '../../store/slices/accountStatusStore';
 
 export function AccountUnderManualReviewScreen(): React.JSX.Element {
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
+  const reason = useAccountStatusStore((st) => st.reason);
+  const reviewStatus = useAccountStatusStore((st) => st.reviewStatus);
+  const refreshStatus = useAccountStatusStore((st) => st.refreshStatus);
+
+  useEffect(() => {
+    void refreshStatus();
+  }, [refreshStatus]);
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
@@ -32,9 +40,16 @@ export function AccountUnderManualReviewScreen(): React.JSX.Element {
         </View>
         <Text style={s.title}> {t('account.profile_under_review')} </Text>
         <Text style={s.message}>
-           {t('account.our_trust_safety_team_is_verifying_your_recent_profile_updates_this_usually_takes')} {' '}
-          <Text style={s.bold}> {t('account.24_48_hours')} </Text>.
+          {reason || (
+            <>
+              {t('account.our_trust_safety_team_is_verifying_your_recent_profile_updates_this_usually_takes')} {' '}
+              <Text style={s.bold}> {t('account.24_48_hours')} </Text>.
+            </>
+          )}
         </Text>
+        {reviewStatus ? (
+          <Text style={[s.bold, { marginBottom: 12, fontSize: 13 }]}>{`Review status: ${reviewStatus}`}</Text>
+        ) : null}
 
         {/* Progress steps */}
         <View style={s.stepsCard}>

@@ -45,6 +45,9 @@ export interface LocationUpdateDto {
   latitude: number;
   longitude: number;
   accuracy?: number;
+  timestamp?: string;
+  consentGranted?: boolean;
+  provider?: string;
 }
 
 export interface ChatMessageDto {

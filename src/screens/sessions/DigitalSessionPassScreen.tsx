@@ -5,7 +5,7 @@ import i18next from "i18next";
  */
 import React from 'react';
 import {
-  View, Text, ScrollView, StyleSheet, StatusBar } from
+  View, Text, ScrollView, StyleSheet, StatusBar, TouchableOpacity } from
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -16,6 +16,7 @@ import { isTerminalSessionStatus, resolveSessionFromStore, useSessionStore } fro
 import { SessionsService } from '../../services/api/services/sessions.service';
 import { useFocusEffect } from '@react-navigation/native';
 import { formatCategoryLabel } from '../../config/adminValues';
+import { copyBookingIdToClipboard, formatPublicBookingId } from '../../utils/bookingRef';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -84,6 +85,8 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
   const venueName = session?.venue.name ?? '—';
   const dateLabel = session ? formatShort(session.scheduledStart) : '—';
   const customerInit = session?.customer.displayInitials ?? '—';
+  const publicBookingId = formatPublicBookingId(session?.bookingRef);
+  const [copiedRef, setCopiedRef] = React.useState(false);
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
@@ -137,6 +140,28 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
 
           {/* Venue info rows */}
           <View style={styles.passInfoGrid}>
+            <View style={styles.passInfoCell}>
+              <Text style={styles.passInfoLabel}>BOOKING ID</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Text style={[styles.passInfoValue, publicBookingId ? { color: colors.gold } : undefined]} selectable>
+                  {publicBookingId || 'Unavailable'}
+                </Text>
+                {publicBookingId ? (
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel="Copy Booking ID"
+                    onPress={async () => {
+                      if (await copyBookingIdToClipboard(publicBookingId)) {
+                        setCopiedRef(true);
+                        setTimeout(() => setCopiedRef(false), 2000);
+                      }
+                    }}
+                  >
+                    <Icon name={copiedRef ? 'check' : 'content-copy'} size={14} color={colors.gold} />
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+            </View>
             <View style={styles.passInfoCell}>
               <Text style={styles.passInfoLabel}> {i18next.t('sessions.activity')} </Text>
               <Text style={styles.passInfoValue}>{activity}</Text>

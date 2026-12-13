@@ -2,16 +2,26 @@
  * LiveLocationSharingScreen (CPN-110)
  * Shows real-time location sharing status with the CoBuddy safety team.
  */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity,
-  StyleSheet, StatusBar, Switch, Alert, Animated } from
-'react-native';
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  StatusBar,
+  Switch,
+  Alert,
+  Animated,
+  Linking,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { useSessionStore } from '../../store/slices/sessionStore';
+import { isTerminalSessionStatus, useSessionStore } from '../../store/slices/sessionStore';
+import { requestLocationAccess } from '../../services/devicePermissions';
+import { DeviceCoordinates, startDeviceLocationWatch } from '../../services/deviceLocation';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -28,6 +38,7 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
   const session = useSessionStore((s) =>
   [...s.upcomingSessions, ...(s.activeSession ? [s.activeSession] : []), ...s.sessionHistory].
   find((ses) => ses.sessionId === sessionId) ?? null);
+  const isSessionEnded = isTerminalSessionStatus(session?.status);
 
   const remainingLabel = (() => {
     if (!session?.scheduledEnd) {return '—';}
@@ -40,47 +51,140 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
   })();
 
   const [shareContacts, setShareContacts] = useState(false);
+  const [consentActive, setConsentActive] = useState(true);
+  const [gpsStatus, setGpsStatus] = useState<'starting' | 'live' | 'stale' | 'stopped' | 'unavailable'>('starting');
+  const [statusNote, setStatusNote] = useState<string>('Acquiring live device GPS...');
+  const [lastCoords, setLastCoords] = useState<DeviceCoordinates | null>(null);
+  const [lastUpdatedMs, setLastUpdatedMs] = useState<number | null>(null);
+  const [, setClockTick] = useState(0);
+  const stopWatchRef = useRef<(() => void) | null>(null);
   const updateLocation = useSessionStore((s) => s.updateLocation);
   const stopLocationSharing = useSessionStore((s) => s.stopLocationSharing);
 
-  // Pulsing gold dot animation
+  const haltSharing = useCallback(
+    async (notifyServer = true) => {
+      stopWatchRef.current?.();
+      stopWatchRef.current = null;
+      setConsentActive(false);
+      setGpsStatus('stopped');
+      setStatusNote('Location sharing stopped');
+      if (notifyServer && sessionId) {
+        await stopLocationSharing(sessionId).catch(() => {});
+      }
+    },
+    [sessionId, stopLocationSharing],
+  );
+
+  // Pulsing gold dot animation & live GPS watch
   const dotOpacity = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    Animated.loop(Animated.sequence([
-    Animated.timing(dotOpacity, { toValue: 0.15, duration: 800, useNativeDriver: true }),
-    Animated.timing(dotOpacity, { toValue: 1, duration: 800, useNativeDriver: true })]
-    )).start();
+    const anim = Animated.loop(Animated.sequence([
+      Animated.timing(dotOpacity, { toValue: 0.15, duration: 800, useNativeDriver: true }),
+      Animated.timing(dotOpacity, { toValue: 1, duration: 800, useNativeDriver: true }),
+    ]));
+    anim.start();
+    return () => anim.stop();
+  }, [dotOpacity]);
 
-    // Mock location updates since we don't have location SDK yet
-    if (sessionId) {
-      updateLocation(sessionId, 19.0760, 72.8777, 10).catch(() => {});
-      const interval = setInterval(() => {
-        updateLocation(sessionId, 19.0760, 72.8777, 10).catch(() => {});
-      }, 15000);
-      return () => clearInterval(interval);
+  useEffect(() => {
+    const ticker = setInterval(() => {
+      setClockTick((n) => n + 1);
+      setGpsStatus((cur) => {
+        if (cur === 'live' && lastUpdatedMs && Date.now() - lastUpdatedMs > 45_000) {
+          return 'stale';
+        }
+        return cur;
+      });
+    }, 5000);
+    return () => clearInterval(ticker);
+  }, [lastUpdatedMs]);
+
+  useEffect(() => {
+    if (!sessionId || !consentActive || isSessionEnded) {
+      if (isSessionEnded) {
+        void haltSharing(false);
+        setStatusNote('Session ended — location sharing stopped automatically.');
+      }
+      return;
     }
-  }, [dotOpacity, sessionId, updateLocation]);
+
+    let cancelled = false;
+    setGpsStatus('starting');
+    setStatusNote('Checking foreground location permission...');
+
+    (async () => {
+      const outcome = await requestLocationAccess();
+      if (cancelled) return;
+      if (outcome !== 'granted' && outcome !== 'limited') {
+        setGpsStatus('unavailable');
+        setConsentActive(false);
+        setStatusNote(
+          outcome === 'blocked'
+            ? 'Location permission is blocked in Android Settings.'
+            : 'Location permission denied or unavailable.',
+        );
+        return;
+      }
+
+      setStatusNote('Waiting for device GPS fix...');
+      stopWatchRef.current?.();
+      stopWatchRef.current = startDeviceLocationWatch(
+        async (coords) => {
+          if (cancelled) return;
+          setLastCoords(coords);
+          setLastUpdatedMs(Date.now());
+          try {
+            await updateLocation(sessionId, coords.latitude, coords.longitude, coords.accuracy, {
+              timestamp: coords.timestamp,
+              consentGranted: true,
+              provider: coords.provider,
+            });
+            if (!cancelled) {
+              setGpsStatus('live');
+              setStatusNote('Real device GPS streaming to CoBuddy safety team.');
+            }
+          } catch (err: any) {
+            if (!cancelled) {
+              setGpsStatus('unavailable');
+              setStatusNote(err?.message || 'Unable to sync GPS update with server.');
+            }
+          }
+        },
+        (err) => {
+          if (cancelled) return;
+          setGpsStatus('unavailable');
+          setStatusNote(err.message || 'Location unavailable on this device.');
+        },
+        { minTimeMs: 5000, minDistanceMeters: 5 },
+      );
+    })();
+
+    return () => {
+      cancelled = true;
+      stopWatchRef.current?.();
+      stopWatchRef.current = null;
+    };
+  }, [sessionId, consentActive, isSessionEnded, updateLocation, haltSharing]);
 
   const handleStopSharing = () => {
     Alert.alert(t("alerts.stop_location_sharing"), t("alerts.your_location_will_no_longer_be_visible"),
-
-
-    [
-    { text: t("alerts.cancel"), style: 'cancel' },
-    { text: t("alerts.stop_sharing"), style: 'destructive',
-      onPress: async () => {
-        if (sessionId) {
-          try {
-            await stopLocationSharing(sessionId);
-          } catch (e) {
-            console.warn(e);
-          }
-        }
-        if (navigation.canGoBack()) navigation.goBack();
-      } }]
-
+      [
+        { text: t("alerts.cancel"), style: 'cancel' },
+        {
+          text: t("alerts.stop_sharing"),
+          style: 'destructive',
+          onPress: async () => {
+            await haltSharing(true);
+            if (navigation.canGoBack()) navigation.goBack();
+          },
+        },
+      ],
     );
   };
+
+  const ageLabel = lastUpdatedMs
+    ? `${Math.max(0, Math.floor((Date.now() - lastUpdatedMs) / 1000))}s ago`
+    : 'No fix yet';
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
@@ -95,12 +199,11 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
         <View style={s.statusBanner}>
           <Text style={s.statusEmoji}>{t("content.sessions.LiveLocationSharingScreen.text")}</Text>
           <Text style={s.statusText}>
-             {t('sessions.your_location_is_being_shared_with_the')} {' '}
-            <Text style={s.statusBold}> {t('sessions.cobuddy_safety_team')} </Text>
+            {statusNote}
           </Text>
         </View>
 
-        {/* Map placeholder */}
+        {/* Map telemetry card */}
         <View style={s.mapCard}>
           {/* Grid lines */}
           {[0, 1, 2, 3, 4, 5, 6].map((i) =>
@@ -112,22 +215,63 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
 
           {/* Pulsing dot */}
           <View style={s.dotOuter}>
-            <Animated.View style={[s.dotPulse, { opacity: dotOpacity }]} />
-            <View style={s.dotInner} />
+            <Animated.View style={[s.dotPulse, { opacity: gpsStatus === 'live' ? dotOpacity : 0.2 }]} />
+            <View style={[s.dotInner, gpsStatus === 'unavailable' && { backgroundColor: colors.softWarning }]} />
           </View>
 
-          {/* LIVE badge */}
+          <Text style={{ fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.textPrimary, marginTop: 8 }}>
+            {lastCoords
+              ? `${lastCoords.latitude.toFixed(5)}, ${lastCoords.longitude.toFixed(5)}`
+              : 'Coordinates unavailable'}
+          </Text>
+          <Text style={{ fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, marginTop: 2 }}>
+            Last update: {ageLabel}
+          </Text>
+
+          {/* LIVE / STALE / STOPPED badge */}
           <View style={s.liveBadge}>
             <View style={s.liveRedDot} />
-            <Text style={s.liveBadgeText}> {t('sessions.live')} </Text>
+            <Text style={s.liveBadgeText}>
+              {gpsStatus === 'live'
+                ? 'LIVE GPS'
+                : gpsStatus === 'stale'
+                  ? 'GPS STALE'
+                  : gpsStatus === 'stopped'
+                    ? 'STOPPED'
+                    : gpsStatus === 'starting'
+                      ? 'CONNECTING'
+                      : 'UNAVAILABLE'}
+            </Text>
           </View>
 
           {/* Accuracy label */}
           <View style={s.accuracyBadge}>
             <Icon name="gps-fixed" size={11} color={colors.safetyGreen} />
-            <Text style={s.accuracyText}> {t('sessions.high_accuracy')} </Text>
+            <Text style={s.accuracyText}>
+              {lastCoords?.accuracy !== undefined
+                ? `±${Math.round(lastCoords.accuracy)}m`
+                : 'No fix'}
+            </Text>
           </View>
         </View>
+
+        {gpsStatus === 'unavailable' && !isSessionEnded ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={() => {
+              if (statusNote.includes('Settings')) {
+                Linking.openSettings().catch(() => {});
+              } else {
+                setConsentActive(true);
+              }
+            }}
+            style={[s.stopBtn, { marginBottom: spacing.md }]}>
+            <Icon name="refresh" size={16} color={colors.gold} />
+            <Text style={[s.stopBtnText, { color: colors.gold }]}>
+              {statusNote.includes('Settings') ? 'Open Android Settings' : 'Retry Live GPS'}
+            </Text>
+          </TouchableOpacity>
+        ) : null}
 
         {/* Info cards */}
         <View style={s.infoCard}>

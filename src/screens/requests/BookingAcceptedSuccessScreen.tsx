@@ -18,6 +18,7 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import type { RequestsStackParamList } from '../../types/navigation.types';
+import { copyBookingIdToClipboard, formatPublicBookingId } from '../../utils/bookingRef';
 import i18next from 'i18next';
 
 type Props = StackScreenProps<RequestsStackParamList, typeof Routes.BOOKING_ACCEPTED_SUCCESS>;
@@ -76,6 +77,8 @@ export function BookingAcceptedSuccessScreen({ route }: Props): React.JSX.Elemen
   const customerInitials = activeReq?.customer?.displayInitials ?? (activeReq as any)?.customerInitials ?? 'C.U.';
   const dateLabel = activeReq?.proposedStart ? formatShortDateTime(activeReq.proposedStart) : 'Today';
   const earning = activeReq?.estimatedEarning ? `₹${Number(activeReq.estimatedEarning).toLocaleString('en-IN')}` : '';
+  const publicBookingId = formatPublicBookingId((activeReq as any)?.bookingRef);
+  const [copiedId, setCopiedId] = React.useState(false);
 
   const handleGoToUpcoming = () => {
     const parent = navigation.getParent();
@@ -118,6 +121,23 @@ export function BookingAcceptedSuccessScreen({ route }: Props): React.JSX.Elemen
         </Text>
 
         {/* ── Earning pill ── */}
+        {publicBookingId ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Copy Booking ID"
+            onPress={async () => {
+              if (await copyBookingIdToClipboard(publicBookingId)) {
+                setCopiedId(true);
+                setTimeout(() => setCopiedId(false), 2000);
+              }
+            }}
+            style={[styles.earningPill, { marginBottom: spacing.sm }]}
+          >
+            <Icon name="confirmation-number" size={15} color={colors.gold} />
+            <Text style={styles.earningPillText} selectable>Booking ID: {publicBookingId}</Text>
+            <Icon name={copiedId ? 'check' : 'content-copy'} size={14} color={colors.gold} />
+          </TouchableOpacity>
+        ) : null}
         {earning ?
         <View style={styles.earningPill}>
             <Icon name="account-balance-wallet" size={15} color={colors.gold} />

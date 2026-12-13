@@ -235,8 +235,24 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       if (updates.categories !== undefined) {
         latestProfile = await ProfileService.updateCategories({ categories: updates.categories });
       }
-      if (updates.serviceAreas !== undefined) {
-        latestProfile = await ProfileService.updateAreas({ serviceAreas: updates.serviceAreas });
+      if (
+        updates.serviceAreas !== undefined ||
+        updates.travelRadius !== undefined ||
+        updates.serviceCenter !== undefined ||
+        updates.willingToTravel !== undefined
+      ) {
+        latestProfile = await ProfileService.updateAreas({
+          ...(updates.serviceAreas !== undefined ? { serviceAreas: updates.serviceAreas } : {}),
+          ...(updates.travelRadius !== undefined ? { travelRadius: updates.travelRadius } : {}),
+          ...(updates.willingToTravel !== undefined ? { willingToTravel: updates.willingToTravel } : {}),
+          ...(updates.serviceCenter
+            ? {
+                latitude: updates.serviceCenter.latitude,
+                longitude: updates.serviceCenter.longitude,
+                ...(updates.serviceCenter.label ? { centerLabel: updates.serviceCenter.label } : {}),
+              }
+            : {}),
+        });
       }
       if (updates.hourlyRate !== undefined || updates.sessionDurations !== undefined || (updates as any).sessionDuration !== undefined) {
         const d = (updates as any).sessionDuration ?? updates.sessionDurations?.[0] ?? get().profile?.sessionDuration;
@@ -277,5 +293,11 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
 
   setLoading: loading => set({ isLoading: loading }),
   setError: error => set({ error }),
-  clearProfile: () => set({ profile: null, error: null }),
+  clearProfile: () => set({
+    profile: null,
+    error: null,
+    isLoading: false,
+    lastFetchedAt: 0,
+    lastMutatedAt: 0,
+  }),
 }));

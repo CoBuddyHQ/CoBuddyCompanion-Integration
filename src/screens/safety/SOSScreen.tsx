@@ -3,8 +3,8 @@
  * Full-screen emergency SOS — no header, no back gesture.
  * Long press 3 seconds to confirm and send SOS.
  */
-import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Animated, Alert, Linking } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, View, Text, TouchableOpacity, StyleSheet, StatusBar, Animated, Alert, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
@@ -31,6 +31,10 @@ export function SOSScreen(): React.JSX.Element {
   const triggerSOS = useSafetyStore((s) => s.triggerSOS);
   const [holding, setHolding] = useState(false);
   const [countdown, setCountdown] = useState(HOLD_SECONDS);
+  const [holdProgress, setHoldProgress] = useState(0);
+  const [isDispatching, setIsDispatching] = useState(false);
+  const isTriggerLockRef = useRef(false);
+  const isMountedRef = useRef(true);
 
   useEffect(() => {
     MasterDataService.fetchMasterData(true).catch(() => {});
@@ -62,39 +66,93 @@ export function SOSScreen(): React.JSX.Element {
   }, []);
 
   const holdInterval = useRef<ReturnType<typeof setInterval> | null>(null);
+  const holdStartedAtRef = useRef<number>(0);
+
+  const cancelHold = useCallback(() => {
+    if (holdInterval.current) {
+      clearInterval(holdInterval.current);
+      holdInterval.current = null;
+    }
+    setHolding(false);
+    setHoldProgress(0);
+    setCountdown(HOLD_SECONDS);
+  }, [HOLD_SECONDS]);
+
+  const dispatchSOS = useCallback(async () => {
+    if (isTriggerLockRef.current || isDispatching) return;
+    isTriggerLockRef.current = true;
+    setIsDispatching(true);
+    try {
+      await triggerSOS();
+      if (isMountedRef.current) {
+        navigation.navigate(Routes.SOS_CONFIRMATION);
+      }
+    } catch (err: any) {
+      Alert.alert(
+        t('safety.sos_failed', 'SOS Dispatch Failed'),
+        err?.message || t('safety.sos_failed_desc', 'Could not record SOS. Please call 112 emergency directly.'),
+        [
+          { text: t('common.call_112', 'Call 112'), onPress: () => Linking.openURL('tel:112') },
+          { text: t('common.ok', 'OK') },
+        ],
+      );
+    } finally {
+      isTriggerLockRef.current = false;
+      if (isMountedRef.current) {
+        setIsDispatching(false);
+      }
+    }
+  }, [isDispatching, navigation, t, triggerSOS]);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    const appSub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') cancelHold();
+    });
+    const blurSub = navigation.addListener?.('blur', cancelHold);
+    return () => {
+      isMountedRef.current = false;
+      cancelHold();
+      appSub.remove();
+      if (typeof blurSub === 'function') blurSub();
+    };
+  }, [cancelHold, navigation]);
 
   const startHold = () => {
+    if (isTriggerLockRef.current || isDispatching || holdInterval.current) return;
     setHolding(true);
+    setHoldProgress(0);
     setCountdown(HOLD_SECONDS);
-    let c = HOLD_SECONDS;
+    holdStartedAtRef.current = Date.now();
+    const durationMs = HOLD_SECONDS * 1000;
     holdInterval.current = setInterval(() => {
-      c -= 1;
-      setCountdown(c);
-      if (c <= 0) {
-        clearInterval(holdInterval.current!);
+      const elapsed = Date.now() - holdStartedAtRef.current;
+      const pct = Math.min(1, elapsed / durationMs);
+      const rem = Math.max(0, Math.ceil((durationMs - elapsed) / 1000));
+      setHoldProgress(pct);
+      setCountdown(rem);
+      if (elapsed >= durationMs) {
+        if (holdInterval.current) {
+          clearInterval(holdInterval.current);
+          holdInterval.current = null;
+        }
         setHolding(false);
-        triggerSOS()
-          .then(() => {
-            navigation.navigate(Routes.SOS_CONFIRMATION);
-          })
-          .catch((err) => {
-            Alert.alert(
-              t('safety.sos_failed', 'SOS Dispatch Failed'),
-              err?.message || t('safety.sos_failed_desc', 'Could not record SOS. Please call 112 emergency directly.'),
-              [
-                { text: t('common.call_112', 'Call 112'), onPress: () => Linking.openURL('tel:112') },
-                { text: t('common.ok', 'OK') },
-              ],
-            );
-          });
+        setHoldProgress(1);
+        void dispatchSOS();
       }
-    }, 1000);
+    }, 50);
   };
 
-  const cancelHold = () => {
-    if (holdInterval.current) {clearInterval(holdInterval.current);}
-    setHolding(false);
-    setCountdown(HOLD_SECONDS);
+  const handleAccessibleConfirm = () => {
+    if (isTriggerLockRef.current || isDispatching) return;
+    Alert.alert(
+      t('safety.confirm_sos_title', 'Confirm Emergency SOS'),
+      t('safety.confirm_sos_body', 'Accessible confirmation: Are you sure you want to send an Emergency SOS alert now?'),
+      [
+        { text: t('common.cancel', 'Cancel'), style: 'cancel' },
+        { text: t('safety.send_sos', 'Send Emergency SOS'), style: 'destructive', onPress: () => { void dispatchSOS(); } },
+      ],
+    );
   };
 
   return (
@@ -111,18 +169,24 @@ export function SOSScreen(): React.JSX.Element {
 
         <TouchableOpacity accessibilityRole="button"
           style={s.sosBtn}
-          onLongPress={startHold}
+          onPressIn={startHold}
           onPressOut={cancelHold}
-          delayLongPress={0}
+          disabled={isDispatching}
           activeOpacity={0.85}
-          accessibilityLabel={t("accessibility.hold_to_send_sos")}>
+          accessibilityLabel={t("accessibility.hold_to_send_sos", `Press and hold for ${HOLD_SECONDS} seconds to trigger emergency SOS`)}>
           {holding ?
           <Text style={s.sosBtnCount}>{countdown}</Text> :
 
-          <Text style={s.sosBtnText}> {t('safety.sos')} </Text>
+          <Text style={s.sosBtnText}>{isDispatching ? 'SENDING...' : t('safety.sos')}</Text>
           }
         </TouchableOpacity>
       </View>
+
+      {holding ? (
+        <View style={{ width: '70%', height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.16)', overflow: 'hidden', marginBottom: 8 }}>
+          <View style={{ width: `${Math.round(holdProgress * 100)}%`, height: '100%', backgroundColor: '#FFFFFF' }} />
+        </View>
+      ) : null}
 
       <Text style={s.holdHint}>
         {holding
@@ -131,6 +195,18 @@ export function SOSScreen(): React.JSX.Element {
             ? t("content.safety.SOSScreen.hold_for_3_seconds_to_send_sos")
             : `Hold for ${HOLD_SECONDS} seconds to send SOS`}
       </Text>
+
+      <TouchableOpacity
+        accessibilityRole="button"
+        onPress={handleAccessibleConfirm}
+        disabled={isDispatching}
+        style={{ paddingHorizontal: 14, paddingVertical: 8, marginBottom: spacing.md }}
+        accessibilityLabel="Accessible confirmation alternative to trigger emergency SOS"
+      >
+        <Text style={{ fontFamily: fontFamily.interMedium, fontSize: 12, color: colors.gold, textDecorationLine: 'underline' }}>
+          Accessible alternative: Tap to confirm SOS
+        </Text>
+      </TouchableOpacity>
 
       {/* Info rows */}
       <View style={s.infoSection}>

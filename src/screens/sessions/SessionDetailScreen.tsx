@@ -17,6 +17,7 @@ import AppHeader from '../../components/layout/AppHeader';
 import GlassCard from '../../components/cards/GlassCard';
 import { isTerminalSessionStatus, resolveSessionFromStore, useSessionStore } from '../../store/slices/sessionStore';
 import { useAdminConfig, formatCategoryLabel, formatVenueLocation } from '../../config/adminValues';
+import { copyBookingIdToClipboard, formatPublicBookingId } from '../../utils/bookingRef';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -77,6 +78,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
   const session = useSessionStore((s) => resolveSessionFromStore(s, sessionId));
   const upsertSession = useSessionStore((s) => s.upsertSession);
   const [loadingRemote, setLoadingRemote] = useState(!session && Boolean(sessionId));
+  const [copiedBookingRef, setCopiedBookingRef] = useState(false);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -240,6 +242,38 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
              ══════════════════════════════════════════ */}
         <GlassCard style={styles.card}>
           <Text style={styles.sectionHeader}> {i18next.t('sessions.activity_details')} </Text>
+          {(() => {
+            const publicBookingId = formatPublicBookingId(session.bookingRef);
+            return (
+              <View style={styles.detailRow}>
+                <Icon name="confirmation-number" size={15} color={colors.gold} />
+                <Text style={styles.detailLabel}>Booking ID</Text>
+                <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
+                  <Text style={[styles.detailValue, publicBookingId ? { color: colors.gold, fontFamily: fontFamily.interSemiBold } : undefined]} selectable>
+                    {publicBookingId || 'Unavailable'}
+                  </Text>
+                  {publicBookingId ? (
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      accessibilityLabel="Copy Booking ID"
+                      onPress={async () => {
+                        if (await copyBookingIdToClipboard(publicBookingId)) {
+                          setCopiedBookingRef(true);
+                          setTimeout(() => setCopiedBookingRef(false), 2000);
+                        }
+                      }}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, borderWidth: 1, borderColor: colors.goldDim }}
+                    >
+                      <Icon name={copiedBookingRef ? 'check' : 'content-copy'} size={13} color={colors.gold} />
+                      <Text style={{ fontSize: 11, fontFamily: fontFamily.interSemiBold, color: colors.gold }}>
+                        {copiedBookingRef ? 'Copied' : 'Copy'}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              </View>
+            );
+          })()}
           {[
           { icon: 'local-activity', label: i18next.t("content.sessions.SessionDetailScreen.activity"), value: categoryLabel(category) },
           { icon: 'schedule', label: i18next.t("content.sessions.SessionDetailScreen.date_time"), value: formatDateRange(scheduledStart, scheduledEnd) },
@@ -425,21 +459,34 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
            ══════════════════════════════════════════ */}
       <View style={styles.footer}>
         {isActive ? (
-          <TouchableOpacity accessibilityRole="button"
-            style={styles.btnRed}
-            onPress={async () => {
-              try {
-                await SessionsService.completeSession(resolvedSessionId);
-                navigation.navigate(Routes.SESSION_COMPLETE, { sessionId: resolvedSessionId });
-              } catch (e: any) {
-                console.warn(e);
-              }
-            }}
-            activeOpacity={0.85}
-            accessibilityLabel={i18next.t("accessibility.end_session")}>
-            <Icon name="stop-circle" size={18} color={colors.white} style={{ marginRight: 8 }} />
-            <Text style={styles.btnRedText}> {i18next.t('sessions.end_session')} </Text>
-          </TouchableOpacity>
+          <>
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={[styles.btnGold, { marginBottom: spacing.sm }]}
+              onPress={() => (navigation as any).navigate(Routes.ACTIVE_SESSION, { sessionId: resolvedSessionId })}
+              activeOpacity={0.85}
+              accessibilityLabel="Resume live session timer"
+            >
+              <Icon name="play-circle-filled" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+              <Text style={styles.btnGoldText}>Resume Live Session</Text>
+            </TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button"
+              style={styles.btnRed}
+              onPress={async () => {
+                try {
+                  await SessionsService.completeSession(resolvedSessionId);
+                  useSessionStore.getState().clearActiveSession();
+                  navigation.navigate(Routes.SESSION_COMPLETE, { sessionId: resolvedSessionId });
+                } catch (e: any) {
+                  console.warn(e);
+                }
+              }}
+              activeOpacity={0.85}
+              accessibilityLabel={i18next.t("accessibility.end_session")}>
+              <Icon name="stop-circle" size={18} color={colors.white} style={{ marginRight: 8 }} />
+              <Text style={styles.btnRedText}> {i18next.t('sessions.end_session')} </Text>
+            </TouchableOpacity>
+          </>
         ) : isTerminal ? (
           <>
             {isCompleted && (

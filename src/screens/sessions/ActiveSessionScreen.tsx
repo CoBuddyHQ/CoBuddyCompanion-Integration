@@ -5,7 +5,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
+  AppState, View, Text, TouchableOpacity, StyleSheet,
   StatusBar, Animated, Dimensions, ScrollView, Alert } from
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,6 +14,7 @@ import { StackScreenProps } from '@react-navigation/stack';
 
 import { useSessionStore } from '../../store/slices/sessionStore';
 import { formatCategoryLabel } from '../../config/adminValues';
+import { copyBookingIdToClipboard, formatPublicBookingId } from '../../utils/bookingRef';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -70,10 +71,30 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
     s.upcomingSessions.find((ses: any) => ses.sessionId === sessionId || ses.id === sessionId) ?? null
   );
 
-  // ── Fetch fresh session on mount to ensure checkInTime is accurate ───────
+  // ── Fetch fresh session on mount & foreground resume to ensure checkInTime is accurate ───────
   useEffect(() => {
-    useSessionStore.getState().fetchActiveSession();
-  }, [sessionId]);
+    void useSessionStore.getState().fetchActiveSession();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        void useSessionStore.getState().fetchActiveSession();
+        if (sessionId) {
+          SessionsService.getDetail(sessionId)
+            .then((detail) => {
+              if (detail?.sessionId) {
+                if (terminalTransitionGuard.claim(sessionId, detail.status)) {
+                  useSessionStore.getState().clearActiveSession();
+                  navigation.replace(Routes.SESSION_COMPLETE, { sessionId });
+                } else {
+                  useSessionStore.getState().upsertSession(detail);
+                }
+              }
+            })
+            .catch(() => {});
+        }
+      }
+    });
+    return () => sub.remove();
+  }, [sessionId, navigation, terminalTransitionGuard]);
 
   // ── Auto-sync if session ends/completes externally ────────────────────────
   useEffect(() => {
@@ -85,6 +106,7 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
       try {
         const detail = await SessionsService.getDetail(sessionId);
         if (terminalTransitionGuard.claim(sessionId, detail?.status)) {
+          useSessionStore.getState().clearActiveSession();
           navigation.replace(Routes.SESSION_COMPLETE, { sessionId });
         }
       } catch {
@@ -172,6 +194,8 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
 
   const customer = session?.customer;
   const category = session ? categoryLabel(session.category) : '—';
+  const publicBookingId = formatPublicBookingId(session?.bookingRef);
+  const [copiedBookingRef, setCopiedBookingRef] = useState(false);
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
@@ -179,10 +203,27 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
 
       {/* ── Header ── */}
       <View style={styles.header}>
-        {/* LIVE badge with breathing dot */}
-        <View style={styles.liveBadge}>
-          <Animated.View style={[styles.liveDot, { opacity: liveOpacity }]} />
-          <Text style={styles.liveBadgeText}> {t('sessions.live_session')} </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Back to dashboard while keeping session active"
+            onPress={() => {
+              if (navigation.canGoBack()) {
+                navigation.goBack();
+              } else {
+                const parent = navigation.getParent?.();
+                if (parent) parent.navigate('DashboardTab');
+              }
+            }}
+            style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Icon name="arrow-back" size={20} color="#FFFFFF" />
+          </TouchableOpacity>
+          {/* LIVE badge with breathing dot */}
+          <View style={styles.liveBadge}>
+            <Animated.View style={[styles.liveDot, { opacity: liveOpacity }]} />
+            <Text style={styles.liveBadgeText}> {t('sessions.live_session')} </Text>
+          </View>
         </View>
         <View style={styles.headerRight}>
           {/* Location quick-access */}
@@ -285,6 +326,24 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
           <View style={styles.sessionInfoMid}>
             <Text style={styles.sessionCustomer}>{customer?.displayInitials ?? '—'}</Text>
             <Text style={styles.sessionCategory}>{category}</Text>
+            {publicBookingId ? (
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Copy Booking ID"
+                onPress={async () => {
+                  if (await copyBookingIdToClipboard(publicBookingId)) {
+                    setCopiedBookingRef(true);
+                    setTimeout(() => setCopiedBookingRef(false), 2000);
+                  }
+                }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}
+              >
+                <Text style={{ fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.gold }} selectable>
+                  Booking ID: {publicBookingId}
+                </Text>
+                <Icon name={copiedBookingRef ? 'check' : 'content-copy'} size={13} color={colors.gold} />
+              </TouchableOpacity>
+            ) : null}
           </View>
           <View style={styles.earningsBadge}>
             <Text style={styles.earningsVal}>{t("content.sessions.ActiveSessionScreen.text")}
