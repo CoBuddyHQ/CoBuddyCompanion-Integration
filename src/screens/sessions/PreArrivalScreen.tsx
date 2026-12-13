@@ -6,9 +6,10 @@ import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, StatusBar, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { useSessionStore } from '../../store/slices/sessionStore';
+import { isTerminalSessionStatus, resolveSessionFromStore, useSessionStore } from '../../store/slices/sessionStore';
+import { SessionsService } from '../../services/api/services/sessions.service';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -32,19 +33,26 @@ export function PreArrivalScreen(): React.JSX.Element {
   const sessionId: string | undefined = route.params?.sessionId;
 
   const session = useSessionStore((s) =>
-  [...s.upcomingSessions, ...(s.activeSession ? [s.activeSession] : [])].
-  find((ses) => ses.sessionId === sessionId) ?? null
+    sessionId ? resolveSessionFromStore(s, sessionId) : null
   );
+  const upsertSession = useSessionStore((s) => s.upsertSession);
 
-  const fetchUpcomingSessions = useSessionStore((s) => s.fetchUpcomingSessions);
-  React.useEffect(() => {
-    if (!session && sessionId) {
-      fetchUpcomingSessions();
-    }
-  }, [session, sessionId, fetchUpcomingSessions]);
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!sessionId) return;
+      let active = true;
+      SessionsService.getDetail(sessionId)
+        .then((fetched) => {
+          if (active && fetched) upsertSession(fetched);
+        })
+        .catch(() => {});
+      return () => { active = false; };
+    }, [sessionId, upsertSession])
+  );
 
   const checkInSession = useSessionStore((s) => s.checkInSession);
   const [loading, setLoading] = React.useState(false);
+  const isTerminal = isTerminalSessionStatus(session?.status);
 
   // Auto-navigate if session already checked in, active, or terminal
   React.useEffect(() => {
@@ -55,7 +63,7 @@ export function PreArrivalScreen(): React.JSX.Element {
       navigation.replace(Routes.ARRIVAL_CHECK_IN, { sessionId: session.sessionId });
     } else if (session.status === 'completed') {
       navigation.replace(Routes.SESSION_COMPLETE, { sessionId: session.sessionId });
-    } else if (['cancelled', 'no_show', 'disputed'].includes(session.status)) {
+    } else if (isTerminalSessionStatus(session.status)) {
       navigation.replace(Routes.SESSION_DETAIL, { sessionId: session.sessionId });
     }
   }, [session, navigation]);
@@ -122,30 +130,32 @@ export function PreArrivalScreen(): React.JSX.Element {
         <View style={{ height: 100 }} />
       </ScrollView>
 
-      {/* Sticky button */}
-      <View style={s.bar}>
-        <TouchableOpacity accessibilityRole="button" style={[s.btn, loading && { opacity: 0.7 }]}
-        disabled={loading}
-        onPress={async () => {
-          setLoading(true);
-          try {
-            await checkInSession(sessionId!);
-            navigation.navigate(Routes.ARRIVAL_CHECK_IN, { sessionId });
-          } catch (e: any) {
-            const msg = String(e?.message || '');
-            if (msg.toLowerCase().includes('already') || msg.toLowerCase().includes('checked') || msg.toLowerCase().includes('active')) {
-              navigation.navigate(Routes.ARRIVAL_CHECK_IN, { sessionId });
-            } else {
-              Alert.alert(t('alerts.error', 'Error'), msg || 'Check-in failed');
+      {/* Sticky button (hidden once session is completed/cancelled) */}
+      {!isTerminal && (
+        <View style={s.bar}>
+          <TouchableOpacity accessibilityRole="button" style={[s.btn, loading && { opacity: 0.7 }]}
+          disabled={loading}
+          onPress={async () => {
+            setLoading(true);
+            try {
+              await checkInSession(session.sessionId);
+              navigation.navigate(Routes.ARRIVAL_CHECK_IN, { sessionId: session.sessionId });
+            } catch (e: any) {
+              const msg = String(e?.message || '');
+              if (msg.toLowerCase().includes('already') || msg.toLowerCase().includes('checked') || msg.toLowerCase().includes('active')) {
+                navigation.navigate(Routes.ARRIVAL_CHECK_IN, { sessionId: session.sessionId });
+              } else {
+                Alert.alert(t('alerts.error', 'Error'), msg || 'Check-in failed');
+              }
+            } finally {
+              setLoading(false);
             }
-          } finally {
-            setLoading(false);
-          }
-        }} activeOpacity={0.85}>
-          <Icon name="where-to-vote" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
-          <Text style={s.btnText}>{loading ? t("alerts.processing") : t('sessions.i_m_at_the_venue')}</Text>
-        </TouchableOpacity>
-      </View>
+          }} activeOpacity={0.85}>
+            <Icon name="where-to-vote" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+            <Text style={s.btnText}>{loading ? t("alerts.processing") : t('sessions.i_m_at_the_venue')}</Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </SafeAreaView>);
 
 }

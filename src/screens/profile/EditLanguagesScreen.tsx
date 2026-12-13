@@ -2,7 +2,7 @@
 * EditLanguagesScreen (CPN-139)
 */
 import React, { useState, useMemo } from 'react';
-import { View, Text, FlatList, TouchableOpacity, TextInput, StyleSheet, StatusBar } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, TextInput, StyleSheet, StatusBar, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
@@ -30,7 +30,7 @@ export function EditLanguagesScreen(): React.JSX.Element {
   const navigation = useNavigation<any>();
   const admin = useAdminConfig();
   React.useEffect(() => {
-    MasterDataService.fetchMasterData(true).catch(() => {});
+    MasterDataService.fetchMasterData(false).catch(() => {});
   }, []);
   const ALL_LANGUAGES = useMemo(
     () =>
@@ -46,6 +46,7 @@ export function EditLanguagesScreen(): React.JSX.Element {
   const [selected, setSelected] = useState<string[]>(profile?.languages ?? []);
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const filtered = useMemo(() =>
   ALL_LANGUAGES.filter((l) => l.toLowerCase().includes(query.toLowerCase())),
@@ -58,10 +59,17 @@ export function EditLanguagesScreen(): React.JSX.Element {
 
   const canSave = selected.length > 0;
 
-  const handleSave = () => {
-    if (!canSave) {return;}
-    updateProfile({ languages: selected });
-    navigation.canGoBack() ? navigation.goBack() : undefined;
+  const handleSave = async () => {
+    if (!canSave || saving) {return;}
+    setSaving(true);
+    try {
+      await updateProfile({ languages: selected });
+      if (navigation.canGoBack()) navigation.goBack();
+    } catch (e: any) {
+      Alert.alert(t('common.error', 'Error'), e?.message || 'Unable to save languages. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const renderItem = ({ item }: {item: string;}) => {
@@ -85,8 +93,12 @@ export function EditLanguagesScreen(): React.JSX.Element {
           <Icon name="arrow-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}> {t('profile.edit_languages')} </Text>
-        <TouchableOpacity accessibilityRole="button" onPress={handleSave} style={s.headerBtn} disabled={!canSave}>
-          <Text style={[s.saveText, !canSave && s.saveTextDisabled]}>{t('common.save')}</Text>
+        <TouchableOpacity accessibilityRole="button" onPress={handleSave} style={s.headerBtn} disabled={!canSave || saving}>
+          {saving ? (
+            <ActivityIndicator size="small" color={colors.gold} />
+          ) : (
+            <Text style={[s.saveText, !canSave && s.saveTextDisabled]}>{t('common.save')}</Text>
+          )}
         </TouchableOpacity>
       </View>
 

@@ -9,10 +9,11 @@ import {
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 
 import AppHeader from '../../components/layout/AppHeader';
-import { useSessionStore } from '../../store/slices/sessionStore';
+import { isTerminalSessionStatus, resolveSessionFromStore, useSessionStore } from '../../store/slices/sessionStore';
+import { SessionsService } from '../../services/api/services/sessions.service';
 import { useAdminConfig, formatCategoryLabel, formatVenueLocation } from '../../config/adminValues';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
@@ -31,9 +32,22 @@ export function SessionReminderScreen(): React.JSX.Element {
   const route = useRoute<any>();
   const sessionId: string = route.params?.sessionId ?? '';
 
-  const session = useSessionStore((s) =>
-  [...s.upcomingSessions, ...(s.activeSession ? [s.activeSession] : []), ...s.sessionHistory].
-  find((ses) => ses.sessionId === sessionId) ?? null);
+  const session = useSessionStore((s) => resolveSessionFromStore(s, sessionId));
+  const upsertSession = useSessionStore((s) => s.upsertSession);
+  const isTerminalSession = isTerminalSessionStatus(session?.status);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!sessionId) return;
+      let active = true;
+      SessionsService.getDetail(sessionId)
+        .then((fetched) => {
+          if (active && fetched) upsertSession(fetched);
+        })
+        .catch(() => {});
+      return () => { active = false; };
+    }, [sessionId, upsertSession])
+  );
 
   const fmtTime = (iso?: string) => {
     if (!iso) {return '—';}
@@ -93,27 +107,29 @@ export function SessionReminderScreen(): React.JSX.Element {
           )}
         </View>
 
-        {/* Action buttons */}
-        <View style={styles.actionsCard}>
-          <Text style={styles.actionsTitle}> {t('sessions.quick_actions')} </Text>
-          {[
-          { icon: 'confirmation-number', label: t("content.sessions.SessionReminderScreen.view_session_pass"), route: Routes.DIGITAL_SESSION_PASS, color: colors.gold },
-          { icon: 'navigation', label: t("content.sessions.SessionReminderScreen.get_directions"), route: Routes.NAVIGATION_TO_VENUE, color: '#8EABFF' },
-          { icon: 'checklist', label: t("content.sessions.SessionReminderScreen.view_prep_checklist"), route: Routes.SESSION_PREP_CHECKLIST, color: colors.safetyGreen }].
-          map((action, i, arr) =>
-          <TouchableOpacity accessibilityRole="button"
-            key={action.label}
-            style={[styles.actionRow, i === arr.length - 1 && styles.actionRowLast]}
-            onPress={() => navigation.navigate(action.route, { sessionId: sessionData.sessionId })}
-            activeOpacity={0.75}>
-              <View style={[styles.actionIconWrap, { backgroundColor: `${action.color}18` }]}>
-                <Icon name={action.icon as any} size={19} color={action.color} />
-              </View>
-              <Text style={styles.actionLabel}>{action.label}</Text>
-              <Icon name="chevron-right" size={18} color={colors.textMuted} />
-            </TouchableOpacity>
-          )}
-        </View>
+        {/* Action buttons (hidden once session is completed or cancelled) */}
+        {!isTerminalSession && (
+          <View style={styles.actionsCard}>
+            <Text style={styles.actionsTitle}> {t('sessions.quick_actions')} </Text>
+            {[
+            { icon: 'confirmation-number', label: t("content.sessions.SessionReminderScreen.view_session_pass"), route: Routes.DIGITAL_SESSION_PASS, color: colors.gold },
+            { icon: 'navigation', label: t("content.sessions.SessionReminderScreen.get_directions"), route: Routes.NAVIGATION_TO_VENUE, color: '#8EABFF' },
+            { icon: 'checklist', label: t("content.sessions.SessionReminderScreen.view_prep_checklist"), route: Routes.SESSION_PREP_CHECKLIST, color: colors.safetyGreen }].
+            map((action, i, arr) =>
+            <TouchableOpacity accessibilityRole="button"
+              key={action.label}
+              style={[styles.actionRow, i === arr.length - 1 && styles.actionRowLast]}
+              onPress={() => navigation.navigate(action.route, { sessionId: sessionData.sessionId })}
+              activeOpacity={0.75}>
+                <View style={[styles.actionIconWrap, { backgroundColor: `${action.color}18` }]}>
+                  <Icon name={action.icon as any} size={19} color={action.color} />
+                </View>
+                <Text style={styles.actionLabel}>{action.label}</Text>
+                <Icon name="chevron-right" size={18} color={colors.textMuted} />
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
 
         {/* Dismiss */}
         <TouchableOpacity accessibilityRole="button"

@@ -113,7 +113,7 @@ export function GalleryPhotoManagerScreen(): React.JSX.Element {
 
   useFocusEffect(
     React.useCallback(() => {
-      useProfileStore.getState().fetchProfile(true);
+      useProfileStore.getState().fetchProfile(false);
     }, [])
   );
 

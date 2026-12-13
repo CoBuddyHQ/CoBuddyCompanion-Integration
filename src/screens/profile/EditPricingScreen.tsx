@@ -2,7 +2,7 @@
  * EditPricingScreen (CPN-140)
  */
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, StatusBar, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, StatusBar, KeyboardAvoidingView, Platform, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
@@ -22,7 +22,7 @@ export function EditPricingScreen(): React.JSX.Element {
   const admin = useAdminConfig();
 
   React.useEffect(() => {
-    MasterDataService.fetchMasterData(true).catch(() => {});
+    MasterDataService.fetchMasterData(false).catch(() => {});
   }, []);
 
   const profile = useProfileStore((s) => s.profile);
@@ -32,6 +32,7 @@ export function EditPricingScreen(): React.JSX.Element {
     profile?.hourlyRate ? String(profile.hourlyRate) : '500'
   );
   const [focused, setFocused] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const rate = parseFloat(rateText) || 0;
   const feePct = admin.commission.platformFeePercentage ?? 20;
@@ -40,9 +41,21 @@ export function EditPricingScreen(): React.JSX.Element {
   const minSuggested = admin.pricing.newCitySuggestedRateFallback?.min ?? admin.pricing.baseHourlyRateLimit?.min ?? 300;
   const maxSuggested = admin.pricing.newCitySuggestedRateFallback?.max ?? admin.pricing.baseHourlyRateLimit?.max ?? 800;
 
-  const handleSave = () => {
-    if (rate > 0) {updateProfile({ hourlyRate: rate });}
-    navigation.canGoBack() ? navigation.goBack() : undefined;
+  const handleSave = async () => {
+    if (saving) return;
+    if (rate <= 0) {
+      Alert.alert(t('common.error', 'Invalid Rate'), 'Please enter a valid hourly rate.');
+      return;
+    }
+    setSaving(true);
+    try {
+      await updateProfile({ hourlyRate: rate });
+      if (navigation.canGoBack()) navigation.goBack();
+    } catch (e: any) {
+      Alert.alert(t('common.error', 'Error'), e?.message || 'Unable to save hourly rate. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -54,8 +67,12 @@ export function EditPricingScreen(): React.JSX.Element {
           <Icon name="arrow-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={s.hTitle}> {t('profile.hourly_rate')} </Text>
-        <TouchableOpacity accessibilityRole="button" onPress={handleSave} style={s.hBtn}>
-          <Text style={s.saveText}>{t('common.save')}</Text>
+        <TouchableOpacity accessibilityRole="button" onPress={handleSave} style={s.hBtn} disabled={saving}>
+          {saving ? (
+            <ActivityIndicator size="small" color={colors.gold} />
+          ) : (
+            <Text style={s.saveText}>{t('common.save')}</Text>
+          )}
         </TouchableOpacity>
       </View>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

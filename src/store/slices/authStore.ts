@@ -13,6 +13,7 @@ import { KycService, ProfileService } from '../../services/api/services';
 import { MasterDataService } from '../../services/api/services/masterData.service';
 import { maskPhone } from '../../utils/masking';
 import { useApplicationStore } from './applicationStore';
+import { useProfileStore } from './profileStore';
 import { useSessionStore } from './sessionStore';
 import { useRequestStore } from './requestStore';
 import { useEarningsStore } from './earningsStore';
@@ -20,26 +21,32 @@ import { useNotificationStore } from './notificationStore';
 import { Routes } from '../../navigation/routes';
 import { FlowTracker } from '../../services/flowTracker';
 
+let _restoreAuthInFlight: Promise<void> | null = null;
+
 async function syncProgressWithBackend(): Promise<AuthStatus> {
   try {
-    const [res, profile] = await Promise.all([
-      KycService.getKycStatus().catch(() => null),
-      ProfileService.getProfile().catch(() => null)
-    ]);
-
-    if (!res || !res.onboardingStatus) {
-       return 'onboarding';
+    // /companion/profile already includes onboardingStatus; avoid hitting KYC status separately unless missing
+    const profile = await ProfileService.getProfile(true).catch(() => null);
+    let onboardingStatus = (profile as any)?.onboardingStatus ?? null;
+    if (!onboardingStatus) {
+      const kycRes = await KycService.getKycStatus().catch(() => null);
+      onboardingStatus = kycRes?.onboardingStatus ?? null;
     }
 
-    const { onboardingStatus } = res;
+    if (profile) {
+      useProfileStore.getState().setProfile(profile);
+    }
+
+    if (!onboardingStatus) {
+       return 'onboarding';
+    }
     
     // Check authoritative terms acceptance from backend
     // TODO: confirm exact field names with backend team; these are currently speculative guesses.
     const termsAccepted = !!(
       onboardingStatus.termsAccepted ||
       (profile as any)?.boundariesAccepted ||
-      (profile as any)?.termsAccepted ||
-      (res?.companion && res.companion.termsAccepted)
+      (profile as any)?.termsAccepted
     );
 
     if (!termsAccepted) {
@@ -228,11 +235,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         throw new Error(inactiveMsg);
       }
 
-      // Persist tokens one-by-one (RN AsyncStorage API)
-      await AsyncStorage.setItem(K.TOKEN,        res.accessToken);
-      await AsyncStorage.setItem(K.REFRESH,      res.refreshToken);
-      await AsyncStorage.setItem(K.COMPANION_ID, res.companionId);
-      await AsyncStorage.setItem(K.AUTH_STATUS,  res.profileStatus);
+      // Persist tokens concurrently instead of waiting sequentially
+      await Promise.all([
+        AsyncStorage.setItem(K.TOKEN, res.accessToken),
+        AsyncStorage.setItem(K.REFRESH, res.refreshToken),
+        AsyncStorage.setItem(K.COMPANION_ID, res.companionId),
+        AsyncStorage.setItem(K.AUTH_STATUS, res.profileStatus),
+      ]);
 
       // Set tokens in memory first so API client can use them for syncProgressWithBackend
       set({
@@ -246,7 +255,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // Wire API client with live token providers
       _wireApiClient(get);
 
-      MasterDataService.fetchMasterData(true).catch(() => null);
+      MasterDataService.fetchMasterData(false).catch(() => null);
 
       // Only update authStatus to trigger RootNavigator switch if user is an existing companion with PIN set.
       // For new companions or missing PIN, keep in AuthNavigator until PIN & onboarding finish without blocking navigation.
@@ -336,7 +345,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         hasCompletedOnboarding: true,
       });
       await AsyncStorage.setItem(K.AUTH_STATUS, 'applying');
-      MasterDataService.fetchMasterData(true).catch(() => null);
+      MasterDataService.fetchMasterData(false).catch(() => null);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Failed to save terms acceptance';
       set({ error: msg });
@@ -399,31 +408,43 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       hasCompletedOnboarding: false,
       error: null,
     });
-    MasterDataService.fetchMasterData(true).catch(() => null);
+    MasterDataService.fetchMasterData(false).catch(() => null);
   },
 
   // ── restoreAuth — call in App.tsx on mount ─────────────────────────────────
   restoreAuth: async () => {
-    try {
-      const token       = await AsyncStorage.getItem(K.TOKEN);
-      const refreshToken= await AsyncStorage.getItem(K.REFRESH);
-      const companionId = await AsyncStorage.getItem(K.COMPANION_ID);
-
-      if (token && companionId) {
-        set({ token, refreshToken, companionId });
-        _wireApiClient(get);
-
-        MasterDataService.fetchMasterData(true).catch(() => null);
-        const calculatedStatus = await syncProgressWithBackend();
-        if (!get().token) {
-          return;
-        }
-        set({ authStatus: calculatedStatus });
-        await AsyncStorage.setItem(K.AUTH_STATUS, calculatedStatus);
-      }
-    } catch {
-      // AsyncStorage unavailable — start fresh
+    if (_restoreAuthInFlight) {
+      return _restoreAuthInFlight;
     }
+    _restoreAuthInFlight = (async () => {
+      try {
+        const [token, refreshToken, companionId] = await Promise.all([
+          AsyncStorage.getItem(K.TOKEN),
+          AsyncStorage.getItem(K.REFRESH),
+          AsyncStorage.getItem(K.COMPANION_ID),
+        ]);
+
+        if (token && companionId) {
+          set({ token, refreshToken, companionId });
+          _wireApiClient(get);
+
+          MasterDataService.fetchMasterData(false).catch(() => null);
+          const calculatedStatus = await syncProgressWithBackend();
+          if (!get().token) {
+            return;
+          }
+          if (get().authStatus !== calculatedStatus) {
+            set({ authStatus: calculatedStatus });
+            await AsyncStorage.setItem(K.AUTH_STATUS, calculatedStatus);
+          }
+        }
+      } catch {
+        // AsyncStorage unavailable — start fresh
+      } finally {
+        _restoreAuthInFlight = null;
+      }
+    })();
+    return _restoreAuthInFlight;
   },
 
   // ── updateAccessToken — called by Axios interceptor after silent refresh ───

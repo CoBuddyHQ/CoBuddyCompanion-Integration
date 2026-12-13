@@ -28,7 +28,9 @@ import {
   Keyboard,
   ScrollView,
   Modal,
-  FlatList } from
+  FlatList,
+  Alert,
+  Linking } from
 'react-native';
 import { StackScreenProps } from '@react-navigation/stack';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -44,6 +46,7 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { validatePhone } from '../../utils/validators';
 import { useAuthStore } from '../../store/slices/authStore';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 
 import { QA_PHONE, AUTHORIZED_TEST_PHONES } from '../../config/devQaPrefill';
 import { useTranslation } from "react-i18next";
@@ -85,9 +88,11 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
   const [focused, setFocused] = useState(false);
   const [country, setCountry] = useState<Country>(COUNTRIES[0]); // India default
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const shakeAnim = useRef(new Animated.Value(0)).current;
   const inputRef = useRef<TextInput>(null);
+  const submitLockRef = useRef(false);
 
   const shake = useCallback(() => {
     Animated.sequence([
@@ -120,6 +125,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const handleContinue = useCallback(async () => {
+    if (submitLockRef.current || loading) return;
     Keyboard.dismiss();
     const validationError = validatePhone(phone);
     if (validationError) {
@@ -128,21 +134,57 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
       return;
     }
 
+    submitLockRef.current = true;
     setLoading(true);
     try {
       const fullPhone = `${country.code}${phone}`;
       await sendOtp(fullPhone);
       setMaskedPhone(maskPhone(phone, country.code));
-      // Pass full E.164 number to OTP screen
-      navigation.navigate(Routes.OTP_VERIFICATION, { phoneNumber: fullPhone });
+      // Pass full E.164 number to OTP screen without pushing duplicate route instances
+      const state = navigation.getState?.();
+      const topRoute = state?.routes?.[state.index];
+      if (topRoute?.name !== Routes.OTP_VERIFICATION) {
+        navigation.navigate(Routes.OTP_VERIFICATION, { phoneNumber: fullPhone });
+      }
     } catch (e: any) {
       const errorMessage = e?.message || 'OTP service is temporarily unavailable. Please try again later.';
       setError(errorMessage);
       shake();
     } finally {
+      submitLockRef.current = false;
       setLoading(false);
     }
-  }, [phone, country, navigation, setMaskedPhone, shake, sendOtp]);
+  }, [phone, country, loading, navigation, setMaskedPhone, shake, sendOtp]);
+
+  const supportEmail = MasterDataService.getCached()?.supportEmail || 'support@cobuddy.club';
+  const supportPhone = MasterDataService.getCached()?.supportPhone || '+91 80000 12345';
+
+  const handleOpenSupportEmail = useCallback(() => {
+    const subject = encodeURIComponent('CoBuddy Companion Sign-In Help');
+    const url = `mailto:${supportEmail}?subject=${subject}`;
+    Linking.openURL(url).catch(() => {
+      Alert.alert(
+        t('auth.sign_in_help_email_title', 'Email Support'),
+        t('auth.sign_in_help_email_fallback', {
+          defaultValue: `Reach us at ${supportEmail} from your registered email or phone number.`,
+          email: supportEmail,
+        }),
+      );
+    });
+  }, [supportEmail, t]);
+
+  const handleOpenSupportCall = useCallback(() => {
+    const tel = `tel:${supportPhone.replace(/\s+/g, '')}`;
+    Linking.openURL(tel).catch(() => {
+      Alert.alert(
+        t('auth.sign_in_help_call_title', 'Call Support'),
+        t('auth.sign_in_help_call_fallback', {
+          defaultValue: `Companion Helpline: ${supportPhone}`,
+          phone: supportPhone,
+        }),
+      );
+    });
+  }, [supportPhone, t]);
 
   const displayPhone = phone.length > 0 ?
   `${phone.slice(0, 5)}${phone.length > 5 ? ' ' + phone.slice(5) : ''}` :
@@ -262,10 +304,97 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
           disabled={phone.length < 10}
           accessibilityLabel={t("accessibility.send_otp_to_verify_mobile_number")} />
 
-        <TouchableOpacity accessibilityRole="button" style={styles.helpBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={t('content.auth_onboarding.PhoneLoginContent.HELP_LINK', 'Need help signing in?')}
+          style={styles.helpBtn}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          onPress={() => setHelpOpen(true)}>
           <Text style={styles.helpText}>{t("content.auth_onboarding.PhoneLoginContent.HELP_LINK")}</Text>
         </TouchableOpacity>
       </View>
+
+      {/* Sign-in help modal */}
+      <Modal
+        visible={helpOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setHelpOpen(false)}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setHelpOpen(false)}>
+          <View style={styles.helpSheet} onStartShouldSetResponder={() => true}>
+            <View style={styles.modalHandle} />
+            <View style={styles.helpHeaderRow}>
+              <View style={styles.helpHeaderIcon}>
+                <Icon name="support-agent" size={22} color={colors.gold} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.helpTitle}>{t('auth.sign_in_help_title', 'Trouble Signing In?')}</Text>
+                <Text style={styles.helpSubtitle}>{t('auth.sign_in_help_subtitle', 'Quick checks & direct Companion Support')}</Text>
+              </View>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={t('common.close', 'Close')}
+                onPress={() => setHelpOpen(false)}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                <Icon name="close" size={22} color={colors.textMuted} />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.helpTipsCard}>
+              <View style={styles.helpTipRow}>
+                <Icon name="dialpad" size={16} color={colors.gold} />
+                <Text style={styles.helpTipText}>
+                  {t('auth.help_tip_number', 'Enter your 10-digit mobile number and verify the country code (+91 for India).')}
+                </Text>
+              </View>
+              <View style={styles.helpTipRow}>
+                <Icon name="sms" size={16} color={colors.gold} />
+                <Text style={styles.helpTipText}>
+                  {t('auth.help_tip_sms', 'Wait up to 30 seconds for the SMS OTP and ensure spam/DND blocks are off.')}
+                </Text>
+              </View>
+              <View style={styles.helpTipRow}>
+                <Icon name="wifi" size={16} color={colors.gold} />
+                <Text style={styles.helpTipText}>
+                  {t('auth.help_tip_network', 'Check mobile data or Wi-Fi connectivity if OTP request times out.')}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.helpActionsRow}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={styles.helpActionBtn}
+                onPress={handleOpenSupportEmail}>
+                <Icon name="email" size={18} color={colors.gold} />
+                <Text style={styles.helpActionText}>{t('auth.email_support', 'Email Support')}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={styles.helpActionBtn}
+                onPress={handleOpenSupportCall}>
+                <Icon name="call" size={18} color={colors.safetyGreen} />
+                <Text style={[styles.helpActionText, { color: colors.safetyGreen }]}>{t('auth.call_helpline', 'Call Helpline')}</Text>
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.helpMetaText}>
+              {supportEmail} {'\u2022'} {supportPhone}
+            </Text>
+
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={styles.comingSoonBtn}
+              onPress={() => setHelpOpen(false)}>
+              <Text style={styles.comingSoonBtnText}>{t('common.got_it', 'Got It')}</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
 
       {/* Country code picker modal */}
       <Modal
@@ -557,7 +686,87 @@ const styles = StyleSheet.create({
   },
   countryRowFlag: { fontSize: 22 },
   countryRowName: { flex: 1, ...textStyles.bodyMd, color: colors.textPrimary },
-  countryRowCode: { ...textStyles.labelMd, color: colors.textMuted, minWidth: 44, textAlign: 'right' }
+  countryRowCode: { ...textStyles.labelMd, color: colors.textMuted, minWidth: 44, textAlign: 'right' },
+  helpSheet: {
+    backgroundColor: colors.secondaryBg,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xxxl,
+    borderTopWidth: 1,
+    borderColor: colors.border,
+  },
+  helpHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginBottom: spacing.md,
+  },
+  helpHeaderIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: 'rgba(214, 168, 79, 0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  helpTitle: {
+    ...textStyles.headlineSm,
+    color: colors.textPrimary,
+  },
+  helpSubtitle: {
+    ...textStyles.bodySm,
+    color: colors.textMuted,
+    marginTop: 2,
+  },
+  helpTipsCard: {
+    backgroundColor: colors.cardSurface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    padding: spacing.md,
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  helpTipRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+  },
+  helpTipText: {
+    flex: 1,
+    ...textStyles.bodySm,
+    color: colors.textSecondary,
+    lineHeight: 19,
+  },
+  helpActionsRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+  helpActionBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.cardSurface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  helpActionText: {
+    ...textStyles.labelMd,
+    color: colors.gold,
+  },
+  helpMetaText: {
+    ...textStyles.labelXs,
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginBottom: spacing.md,
+  },
 });
 
 export default PhoneLoginScreen;

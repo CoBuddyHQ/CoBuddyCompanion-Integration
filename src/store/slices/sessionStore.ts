@@ -10,6 +10,49 @@ import { create } from 'zustand';
 import type { Session, SessionStatus } from '../types/store.types';
 import { SessionsService } from '../../services/api/services/sessions.service';
 
+export const TERMINAL_SESSION_STATUSES: ReadonlySet<string> = new Set([
+  'completed',
+  'cancelled',
+  'no_show',
+  'disputed',
+  'ended_early',
+]);
+
+export function isTerminalSessionStatus(status?: string | null): boolean {
+  return Boolean(status && TERMINAL_SESSION_STATUSES.has(status.toLowerCase()));
+}
+
+export function matchesSessionOrRequestId(
+  session: Partial<Session> | null | undefined,
+  id: string,
+): boolean {
+  if (!session || !id) return false;
+  return session.sessionId === id || (session as any).requestId === id;
+}
+
+export function resolveSessionFromStore(
+  state: {
+    upcomingSessions: Session[];
+    activeSession: Session | null;
+    sessionHistory: Session[];
+  },
+  sessionId: string,
+): Session | null {
+  if (!sessionId) return null;
+  const terminalHistory = state.sessionHistory.find(
+    (ses) => matchesSessionOrRequestId(ses, sessionId) && isTerminalSessionStatus(ses.status),
+  );
+  if (terminalHistory) return terminalHistory;
+  if (matchesSessionOrRequestId(state.activeSession, sessionId)) {
+    return state.activeSession;
+  }
+  return (
+    state.upcomingSessions.find((ses) => matchesSessionOrRequestId(ses, sessionId)) ??
+    state.sessionHistory.find((ses) => matchesSessionOrRequestId(ses, sessionId)) ??
+    null
+  );
+}
+
 export interface ChatMessage {
   id: string;
   clientMessageId?: string;
@@ -123,8 +166,25 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     try {
       const res = await SessionsService.getUpcoming();
       // res could be { sessions: Session[] } or Session[] based on backend
-      const sessions = Array.isArray(res) ? res : (res as any).sessions ?? [];
-      set({ upcomingSessions: sessions });
+      const raw = Array.isArray(res) ? res : (res as any).sessions ?? [];
+      const sessions = (raw as Session[]).filter((s) => !isTerminalSessionStatus(s.status));
+      const terminalFromUpcoming = (raw as Session[]).filter((s) => isTerminalSessionStatus(s.status));
+      set((state) => {
+        const mergedHistory = [...state.sessionHistory];
+        for (const item of terminalFromUpcoming) {
+          const idx = mergedHistory.findIndex((h) => matchesSessionOrRequestId(h, item.sessionId));
+          if (idx >= 0) mergedHistory[idx] = item;
+          else mergedHistory.unshift(item);
+        }
+        const activeStillLive = state.activeSession
+          ? sessions.find((s) => matchesSessionOrRequestId(s, state.activeSession!.sessionId))
+          : null;
+        return {
+          upcomingSessions: sessions,
+          sessionHistory: mergedHistory,
+          activeSession: activeStillLive ?? (state.activeSession && isTerminalSessionStatus(state.activeSession.status) ? null : state.activeSession),
+        };
+      });
     } catch (e: unknown) {
       set({ error: e instanceof Error ? e.message : 'Failed to load upcoming sessions' });
     } finally {
@@ -137,12 +197,36 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     set({ isLoadingHistory: true, error: null });
     try {
       const res = await SessionsService.getHistory(page, limit);
-      const sessions = Array.isArray(res) ? res : (res as any).sessions ?? [];
-      
-      set(state => ({
-        // Append if paginating, replace if first page
-        sessionHistory: page === 1 ? sessions : [...state.sessionHistory, ...sessions]
-      }));
+      const sessions: Session[] = Array.isArray(res) ? res : (res as any).sessions ?? [];
+
+      set((state) => {
+        const nextHistory =
+          page === 1
+            ? sessions
+            : [
+                ...state.sessionHistory,
+                ...sessions.filter(
+                  (s) => !state.sessionHistory.some((existing) => existing.sessionId === s.sessionId),
+                ),
+              ];
+        const historyIds = new Set<string>();
+        for (const item of nextHistory) {
+          if (item.sessionId) historyIds.add(item.sessionId);
+          if ((item as any).requestId) historyIds.add((item as any).requestId);
+        }
+        const filteredUpcoming = state.upcomingSessions.filter(
+          (u) => !historyIds.has(u.sessionId) && !((u as any).requestId && historyIds.has((u as any).requestId)),
+        );
+        const clearActive =
+          state.activeSession &&
+          (historyIds.has(state.activeSession.sessionId) ||
+            ((state.activeSession as any).requestId && historyIds.has((state.activeSession as any).requestId)));
+        return {
+          sessionHistory: nextHistory,
+          upcomingSessions: filteredUpcoming,
+          activeSession: clearActive ? null : state.activeSession,
+        };
+      });
     } catch (e: unknown) {
       set({ error: e instanceof Error ? e.message : 'Failed to load session history' });
     } finally {
@@ -454,8 +538,13 @@ export const useSessionStore = create<SessionState>((set, get) => ({
 
   upsertSession: session =>
     set(state => {
-      const update = (list: Session[]) => {
-        const idx = list.findIndex(s => s.sessionId === session.sessionId);
+      const matches = (item: Session) =>
+        item.sessionId === session.sessionId ||
+        Boolean((session as any).requestId && (item as any).requestId === (session as any).requestId) ||
+        Boolean((item as any).requestId && (item as any).requestId === session.sessionId);
+
+      const upsertInto = (list: Session[]) => {
+        const idx = list.findIndex(matches);
         if (idx >= 0) {
           const next = [...list];
           next[idx] = session;
@@ -463,11 +552,25 @@ export const useSessionStore = create<SessionState>((set, get) => ({
         }
         return [session, ...list];
       };
+
+      const isTerminal = isTerminalSessionStatus(session.status);
+      const isActive = ['pre_arrival', 'checked_in', 'active', 'extending'].includes(session.status);
+
+      if (isTerminal) {
+        return {
+          upcomingSessions: state.upcomingSessions.filter(s => !matches(s)),
+          sessionHistory: upsertInto(state.sessionHistory),
+          activeSession:
+            state.activeSession && matches(state.activeSession) ? null : state.activeSession,
+        };
+      }
+
       return {
-        upcomingSessions: update(state.upcomingSessions),
-        // If session is completed/cancelled, also update active
-        activeSession:
-          state.activeSession?.sessionId === session.sessionId
+        upcomingSessions: upsertInto(state.upcomingSessions),
+        sessionHistory: state.sessionHistory.filter(s => !matches(s)),
+        activeSession: isActive
+          ? session
+          : state.activeSession && matches(state.activeSession)
             ? session
             : state.activeSession,
       };
@@ -476,8 +579,11 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   removeSessionById: sessionId =>
     set(state => ({
       upcomingSessions: state.upcomingSessions.filter(
-        s => s.sessionId !== sessionId,
+        s => !matchesSessionOrRequestId(s, sessionId),
       ),
+      activeSession: matchesSessionOrRequestId(state.activeSession, sessionId)
+        ? null
+        : state.activeSession,
     })),
 
   setActiveSession: session => set({ activeSession: session, liveElapsedSeconds: 0 }),
@@ -613,19 +719,21 @@ export const useSessionStore = create<SessionState>((set, get) => ({
 
   updateSessionStatus: (sessionId, status) =>
     set(state => {
-      const session =
-        state.upcomingSessions.find(s => s.sessionId === sessionId) ??
-        (state.activeSession?.sessionId === sessionId ? state.activeSession : null);
+      const session = resolveSessionFromStore(state, sessionId);
       if (!session) { return state; }
-      
+
+      const resolvedId = session.sessionId;
       const updated = { ...session, status };
-      const isActive   = status === 'active' || status === 'checked_in' || status === 'pre_arrival';
-      const isTerminal = status === 'completed' || status === 'cancelled' || status === 'no_show' || status === 'disputed';
-      
+      const isActive = status === 'active' || status === 'checked_in' || status === 'pre_arrival' || status === 'extending';
+      const isTerminal = isTerminalSessionStatus(status);
+
+      const nextHistory = state.sessionHistory.filter(s => !matchesSessionOrRequestId(s, resolvedId) && !matchesSessionOrRequestId(s, sessionId));
+      const filteredUpcoming = state.upcomingSessions.filter(s => !matchesSessionOrRequestId(s, resolvedId) && !matchesSessionOrRequestId(s, sessionId));
+
       return {
-        upcomingSessions: state.upcomingSessions.filter(s => s.sessionId !== sessionId),
-        activeSession:  isActive   ? updated : isTerminal ? null : state.activeSession,
-        sessionHistory: isTerminal ? [updated, ...state.sessionHistory] : state.sessionHistory,
+        upcomingSessions: isTerminal ? filteredUpcoming : [updated, ...filteredUpcoming],
+        activeSession: isActive ? updated : isTerminal ? null : state.activeSession,
+        sessionHistory: isTerminal ? [updated, ...nextHistory] : nextHistory,
       };
     }),
 

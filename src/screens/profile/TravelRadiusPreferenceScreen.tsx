@@ -2,7 +2,7 @@ import i18next from "i18next"; /**
 * TravelRadiusPreferenceScreen (CPN-185)
 */
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StatusBar } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
@@ -24,10 +24,19 @@ export function TravelRadiusPreferenceScreen(): React.JSX.Element {
   const profile = useProfileStore(s => s.profile);
   const updateProfile = useProfileStore(s => s.updateProfile);
   const [km, setKm] = useState(profile?.travelRadius || 10);
+  const [saving, setSaving] = useState(false);
 
-  const handleSave = () => {
-    updateProfile({ travelRadius: km });
-    navigation.canGoBack() ? navigation.goBack() : undefined;
+  const handleSave = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await updateProfile({ travelRadius: km });
+      if (navigation.canGoBack()) navigation.goBack();
+    } catch (e: any) {
+      Alert.alert(t('common.error', 'Error'), e?.message || 'Unable to save travel radius. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const pct = (km - 1) / 24;
@@ -42,8 +51,12 @@ export function TravelRadiusPreferenceScreen(): React.JSX.Element {
           <Icon name="arrow-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={s.hTitle}> {t('profile.travel_radius')} </Text>
-        <TouchableOpacity accessibilityRole="button" onPress={handleSave} style={s.hBtn}>
-          <Text style={s.saveText}>{t('common.save')}</Text>
+        <TouchableOpacity accessibilityRole="button" onPress={handleSave} style={s.hBtn} disabled={saving}>
+          {saving ? (
+            <ActivityIndicator size="small" color={colors.gold} />
+          ) : (
+            <Text style={s.saveText}>{t('common.save')}</Text>
+          )}
         </TouchableOpacity>
       </View>
 

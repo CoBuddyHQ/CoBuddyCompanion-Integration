@@ -46,7 +46,7 @@ export function CompanionProfileScreen(): React.JSX.Element {
 
   useFocusEffect(
     React.useCallback(() => {
-      fetchProfile(true);
+      fetchProfile(false);
       useReviewsStore.getState().fetchReviews();
     }, [fetchProfile])
   );
@@ -77,7 +77,10 @@ export function CompanionProfileScreen(): React.JSX.Element {
   const allReviews = useReviewsStore((s) => s.reviews ?? []);
   const topReviews = allReviews.slice(0, 2);
 
-  useAdminConfig();
+  const admin = useAdminConfig();
+  const hourlyRate = Number(profile?.hourlyRate) > 0 ? Number(profile?.hourlyRate) : 500;
+  const feePct = admin.commission.platformFeePercentage ?? 20;
+  const netHourlyEarnings = Math.round(hourlyRate * (1 - feePct / 100));
   function catLabel(c: string) { return formatCategoryLabel(c); }
 
   return (
@@ -393,8 +396,8 @@ export function CompanionProfileScreen(): React.JSX.Element {
             accessibilityLabel={t("accessibility.edit_pricing")}>
             <View style={{ flex: 1 }}>
               <Text style={styles.pricingLabel}> {t('profile.your_hourly_rate')} </Text>
-              <Text style={styles.pricingValue}>₹500<Text style={styles.pricingUnit}> {t('profile.hr')} </Text></Text>
-              <Text style={styles.pricingEarns}> {t('profile.you_earn_400_after_platform_fee')} </Text>
+              <Text style={styles.pricingValue}>₹{hourlyRate.toLocaleString('en-IN')}<Text style={styles.pricingUnit}> {t('profile.hr')} </Text></Text>
+              <Text style={styles.pricingEarns}>You earn ₹{netHourlyEarnings.toLocaleString('en-IN')} after platform fee</Text>
             </View>
             <Icon name="edit" size={18} color={colors.gold} />
           </TouchableOpacity>

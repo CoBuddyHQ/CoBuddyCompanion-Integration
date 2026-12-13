@@ -10,6 +10,7 @@ import type { CompanionProfile } from '../../../store/types/store.types';
 
 export interface UpdateBasicDto {
   displayName?: string;
+  tagline?: string;
   city?: string;
   dateOfBirth?: string;  // ISO date
   gender?: string;

@@ -49,13 +49,10 @@ const App: React.FC = () => {
       }
     });
     queryClient.initPersistence().catch(() => {});
-    MasterDataService.fetchMasterData(true).catch(() => {});
+    MasterDataService.fetchMasterData(false).catch(() => {});
     restoreAuth();
     const cleanup = initAppStateSync(async () => {
-      await MasterDataService.fetchMasterData(true).catch(() => {});
-      if (useAuthStore.getState().authStatus !== 'unauthenticated') {
-        await useAuthStore.getState().restoreAuth();
-      }
+      await MasterDataService.fetchMasterData(false).catch(() => {});
     });
     return cleanup;
   }, []);

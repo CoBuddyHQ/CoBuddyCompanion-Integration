@@ -78,7 +78,7 @@ const SplashScreen: React.FC<Props> = ({ navigation }) => {
 
     const timer = setTimeout(() => {
       navigation.replace(Routes.COMPANION_WELCOME);
-    }, 2400);
+    }, 800);
 
     return () => clearTimeout(timer);
   }, [navigation, logoOpacity, logoScale, taglineOpacity, badgeOpacity, bottomOpacity, pulseAnim]);

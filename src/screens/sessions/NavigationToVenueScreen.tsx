@@ -6,9 +6,10 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { useSessionStore } from '../../store/slices/sessionStore';
+import { isTerminalSessionStatus, resolveSessionFromStore, useSessionStore } from '../../store/slices/sessionStore';
+import { SessionsService } from '../../services/api/services/sessions.service';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -30,17 +31,22 @@ export function NavigationToVenueScreen(): React.JSX.Element {
 
   const route = useRoute<any>();
   const sessionId: string = route.params?.sessionId ?? '';
-  const session = useSessionStore((s) =>
-  [...s.upcomingSessions, ...(s.activeSession ? [s.activeSession] : []), ...s.sessionHistory].
-  find((ses) => ses.sessionId === sessionId) ?? null);
-  const fetchSessionById = useSessionStore((s) => s.fetchUpcomingSessions);
-  const isTerminalSession = !!session && ['completed', 'cancelled', 'no_show', 'disputed'].includes(session.status);
+  const session = useSessionStore((s) => resolveSessionFromStore(s, sessionId));
+  const upsertSession = useSessionStore((s) => s.upsertSession);
+  const isTerminalSession = isTerminalSessionStatus(session?.status);
 
-  React.useEffect(() => {
-    if (!session && sessionId) {
-      fetchSessionById();
-    }
-  }, [session, sessionId, fetchSessionById]);
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!sessionId) return;
+      let active = true;
+      SessionsService.getDetail(sessionId)
+        .then((fetched) => {
+          if (active && fetched) upsertSession(fetched);
+        })
+        .catch(() => {});
+      return () => { active = false; };
+    }, [sessionId, upsertSession])
+  );
 
   React.useEffect(() => {
     if (isTerminalSession && session) {

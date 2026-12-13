@@ -2,7 +2,7 @@
  * EditBioScreen (CPN-137)
  */
 import React, { useState } from 'react';
-import { View, Text, TextInput, ScrollView, TouchableOpacity, StyleSheet, StatusBar, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, TextInput, ScrollView, TouchableOpacity, StyleSheet, StatusBar, KeyboardAvoidingView, Platform, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
@@ -27,11 +27,21 @@ export function EditBioScreen(): React.JSX.Element {
 
   const [bio, setBio] = useState(profile?.bio || applicationBio || '');
   const [focused, setFocused] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  const handleSave = () => {
-    updateProfile({ bio: bio.trim() });
-    useApplicationStore.getState().setProfessionalBio(bio.trim());
-    navigation.canGoBack() ? navigation.goBack() : undefined;
+  const handleSave = async () => {
+    if (saving) return;
+    const trimmed = bio.trim();
+    setSaving(true);
+    try {
+      await updateProfile({ bio: trimmed });
+      useApplicationStore.getState().setProfessionalBio(trimmed);
+      if (navigation.canGoBack()) navigation.goBack();
+    } catch (e: any) {
+      Alert.alert(t('common.error', 'Error'), e?.message || 'Unable to update bio. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -45,8 +55,12 @@ export function EditBioScreen(): React.JSX.Element {
           <Icon name="arrow-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}> {t('profile.edit_bio')} </Text>
-        <TouchableOpacity accessibilityRole="button" onPress={handleSave} style={s.headerBtn}>
-          <Text style={s.saveText}>{t('common.save')}</Text>
+        <TouchableOpacity accessibilityRole="button" onPress={handleSave} style={s.headerBtn} disabled={saving}>
+          {saving ? (
+            <ActivityIndicator size="small" color={colors.gold} />
+          ) : (
+            <Text style={s.saveText}>{t('common.save')}</Text>
+          )}
         </TouchableOpacity>
       </View>
 

@@ -12,7 +12,9 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { StackScreenProps } from '@react-navigation/stack';
 
 import AppHeader from '../../components/layout/AppHeader';
-import { useSessionStore } from '../../store/slices/sessionStore';
+import { isTerminalSessionStatus, resolveSessionFromStore, useSessionStore } from '../../store/slices/sessionStore';
+import { SessionsService } from '../../services/api/services/sessions.service';
+import { useFocusEffect } from '@react-navigation/native';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -28,18 +30,21 @@ const PIN_LENGTH = 4;
 export function ArrivalCheckInScreen({ route, navigation }: Props): React.JSX.Element {
   const { t } = useTranslation();
   const sessionId = route.params?.sessionId ?? '';
-  const session = useSessionStore((s) =>
-  [...s.upcomingSessions, ...(s.activeSession ? [s.activeSession] : []), ...s.sessionHistory].find((ses) => ses.sessionId === sessionId || (ses as any).requestId === sessionId) ?? null
-  );
+  const session = useSessionStore((s) => resolveSessionFromStore(s, sessionId));
+  const upsertSession = useSessionStore((s) => s.upsertSession);
 
-  const fetchUpcomingSessions = useSessionStore((s) => s.fetchUpcomingSessions);
-  const fetchSessionHistory = useSessionStore((s) => s.fetchSessionHistory);
-  React.useEffect(() => {
-    if (!session && sessionId) {
-      fetchUpcomingSessions();
-      fetchSessionHistory();
-    }
-  }, [session, sessionId, fetchUpcomingSessions, fetchSessionHistory]);
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!sessionId) return;
+      let active = true;
+      SessionsService.getDetail(sessionId)
+        .then((fetched) => {
+          if (active && fetched) upsertSession(fetched);
+        })
+        .catch(() => {});
+      return () => { active = false; };
+    }, [sessionId, upsertSession])
+  );
 
   const [pin, setPin] = useState<string[]>(Array(PIN_LENGTH).fill(''));
   const [pinError, setPinError] = useState('');
@@ -48,7 +53,7 @@ export function ArrivalCheckInScreen({ route, navigation }: Props): React.JSX.El
   const inputRefs = useRef<(TextInput | null)[]>([]);
 
   const resolvedSessionId = session?.sessionId || sessionId;
-  const isTerminal = !!session && ['completed', 'cancelled', 'no_show', 'disputed'].includes(session.status);
+  const isTerminal = isTerminalSessionStatus(session?.status);
 
   React.useEffect(() => {
     if (!session) return;
@@ -56,7 +61,7 @@ export function ArrivalCheckInScreen({ route, navigation }: Props): React.JSX.El
       navigation.replace(Routes.ACTIVE_SESSION, { sessionId: resolvedSessionId });
     } else if (session.status === 'completed') {
       navigation.replace(Routes.SESSION_COMPLETE, { sessionId: resolvedSessionId });
-    } else if (['cancelled', 'no_show', 'disputed'].includes(session.status)) {
+    } else if (isTerminalSessionStatus(session.status)) {
       navigation.replace(Routes.SESSION_DETAIL, { sessionId: resolvedSessionId });
     }
   }, [session, resolvedSessionId, navigation]);

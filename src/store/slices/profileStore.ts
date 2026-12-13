@@ -8,11 +8,14 @@
 import { create } from 'zustand';
 import type { CompanionProfile, VerificationStatus, ProfileStatus } from '../types/store.types';
 import { ProfileService } from '../../services/api/services/profile.service';
+import { queryClient } from '../../services/serverState';
 
 interface ProfileState {
   profile: CompanionProfile | null;
   isLoading: boolean;
   error: string | null;
+  lastFetchedAt: number;
+  lastMutatedAt: number;
 
   // ── API Actions ────────────────────────────────────────────────────────────
   fetchProfile: (forceRefresh?: boolean) => Promise<void>;
@@ -39,14 +42,31 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
   profile: null,
   isLoading: false,
   error: null,
+  lastFetchedAt: 0,
+  lastMutatedAt: 0,
 
   // ── API Actions ────────────────────────────────────────────────────────────
   
   fetchProfile: async (forceRefresh = false) => {
-    set({ isLoading: true, error: null });
+    const state = get();
+    const now = Date.now();
+    // Skip redundant reloads immediately after a local mutation or when already fresh
+    if (state.profile) {
+      if (state.lastMutatedAt > 0 && now - state.lastMutatedAt < 4_000) {
+        return;
+      }
+      if (!forceRefresh && now - state.lastFetchedAt < 15_000) {
+        return;
+      }
+    }
+    if (!state.profile) {
+      set({ isLoading: true, error: null });
+    } else {
+      set({ error: null });
+    }
     try {
       const profile = await ProfileService.getProfile(forceRefresh);
-      set({ profile });
+      set({ profile, lastFetchedAt: Date.now() });
     } catch (e: unknown) {
       set({ error: e instanceof Error ? e.message : 'Failed to load profile' });
     } finally {
@@ -92,16 +112,22 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       const currentGallery = state.profile?.galleryPhotos || [];
       const updatedGallery = [...currentGallery, photoUrl];
 
+      let serverProfile: any = null;
       try {
-        await ProfileService.updatePhotos({ galleryPhotos: updatedGallery });
+        serverProfile = await ProfileService.updatePhotos({ galleryPhotos: updatedGallery });
       } catch (e) {
         // Log API call
       }
 
-      if (state.profile) {
-        set({ profile: { ...state.profile, galleryPhotos: updatedGallery } });
+      const nextProfile = serverProfile?.companionId
+        ? serverProfile
+        : state.profile
+          ? { ...state.profile, galleryPhotos: updatedGallery }
+          : null;
+      if (nextProfile) {
+        queryClient.setQueryData(['companion', 'profile'], nextProfile, { persist: true });
+        set({ profile: nextProfile, lastFetchedAt: Date.now(), lastMutatedAt: Date.now() });
       }
-      await get().fetchProfile(true);
     } catch (e: unknown) {
       set({ error: e instanceof Error ? e.message : 'Failed to upload photo' });
       throw e;
@@ -121,16 +147,22 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       const currentGallery = state.profile?.galleryPhotos || [];
       const updatedGallery = currentGallery.filter(p => !p.includes(photoId));
 
+      let serverProfile: any = null;
       try {
-        await ProfileService.updatePhotos({ galleryPhotos: updatedGallery });
+        serverProfile = await ProfileService.updatePhotos({ galleryPhotos: updatedGallery });
       } catch (e) {
         // Log API call
       }
 
-      if (state.profile) {
-        set({ profile: { ...state.profile, galleryPhotos: updatedGallery } });
+      const nextProfile = serverProfile?.companionId
+        ? serverProfile
+        : state.profile
+          ? { ...state.profile, galleryPhotos: updatedGallery }
+          : null;
+      if (nextProfile) {
+        queryClient.setQueryData(['companion', 'profile'], nextProfile, { persist: true });
+        set({ profile: nextProfile, lastFetchedAt: Date.now(), lastMutatedAt: Date.now() });
       }
-      await get().fetchProfile(true);
     } catch (e: unknown) {
       set({ error: e instanceof Error ? e.message : 'Failed to delete photo' });
       throw e;
@@ -186,40 +218,51 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
   updateProfile: async (updates) => {
     set({ isLoading: true, error: null });
     try {
-      if (updates.displayName !== undefined || updates.city !== undefined) {
-        await ProfileService.updateBasic({
-          displayName: updates.displayName,
-          city: updates.city,
+      let latestProfile: any = null;
+      if (updates.displayName !== undefined || updates.city !== undefined || updates.tagline !== undefined) {
+        latestProfile = await ProfileService.updateBasic({
+          ...(updates.displayName !== undefined ? { displayName: updates.displayName } : {}),
+          ...(updates.city !== undefined ? { city: updates.city } : {}),
+          ...(updates.tagline !== undefined ? { tagline: updates.tagline } : {}),
         });
       }
       if (updates.bio !== undefined) {
-        await ProfileService.updateBio({ bio: updates.bio });
+        latestProfile = await ProfileService.updateBio({ bio: updates.bio });
       }
       if (updates.languages !== undefined) {
-        await ProfileService.updateLanguages({ languages: updates.languages });
+        latestProfile = await ProfileService.updateLanguages({ languages: updates.languages });
       }
       if (updates.categories !== undefined) {
-        await ProfileService.updateCategories({ categories: updates.categories });
+        latestProfile = await ProfileService.updateCategories({ categories: updates.categories });
       }
       if (updates.serviceAreas !== undefined) {
-        await ProfileService.updateAreas({ serviceAreas: updates.serviceAreas });
+        latestProfile = await ProfileService.updateAreas({ serviceAreas: updates.serviceAreas });
       }
       if (updates.hourlyRate !== undefined || updates.sessionDurations !== undefined || (updates as any).sessionDuration !== undefined) {
         const d = (updates as any).sessionDuration ?? updates.sessionDurations?.[0] ?? get().profile?.sessionDuration;
-        await ProfileService.updatePricing({
+        latestProfile = await ProfileService.updatePricing({
           hourlyRate: updates.hourlyRate ?? get().profile?.hourlyRate ?? 0,
           sessionDuration: d,
           sessionDurations: updates.sessionDurations ?? (d ? [d] : undefined),
         });
       }
 
-      set(state => ({
-        profile: state.profile
-          ? { ...state.profile, ...updates }
-          : (updates as CompanionProfile),
-      }));
+      set(state => {
+        const nextProfile = latestProfile?.companionId
+          ? { ...(state.profile || {}), ...latestProfile, ...updates }
+          : state.profile
+            ? { ...state.profile, ...updates }
+            : (updates as CompanionProfile);
+        queryClient.setQueryData(['companion', 'profile'], nextProfile, { persist: true });
+        return {
+          profile: nextProfile,
+          lastFetchedAt: Date.now(),
+          lastMutatedAt: Date.now(),
+        };
+      });
     } catch (e: unknown) {
       set({ error: e instanceof Error ? e.message : 'Failed to update profile' });
+      throw e;
     } finally {
       set({ isLoading: false });
     }

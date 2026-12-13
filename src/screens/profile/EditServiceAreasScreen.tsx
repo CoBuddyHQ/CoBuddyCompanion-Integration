@@ -2,7 +2,7 @@
 * EditServiceAreasScreen (CPN-181)
 */
 import React, { useState, useMemo } from 'react';
-import { View, Text, FlatList, TouchableOpacity, TextInput, StyleSheet, StatusBar, Alert } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, TextInput, StyleSheet, StatusBar, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
@@ -12,6 +12,7 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import { useProfileStore } from '../../store/slices/profileStore';
+import { useAdminConfig } from '../../config/adminValues';
 import { useTranslation } from "react-i18next";
 
 const ALL_AREAS = ["Bandra", "Andheri", "Colaba", "Juhu", "Powai", "Dadar", "Kurla", "Thane", "Borivali", "Malad", "Goregaon", "Chembur", "Sion", "Worli", "Versova", "Vikhroli", "Mulund", "Kandivali", "Santacruz", "Vile Parle"] as any[];
@@ -31,14 +32,29 @@ export function EditServiceAreasScreen(): React.JSX.Element {
 
   const profile = useProfileStore((s) => s.profile);
   const updateProfile = useProfileStore((s) => s.updateProfile);
+  const admin = useAdminConfig();
 
   const [selected, setSelected] = useState<string[]>(profile?.serviceAreas ?? []);
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const areaPool = useMemo(() => {
+    const cityName = (profile?.city || '').trim().toLowerCase();
+    const matchedCity = cityName
+      ? admin.cities.find((c) => c.name.trim().toLowerCase() === cityName)
+      : undefined;
+    const fromCity = matchedCity?.areas?.map((a) => a.name).filter(Boolean) ?? [];
+    const fromAdminAreas = matchedCity
+      ? admin.areas.filter((a) => a.cityId === matchedCity.id).map((a) => a.name).filter(Boolean)
+      : admin.areas.map((a) => a.name).filter(Boolean);
+    const merged = Array.from(new Set([...fromCity, ...fromAdminAreas, ...selected]));
+    return merged.length > 0 ? merged : ALL_AREAS;
+  }, [admin.cities, admin.areas, profile?.city, selected]);
 
   const filtered = useMemo(() =>
-  ALL_AREAS.filter((a) => a.toLowerCase().includes(query.toLowerCase())),
-  [query]
+  areaPool.filter((a) => a.toLowerCase().includes(query.toLowerCase())),
+  [areaPool, query]
   );
 
   const toggle = (area: string) => {
@@ -52,9 +68,17 @@ export function EditServiceAreasScreen(): React.JSX.Element {
     });
   };
 
-  const handleSave = () => {
-    updateProfile({ serviceAreas: selected });
-    navigation.canGoBack() ? navigation.goBack() : undefined;
+  const handleSave = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await updateProfile({ serviceAreas: selected });
+      if (navigation.canGoBack()) navigation.goBack();
+    } catch (e: any) {
+      Alert.alert(t('common.error', 'Error'), e?.message || 'Unable to update service areas. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const renderItem = ({ item }: {item: string;}) => {
@@ -81,8 +105,12 @@ export function EditServiceAreasScreen(): React.JSX.Element {
           <Icon name="arrow-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={s.hTitle}> {t('profile.service_areas')} </Text>
-        <TouchableOpacity accessibilityRole="button" onPress={handleSave} style={s.hBtn}>
-          <Text style={s.saveText}>{t('common.save')}</Text>
+        <TouchableOpacity accessibilityRole="button" onPress={handleSave} style={s.hBtn} disabled={saving}>
+          {saving ? (
+            <ActivityIndicator size="small" color={colors.gold} />
+          ) : (
+            <Text style={s.saveText}>{t('common.save')}</Text>
+          )}
         </TouchableOpacity>
       </View>
 

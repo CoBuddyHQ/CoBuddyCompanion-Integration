@@ -16,7 +16,7 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { useShallow } from 'zustand/react/shallow';
 
 import AppHeader from '../../components/layout/AppHeader';
-import { useSessionStore } from '../../store/slices/sessionStore';
+import { isTerminalSessionStatus, useSessionStore } from '../../store/slices/sessionStore';
 import type { Session, SessionStatus } from '../../store/types/store.types';
 import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
 import { colors } from '../../theme/colors';
@@ -246,11 +246,19 @@ export function UpcomingSessionsScreen(): React.JSX.Element {
     }, [fetchUpcomingSessions, fetchSessionHistory])
   );
 
-  // All sessions pool — derived outside the hook with useMemo
-  const allSessions = useMemo(
-    () => [...upcomingSessions, ...sessionHistory],
-    [upcomingSessions, sessionHistory]
-  );
+  // All sessions pool — deduplicated with terminal history taking precedence over stale upcoming
+  const allSessions = useMemo(() => {
+    const byId = new Map<string, Session>();
+    for (const s of upcomingSessions) {
+      if (!isTerminalSessionStatus(s.status)) {
+        byId.set(s.sessionId, s);
+      }
+    }
+    for (const s of sessionHistory) {
+      byId.set(s.sessionId, s);
+    }
+    return Array.from(byId.values());
+  }, [upcomingSessions, sessionHistory]);
 
   const filteredSessions = useMemo(
     () => allSessions.filter((s) => TAB_STATUSES[activeTab].includes(s.status)),

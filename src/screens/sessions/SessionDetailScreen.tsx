@@ -11,10 +11,11 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { StackScreenProps } from '@react-navigation/stack';
+import { useFocusEffect } from '@react-navigation/native';
 
 import AppHeader from '../../components/layout/AppHeader';
 import GlassCard from '../../components/cards/GlassCard';
-import { useSessionStore } from '../../store/slices/sessionStore';
+import { isTerminalSessionStatus, resolveSessionFromStore, useSessionStore } from '../../store/slices/sessionStore';
 import { useAdminConfig, formatCategoryLabel, formatVenueLocation } from '../../config/adminValues';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
@@ -73,30 +74,29 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
   useAdminConfig();
   const sessionId = route.params?.sessionId ?? '';
 
-  const session = useSessionStore((s) =>
-  [...s.upcomingSessions, ...(s.activeSession ? [s.activeSession] : []), ...s.sessionHistory].
-  find((ses) => ses.sessionId === sessionId || (ses as any).requestId === sessionId) ?? null
-  );
+  const session = useSessionStore((s) => resolveSessionFromStore(s, sessionId));
   const upsertSession = useSessionStore((s) => s.upsertSession);
   const [loadingRemote, setLoadingRemote] = useState(!session && Boolean(sessionId));
 
-  useEffect(() => {
-    let active = true;
-    if (!session && sessionId) {
-      setLoadingRemote(true);
-      SessionsService.getDetail(sessionId)
-        .then((fetched) => {
-          if (active && fetched?.sessionId) {
-            upsertSession(fetched);
-          }
-        })
-        .catch(() => {})
-        .finally(() => {
-          if (active) setLoadingRemote(false);
-        });
-    }
-    return () => { active = false; };
-  }, [session, sessionId, upsertSession]);
+  useFocusEffect(
+    React.useCallback(() => {
+      let active = true;
+      if (sessionId) {
+        if (!session) setLoadingRemote(true);
+        SessionsService.getDetail(sessionId)
+          .then((fetched) => {
+            if (active && fetched?.sessionId) {
+              upsertSession(fetched);
+            }
+          })
+          .catch(() => {})
+          .finally(() => {
+            if (active) setLoadingRemote(false);
+          });
+      }
+      return () => { active = false; };
+    }, [sessionId, upsertSession])
+  );
 
   // ── Loading / Not found ───────────────────────────────────────────────────
   if (!session) {
@@ -142,8 +142,8 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
 
   const isActive = status === 'active' || status === 'checked_in' || status === 'extending';
   const isCompleted = status === 'completed';
-  const isCancelled = status === 'cancelled' || status === 'no_show' || status === 'disputed';
-  const isTerminal = isCompleted || isCancelled;
+  const isCancelled = isTerminalSessionStatus(status) && !isCompleted;
+  const isTerminal = isTerminalSessionStatus(status);
   const isUpcoming = !isActive && !isTerminal;
   const canContact = isActive || isUpcoming;
 

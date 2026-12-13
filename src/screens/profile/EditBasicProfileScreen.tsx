@@ -123,15 +123,17 @@ export function EditBasicProfileScreen(): React.JSX.Element {
     city !== (profile?.city ?? '');
 
   const handleSave = async () => {
-    if (loading) return;
+    if (loading || !isDirty) return;
     setLoading(true);
     try {
       await updateProfile({ displayName: name.trim(), tagline: tagline.trim(), bio: bio.trim(), city: city.trim() });
-    } catch (e) {
-      // Handled in store
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
+    } catch (e: any) {
+      Alert.alert(t('common.error', 'Error'), e?.message || 'Unable to save profile changes. Please try again.');
     } finally {
       setLoading(false);
-      navigation.canGoBack() ? navigation.goBack() : undefined;
     }
   };
 

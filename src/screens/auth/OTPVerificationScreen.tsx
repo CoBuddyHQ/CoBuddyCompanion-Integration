@@ -25,7 +25,9 @@ import {
   TouchableOpacity,
   NativeSyntheticEvent,
   TextInputKeyPressEventData,
-  ScrollView } from
+  ScrollView,
+  Alert,
+  Linking } from
 'react-native';
 import { StackScreenProps } from '@react-navigation/stack';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -45,15 +47,24 @@ import { QA_OTP_DIGITS } from '../../config/devQaPrefill';
 import { getOtpVerificationErrorMessage } from '../../utils/otpVerificationError';
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from '../../store/slices/authStore';
+import { MasterDataService } from '../../services/api/services/masterData.service';
 
 type Props = StackScreenProps<AuthStackParamList, typeof Routes.OTP_VERIFICATION>;
 
 const OTP_LENGTH = 6;
 
+function formatMaskedOtpPhone(rawPhone: string): string {
+  const digits = rawPhone.replace(/\D/g, '');
+  const last4 = digits.slice(-4);
+  const ccMatch = rawPhone.match(/^\+\d{1,4}/);
+  const cc = ccMatch ? ccMatch[0] : '+91';
+  return `${cc} \u2022\u2022\u2022\u2022\u2022\u2022${last4}`;
+}
+
 const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
   const { t } = useTranslation();
   const { phoneNumber } = route.params;
-  const maskedDisplay = `+91 ••••••${phoneNumber.slice(-4)}`;
+  const maskedDisplay = formatMaskedOtpPhone(phoneNumber);
 
   const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(''));
   const [error, setError] = useState<string | null>(null);
@@ -63,6 +74,7 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
 
   const inputRefs = useRef<Array<TextInput | null>>(Array(OTP_LENGTH).fill(null));
   const mountedRef = useRef(true);
+  const verifyLockRef = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -122,20 +134,21 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
   const otpValue = digits.join('');
 
   const handleVerify = useCallback(async () => {
-    if (loading) {return;}
+    if (verifyLockRef.current || loading) {return;}
     const validationError = validateOTP(otpValue);
     if (validationError) {
       setError(t("content.auth_onboarding.OTPContent.ERROR_INVALID"));
       return;
     }
+    verifyLockRef.current = true;
     setLoading(true);
     try {
       const { isNewCompanion, hasPIN } = await useAuthStore.getState().verifyOtp(phoneNumber, otpValue);
 
       if (isNewCompanion) {
-        navigation.navigate(Routes.LANGUAGE_SELECTION as any);
+        navigation.replace(Routes.LANGUAGE_SELECTION as any);
       } else if (!hasPIN) {
-        navigation.navigate(Routes.CREATE_PIN as any);
+        navigation.replace(Routes.CREATE_PIN as any);
       }
     } catch (e: any) {
       const rawMsg = typeof e?.message === 'string' ? e.message : '';
@@ -146,11 +159,36 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
         setError(getOtpVerificationErrorMessage(e));
       }
     } finally {
+      verifyLockRef.current = false;
       if (mountedRef.current) {
         setLoading(false);
       }
     }
   }, [loading, otpValue, navigation, phoneNumber, t]);
+
+  const handleOtpHelp = useCallback(() => {
+    const email = MasterDataService.getCached()?.supportEmail || 'support@cobuddy.club';
+    const phone = MasterDataService.getCached()?.supportPhone || '+91 80000 12345';
+    Alert.alert(
+      t('auth.otp_help_title', 'Need Help With OTP?'),
+      t('auth.otp_help_body', `Check your mobile network, wait 30s to resend, or contact CoBuddy Support at ${email} / ${phone}.`),
+      [
+        { text: t('common.cancel', 'Cancel'), style: 'cancel' },
+        {
+          text: t('auth.email_support', 'Email Support'),
+          onPress: () => {
+            Linking.openURL(`mailto:${email}?subject=${encodeURIComponent('CoBuddy Companion OTP Help')}`).catch(() => {});
+          },
+        },
+        {
+          text: t('auth.call_helpline', 'Call Support'),
+          onPress: () => {
+            Linking.openURL(`tel:${phone.replace(/\s+/g, '')}`).catch(() => {});
+          },
+        },
+      ],
+    );
+  }, [t]);
 
   const handleResend = async () => {
     if (!canResend) {return;}
@@ -268,8 +306,14 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
           </View>
         </View>
 
-        <Text style={styles.disclaimer}>
-           {t('auth.having_trouble_contact_cobuddy_support_for_help_with_otp_verification')} </Text>
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={handleOtpHelp}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <Text style={[styles.disclaimer, { textDecorationLine: 'underline' }]}>
+            {t('auth.having_trouble_contact_cobuddy_support_for_help_with_otp_verification')}
+          </Text>
+        </TouchableOpacity>
       </ScrollView>
 
       {/* Pinned CTA */}

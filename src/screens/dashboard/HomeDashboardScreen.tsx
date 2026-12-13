@@ -20,7 +20,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 
 import { useProfileStore } from '../../store/slices/profileStore';
-import { useSessionStore } from '../../store/slices/sessionStore';
+import { isTerminalSessionStatus, useSessionStore } from '../../store/slices/sessionStore';
 import { useRequestStore } from '../../store/slices/requestStore';
 import { useEarningsStore } from '../../store/slices/earningsStore';
 import { useAvailabilityStore } from '../../store/slices/availabilityStore';
@@ -158,13 +158,20 @@ export function HomeDashboardScreen(): React.JSX.Element {
   const fetchNotifications = useNotificationStore((s) => s.fetchNotifications);
 
   const [refreshing, setRefreshing] = useState(false);
+  const refreshInFlightRef = useRef(false);
+  const lastRefreshedAtRef = useRef(0);
 
-  const refreshAll = useCallback(async () => {
+  const refreshAll = useCallback(async (force = false) => {
+    if (refreshInFlightRef.current) return;
+    const now = Date.now();
+    if (!force && now - lastRefreshedAtRef.current < 8_000) return;
+    refreshInFlightRef.current = true;
+    lastRefreshedAtRef.current = now;
     try {
       await Promise.allSettled([
-        fetchProfile(),
+        fetchProfile(false),
         fetchUpcomingSessions(),
-        fetchRequests(true),
+        fetchRequests(false),
         fetchSummary(),
         fetchTransactions(1, 10),
         fetchAvailability(),
@@ -172,21 +179,23 @@ export function HomeDashboardScreen(): React.JSX.Element {
       ]);
     } catch {
       // Non-blocking
+    } finally {
+      refreshInFlightRef.current = false;
     }
   }, [fetchProfile, fetchUpcomingSessions, fetchRequests, fetchSummary, fetchTransactions, fetchAvailability, fetchNotifications]);
 
   useFocusEffect(
     useCallback(() => {
       socketService.connectApp();
-      refreshAll();
-      const interval = setInterval(refreshAll, 5000);
+      void refreshAll(false);
+      const interval = setInterval(() => { void refreshAll(false); }, 30_000);
       return () => clearInterval(interval);
     }, [refreshAll])
   );
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await refreshAll();
+    await refreshAll(true);
     setRefreshing(false);
   }, [refreshAll]);
 
@@ -199,7 +208,8 @@ export function HomeDashboardScreen(): React.JSX.Element {
   const isSafetyActive = sosStatus === 'idle' && venueApproved;
   const pendingCount = pendingRequests?.length ?? 0;
   const availableSlots = useAvailabilityStore((s) => s.slots.length);
-  const todaySessionCount = upcomingSessions?.length ?? 0;
+  const liveUpcomingSessions = upcomingSessions.filter((s) => !isTerminalSessionStatus(s.status));
+  const todaySessionCount = liveUpcomingSessions.length;
   const todayEarnings = useEarningsStore((s) => s.todayEarnings);
   // Week earnings: sum credits from recentTransactions
   const weekEarnings = recentTransactions
@@ -208,7 +218,7 @@ export function HomeDashboardScreen(): React.JSX.Element {
   const pendingEarnings = pendingClearance;
 
   const firstRequest = pendingRequests?.[0] ?? null;
-  const firstSession = upcomingSessions?.[0] ?? null;
+  const firstSession = liveUpcomingSessions[0] ?? null;
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
@@ -441,11 +451,40 @@ export function HomeDashboardScreen(): React.JSX.Element {
               <View style={styles.sessionStatusRow}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.sessionStatusLabel}> {i18next.t('dashboard.status')} </Text>
-                  <StatusChip label={i18next.t('dashboard.confirmed')} color={colors.gold} bg={colors.goldSubtle} border={colors.goldSubtle} />
+                  <StatusChip
+                    label={
+                      firstSession.status === 'active' || firstSession.status === 'extending'
+                        ? 'Live Now'
+                        : firstSession.status === 'checked_in'
+                          ? 'Checked In'
+                          : firstSession.status === 'pre_arrival'
+                            ? 'On the Way'
+                            : i18next.t('dashboard.confirmed')
+                    }
+                    color={
+                      firstSession.status === 'active' || firstSession.status === 'checked_in' || firstSession.status === 'extending'
+                        ? colors.safetyGreen
+                        : colors.gold
+                    }
+                    bg={
+                      firstSession.status === 'active' || firstSession.status === 'checked_in' || firstSession.status === 'extending'
+                        ? colors.safetyGreenSubtle
+                        : colors.goldSubtle
+                    }
+                    border={
+                      firstSession.status === 'active' || firstSession.status === 'checked_in' || firstSession.status === 'extending'
+                        ? colors.safetyGreenSubtle
+                        : colors.goldSubtle
+                    }
+                  />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.sessionStatusLabel}> {i18next.t('dashboard.safety')} </Text>
-                  <Text style={styles.sessionStatusValue}> {i18next.t('dashboard.check_in_required')} </Text>
+                  <Text style={styles.sessionStatusValue}>
+                    {firstSession.status === 'active' || firstSession.status === 'checked_in' || firstSession.status === 'extending'
+                      ? 'Active Safety Monitor'
+                      : i18next.t('dashboard.check_in_required')}
+                  </Text>
                 </View>
               </View>
             </> :

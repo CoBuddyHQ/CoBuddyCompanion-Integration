@@ -2,7 +2,7 @@
 * EditCategoriesScreen (CPN-138)
 */
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet, StatusBar } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet, StatusBar, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
@@ -23,7 +23,7 @@ export function EditCategoriesScreen(): React.JSX.Element {
   const admin = useAdminConfig();
 
   React.useEffect(() => {
-    MasterDataService.fetchMasterData(true).catch(() => {});
+    MasterDataService.fetchMasterData(false).catch(() => {});
   }, []);
 
   const MAX_SELECT = admin.companionCategorySelectionLimits?.max ?? 3;
@@ -36,6 +36,7 @@ export function EditCategoriesScreen(): React.JSX.Element {
   const updateProfile = useProfileStore((s) => s.updateProfile);
 
   const [selected, setSelected] = useState<string[]>(profile?.categories ?? []);
+  const [saving, setSaving] = useState(false);
 
   const toggle = (id: string) => {
     if (selected.includes(id)) {
@@ -45,9 +46,17 @@ export function EditCategoriesScreen(): React.JSX.Element {
     }
   };
 
-  const handleSave = () => {
-    updateProfile({ categories: selected });
-    navigation.canGoBack() ? navigation.goBack() : undefined;
+  const handleSave = async () => {
+    if (saving || selected.length === 0) return;
+    setSaving(true);
+    try {
+      await updateProfile({ categories: selected });
+      if (navigation.canGoBack()) navigation.goBack();
+    } catch (e: any) {
+      Alert.alert(t('common.error', 'Error'), e?.message || 'Unable to save categories. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -60,8 +69,12 @@ export function EditCategoriesScreen(): React.JSX.Element {
           <Icon name="arrow-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}> {t('profile.edit_categories')} </Text>
-        <TouchableOpacity accessibilityRole="button" onPress={handleSave} style={s.headerBtn}>
-          <Text style={s.saveText}>{t('common.save')}</Text>
+        <TouchableOpacity accessibilityRole="button" onPress={handleSave} style={s.headerBtn} disabled={saving || selected.length === 0}>
+          {saving ? (
+            <ActivityIndicator size="small" color={colors.gold} />
+          ) : (
+            <Text style={[s.saveText, selected.length === 0 && { opacity: 0.4 }]}>{t('common.save')}</Text>
+          )}
         </TouchableOpacity>
       </View>
 

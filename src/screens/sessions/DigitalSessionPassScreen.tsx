@@ -12,7 +12,9 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { StackScreenProps } from '@react-navigation/stack';
 
 import AppHeader from '../../components/layout/AppHeader';
-import { useSessionStore } from '../../store/slices/sessionStore';
+import { isTerminalSessionStatus, resolveSessionFromStore, useSessionStore } from '../../store/slices/sessionStore';
+import { SessionsService } from '../../services/api/services/sessions.service';
+import { useFocusEffect } from '@react-navigation/native';
 import { formatCategoryLabel } from '../../config/adminValues';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
@@ -60,11 +62,22 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
   const { t } = useTranslation();
   const sessionId: string = route.params?.sessionId ?? '';
 
-  const session = useSessionStore((s) =>
-  [...s.upcomingSessions, ...(s.activeSession ? [s.activeSession] : []), ...s.sessionHistory].
-  find((ses) => ses.sessionId === sessionId || (ses as any).requestId === sessionId) ?? null
+  const session = useSessionStore((s) => resolveSessionFromStore(s, sessionId));
+  const upsertSession = useSessionStore((s) => s.upsertSession);
+  const isTerminalSession = isTerminalSessionStatus(session?.status);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!sessionId) return;
+      let active = true;
+      SessionsService.getDetail(sessionId)
+        .then((fetched) => {
+          if (active && fetched) upsertSession(fetched);
+        })
+        .catch(() => {});
+      return () => { active = false; };
+    }, [sessionId, upsertSession])
   );
-  const isTerminalSession = !!session && ['completed', 'cancelled', 'no_show', 'disputed'].includes(session.status);
 
   const passCode = session?.sessionPassCode ?? 'PASS-???';
   const activity = session ? categoryLabel(session.category) : '—';
