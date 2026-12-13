@@ -98,6 +98,11 @@ jobs:
       run: |
         bundle install
         cd ios
+        # Register the official CDN explicitly on fresh macOS runners so CocoaPods
+        # does not try to clone the CDN URL as a Git specs repository.
+        if ! bundle exec pod repo list | grep -Fx 'trunk' >/dev/null; then
+          bundle exec pod repo add-cdn trunk https://cdn.cocoapods.org/
+        fi
         bundle exec pod install --repo-update
 
     # Initializes the CodeQL tools for scanning.
