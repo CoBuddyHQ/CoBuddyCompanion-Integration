@@ -41,6 +41,7 @@ describe('OTP verification errors', () => {
       response: { status: 503, data: { message: 'Internal server error' } },
       config: { url: '/auth/companion/otp/send' },
     });
+    expect(otpSend503.code).toBe('AUTH_OTP_UNAVAILABLE');
     expect(otpSend503.message).toContain('SMS OTP verification is currently unavailable');
     expect(otpSend503.message.toLowerCase()).not.toContain('maintenance');
 
