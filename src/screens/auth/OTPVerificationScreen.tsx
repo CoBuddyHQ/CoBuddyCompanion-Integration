@@ -45,6 +45,7 @@ import { validateOTP } from '../../utils/validators';
 
 import { QA_OTP_DIGITS } from '../../config/devQaPrefill';
 import { getOtpVerificationErrorMessage } from '../../utils/otpVerificationError';
+import { maskPhone } from '../../utils/masking';
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from '../../store/slices/authStore';
 import { MasterDataService } from '../../services/api/services/masterData.service';
@@ -53,18 +54,10 @@ type Props = StackScreenProps<AuthStackParamList, typeof Routes.OTP_VERIFICATION
 
 const OTP_LENGTH = 6;
 
-function formatMaskedOtpPhone(rawPhone: string): string {
-  const digits = rawPhone.replace(/\D/g, '');
-  const last4 = digits.slice(-4);
-  const ccMatch = rawPhone.match(/^\+\d{1,4}/);
-  const cc = ccMatch ? ccMatch[0] : '+91';
-  return `${cc} \u2022\u2022\u2022\u2022\u2022\u2022${last4}`;
-}
-
 const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
   const { t } = useTranslation();
   const phoneNumber = typeof route.params?.phoneNumber === 'string' ? route.params.phoneNumber.trim() : '';
-  const maskedDisplay = formatMaskedOtpPhone(phoneNumber);
+  const maskedDisplay = maskPhone(phoneNumber);
 
   const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(''));
   const [error, setError] = useState<string | null>(null);

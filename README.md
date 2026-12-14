@@ -234,7 +234,7 @@ npm test
 # Run TypeScript type check
 npx tsc --noEmit
 ```
-* **Current Status**: **13 / 13 Jest suites (90 / 90 tests) passing**, **0 TypeScript errors**.
+* **Current Status**: **24 / 24 Jest suites (145 / 145 tests) passing** before the `OTPVerificationScreen` re-apply (`2 / 2` targeted auth suites, `22 / 22` tests passing after re-apply), **0 TypeScript errors**.
 
 ---
 
@@ -247,3 +247,15 @@ npx tsc --noEmit
 * **In-App Update Checker**: On Android startup/foreground, [`GitHubUpdatePrompt`](src/components/system/GitHubUpdatePrompt.tsx) queries GitHub Releases via [`releaseUpdates.ts`](src/services/releaseUpdates.ts) against [`CURRENT_RELEASE_VERSION`](src/config/releaseBuild.ts) and prompts testers to download newer signed APKs (Android confirms installation).
 * **Signing & Release Setup Guide**: See [docs/ANDROID_AUTO_UPDATE.md](docs/ANDROID_AUTO_UPDATE.md).
 * **Customer App & Organization**: [CoBuddy Customer Repository](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration) · [Customer Releases](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases) · [CoBuddyHQ Overview](https://github.com/CoBuddyHQ)
+
+---
+
+## 10. Current Deployment & Auth Notes (December 2026)
+
+* **Azure Companion API**: `https://cobuddy-companion-api-avinash-huhdawdkgjhedsgy.indiasouthcentral-01.azurewebsites.net/api/v1`
+* **OTP Login Status**:
+  * **Hosted Azure (`cobuddy-companion-api-avinash`)**: `docker-entrypoint.sh` unconditionally sets `NODE_ENV=production` and `OTP_TEST_BYPASS_ENABLED=false` (and unsets `OTP_TEST_ALLOWED_PHONES`) whenever `WEBSITE_SITE_NAME` is set. Without MSG91 credentials configured on Azure, `/api/v1/auth/companion/otp/send` returns `503 SERVICE_UNAVAILABLE` — bypass test OTP login is **not** active on Azure.
+  * **Local Development (`:4001`)**: With `NODE_ENV=development`, `OTP_TEST_BYPASS_ENABLED=true`, and `OTP_TEST_ALLOWED_PHONES` set, QA bypass OTP login succeeds (`200`).
+* **Recent Verified Fixes (PR #29 + follow-up)**:
+  * Reconciled stale active-session banner, improved Requests inbox filters (`tune` icon and non-clipping empty state), added Booking ID on Check-In, and fixed `EditBasicProfile` avatar display.
+  * Masked OTP phone numbers via shared `maskPhone()` (`+91 ••••••2398`), fixed bare 4-digit bank account masking (`Savings •••• 2398`), wired `?period=week|month` on Performance Insights, enabled Support help-article search and removed hardcoded `'TKT-001'` ticket fallback, labeled unbundled app locales (`bn`, `gu`, `hi`, `mr`) as coming soon, added scroll/text-wrap fixes on `TravelRadiusPreferenceScreen` and `AvailabilityConflictScreen`, cleaned notification double spacing, and formatted cancellation reason labels (`Personal emergency`).
