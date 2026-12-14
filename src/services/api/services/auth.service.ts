@@ -66,6 +66,8 @@ export interface VerifyOtpResponse {
   companionId: string;
   phone: string;       // masked e.g. "+91 ••••••7890"
   profileStatus: string;
+  termsAccepted?: boolean;
+  termsAcceptedAt?: string | null;
   verificationStatus: string;
   accountStatus: string;
   hasPIN: boolean;

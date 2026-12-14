@@ -17,7 +17,8 @@ i18n
     interpolation: {
       escapeValue: false, // react already safes from xss
     },
-    parseMissingKeyHandler: () => '',
+    parseMissingKeyHandler: (_key, defaultValue) =>
+      typeof defaultValue === 'string' ? defaultValue : '',
     returnEmptyString: false,
   });
 
