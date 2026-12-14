@@ -26,6 +26,7 @@ import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
+import { isLiveSession, sessionEntry } from '../../utils/sessionEntry';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -74,7 +75,7 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
   const isCompleted = session.status === 'completed';
   const isCancelled = session.status === 'cancelled' || session.status === 'no_show' || session.status === 'disputed';
   const isTerminal = isCompleted || isCancelled;
-  const isActive = session.status === 'checked_in' || session.status === 'active' || session.status === 'extending';
+  const isActive = isLiveSession(session.status);
   const soon = !isTerminal && isStartingSoon(session.scheduledStart);
 
   return (
@@ -94,6 +95,10 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
             <Text style={styles.chipRedText}>
               {session.status === 'no_show' ? 'No Show' : session.status === 'disputed' ? 'Disputed' : 'Cancelled'}
             </Text>
+          </View>
+        ) : session.status === 'checked_in' ? (
+          <View style={styles.chipGold}>
+            <Text style={styles.chipGoldText}>Awaiting code</Text>
           </View>
         ) : soon || isActive ? (
           <View style={styles.chipGreen}>
@@ -322,9 +327,7 @@ export function UpcomingSessionsScreen(): React.JSX.Element {
           onViewPass={() => navigation.navigate(Routes.DIGITAL_SESSION_PASS, { sessionId: item.sessionId })}
           onDetails={() =>
             navigation.navigate(
-              ['active', 'checked_in', 'extending'].includes(String(item.status).toLowerCase())
-                ? Routes.ACTIVE_SESSION
-                : Routes.SESSION_DETAIL,
+              sessionEntry(item.status),
               { sessionId: item.sessionId },
             )
           }

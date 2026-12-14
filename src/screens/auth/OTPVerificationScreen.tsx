@@ -63,7 +63,7 @@ function formatMaskedOtpPhone(rawPhone: string): string {
 
 const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
   const { t } = useTranslation();
-  const { phoneNumber } = route.params;
+  const phoneNumber = typeof route.params?.phoneNumber === 'string' ? route.params.phoneNumber.trim() : '';
   const maskedDisplay = formatMaskedOtpPhone(phoneNumber);
 
   const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(''));
@@ -205,6 +205,16 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
       setError('Unable to resend verification code. Please try again later.');
     }
   };
+
+  if (!phoneNumber) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.replace(Routes.PHONE_LOGIN)}>
+          <Text style={[styles.phoneNumber, { padding: 24 }]}>Return to phone login to request a new code</Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    );
+  }
 
   const resendTimerLabel = canResend
     ? t('auth.ready_to_resend', { defaultValue: 'Did not receive the code?' })

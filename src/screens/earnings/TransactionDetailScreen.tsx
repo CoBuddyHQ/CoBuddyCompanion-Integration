@@ -1,7 +1,7 @@
 /**
  * TransactionDetailScreen (CPN-105)
  */
-import React, { useEffect } from 'react';
+import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, StatusBar, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -12,27 +12,15 @@ import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
-import { useEarningsStore } from '../../store/slices/earningsStore';
+import { useTransaction } from '../../hooks/useEarningsRecord';
 import { useTranslation } from "react-i18next";
 
 export function TransactionDetailScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const { transactionId = 'TXN-001' } = route.params ?? {};
-  const fetchTransactions = useEarningsStore((s) => s.fetchTransactions);
-
-  // Look up the real transaction from the store
-  const tx = useEarningsStore((s) =>
-    s.recentTransactions.find((t) => t.transactionId === transactionId) ?? null
-  );
-
-  useEffect(() => {
-    if (!tx && transactionId) {
-      fetchTransactions();
-    }
-  }, [tx, transactionId, fetchTransactions]);
-
+  const transactionId = route.params?.transactionId;
+  const { tx, loading } = useTransaction(transactionId);
   const isDebit = tx ? tx.amount < 0 : false;
   const isPositive = !isDebit;
   const isPenalty = tx?.type === 'cancellation_penalty' || (tx?.description?.toLowerCase().includes('penalty') ?? false);
@@ -41,12 +29,12 @@ export function TransactionDetailScreen(): React.JSX.Element {
   `${isDebit ? '−' : '+'}₹${Math.abs(tx.amount).toLocaleString('en-IN')}` :
   '—';
 
-  const rows = [{ label: "content.earnings.TransactionDetailScreen.rows.0.label" }, { label: "content.earnings.TransactionDetailScreen.rows.1.label" }, { label: "content.earnings.TransactionDetailScreen.rows.2.label" }, { label: "content.earnings.TransactionDetailScreen.rows.3.label" }] as any[];
-
-
-
-
-
+  const rows = tx ? [
+    { label: 'Transaction', value: tx.transactionId },
+    { label: 'Description', value: tx.description || 'Unavailable' },
+    { label: 'Date', value: tx.createdAt ? new Date(tx.createdAt).toLocaleDateString('en-IN') : 'Unavailable' },
+    { label: 'Session', value: tx.sessionId || '—' },
+  ] : [];
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
@@ -60,17 +48,18 @@ export function TransactionDetailScreen(): React.JSX.Element {
         <View style={s.amountWrap}>
           <Text style={[s.amount, { color: amountColor }]}>{amountText}</Text>
           <View style={s.statusBadge}>
-            <Icon name="check-circle" size={13} color={colors.safetyGreen} />
-            <Text style={s.statusText}> {t('earnings.completed')} </Text>
+            <Text style={[s.statusText, { color: colors.textSecondary }]}>
+              {loading ? 'Loading transaction…' : tx?.status?.replace(/_/g, ' ') || 'Transaction unavailable'}
+            </Text>
           </View>
         </View>
 
         {/* Info table */}
         <View style={s.tableCard}>
           {rows.map((row, i) =>
-          <View key={t(row.label)}>
+          <View key={row.label}>
               <View style={s.tableRow}>
-                <Text style={s.tableKey}>{t(row.label)}</Text>
+                <Text style={s.tableKey}>{row.label}</Text>
                 <Text style={s.tableVal} numberOfLines={1}>{row.value}</Text>
               </View>
               {i < rows.length - 1 && <View style={s.divider} />}
@@ -81,7 +70,7 @@ export function TransactionDetailScreen(): React.JSX.Element {
         {/* Penalty link — only shown when this transaction has an associated penalty */}
         {isPenalty &&
         <TouchableOpacity accessibilityRole="button" style={s.penaltyLink}
-        onPress={() => navigation.navigate(Routes.REFUND_PENALTY_EXPLANATION)}
+        onPress={() => navigation.navigate(Routes.REFUND_PENALTY_EXPLANATION, { transactionId })}
         activeOpacity={0.75}>
             <Icon name="gavel" size={16} color={'#E74C3C'} />
             <Text style={s.penaltyLinkText}> {t('earnings.view_penalty_details')} </Text>
@@ -92,14 +81,14 @@ export function TransactionDetailScreen(): React.JSX.Element {
         <View style={{ height: 40 }} />
       </ScrollView>
 
-      <View style={s.bar}>
+      {tx?.sessionId && !isDebit && <View style={s.bar}>
         <TouchableOpacity accessibilityRole="button" style={s.btnGold}
-        onPress={() => navigation.navigate(Routes.TAX_INVOICE_DETAILS, { invoiceId: transactionId })}
-        activeOpacity={0.85}>
-          <Icon name="download" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
-          <Text style={s.btnGoldText}> {t('earnings.download_tax_invoice')} </Text>
+          onPress={() => navigation.navigate(Routes.TAX_INVOICE_DETAILS, {
+            invoiceId: 'INV-' + tx.sessionId!.slice(0, 8).toUpperCase(), sessionId: tx.sessionId,
+          })}>
+          <Text style={s.btnGoldText}>View invoice</Text>
         </TouchableOpacity>
-      </View>
+      </View>}
     </SafeAreaView>);
 
 }

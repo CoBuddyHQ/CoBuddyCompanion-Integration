@@ -6,7 +6,7 @@ import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
-import { Routes } from '../../navigation/routes';
+import { sessionEntry } from '../../utils/sessionEntry';
 import { isTerminalSessionStatus, useSessionStore } from '../../store/slices/sessionStore';
 import { formatPublicBookingId } from '../../utils/bookingRef';
 
@@ -63,7 +63,7 @@ export const ResumeSessionBanner: React.FC = () => {
   if (!candidate) return null;
 
   const awaitingCode = candidate.status === 'checked_in';
-  const nextScreen = awaitingCode ? Routes.ARRIVAL_CHECK_IN : Routes.ACTIVE_SESSION;
+  const nextScreen = sessionEntry(candidate.status);
   const startedAtStr = candidate.checkInTime || candidate.scheduledStart || candidate.createdAt;
   const parsedStart = startedAtStr ? new Date(startedAtStr).getTime() : NaN;
   const elapsedSecs = Number.isFinite(parsedStart) ? Math.max(0, Math.floor((tickNow - parsedStart) / 1000)) : null;

@@ -372,6 +372,7 @@ export type RootStackParamList = {
   [Routes.PAYOUT_REQUEST]: undefined;
   [Routes.PAYOUT_REVIEW]: undefined;
   [Routes.PAYOUT_SUCCESS]: {payoutId?: string};
+  [Routes.PAYOUT_PENDING]: {payoutId?: string};
   [Routes.PAYOUT_FAILED]: {payoutId?: string};
   [Routes.BANK_DETAILS]: undefined;
   [Routes.CREATE_SUPPORT_TICKET]: {category?: string};

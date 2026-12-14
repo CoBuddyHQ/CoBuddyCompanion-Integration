@@ -20,6 +20,7 @@ import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
+import { isLiveSession, sessionEntry } from '../../utils/sessionEntry';
 import type { SessionsStackParamList } from '../../types/navigation.types';
 import { useTranslation } from "react-i18next";
 import { SafetyService, SessionsService } from '../../services/api/services/index';
@@ -64,68 +65,63 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
   const sessionId: string = route.params?.sessionId ?? '';
   const endSession = useSessionStore((s) => s.endSession);
   const terminalTransitionGuard = useRef(new SessionTerminalTransitionGuard()).current;
-  const statusCheckInFlightRef = useRef(false);
-
-  const session = useSessionStore((s) =>
-    (s.activeSession?.sessionId === sessionId || (s.activeSession as any)?.id === sessionId) ? s.activeSession :
-    s.upcomingSessions.find((ses: any) => ses.sessionId === sessionId || ses.id === sessionId) ?? null
-  );
-
-  // ── Fetch fresh session on mount & foreground resume to ensure checkInTime is accurate ───────
+  // A restored route or a cached check-in is not proof that the customer code was accepted.
+  const [confirmed, setConfirmed] = useState<Awaited<ReturnType<typeof SessionsService.getDetail>> | null>(null);
+  const session = confirmed?.sessionId === sessionId && isLiveSession(confirmed.status) ? confirmed : null;
+  const [offline, setOffline] = useState(false);
   useEffect(() => {
-    void useSessionStore.getState().fetchActiveSession();
-    const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') {
-        void useSessionStore.getState().fetchActiveSession();
-        if (sessionId) {
-          SessionsService.getDetail(sessionId)
-            .then((detail) => {
-              if (detail?.sessionId) {
-                if (terminalTransitionGuard.claim(sessionId, detail.status)) {
-                  useSessionStore.getState().clearActiveSession();
-                  navigation.replace(Routes.SESSION_COMPLETE, { sessionId });
-                } else {
-                  useSessionStore.getState().upsertSession(detail);
-                }
-              }
-            })
-            .catch(() => {});
-        }
-      }
-    });
-    return () => sub.remove();
-  }, [sessionId, navigation, terminalTransitionGuard]);
-
-  // ── Auto-sync if session ends/completes externally ────────────────────────
-  useEffect(() => {
+    setConfirmed(null);
     if (!sessionId) return;
+    let mounted = true;
+    let checking = false;
+    let leaving = false;
     terminalTransitionGuard.reset(sessionId);
     const checkStatus = async () => {
-      if (statusCheckInFlightRef.current) return;
-      statusCheckInFlightRef.current = true;
+      if (checking || leaving || !mounted) return;
+      checking = true;
       try {
         const detail = await SessionsService.getDetail(sessionId);
-        if (terminalTransitionGuard.claim(sessionId, detail?.status)) {
-          useSessionStore.getState().clearActiveSession();
+        if (!mounted) return;
+        if (!detail || detail.sessionId !== sessionId) {
+          setConfirmed(null);
+          setOffline(true);
+          return;
+        }
+        setOffline(false);
+        useSessionStore.getState().upsertSession(detail);
+        if (isLiveSession(detail.status)) {
+          setConfirmed(detail);
+          return;
+        }
+        leaving = true;
+        setConfirmed(null);
+        if (terminalTransitionGuard.claim(sessionId, detail.status)) {
           navigation.replace(Routes.SESSION_COMPLETE, { sessionId });
+        } else if (!['completed', 'ended_early', 'cancelled'].includes(detail.status)) {
+          navigation.replace(sessionEntry(detail.status), { sessionId });
         }
       } catch {
-        // Preserve the current screen and retry on the next scheduled check.
+        // Keep a previously verified session usable during a brief connection failure.
+        if (mounted) setOffline(true);
       } finally {
-        statusCheckInFlightRef.current = false;
+        checking = false;
       }
     };
     void checkStatus();
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'active') void checkStatus();
+    });
     const pollId = setInterval(() => { void checkStatus(); }, 2000);
-    return () => clearInterval(pollId);
+    return () => { mounted = false; clearInterval(pollId); sub.remove(); };
   }, [sessionId, navigation, terminalTransitionGuard]);
 
   // ── Running timer ──────────────────────────────────────────────────────────
   const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
+    if (!session?.checkInTime) { setElapsed(0); return; }
     const calc = () => {
-      const startTimeStr = session?.checkInTime || session?.createdAt;
+      const startTimeStr = session.checkInTime;
       if (startTimeStr) {
         const parsed = new Date(startTimeStr).getTime();
         if (!isNaN(parsed)) {
@@ -141,34 +137,45 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
       setElapsed(calc());
     }, 1000);
     return () => clearInterval(id);
-  }, [session?.checkInTime, session?.createdAt]);
+  }, [session?.checkInTime]);
+
+  const timerVisible = Boolean(session);
 
   // ── LIVE badge breathing animation ─────────────────────────────────────────
   const liveOpacity = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    Animated.loop(Animated.sequence([
+    if (!timerVisible) return;
+    const loop = Animated.loop(Animated.sequence([
     Animated.timing(liveOpacity, { toValue: 0.25, duration: 800, useNativeDriver: true }),
     Animated.timing(liveOpacity, { toValue: 1, duration: 800, useNativeDriver: true })]
-    )).start();
-  }, [liveOpacity]);
+    ));
+    loop.start();
+    return () => loop.stop();
+  }, [liveOpacity, sessionId, timerVisible]);
 
   // ── SOS breathing pulse ────────────────────────────────────────────────────
   const sosPulse = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    Animated.loop(Animated.sequence([
+    if (!timerVisible) return;
+    const loop = Animated.loop(Animated.sequence([
     Animated.timing(sosPulse, { toValue: 1.025, duration: 1100, useNativeDriver: true }),
     Animated.timing(sosPulse, { toValue: 1, duration: 1100, useNativeDriver: true })]
-    )).start();
-  }, [sosPulse]);
+    ));
+    loop.start();
+    return () => loop.stop();
+  }, [sosPulse, sessionId, timerVisible]);
 
   // ── Timer glow pulse ───────────────────────────────────────────────────────
   const glowScale = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    Animated.loop(Animated.sequence([
+    if (!timerVisible) return;
+    const loop = Animated.loop(Animated.sequence([
     Animated.timing(glowScale, { toValue: 1.06, duration: 2000, useNativeDriver: true }),
     Animated.timing(glowScale, { toValue: 1, duration: 2000, useNativeDriver: true })]
-    )).start();
-  }, [glowScale]);
+    ));
+    loop.start();
+    return () => loop.stop();
+  }, [glowScale, sessionId, timerVisible]);
 
   // ── Time remaining & Overdue ───────────────────────────────────────────────
   const totalSecs = ((session?.durationMinutes ?? 0) + (session?.extensionMinutes ?? 0)) * 60;
@@ -192,10 +199,24 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
     }
   };
 
-  const customer = session?.customer;
+  const [copiedBookingRef, setCopiedBookingRef] = useState(false);
+  if (!session) {
+    return (
+      <SafeAreaView style={[styles.root, { justifyContent: 'center', alignItems: 'center' }]}>
+        <Text style={{ color: colors.textSecondary }}>
+          {!sessionId ? 'No session selected.' : offline ? 'Unable to confirm the session. Retrying…' : 'Checking session status…'}
+        </Text>
+        <TouchableOpacity accessibilityRole="button" style={{ padding: 16 }}
+          onPress={() => navigation.canGoBack() ? navigation.goBack() : navigation.replace(Routes.UPCOMING_SESSIONS)}>
+          <Text style={{ color: colors.gold }}>Back to sessions</Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    );
+  }
+
+  const customer = session.customer;
   const category = session ? categoryLabel(session.category) : '—';
   const publicBookingId = formatPublicBookingId(session?.bookingRef);
-  const [copiedBookingRef, setCopiedBookingRef] = useState(false);
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
@@ -347,7 +368,7 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
           </View>
           <View style={styles.earningsBadge}>
             <Text style={styles.earningsVal}>{t("content.sessions.ActiveSessionScreen.text")}
-              {session?.estimatedTotal.toLocaleString('en-IN') ?? '—'}
+              {session?.estimatedTotal?.toLocaleString('en-IN') ?? '—'}
             </Text>
             <Text style={styles.earningsLabel}> {t('sessions.est_earning')} </Text>
           </View>

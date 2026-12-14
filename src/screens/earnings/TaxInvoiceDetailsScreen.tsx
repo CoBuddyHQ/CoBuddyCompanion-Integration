@@ -2,9 +2,8 @@
  * TaxInvoiceDetailsScreen (CPN-111)
  */
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StatusBar, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, StatusBar, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { colors } from '../../theme/colors';
@@ -12,48 +11,37 @@ import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useTranslation } from "react-i18next";
-import { useAdminConfig } from '../../config/adminValues';
-import { MasterDataService } from '../../services/api/services/masterData.service';
+import { EarningsService } from '../../services/api/services/earnings.service';
+import { useEarningsRecord } from '../../hooks/useEarningsRecord';
+
+type Invoice = {
+  invoiceId: string; sessionId: string; date?: string; companionCode?: string;
+  baseAmount: number; platformFee: number; gst: number; netPayout: number;
+};
+async function fetchInvoice(key: string) {
+  let id = key;
+  if (key === 'latest') {
+    const list = await EarningsService.getInvoices() as { invoices: {invoiceId: string}[] };
+    id = list?.invoices?.[0]?.invoiceId;
+  }
+  if (!id || !/^INV-[a-z0-9]+$/i.test(id)) return;
+  const record = await EarningsService.getInvoiceDetail(id) as Invoice;
+  if (record?.invoiceId !== id || ![record.baseAmount, record.platformFee, record.gst, record.netPayout].every(Number.isFinite)) return;
+  return record;
+}
 
 export function TaxInvoiceDetailsScreen(): React.JSX.Element {
   const { t } = useTranslation();
-  const admin = useAdminConfig();
-  React.useEffect(() => {
-    MasterDataService.fetchMasterData(true).catch(() => {});
-  }, []);
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const invoiceId: string = route.params?.invoiceId ?? 'INV-UNKNOWN';
-  const [fetchedInvoice, setFetchedInvoice] = React.useState<any>(null);
-  
-  React.useEffect(() => {
-    if (invoiceId !== 'INV-UNKNOWN') {
-      import('../../services/api/services/earnings.service')
-        .then(m => m.EarningsService.getInvoiceDetail(invoiceId))
-        .then(res => {
-          if (res) setFetchedInvoice(res);
-        })
-        .catch(console.warn);
-    }
-  }, [invoiceId]);
-
-  // Derive all amounts from the session base amount passed via params
-  const baseAmount: number = fetchedInvoice?.baseAmount ?? route.params?.amount ?? 1000;
-  const feePct = fetchedInvoice?.platformFeePercentage ?? admin.commission.platformFeePercentage ?? 20;
-  const taxPct = fetchedInvoice?.taxPercentage ?? admin.commission.taxPercentage ?? 18;
-  const platformFee = fetchedInvoice?.platformFee ?? Math.round(baseAmount * (feePct / 100));
-  const gst = fetchedInvoice?.gstAmount ?? Math.round(platformFee * (taxPct / 100));
-  const netPayout = fetchedInvoice?.netPayout ?? (baseAmount - platformFee - gst);
-  const fmt = (n: number) => `\u20B9${n.toLocaleString('en-IN')}`;
-
-  const LINE_ITEMS = [
-    { label: "earnings.session_amount", sign: 1, value: fmt(baseAmount) },
-    { label: `${t("earnings.platform_fee", { defaultValue: "Platform Fee" })} (${feePct}%)`, sign: -1, value: `-${fmt(platformFee)}` },
-    { label: `${t("earnings.gst_on_fee", { defaultValue: "GST" })} (${taxPct}%)`, sign: -1, value: `-${fmt(gst)}` }
-  ];
-
-
-
+  const { data, loading } = useEarningsRecord(route.params?.invoiceId || 'latest', fetchInvoice);
+  const invoice = !route.params?.sessionId || route.params.sessionId === data?.sessionId ? data : undefined;
+  const fmt = (n: number) => '₹' + n.toLocaleString('en-IN');
+  const items = invoice ? [
+    { label: 'Session amount', value: fmt(invoice.baseAmount) },
+    { label: 'Platform fee', value: '−' + fmt(invoice.platformFee) },
+    { label: 'GST on fee', value: '−' + fmt(invoice.gst) },
+  ] : [];
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
@@ -63,69 +51,26 @@ export function TaxInvoiceDetailsScreen(): React.JSX.Element {
 
       <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
 
-        {/* Invoice document card */}
-        <View style={s.invoiceDoc}>
-          {/* Header */}
-          <View style={s.invoiceHeader}>
-            <View>
-              <Text style={s.invoiceNum}> {t('earnings.invoice_inv_2026_001')} </Text>
-              <Text style={s.invoiceDate}> {t('earnings.date_15_jun_2026')} </Text>
+        {invoice ? (
+          <View style={s.invoiceDoc}>
+            <Text style={s.invoiceNum}>{invoice.invoiceId}</Text>
+            {invoice.date && <Text style={s.invoiceDate}>{new Date(invoice.date).toLocaleDateString('en-IN')}</Text>}
+            {invoice.companionCode && <Text style={s.partyName}>{invoice.companionCode}</Text>}
+            <View style={s.invoiceDivider} />
+            {items.map(item => (
+              <View key={item.label} style={s.lineItem}>
+                <Text style={s.lineItemLabel}>{item.label}</Text>
+                <Text style={s.lineItemValue}>{item.value}</Text>
+              </View>
+            ))}
+            <View style={s.totalRow}>
+              <Text style={s.totalLabel}>Net payout</Text>
+              <Text style={s.totalValue}>{fmt(invoice.netPayout)}</Text>
             </View>
-            <View style={s.invoiceBadge}>
-              <Icon name="check-circle" size={12} color={colors.safetyGreen} />
-              <Text style={s.invoiceBadgeText}> {t('earnings.paid')} </Text>
-            </View>
+            <Text style={s.invoiceFooterText}>Session summary only. This does not confirm a bank transfer.</Text>
           </View>
-
-          <View style={s.invoiceDivider} />
-
-          {/* Parties */}
-          <View style={s.partiesRow}>
-            <View style={s.partyCol}>
-              <Text style={s.partyLabel}> {t('earnings.billed_to')} </Text>
-              <Text style={s.partyName}> {t('earnings.cobuddy_technologies_pvt_ltd')} </Text>
-              <Text style={s.partyDetail}> {t('earnings.gstin_29aabcu9603r1zx')} </Text>
-            </View>
-            <View style={s.partyCol}>
-              <Text style={s.partyLabel}> {t('earnings.companion')} </Text>
-              <Text style={s.partyName}> {t('earnings.cpn_10042')} </Text>
-              <Text style={s.partyDetail}> {t('earnings.pan_abcde1234f')} </Text>
-            </View>
-          </View>
-
-          <View style={s.invoiceDivider} />
-
-          {/* Line items */}
-          <Text style={s.lineItemsTitle}> {t('earnings.line_items')} </Text>
-          {LINE_ITEMS.map((item, _i) => (
-          <View key={t(item.label)} style={s.lineItem}>
-              <Text style={s.lineItemLabel}>{t(item.label)}</Text>
-              <Text style={[s.lineItemValue, item.sign < 0 && s.lineItemNeg]}>{item.value}</Text>
-            </View>
-          ))}
-
-          <View style={s.totalRow}>
-            <Text style={s.totalLabel}> {t('earnings.total_net_payout')} </Text>
-            <Text style={s.totalValue}>{fmt(netPayout)}</Text>
-          </View>
-
-          {/* Footer watermark */}
-          <View style={s.invoiceFooter}>
-            <Icon name="verified" size={12} color="#9CA3AF" />
-            <Text style={s.invoiceFooterText}> {t('earnings.digitally_verified_by_cobuddy_technologies')} </Text>
-          </View>
-        </View>
-
-        <View style={{ height: 100 }} />
+        ) : <Text style={{ color: colors.textSecondary }}>{loading ? 'Loading invoice…' : 'No invoice available.'}</Text>}
       </ScrollView>
-
-      <View style={s.bar}>
-        <TouchableOpacity accessibilityRole="button" style={s.btn}
-        onPress={() => Alert.alert(t("alerts.download"), t("alerts.downloading_invoice"))} activeOpacity={0.85}>
-          <Icon name="file-download" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
-          <Text style={s.btnText}> {t('earnings.download_pdf')} </Text>
-        </TouchableOpacity>
-      </View>
     </SafeAreaView>);
 
 }

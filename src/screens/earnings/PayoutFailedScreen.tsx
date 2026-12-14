@@ -5,12 +5,13 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Animated } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
+import { usePayout } from '../../hooks/useEarningsRecord';
 import { useTranslation } from "react-i18next";
 
 const ERROR_RED = '#E74C3C';
@@ -18,7 +19,9 @@ const ERROR_RED = '#E74C3C';
 export function PayoutFailedScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
+  const route = useRoute<any>();
   const opac = useRef(new Animated.Value(0)).current;
+  const { payout, loading } = usePayout(route.params?.payoutId);
   const shake = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -32,6 +35,17 @@ export function PayoutFailedScreen(): React.JSX.Element {
     ).start();
   }, [opac, shake]);
 
+  if (payout?.status !== 'failed') {
+    return (
+      <SafeAreaView style={[s.root, s.body]}>
+        <Text style={s.subtitle}>{loading ? 'Checking payout…' : payout ? 'Payout status: ' + payout.status : 'Payout details unavailable.'}</Text>
+        <TouchableOpacity accessibilityRole="button" style={{ padding: 16 }} onPress={() => navigation.popToTop()}>
+          <Text style={{ color: colors.gold }}>Return to dashboard</Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
@@ -40,12 +54,7 @@ export function PayoutFailedScreen(): React.JSX.Element {
           <Icon name="error-outline" size={64} color={ERROR_RED} />
         </Animated.View>
         <Text style={[s.title, { color: ERROR_RED }]}> {t('earnings.payout_failed')} </Text>
-        <Text style={s.subtitle}>
-           {t('earnings.there_was_an_issue_with_your_bank_details')} {'\n'} {t('earnings.please_update_them_and_try_again')} </Text>
-        <View style={s.errorCard}>
-          <Icon name="credit-card-off" size={16} color={ERROR_RED} style={{ flexShrink: 0 }} />
-          <Text style={s.errorCardText}> {t('earnings.bank_account_could_not_be_verified_ensure_your_account_details_are_correct')} </Text>
-        </View>
+        <Text style={s.subtitle}>{payout.failureReason || 'Check the payout record or contact support for more details.'}</Text>
       </Animated.View>
       <View style={s.bar}>
         <TouchableOpacity accessibilityRole="button" style={s.btnPrimary}

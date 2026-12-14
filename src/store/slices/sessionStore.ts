@@ -7,6 +7,7 @@
  */
 
 import { create } from 'zustand';
+import { isLiveSession } from '../../utils/sessionEntry';
 import type { Session, SessionStatus } from '../types/store.types';
 import { SessionsService } from '../../services/api/services/sessions.service';
 
@@ -249,14 +250,14 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       const res = await SessionsService.getUpcoming();
       const sessions = Array.isArray(res) ? res : (res as any).sessions ?? [];
       
-      const active = sessions.find((s: Session) => 
-        ['checked_in', 'active', 'extending', 'pre_arrival'].includes(String(s.status || '').toLowerCase())
+      const active = sessions.find((s: Session) => isLiveSession(s.status)) ?? sessions.find((s: Session) =>
+        s.status === 'checked_in' || s.status === 'pre_arrival'
       );
       
       if (active) {
         const startedAtStr = active.checkInTime || active.scheduledStart || active.createdAt;
         const parsedStart = startedAtStr ? new Date(startedAtStr).getTime() : NaN;
-        const computedElapsed = Number.isFinite(parsedStart)
+        const computedElapsed = isLiveSession(active.status) && Number.isFinite(parsedStart)
           ? Math.max(0, Math.floor((Date.now() - parsedStart) / 1000))
           : 0;
         set({ activeSession: active, liveElapsedSeconds: computedElapsed });
@@ -274,10 +275,12 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   startSession: async (sessionId, passCode) => {
     set({ isLoadingActive: true, error: null });
     try {
+      if (!sessionId || !/^\d{4}$/.test(passCode)) throw new Error('Enter the four-digit customer code.');
       const res = await SessionsService.verifyCustomer(sessionId, { passCode });
-      const nowIso = new Date().toISOString();
-      const updatedData = (res as any)?.session || res || {};
-      const checkInTime = updatedData.checkInTime || nowIso;
+      const updatedData = res as Session & { verified?: boolean };
+      if (updatedData?.verified !== true || updatedData.sessionId !== sessionId || !isLiveSession(updatedData.status)) {
+        throw new Error('The server has not confirmed this session. Check the code and try again.');
+      }
       
       set(state => {
         const base = state.activeSession?.sessionId === sessionId ? state.activeSession :
@@ -286,8 +289,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
           ...base,
           ...updatedData,
           sessionId,
-          status: 'active',
-          checkInTime,
+          status: updatedData.status,
         };
         return {
           activeSession: active,

@@ -28,9 +28,8 @@ export function PayoutReviewScreen(): React.JSX.Element {
   const amount: number = route.params?.amount ?? 0;
   const [loading, setLoading] = useState(false);
 
-  const availableBalance = useEarningsStore((s) => s.availableBalance);
-  const setAvailableBalance = useEarningsStore((s) => s.setAvailableBalance);
-  const addTransaction = useEarningsStore((s) => s.addTransaction);
+  const submitting = React.useRef(false);
+  const fetchSummary = useEarningsStore(s => s.fetchSummary);
 
   const [fetchedBank, setFetchedBank] = useState<{ bankName?: string; last4?: string } | null>(null);
   const storeBankName = useApplicationStore((s) => s.bankName);
@@ -46,7 +45,7 @@ export function PayoutReviewScreen(): React.JSX.Element {
           setFetchedBank({ bankName: b.bankName || 'Bank Account', last4: digits });
           if (digits) {
             useApplicationStore.getState().setBankAccount(digits, b.bankName || 'Bank Account', b.ifsc || '', 'savings');
-            useApplicationStore.getState().setBankVerified(Boolean(b.verified ?? true));
+            useApplicationStore.getState().setBankVerified(b.verified === true);
           }
         }
       }).catch(() => {});
@@ -57,21 +56,20 @@ export function PayoutReviewScreen(): React.JSX.Element {
   const last4 = storeLast4 || fetchedBank?.last4 || '';
 
   const handleConfirm = async () => {
-    if (loading) {return;}
+    if (submitting.current || !Number.isFinite(amount) || amount <= 0) return;
+    submitting.current = true;
     setLoading(true);
     try {
-      // 1. Hit the backend API
-      const response: any = await EarningsService.requestPayout({ amount });
-      
-      // 2. Update local available balance optimistically
-      setAvailableBalance(availableBalance - amount);
-      
-      // 3. Fallback ID in case backend doesn't return one directly
-      const payoutId = response?.payoutId || `PAY-${Date.now().toString().slice(-6)}`;
-      
-      navigation.navigate(Routes.PAYOUT_SUCCESS, { payoutId, amount });
+      const response = await EarningsService.requestPayout({ amount });
+      if (!response?.payoutId || !['requested', 'processing', 'completed', 'failed'].includes(response.status)) {
+        throw new Error('Payout status unavailable. Check your history before trying again.');
+      }
+      void fetchSummary();
+      const destination = response.status === 'completed' ? Routes.PAYOUT_SUCCESS
+        : response.status === 'failed' ? Routes.PAYOUT_FAILED : Routes.PAYOUT_PENDING;
+      navigation.replace(destination, { payoutId: response.payoutId });
     } catch (e: any) {
-      console.warn('Payout failed:', e);
+      submitting.current = false;
       Alert.alert(
         t('alerts.error', { defaultValue: 'Payout Failed' }),
         e?.message || 'Unable to submit payout request right now. Please try again.',
@@ -84,7 +82,7 @@ export function PayoutReviewScreen(): React.JSX.Element {
   const details = [
     { icon: 'account-balance', label: t('content.earnings.PayoutReviewScreen.details.0.label'), value: bankName || 'No Bank Linked' },
     { icon: 'credit-card', label: t('content.earnings.PayoutReviewScreen.details.1.label'), value: last4 ? `**** **** **** ${last4}` : 'Not linked' },
-    { icon: 'schedule', label: t('content.earnings.PayoutReviewScreen.details.2.label'), value: t('content.earnings.PayoutReviewScreen.details.2.value') },
+    { icon: 'schedule', label: t('content.earnings.PayoutReviewScreen.details.2.label'), value: 'Subject to bank confirmation' },
   ] as any[];
 
 
@@ -128,7 +126,7 @@ export function PayoutReviewScreen(): React.JSX.Element {
         {/* Fee note */}
         <View style={s.feeNote}>
           <Icon name="info-outline" size={14} color={colors.textMuted} />
-          <Text style={s.feeNoteText}> {t('earnings.no_transfer_fees_cobuddy_covers_all_payout_charges')} </Text>
+          <Text style={s.feeNoteText}> {'Confirm the linked bank account before submitting.'} </Text>
         </View>
 
         <View style={{ height: 100 }} />
@@ -136,7 +134,7 @@ export function PayoutReviewScreen(): React.JSX.Element {
 
       <View style={s.bar}>
         <TouchableOpacity accessibilityRole="button" style={[s.btn, loading && s.btnDisabled]}
-        onPress={handleConfirm} disabled={loading} activeOpacity={0.85}>
+        accessibilityLabel="Confirm payout" onPress={handleConfirm} disabled={loading || !Number.isFinite(amount) || amount <= 0} activeOpacity={0.85}>
           <Icon name="send" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
           <Text style={s.btnText}>{loading ? t("content.earnings.PayoutReviewScreen.processing") : `Confirm ${fmtINR(amount)}`}</Text>
         </TouchableOpacity>
