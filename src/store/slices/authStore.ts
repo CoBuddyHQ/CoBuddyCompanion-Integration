@@ -5,6 +5,9 @@
  * PRIVACY: No raw credentials stored. Tokens only. All PII masked.
  */
 
+import {
+  usesMsg91Widget, sendWidgetOtp, resendWidgetOtp, verifyWidgetOtp,
+} from '../../services/api/services/msg91-widget';
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { configureApiClient } from '../../services/api/client';
@@ -113,12 +116,18 @@ function resetCompanionAccountStores(): void {
 
 let _restoreAuthInFlight: Promise<void> | null = null;
 
-async function syncProgressWithBackend(): Promise<AuthStatus> {
+type ProgressFallback = {
+  termsAccepted?: boolean;
+  verificationStatus?: string;
+  profileStatus?: string;
+};
+
+async function syncProgressWithBackend(fallback?: ProgressFallback): Promise<AuthStatus> {
   try {
     // /companion/profile already includes onboardingStatus; avoid hitting KYC status separately unless missing
     const profile = await ProfileService.getProfile(true).catch(() => null);
     let onboardingStatus = (profile as any)?.onboardingStatus ?? null;
-    if (!onboardingStatus) {
+    if (!onboardingStatus && profile !== null) {
       const kycRes = await KycService.getKycStatus().catch(() => null);
       onboardingStatus = kycRes?.onboardingStatus ?? null;
     }
@@ -128,7 +137,20 @@ async function syncProgressWithBackend(): Promise<AuthStatus> {
     }
 
     if (!onboardingStatus) {
-       return 'onboarding';
+      // Transient backend/network failure must not kick an already-onboarded companion back to Terms.
+      if (fallback?.termsAccepted) {
+        const status = (fallback.verificationStatus || fallback.profileStatus || '').toLowerCase();
+        if (['approved', 'published', 'active'].includes(status)) return 'active';
+        if (['pending_review', 'submitted', 'under_review', 'pending'].includes(status)) return 'pending_verification';
+        return 'applying';
+      }
+      const cachedStatus = await AsyncStorage.getItem(K.AUTH_STATUS).catch(() => null);
+      if (cachedStatus === 'active' || cachedStatus === 'approved' || cachedStatus === 'published') return 'active';
+      if (cachedStatus === 'pending_verification' || cachedStatus === 'submitted' || cachedStatus === 'under_review') {
+        return 'pending_verification';
+      }
+      if (cachedStatus === 'applying') return 'applying';
+      return 'onboarding';
     }
     
     // Check authoritative terms acceptance from backend
@@ -136,7 +158,8 @@ async function syncProgressWithBackend(): Promise<AuthStatus> {
     const termsAccepted = !!(
       onboardingStatus.termsAccepted ||
       (profile as any)?.boundariesAccepted ||
-      (profile as any)?.termsAccepted
+      (profile as any)?.termsAccepted ||
+      fallback?.termsAccepted
     );
 
     if (!termsAccepted) {
@@ -151,8 +174,8 @@ async function syncProgressWithBackend(): Promise<AuthStatus> {
       appStore.hydrateProfileData(profile);
     }
 
-    const verificationStatus = (onboardingStatus.verificationStatus || '').toLowerCase();
-    const applicationStatus = (onboardingStatus.applicationStatus || '').toLowerCase();
+    const verificationStatus = (onboardingStatus.verificationStatus || fallback?.verificationStatus || '').toLowerCase();
+    const applicationStatus = (onboardingStatus.applicationStatus || fallback?.profileStatus || '').toLowerCase();
 
     // 2. Companion is verified/approved → Main Dashboard
     if (
@@ -167,14 +190,7 @@ async function syncProgressWithBackend(): Promise<AuthStatus> {
       return 'active';
     }
 
-    // 3. Application Pending Admin Review → Verification Review Pending
-    if (verificationStatus === 'pending_review' || applicationStatus === 'submitted' || applicationStatus === 'under_review' || applicationStatus === 'pending') {
-      // If they submitted, route to the hub instead of intro
-      appStore.setApplicationEntryRoute(Routes.VERIFICATION_HUB as any);
-      return 'pending_verification';
-    }
-
-    // 4. Rejected Application → Resubmit Verification Flow
+    // 3. Rejected Application → Resubmit Verification Flow
     if (verificationStatus === 'rejected' || applicationStatus === 'rejected') {
       appStore.setApplicationEntryRoute(Routes.RESUBMIT_VERIFICATION as any);
       return 'applying';
@@ -220,7 +236,7 @@ async function syncProgressWithBackend(): Promise<AuthStatus> {
     }
 
     return 'applying';
-  } catch (err) {
+  } catch {
     return 'applying';
   }
 }
@@ -258,7 +274,7 @@ interface AuthState {
   error: string | null;
 
   // ── API Actions ────────────────────────────────────────────────────────────
-  sendOtp: (phone: string) => Promise<void>;
+  sendOtp: (phone: string, resend?: boolean) => Promise<void>;
   verifyOtp: (phone: string, otp: string, deviceId?: string) => Promise<{
     isNewCompanion: boolean;
     profileStatus: string;
@@ -296,10 +312,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   error: null,
 
   // ── sendOtp ────────────────────────────────────────────────────────────────
-  sendOtp: async (phone) => {
+  sendOtp: async (phone, resend) => {
     set({ isLoading: true, error: null });
     try {
-      await AuthService.sendOtp({ phone });
+      if (usesMsg91Widget()) {
+        await (resend ? resendWidgetOtp(phone) : sendWidgetOtp(phone));
+      } else {
+        await AuthService.sendOtp({ phone });
+      }
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Failed to send OTP';
       set({ error: msg });
@@ -313,7 +333,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   verifyOtp: async (phone, otp, deviceId) => {
     set({ isLoading: true, error: null });
     try {
-      const res = await AuthService.verifyOtp({ phone, otp, deviceId });
+      const res = usesMsg91Widget()
+        ? await AuthService.verifyWidgetOtp({ phone, deviceId, accessToken: await verifyWidgetOtp(phone, otp) })
+        : await AuthService.verifyOtp({ phone, otp, deviceId });
       const normalizedAccountStatus = (res.accountStatus || 'active').toLowerCase();
       if (['deleted', 'suspended', 'deactivated'].includes(normalizedAccountStatus)) {
         const inactiveMsg =
@@ -352,18 +374,44 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       MasterDataService.fetchMasterData(false).catch(() => null);
 
+      const fallbackProgress: ProgressFallback = {
+        termsAccepted: res.termsAccepted,
+        verificationStatus: res.verificationStatus,
+        profileStatus: res.profileStatus,
+      };
+      const immediateVerification = (res.verificationStatus || res.profileStatus || '').toLowerCase();
+      const canEnterImmediately =
+        !res.isNewCompanion &&
+        res.hasPIN &&
+        res.termsAccepted === true &&
+        ['approved', 'published', 'active', 'pending_review', 'submitted', 'under_review'].includes(immediateVerification);
+
       // Only update authStatus to trigger RootNavigator switch if user is an existing companion with PIN set.
       // For new companions or missing PIN, keep in AuthNavigator until PIN & onboarding finish without blocking navigation.
       if (!res.isNewCompanion && res.hasPIN) {
-        const calculatedStatus = await syncProgressWithBackend();
-        if (!get().token) {
-          throw new Error('Your companion account could not be verified. Please contact support or try again.');
+        if (canEnterImmediately) {
+          set({ authStatus: 'active' });
+          AsyncStorage.setItem(K.AUTH_STATUS, 'active').catch(() => {});
+          syncProgressWithBackend(fallbackProgress)
+            .then((calculatedStatus) => {
+              if (!get().token) return;
+              if (get().authStatus !== calculatedStatus) {
+                set({ authStatus: calculatedStatus });
+                AsyncStorage.setItem(K.AUTH_STATUS, calculatedStatus).catch(() => {});
+              }
+            })
+            .catch(() => null);
+        } else {
+          const calculatedStatus = await syncProgressWithBackend(fallbackProgress);
+          if (!get().token) {
+            throw new Error('Your companion account could not be verified. Please contact support or try again.');
+          }
+          set({
+            authStatus: calculatedStatus,
+          });
         }
-        set({
-          authStatus: calculatedStatus,
-        });
       } else {
-        syncProgressWithBackend().catch(() => null);
+        syncProgressWithBackend(fallbackProgress).catch(() => null);
       }
 
       return {

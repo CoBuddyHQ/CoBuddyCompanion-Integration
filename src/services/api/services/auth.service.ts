@@ -66,6 +66,8 @@ export interface VerifyOtpResponse {
   companionId: string;
   phone: string;       // masked e.g. "+91 ••••••7890"
   profileStatus: string;
+  termsAccepted?: boolean;
+  termsAcceptedAt?: string | null;
   verificationStatus: string;
   accountStatus: string;
   hasPIN: boolean;
@@ -80,6 +82,9 @@ export interface RefreshTokenResponse {
 // ─── Service ──────────────────────────────────────────────────────────────────
 
 export const AuthService = {
+  verifyWidgetOtp: (dto: { phone: string; accessToken: string; deviceId?: string }): Promise<VerifyOtpResponse> =>
+    apiPost<VerifyOtpResponse>('/auth/companion/otp/widget/verify', dto),
+
   /**
    * POST /auth/companion/otp/send
    * Screen: PhoneLoginScreen (CPN-002)

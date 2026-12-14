@@ -1,5 +1,6 @@
 import { getOtpVerificationErrorMessage } from '../utils/otpVerificationError';
 import { handleError } from '../utils/errorHandler';
+import i18n from '../i18n';
 
 describe('OTP verification errors', () => {
   it('distinguishes expired and missing OTP challenges', () => {
@@ -22,12 +23,33 @@ describe('OTP verification errors', () => {
     expect(getOtpVerificationErrorMessage(null)).toMatch(/unable to verify/i);
   });
 
-  it('masks raw 5xx server messages cleanly while keeping 4xx client guidance', () => {
-    const server503 = handleError({
+  it('shows explicit OTP service unavailability instead of under-maintenance copy', () => {
+    const otp503 = handleError({
+      response: {
+        status: 503,
+        data: { message: 'SMS OTP delivery is unavailable because no SMS sender is integrated. Please contact support.' },
+      },
+      config: { url: '/auth/companion/otp/send' },
+    });
+    expect(otp503.message).toContain('SMS OTP delivery is unavailable');
+    expect(otp503.message.toLowerCase()).not.toContain('maintenance');
+    expect(otp503.supportable).toBe(true);
+  });
+
+  it('shows OTP unavailability on /otp/send 503 while keeping maintenance handling on other 503 routes', () => {
+    const otpSend503 = handleError({
       response: { status: 503, data: { message: 'Internal server error' } },
       config: { url: '/auth/companion/otp/send' },
     });
-    expect(server503.code).toBe('AUTH_OTP_UNAVAILABLE');
+    expect(otpSend503.code).toBe('AUTH_OTP_UNAVAILABLE');
+    expect(otpSend503.message).toContain('SMS OTP verification is currently unavailable');
+    expect(otpSend503.message.toLowerCase()).not.toContain('maintenance');
+
+    const server503 = handleError({
+      response: { status: 503, data: { message: 'Internal server error' } },
+      config: { url: '/companion/requests' },
+    });
+    expect(server503.code).toBe('SERVER_MAINTENANCE');
     expect(server503.message).not.toBe('Internal server error');
 
     const forbidden403 = handleError({
@@ -35,5 +57,10 @@ describe('OTP verification errors', () => {
       config: { url: '/auth/companion/otp/verify' },
     });
     expect(forbidden403.message).toContain('deleted');
+  });
+
+  it('preserves explicit fallback strings on missing i18n keys such as sign-in help copy', () => {
+    expect(i18n.t('auth.sign_in_help_title', 'Trouble Signing In?')).toBe('Trouble Signing In?');
+    expect(i18n.t('common.got_it', 'Got It')).toBe('Got It');
   });
 });

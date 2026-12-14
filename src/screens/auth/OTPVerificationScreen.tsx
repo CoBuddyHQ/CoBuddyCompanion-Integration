@@ -193,9 +193,11 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
   }, [t]);
 
   const handleResend = async () => {
-    if (!canResend) {return;}
+    if (!canResend || verifyLockRef.current || loading) {return;}
+    verifyLockRef.current = true;
+    setLoading(true);
     try {
-      await useAuthStore.getState().sendOtp(phoneNumber);
+      await useAuthStore.getState().sendOtp(phoneNumber, true);
       setDigits(Array(OTP_LENGTH).fill(''));
       setError(null);
       setResendSecs(30);
@@ -203,6 +205,9 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
       inputRefs.current[0]?.focus();
     } catch (e: any) {
       setError('Unable to resend verification code. Please try again later.');
+    } finally {
+      verifyLockRef.current = false;
+      if (mountedRef.current) {setLoading(false);}
     }
   };
 
@@ -300,7 +305,7 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
           </Text>
           <TouchableOpacity accessibilityRole="button"
             onPress={handleResend}
-            disabled={!canResend}
+            disabled={!canResend || loading}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Text style={[styles.resendBtn, !canResend && styles.resendBtnDisabled]}>
               {t("content.auth_onboarding.OTPContent.RESEND_LABEL")}

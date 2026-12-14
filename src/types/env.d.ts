@@ -9,4 +9,7 @@ declare module '@env' {
   export const ENABLE_LOGGING: string;
   export const DEFAULT_LANGUAGE: string;
   export const REQUEST_TIMEOUT_MS: string;
+  export const MSG91_WIDGET_ENABLED: string | undefined;
+  export const MSG91_WIDGET_ID: string | undefined;
+  export const MSG91_WIDGET_TOKEN_AUTH: string | undefined;
 }

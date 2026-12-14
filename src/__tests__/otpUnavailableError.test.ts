@@ -21,7 +21,7 @@ describe('Companion OTP delivery errors', () => {
       retryable: true,
       supportable: true,
     });
-    expect(error.message).toContain('SMS verification');
+    expect(error.message).toMatch(/SMS.*verification/i);
     expect(error.message).not.toContain('Internal diagnostic');
   });
 
