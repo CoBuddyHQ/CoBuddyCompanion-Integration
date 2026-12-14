@@ -62,6 +62,8 @@ export const ResumeSessionBanner: React.FC = () => {
 
   if (!candidate) return null;
 
+  const awaitingCode = candidate.status === 'checked_in';
+  const nextScreen = awaitingCode ? Routes.ARRIVAL_CHECK_IN : Routes.ACTIVE_SESSION;
   const startedAtStr = candidate.checkInTime || candidate.scheduledStart || candidate.createdAt;
   const parsedStart = startedAtStr ? new Date(startedAtStr).getTime() : NaN;
   const elapsedSecs = Number.isFinite(parsedStart) ? Math.max(0, Math.floor((tickNow - parsedStart) / 1000)) : null;
@@ -72,18 +74,18 @@ export const ResumeSessionBanner: React.FC = () => {
   return (
     <TouchableOpacity
       accessibilityRole="button"
-      accessibilityLabel="Resume active session"
+      accessibilityLabel={awaitingCode ? 'Continue session verification' : 'Resume active session'}
       activeOpacity={0.9}
       style={styles.banner}
       onPress={() => {
         const parent = navigation.getParent?.();
         if (parent) {
           parent.navigate('SessionsTab', {
-            screen: Routes.ACTIVE_SESSION,
+            screen: nextScreen,
             params: { sessionId: candidate.sessionId },
           });
         } else {
-          navigation.navigate(Routes.ACTIVE_SESSION, { sessionId: candidate.sessionId });
+          navigation.navigate(nextScreen, { sessionId: candidate.sessionId });
         }
       }}
     >
@@ -93,10 +95,10 @@ export const ResumeSessionBanner: React.FC = () => {
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>
-            Resume Session · {candidate.customer?.displayInitials || 'Customer'}
+            {awaitingCode ? 'Verify Arrival' : 'Resume Session'} · {candidate.customer?.displayInitials || 'Customer'}
           </Text>
           <Text style={styles.sub}>
-            {elapsedSecs !== null
+            {awaitingCode ? 'Waiting for the customer’s session code' : elapsedSecs !== null
               ? remainingSecs !== null && remainingSecs > 0
                 ? `${fmtClock(remainingSecs)} remaining · ${fmtClock(elapsedSecs)} elapsed`
                 : `${fmtClock(elapsedSecs)} elapsed · Overdue/Wrap-up`
@@ -106,7 +108,7 @@ export const ResumeSessionBanner: React.FC = () => {
         </View>
       </View>
       <View style={styles.cta}>
-        <Text style={styles.ctaText}>Resume Session</Text>
+        <Text style={styles.ctaText}>{awaitingCode ? 'Enter Code' : 'Resume Session'}</Text>
         <Icon name="arrow-forward" size={14} color={colors.rootBg} />
       </View>
     </TouchableOpacity>

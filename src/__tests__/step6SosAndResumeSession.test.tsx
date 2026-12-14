@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { SOSScreen } from '../screens/safety/SOSScreen';
 import { ResumeSessionBanner } from '../components/sessions/ResumeSessionBanner';
 import { useSafetyStore } from '../store/slices/safetyStore';
+import { Routes } from '../navigation/routes';
 import { useSessionStore } from '../store/slices/sessionStore';
 import { SessionsService } from '../services/api/services/sessions.service';
 import { MasterDataService } from '../services/api/services/masterData.service';
@@ -87,6 +88,38 @@ describe('Companion Step 6: SOS hold cancel on background/release & Resume Sessi
     });
   });
 
+  it('reopens arrival verification after check-in rather than showing a live timer', async () => {
+    const arrivedAt = new Date().toISOString();
+    jest.spyOn(SessionsService, 'getUpcoming').mockResolvedValueOnce([
+      {
+        sessionId: 'sess-awaiting-code',
+        status: 'checked_in',
+        customer: { displayInitials: 'A.S.' },
+        checkInTime: arrivedAt,
+        durationMinutes: 60,
+      } as any,
+    ]);
+
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<ResumeSessionBanner />);
+      await flushPromises();
+    });
+
+    const button = tree.root.find(
+      (node) => typeof node.props?.onPress === 'function' &&
+        node.props.accessibilityLabel === 'Continue session verification',
+    );
+    expect(JSON.stringify(tree.toJSON())).toContain('Waiting for the customer');
+    expect(JSON.stringify(tree.toJSON())).not.toContain(' elapsed');
+    await act(async () => { button.props.onPress(); });
+    expect(mockParentNavigate).toHaveBeenCalledWith('SessionsTab', {
+      screen: Routes.ARRIVAL_CHECK_IN,
+      params: { sessionId: 'sess-awaiting-code' },
+    });
+    await act(async () => { tree.unmount(); });
+  });
+
   it('supports extending sessions in fetchActiveSession and hides ResumeSessionBanner when ended', async () => {
     const startIso = new Date(Date.now() - 15 * 60_000).toISOString();
     jest.spyOn(SessionsService, 'getUpcoming').mockResolvedValueOnce([
@@ -120,7 +153,7 @@ describe('Companion Step 6: SOS hold cancel on background/release & Resume Sessi
       bannerBtn.props.onPress();
     });
     expect(mockParentNavigate).toHaveBeenCalledWith('SessionsTab', {
-      screen: expect.any(String),
+      screen: Routes.ACTIVE_SESSION,
       params: { sessionId: 'sess-ext-1' },
     });
 
