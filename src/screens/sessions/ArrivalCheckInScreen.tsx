@@ -158,18 +158,6 @@ export function ArrivalCheckInScreen({ route, navigation }: Props): React.JSX.El
           {pinError ? <Text style={styles.pinError}>{pinError}</Text> : null}
         </View>
 
-        {/* ── Divider ── */}
-        <View style={styles.orRow}>
-          <View style={styles.orLine} /><Text style={styles.orText}> {t('sessions.or')} </Text><View style={styles.orLine} />
-        </View>
-
-        {/* ── Selfie alternative ── */}
-        <TouchableOpacity accessibilityRole="button" style={styles.selfieBtn} activeOpacity={0.75}
-        accessibilityLabel={t("accessibility.take_venue_selfie")}>
-          <Icon name="camera-alt" size={18} color={colors.gold} style={{ marginRight: spacing.sm }} />
-          <Text style={styles.selfieBtnText}> {t('sessions.take_a_venue_selfie_instead')} </Text>
-        </TouchableOpacity>
-
         {/* ── SOS reminder ── */}
         <View style={styles.sosCard}>
           <Icon name="shield" size={16} color={colors.safetyGreen} />
@@ -233,19 +221,6 @@ const styles = StyleSheet.create({
   pinBoxFilled: { borderColor: colors.gold, backgroundColor: 'rgba(214,168,79,0.08)' },
   pinBoxError: { borderColor: colors.softWarning },
   pinError: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.softWarning, marginTop: spacing.sm },
-
-  orRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.lg },
-  orLine: { flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.08)' },
-  orText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginHorizontal: spacing.md },
-
-  selfieBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    height: 48, borderRadius: radius.md,
-    borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.35)',
-    backgroundColor: 'rgba(214,168,79,0.06)',
-    marginBottom: spacing.lg
-  },
-  selfieBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.gold },
 
   sosCard: {
     flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
