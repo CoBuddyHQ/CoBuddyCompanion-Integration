@@ -141,10 +141,24 @@ export function handleError(error: unknown, context?: string): CoBuddyError {
       const errorCode = httpStatusToCode(status, serverCode);
       const base = ERROR_MAP[errorCode];
       const rawMsg = data?.message && typeof data.message === 'string' ? data.message.trim() : '';
-      const finalMessage = status < 500 && rawMsg.length > 0
-        ? rawMsg
-        : base.message;
-      return { ...base, message: finalMessage, raw: data?.message };
+      const isExplicitOtpUnavailable =
+        status === 503 &&
+        /sms otp|sms sender|not integrated|allowlisted|otp service/i.test(rawMsg);
+      const isOtpSend503 = status === 503 && /\/otp\/send/i.test(errUrl);
+      const finalMessage =
+        (status < 500 || isExplicitOtpUnavailable) && rawMsg.length > 0
+          ? rawMsg
+          : isOtpSend503
+            ? 'SMS OTP verification is currently unavailable. Please contact CoBuddy Support.'
+            : base.message;
+      return {
+        ...base,
+        ...(isExplicitOtpUnavailable || isOtpSend503
+          ? { code: 'SERVER_ERROR' as CoBuddyErrorCode, supportable: true }
+          : {}),
+        message: finalMessage,
+        raw: data?.message,
+      };
     }
 
     // Network-level Axios error (no response)
