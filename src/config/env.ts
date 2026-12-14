@@ -15,6 +15,9 @@ import {
   FIREBASE_APP_ID as configuredFirebaseAppId,
   ENABLE_LOGGING as configuredLogging,
   DEFAULT_LANGUAGE as configuredLanguage,
+  MSG91_WIDGET_ENABLED as configuredWidgetEnabled,
+  MSG91_WIDGET_ID as configuredWidgetId,
+  MSG91_WIDGET_TOKEN_AUTH as configuredWidgetToken,
   REQUEST_TIMEOUT_MS as configuredTimeout,
 } from '@env';
 
@@ -98,6 +101,9 @@ export const ENV = {
   // 3. Integrations
   GOOGLE_MAPS_API_KEY: configuredMapsKey || '',
   RAZORPAY_KEY_ID: configuredRazorpayKey || '',
+  MSG91_WIDGET_ENABLED: configuredWidgetEnabled === 'true',
+  MSG91_WIDGET_ID: configuredWidgetId?.trim() || '',
+  MSG91_WIDGET_TOKEN_AUTH: configuredWidgetToken?.trim() || '',
 
   // 4. Push Notifications (FCM)
   FCM_SENDER_ID: configuredFcmSenderId || '',

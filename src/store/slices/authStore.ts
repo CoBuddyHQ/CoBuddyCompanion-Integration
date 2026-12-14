@@ -5,6 +5,9 @@
  * PRIVACY: No raw credentials stored. Tokens only. All PII masked.
  */
 
+import {
+  usesMsg91Widget, sendWidgetOtp, resendWidgetOtp, verifyWidgetOtp,
+} from '../../services/api/services/msg91-widget';
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { configureApiClient } from '../../services/api/client';
@@ -258,7 +261,7 @@ interface AuthState {
   error: string | null;
 
   // ── API Actions ────────────────────────────────────────────────────────────
-  sendOtp: (phone: string) => Promise<void>;
+  sendOtp: (phone: string, resend?: boolean) => Promise<void>;
   verifyOtp: (phone: string, otp: string, deviceId?: string) => Promise<{
     isNewCompanion: boolean;
     profileStatus: string;
@@ -296,10 +299,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   error: null,
 
   // ── sendOtp ────────────────────────────────────────────────────────────────
-  sendOtp: async (phone) => {
+  sendOtp: async (phone, resend) => {
     set({ isLoading: true, error: null });
     try {
-      await AuthService.sendOtp({ phone });
+      if (usesMsg91Widget()) {
+        await (resend ? resendWidgetOtp(phone) : sendWidgetOtp(phone));
+      } else {
+        await AuthService.sendOtp({ phone });
+      }
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Failed to send OTP';
       set({ error: msg });
@@ -313,7 +320,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   verifyOtp: async (phone, otp, deviceId) => {
     set({ isLoading: true, error: null });
     try {
-      const res = await AuthService.verifyOtp({ phone, otp, deviceId });
+      const res = usesMsg91Widget()
+        ? await AuthService.verifyWidgetOtp({ phone, deviceId, accessToken: await verifyWidgetOtp(phone, otp) })
+        : await AuthService.verifyOtp({ phone, otp, deviceId });
       const normalizedAccountStatus = (res.accountStatus || 'active').toLowerCase();
       if (['deleted', 'suspended', 'deactivated'].includes(normalizedAccountStatus)) {
         const inactiveMsg =

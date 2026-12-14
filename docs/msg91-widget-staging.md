@@ -1,0 +1,12 @@
+# MSG91 widget: Companion staging setup
+
+This is the React Native custom UI route. It reuses the phone and OTP screens, then exchanges the provider token for a CoBuddy session only after the backend checks it and matches the verified phone. The feature is off by default and the mobile integration only uses it for staging.
+
+1. In MSG91, use a dedicated Companion widget/application and configure mobile + default SMS, six digits, the SMS retry channel, and a 10-minute validity (to match the existing screen). Turn off Invisible OTP for this flow. Confirm the widget's abuse controls and delivery/plan before staging use. Default MSG91 sender/template is separate from branded DLT SendOTP.
+2. Create or select a Widget Token in OTP → Tokens compatible with this React Native app. Set APP_ENV=staging and point the normal API/socket environment at the **staging** Companion backend. In the mobile .env set MSG91_WIDGET_ENABLED=true, MSG91_WIDGET_ID to the widget ID, and MSG91_WIDGET_TOKEN_AUTH to the widget token. Do not put MSG91_AUTHKEY in the mobile app or Git. If the widget token is subject to origin or IP restrictions, confirm the correct native configuration in MSG91; do not remove unrelated restrictions.
+3. On the Companion backend staging server only, set MSG91_WIDGET_ENABLED=true and set MSG91_AUTHKEY securely in Azure. Use credentials scoped to the Companion widget/account. Confirm the selected provider verifier accepts the documented body and returns the verified phone as the success message. Do not use production settings or reuse this credential for unrelated widgets.
+4. Rebuild/install a staging APK with the native SDK. On a test device: Send OTP shows loading and opens the existing input screen; a wrong code does not log in; resend waits for the 30-second cooldown and can send by SMS; an expired code offers a fresh request; a valid code creates the normal CoBuddy session after server verification. Verify that account-blocked status and PIN/onboarding routing are unchanged. Confirm reused/expired/mismatched provider proofs do not create a session in the test environment.
+5. Do not log the authkey, access token or one-time code. Device smoke testing is separate from mocked tests and must be completed before any production rollout.
+
+Server playbook: https://control.msg91.com/app/assets/ai-skills/msg91-otp-widget/references/server.md
+Mobile playbook: https://control.msg91.com/app/assets/ai-skills/msg91-otp-widget/references/mobile.md
