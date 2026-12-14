@@ -27,6 +27,7 @@ import {SupportCenterScreen} from '../screens/support/SupportCenterScreen';
 import {PayoutRequestScreen} from '../screens/earnings/PayoutRequestScreen';
 import {PayoutReviewScreen} from '../screens/earnings/PayoutReviewScreen';
 import {PayoutSuccessScreen} from '../screens/earnings/PayoutSuccessScreen';
+import {PayoutPendingScreen} from '../screens/earnings/PayoutPendingScreen';
 import {PayoutFailedScreen} from '../screens/earnings/PayoutFailedScreen';
 import {BankDetailsScreen} from '../screens/settings/BankDetailsScreen';
 import {CreateSupportTicketScreen} from '../screens/support/CreateSupportTicketScreen';
@@ -314,6 +315,11 @@ const RootNavigator: React.FC = () => {
       <Stack.Screen
         name={Routes.PAYOUT_SUCCESS}
         component={PayoutSuccessScreen as any}
+        options={{headerShown: false, gestureEnabled: false}}
+      />
+      <Stack.Screen
+        name={Routes.PAYOUT_PENDING}
+        component={PayoutPendingScreen}
         options={{headerShown: false, gestureEnabled: false}}
       />
       <Stack.Screen

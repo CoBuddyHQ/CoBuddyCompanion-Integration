@@ -5,7 +5,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, StatusBar, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
@@ -13,48 +13,22 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import { useTranslation } from "react-i18next";
-import { useAdminConfig } from '../../config/adminValues';
-import { MasterDataService } from '../../services/api/services/masterData.service';
+import { useTransaction } from '../../hooks/useEarningsRecord';
 
 const ERR = '#E74C3C';
 
 export function RefundPenaltyExplanationScreen(): React.JSX.Element {
   const { t } = useTranslation();
-  const admin = useAdminConfig();
-  React.useEffect(() => {
-    MasterDataService.fetchMasterData(true).catch(() => {});
-  }, []);
   const navigation = useNavigation<any>();
-  const route = require('@react-navigation/native').useRoute();
-  const txId = route.params?.transactionId || 'UNKNOWN';
-  
-  const [fetchedTx, setFetchedTx] = React.useState<any>(null);
-
-  React.useEffect(() => {
-    if (txId !== 'UNKNOWN') {
-      import('../../services/api/services/earnings.service')
-        .then(m => m.EarningsService.getTransactionDetail(txId))
-        .then(res => {
-          if (res) setFetchedTx(res);
-        })
-        .catch(console.warn);
-    }
-  }, [txId]);
-
-  const penaltyAmount = fetchedTx?.amount ?? -150;
-  const penaltyReason = fetchedTx?.description ?? t('earnings.late_cancellation_of_session_ses_8821_as_per_policy_cancellations_within_2_hours_of_the_session_start_time_incur_a_penalty_of_150');
-
-  
-  const penaltyTierFallback = admin.refundTiers
-    .map((tier: any) => `${100 - tier.refundPercent}% penalty (${tier.label})`)
-    .join(', ');
-
-  const rows = fetchedTx?.breakdown ?? [
-    { label: "earnings.session_value", value: "\u20B9500" },
-    { label: "earnings.cancellation_time", value: "1.5 hours before start" },
-    { label: "earnings.applicable_penalty_tier", value: penaltyTierFallback },
-    { label: "earnings.penalty_amount", value: "-\u20B9150" }
-  ];
+  const route = useRoute<any>();
+  const txId = route.params?.transactionId;
+  const { tx, loading } = useTransaction(txId);
+  const isPenalty = tx && (tx.type === 'cancellation_penalty' || /penalty/i.test(tx.description || ''));
+  const rows = tx ? [
+    { label: 'Transaction', value: tx.transactionId },
+    { label: 'Status', value: tx.status?.replace(/_/g, ' ') || 'Unavailable' },
+    { label: 'Date', value: tx.createdAt ? new Date(tx.createdAt).toLocaleDateString('en-IN') : 'Unavailable' },
+  ] : [];
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
@@ -62,30 +36,36 @@ export function RefundPenaltyExplanationScreen(): React.JSX.Element {
       <AppHeader title={t('earnings.penalty_details')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
       <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+        {isPenalty && tx ? <>
         <View style={s.banner}>
           <Icon name="warning" size={18} color={ERR} />
           <Text style={s.bannerText}> {t('earnings.platform_penalty_applied')} </Text>
         </View>
         <View style={s.amountCard}>
           <Text style={s.amountLabel}> {t('earnings.penalty_deduction')} </Text>
-          <Text style={s.amountValue}>{`-\u20B9${Math.abs(penaltyAmount)}`}</Text>
+          <Text style={s.amountValue}>{tx.amount < 0 ? '−' : ''}₹{Math.abs(tx.amount).toLocaleString('en-IN')}</Text>
         </View>
         <Text style={s.sectionLabel}> {t('earnings.reason')} </Text>
         <View style={s.reasonCard}>
-          <Text style={s.reasonText}>{penaltyReason}</Text>
+          <Text style={s.reasonText}>{tx.description || 'Reason unavailable'}</Text>
         </View>
         <Text style={s.sectionLabel}> {t('earnings.breakdown')} </Text>
         <View style={s.tableCard}>
           {rows.map((r: any, i: number) =>
-          <View key={t(r.label)}>
+          <View key={r.label}>
               <View style={s.tableRow}>
-                <Text style={s.tableKey}>{t(r.label)}</Text>
-                <Text style={s.tableVal}>{r.value.includes?.('earnings.') ? r.value : r.value}</Text>
+                <Text style={s.tableKey}>{r.label}</Text>
+                <Text style={s.tableVal}>{r.value}</Text>
               </View>
               {i < rows.length - 1 && <View style={s.divider} />}
             </View>
           )}
         </View>
+        </> : (
+          <Text style={s.reasonText}>
+            {loading ? 'Loading penalty…' : txId ? 'Penalty details unavailable.' : 'Select a penalty from your transactions to view the deduction.'}
+          </Text>
+        )}
         <TouchableOpacity accessibilityRole="button" style={s.policyLink}
         onPress={() => navigation.navigate(Routes.POLICY_CENTER)} activeOpacity={0.7}>
           <Icon name="menu-book" size={16} color={colors.gold} />
@@ -94,13 +74,13 @@ export function RefundPenaltyExplanationScreen(): React.JSX.Element {
         </TouchableOpacity>
         <View style={{ height: 100 }} />
       </ScrollView>
-      <View style={s.bar}>
+      {isPenalty && <View style={s.bar}>
         <TouchableOpacity accessibilityRole="button" style={s.btn}
         onPress={() => navigation.navigate(Routes.CREATE_SUPPORT_TICKET)} activeOpacity={0.85}>
           <Icon name="gavel" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
           <Text style={s.btnText}> {t('earnings.appeal_this_penalty')} </Text>
         </TouchableOpacity>
-      </View>
+      </View>}
     </SafeAreaView>);
 
 }

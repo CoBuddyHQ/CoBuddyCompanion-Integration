@@ -31,6 +31,7 @@ import { ResumeSessionBanner } from '../../components/sessions/ResumeSessionBann
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { Routes } from '../../navigation/routes';
+import { isLiveSession, sessionEntry } from '../../utils/sessionEntry';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -432,14 +433,13 @@ export function HomeDashboardScreen(): React.JSX.Element {
             <TouchableOpacity
               accessibilityRole="button"
               onPress={() => {
-                const isLiveNow = ['active', 'checked_in', 'extending'].includes(String(firstSession.status).toLowerCase());
                 navigation.navigate('SessionsTab', {
-                  screen: isLiveNow ? Routes.ACTIVE_SESSION : Routes.SESSION_DETAIL,
+                  screen: sessionEntry(firstSession.status),
                   params: { sessionId: firstSession.sessionId },
                 });
               }}>
                 <Text style={styles.viewAll}>
-                  {['active', 'checked_in', 'extending'].includes(String(firstSession.status).toLowerCase())
+                  {firstSession.status === 'checked_in' ? 'Enter customer code' : isLiveSession(firstSession.status)
                     ? 'Resume Session'
                     : ` ${i18next.t('dashboard.details')} `}
                 </Text>
@@ -476,17 +476,17 @@ export function HomeDashboardScreen(): React.JSX.Element {
                             : i18next.t('dashboard.confirmed')
                     }
                     color={
-                      firstSession.status === 'active' || firstSession.status === 'checked_in' || firstSession.status === 'extending'
+                      isLiveSession(firstSession.status)
                         ? colors.safetyGreen
                         : colors.gold
                     }
                     bg={
-                      firstSession.status === 'active' || firstSession.status === 'checked_in' || firstSession.status === 'extending'
+                      isLiveSession(firstSession.status)
                         ? colors.safetyGreenSubtle
                         : colors.goldSubtle
                     }
                     border={
-                      firstSession.status === 'active' || firstSession.status === 'checked_in' || firstSession.status === 'extending'
+                      isLiveSession(firstSession.status)
                         ? colors.safetyGreenSubtle
                         : colors.goldSubtle
                     }
@@ -495,7 +495,7 @@ export function HomeDashboardScreen(): React.JSX.Element {
                 <View style={{ flex: 1 }}>
                   <Text style={styles.sessionStatusLabel}> {i18next.t('dashboard.safety')} </Text>
                   <Text style={styles.sessionStatusValue}>
-                    {firstSession.status === 'active' || firstSession.status === 'checked_in' || firstSession.status === 'extending'
+                    {firstSession.status === 'checked_in' ? 'Awaiting customer code' : isLiveSession(firstSession.status)
                       ? 'Active Safety Monitor'
                       : i18next.t('dashboard.check_in_required')}
                   </Text>

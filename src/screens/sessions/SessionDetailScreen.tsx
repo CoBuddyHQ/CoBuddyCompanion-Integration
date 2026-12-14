@@ -23,6 +23,7 @@ import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
+import { isLiveSession } from '../../utils/sessionEntry';
 import type { SessionsStackParamList } from '../../types/navigation.types';
 import { SessionsService } from '../../services/api/services/sessions.service';
 
@@ -142,7 +143,8 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
   const { sessionId: resolvedSessionId, status, category, customer, venue, scheduledStart, scheduledEnd,
     estimatedTotal, sessionPassCode, durationMinutes } = session;
 
-  const isActive = status === 'active' || status === 'checked_in' || status === 'extending';
+  const isActive = isLiveSession(status);
+  const awaitingCode = status === 'checked_in';
   const isCompleted = status === 'completed';
   const isCancelled = isTerminalSessionStatus(status) && !isCompleted;
   const isTerminal = isTerminalSessionStatus(status);
@@ -184,7 +186,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
         ) : (
           <View style={styles.bannerGold}>
             <Icon name="event" size={15} color={colors.gold} />
-            <Text style={styles.bannerGoldText}> {i18next.t('sessions.upcoming_session')} </Text>
+            <Text style={styles.bannerGoldText}> {awaitingCode ? 'Awaiting customer code' : i18next.t('sessions.upcoming_session')} </Text>
           </View>
         )}
 
@@ -458,7 +460,12 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
               BOTTOM STICKY ACTION BAR
            ══════════════════════════════════════════ */}
       <View style={styles.footer}>
-        {isActive ? (
+        {awaitingCode ? (
+          <TouchableOpacity accessibilityRole="button" style={styles.btnGold}
+            onPress={() => navigation.navigate(Routes.ARRIVAL_CHECK_IN, { sessionId: resolvedSessionId })}>
+            <Text style={styles.btnGoldText}>Enter customer code</Text>
+          </TouchableOpacity>
+        ) : isActive ? (
           <>
             <TouchableOpacity
               accessibilityRole="button"

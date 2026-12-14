@@ -10,6 +10,7 @@ import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
+import { usePayout } from '../../hooks/useEarningsRecord';
 import { useTranslation } from "react-i18next";
 
 // Routes not needed — popToTop() is used to return to EarningsDashboard
@@ -18,8 +19,9 @@ export function PayoutSuccessScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const { payoutId = 'TXN-998877', amount = 0 } = route.params ?? {};
-  const amountStr = `₹${Number(amount).toLocaleString('en-IN')}`;
+  const { payout, loading } = usePayout(route.params?.payoutId);
+  const payoutId = payout?.payoutId;
+  const amountStr = payout ? '₹' + payout.amount.toLocaleString('en-IN') : '';
 
   const scale = useRef(new Animated.Value(0.4)).current;
   const opac = useRef(new Animated.Value(0)).current;
@@ -31,6 +33,17 @@ export function PayoutSuccessScreen(): React.JSX.Element {
     ).start();
   }, [scale, opac]);
 
+  if (payout?.status !== 'completed') {
+    return (
+      <SafeAreaView style={[s.root, s.body]}>
+        <Text style={s.subtitle}>{loading ? 'Checking payout…' : payout ? 'Payout status: ' + payout.status : 'Payout details unavailable.'}</Text>
+        <TouchableOpacity accessibilityRole="button" style={{ padding: 16 }} onPress={() => navigation.popToTop()}>
+          <Text style={{ color: colors.gold }}>Return to dashboard</Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
@@ -41,7 +54,7 @@ export function PayoutSuccessScreen(): React.JSX.Element {
         </Animated.View>
 
         <Text style={s.title}> {t('earnings.payout_successful')} </Text>
-        <Text style={s.subtitle}>{amountStr}  {t('earnings.has_been_sent_to_your_bank_account')} </Text>
+        <Text style={s.subtitle}>{amountStr} · Completed in payout history </Text>
 
         <View style={s.refCard}>
           <Text style={s.refLabel}> {t('earnings.reference_id')} </Text>

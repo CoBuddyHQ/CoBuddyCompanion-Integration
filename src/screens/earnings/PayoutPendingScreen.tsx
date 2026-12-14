@@ -10,6 +10,7 @@ import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
+import { usePayout } from '../../hooks/useEarningsRecord';
 import { useTranslation } from "react-i18next";
 
 // Routes not needed — popToTop() is used to return to EarningsDashboard
@@ -18,20 +19,33 @@ export function PayoutPendingScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const amount: number = route.params?.amount ?? 0;
-  const amountStr = `₹${Number(amount).toLocaleString('en-IN')}`;
+  const { payout, loading } = usePayout(route.params?.payoutId);
+  const amountStr = payout ? '₹' + payout.amount.toLocaleString('en-IN') : '';
   const pulse = useRef(new Animated.Value(1)).current;
   const opac = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     Animated.timing(opac, { toValue: 1, duration: 500, useNativeDriver: true }).start();
-    Animated.loop(
+    const loop = Animated.loop(
       Animated.sequence([
       Animated.timing(pulse, { toValue: 1.08, duration: 900, useNativeDriver: true }),
       Animated.timing(pulse, { toValue: 1, duration: 900, useNativeDriver: true })]
       )
-    ).start();
+    );
+    loop.start();
+    return () => loop.stop();
   }, [pulse, opac]);
+
+  if (!payout || !['requested', 'processing'].includes(payout.status)) {
+    return (
+      <SafeAreaView style={[s.root, s.body]}>
+        <Text style={s.subtitle}>{loading ? 'Checking payout…' : payout ? 'Payout status: ' + payout.status : 'Payout details unavailable.'}</Text>
+        <TouchableOpacity accessibilityRole="button" style={{ padding: 16 }} onPress={() => navigation.popToTop()}>
+          <Text style={{ color: colors.gold }}>Return to dashboard</Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
@@ -41,16 +55,7 @@ export function PayoutPendingScreen(): React.JSX.Element {
           <Icon name="access-time" size={64} color={colors.softWarning} />
         </Animated.View>
         <Text style={s.title}> {t('earnings.payout_processing')} </Text>
-        <Text style={s.subtitle}>
-           {t('earnings.your_transfer_of')} {amountStr}  {t('earnings.is_being_processed')} {'\n'} {t('earnings.it_usually_takes_2_4_hours_to_reflect_in_your_account')} </Text>
-        <View style={s.stepsCard}>
-          {[t("content.earnings.PayoutPendingScreen.payout_requested"), t("content.earnings.PayoutPendingScreen.bank_processing"), t("content.earnings.PayoutPendingScreen.amount_credited")].map((step, i) =>
-          <View key={step} style={s.stepRow}>
-              <View style={[s.stepDot, i === 0 && s.stepDotDone, i === 1 && s.stepDotActive]} />
-              <Text style={[s.stepText, i < 2 && s.stepTextActive]}>{step}</Text>
-            </View>
-          )}
-        </View>
+        <Text style={s.subtitle}>{amountStr} · {payout.status}. Check your payout history for updates.</Text>
       </Animated.View>
       <View style={s.bar}>
         <TouchableOpacity accessibilityRole="button" style={s.btn}
