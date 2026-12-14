@@ -57,7 +57,7 @@ export function ArrivalCheckInScreen({ route, navigation }: Props): React.JSX.El
 
   React.useEffect(() => {
     if (!session) return;
-    if (session.status === 'active' || session.status === 'checked_in' || session.status === 'extending') {
+    if (session.status === 'active' || session.status === 'extending') {
       navigation.replace(Routes.ACTIVE_SESSION, { sessionId: resolvedSessionId });
     } else if (session.status === 'completed') {
       navigation.replace(Routes.SESSION_COMPLETE, { sessionId: resolvedSessionId });
@@ -94,10 +94,6 @@ export function ArrivalCheckInScreen({ route, navigation }: Props): React.JSX.El
       await startSession(resolvedSessionId, pinValue);
       navigation.replace(Routes.ACTIVE_SESSION, { sessionId: resolvedSessionId });
     } catch (e: any) {
-      if (e?.message?.toLowerCase().includes('active')) {
-        navigation.replace(Routes.ACTIVE_SESSION, { sessionId: resolvedSessionId });
-        return;
-      }
       const msg = e?.message || t('sessions.invalid_pin', 'Invalid 4-digit PIN. Please verify with customer.');
       setPinError(msg);
     } finally {

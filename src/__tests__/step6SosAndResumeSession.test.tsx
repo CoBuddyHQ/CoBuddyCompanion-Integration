@@ -1,9 +1,10 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { AppState } from 'react-native';
+import { Animated, AppState } from 'react-native';
 import { SOSScreen } from '../screens/safety/SOSScreen';
 import { ResumeSessionBanner } from '../components/sessions/ResumeSessionBanner';
 import { useSafetyStore } from '../store/slices/safetyStore';
+import { Routes } from '../navigation/routes';
 import { useSessionStore } from '../store/slices/sessionStore';
 import { SessionsService } from '../services/api/services/sessions.service';
 import { MasterDataService } from '../services/api/services/masterData.service';
@@ -29,8 +30,17 @@ jest.mock('@react-navigation/native', () => ({
 const flushPromises = () => new Promise<void>((resolve) => setImmediate(() => resolve()));
 
 describe('Companion Step 6: SOS hold cancel on background/release & Resume Session persistence', () => {
+  let tree: renderer.ReactTestRenderer | undefined;
+
   beforeEach(() => {
+    // Keep React act’s async scheduler real while simulating hold and tick timers.
+    jest.useFakeTimers({ doNotFake: ['setImmediate', 'clearImmediate'] });
     jest.clearAllMocks();
+    jest.spyOn(Animated, 'loop').mockImplementation(() => ({
+      start: jest.fn(),
+      stop: jest.fn(),
+      reset: jest.fn(),
+    } as ReturnType<typeof Animated.loop>));
     mockAppStateCallbacks.length = 0;
     jest.spyOn(MasterDataService, 'fetchMasterData').mockResolvedValue({} as any);
     jest.spyOn(AppState, 'addEventListener').mockImplementation((_evt: any, cb: any) => {
@@ -39,21 +49,26 @@ describe('Companion Step 6: SOS hold cancel on background/release & Resume Sessi
     });
   });
 
-  afterEach(() => {
-    jest.useRealTimers();
+  afterEach(async () => {
+    try {
+      if (tree) await act(async () => { tree?.unmount(); });
+    } finally {
+      tree = undefined;
+      jest.clearAllTimers();
+      jest.restoreAllMocks();
+      jest.useRealTimers();
+    }
   });
 
   it('cancels SOSScreen hold on early release and app backgrounding', async () => {
-    jest.useFakeTimers();
     const triggerSosMock = jest.fn().mockResolvedValue(undefined);
     useSafetyStore.setState({ triggerSOS: triggerSosMock } as any);
 
-    let tree!: renderer.ReactTestRenderer;
     await act(async () => {
       tree = renderer.create(<SOSScreen />);
     });
 
-    const btn = tree.root.find(
+    const btn = tree!.root.find(
       (n) => typeof n.props?.onPressIn === 'function' && typeof n.props?.onPressOut === 'function',
     );
 
@@ -82,8 +97,35 @@ describe('Companion Step 6: SOS hold cancel on background/release & Resume Sessi
     });
     expect(triggerSosMock).toHaveBeenCalledTimes(1);
 
+  });
+
+  it('reopens arrival verification after check-in rather than showing a live timer', async () => {
+    const arrivedAt = new Date().toISOString();
+    jest.spyOn(SessionsService, 'getUpcoming').mockResolvedValueOnce([
+      {
+        sessionId: 'sess-awaiting-code',
+        status: 'checked_in',
+        customer: { displayInitials: 'A.S.' },
+        checkInTime: arrivedAt,
+        durationMinutes: 60,
+      } as any,
+    ]);
+
     await act(async () => {
-      tree.unmount();
+      tree = renderer.create(<ResumeSessionBanner />);
+      await flushPromises();
+    });
+
+    const button = tree!.root.find(
+      (node) => typeof node.props?.onPress === 'function' &&
+        node.props.accessibilityLabel === 'Continue session verification',
+    );
+    expect(JSON.stringify(tree!.toJSON())).toContain('Waiting for the customer');
+    expect(JSON.stringify(tree!.toJSON())).not.toContain(' elapsed');
+    await act(async () => { button.props.onPress(); });
+    expect(mockParentNavigate).toHaveBeenCalledWith('SessionsTab', {
+      screen: Routes.ARRIVAL_CHECK_IN,
+      params: { sessionId: 'sess-awaiting-code' },
     });
   });
 
@@ -106,21 +148,20 @@ describe('Companion Step 6: SOS hold cancel on background/release & Resume Sessi
       } as any,
     ]).mockResolvedValueOnce([]);
 
-    let tree!: renderer.ReactTestRenderer;
     await act(async () => {
       tree = renderer.create(<ResumeSessionBanner />);
       await flushPromises();
     });
 
     expect(useSessionStore.getState().activeSession?.sessionId).toBe('sess-ext-1');
-    const bannerBtn = tree.root.find(
+    const bannerBtn = tree!.root.find(
       (n) => typeof n.props?.onPress === 'function' && n.props.accessibilityLabel === 'Resume active session',
     );
     await act(async () => {
       bannerBtn.props.onPress();
     });
     expect(mockParentNavigate).toHaveBeenCalledWith('SessionsTab', {
-      screen: expect.any(String),
+      screen: Routes.ACTIVE_SESSION,
       params: { sessionId: 'sess-ext-1' },
     });
 
@@ -129,10 +170,7 @@ describe('Companion Step 6: SOS hold cancel on background/release & Resume Sessi
       await useSessionStore.getState().fetchActiveSession();
       await flushPromises();
     });
-    expect(tree.toJSON()).toBeNull();
+    expect(tree!.toJSON()).toBeNull();
 
-    await act(async () => {
-      tree.unmount();
-    });
   });
 });
