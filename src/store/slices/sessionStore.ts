@@ -19,6 +19,45 @@ export const TERMINAL_SESSION_STATUSES: ReadonlySet<string> = new Set([
   'ended_early',
 ]);
 
+export function isSessionPaymentConfirmed(session?: Partial<Session> | null): boolean {
+  const payment = String((session as any)?.paymentStatus || '').toLowerCase();
+  return payment === 'paid' || payment === 'completed';
+}
+
+export function selectPrioritizedActiveSession(sessions: Session[]): Session | null {
+  const candidates = (sessions || []).filter((s) => !isTerminalSessionStatus(s.status));
+  const live = candidates.find((s) => isLiveSession(s.status));
+  if (live) return live;
+
+  const paidArrival = candidates.find(
+    (s) => (s.status === 'checked_in' || s.status === 'pre_arrival') && isSessionPaymentConfirmed(s),
+  );
+  if (paidArrival) return paidArrival;
+
+  const nowMs = Date.now();
+  const STALE_UNSTARTED_MS = 2 * 60 * 60 * 1000;
+  return (
+    candidates.find((s) => {
+      if (s.status !== 'checked_in' && s.status !== 'pre_arrival') return false;
+      const ts = new Date((s as any).checkInTime || (s as any).createdAt || 0).getTime();
+      return !Number.isFinite(ts) || ts <= 0 || nowMs - ts <= STALE_UNSTARTED_MS;
+    }) ?? null
+  );
+}
+
+let inFlightUpcomingPromise: Promise<Session[]> | null = null;
+
+async function loadUpcomingShared(): Promise<Session[]> {
+  if (!inFlightUpcomingPromise) {
+    inFlightUpcomingPromise = SessionsService.getUpcoming()
+      .then((res) => (Array.isArray(res) ? res : (res as any)?.sessions ?? []))
+      .finally(() => {
+        inFlightUpcomingPromise = null;
+      });
+  }
+  return inFlightUpcomingPromise;
+}
+
 export function isTerminalSessionStatus(status?: string | null): boolean {
   return Boolean(status && TERMINAL_SESSION_STATUSES.has(status.toLowerCase()));
 }
@@ -171,9 +210,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   fetchUpcomingSessions: async () => {
     set({ isLoadingUpcoming: true, error: null });
     try {
-      const res = await SessionsService.getUpcoming();
-      // res could be { sessions: Session[] } or Session[] based on backend
-      const raw = Array.isArray(res) ? res : (res as any).sessions ?? [];
+      const raw = await loadUpcomingShared();
       const sessions = (raw as Session[]).filter((s) => !isTerminalSessionStatus(s.status));
       const terminalFromUpcoming = (raw as Session[]).filter((s) => isTerminalSessionStatus(s.status));
       set((state) => {
@@ -183,13 +220,17 @@ export const useSessionStore = create<SessionState>((set, get) => ({
           if (idx >= 0) mergedHistory[idx] = item;
           else mergedHistory.unshift(item);
         }
+        const prioritized = selectPrioritizedActiveSession(sessions);
         const activeStillLive = state.activeSession
           ? sessions.find((s) => matchesSessionOrRequestId(s, state.activeSession!.sessionId))
           : null;
         return {
           upcomingSessions: sessions,
           sessionHistory: mergedHistory,
-          activeSession: activeStillLive ?? (state.activeSession && isTerminalSessionStatus(state.activeSession.status) ? null : state.activeSession),
+          activeSession:
+            activeStillLive ??
+            prioritized ??
+            (state.activeSession && isTerminalSessionStatus(state.activeSession.status) ? null : state.activeSession),
         };
       });
     } catch (e: unknown) {
@@ -245,15 +286,9 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   fetchActiveSession: async () => {
     set({ isLoadingActive: true, error: null });
     try {
-      // Logic assumes you list upcoming and find the 'active' one.
-      // Alternatively, you can add an endpoint for GET /companion/sessions/active
-      const res = await SessionsService.getUpcoming();
-      const sessions = Array.isArray(res) ? res : (res as any).sessions ?? [];
-      
-      const active = sessions.find((s: Session) => isLiveSession(s.status)) ?? sessions.find((s: Session) =>
-        s.status === 'checked_in' || s.status === 'pre_arrival'
-      );
-      
+      const sessions = await loadUpcomingShared();
+      const active = selectPrioritizedActiveSession(sessions as Session[]);
+
       if (active) {
         const startedAtStr = active.checkInTime || active.scheduledStart || active.createdAt;
         const parsedStart = startedAtStr ? new Date(startedAtStr).getTime() : NaN;

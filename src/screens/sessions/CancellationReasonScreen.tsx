@@ -31,6 +31,9 @@ export function CancellationReasonScreen(): React.JSX.Element {
   const sessionId: string = route.params?.sessionId ?? '';
   const reason: string = route.params?.reason ?? 'Not specified';
   const cancelSession = useSessionStore((s) => s.cancelSession);
+  const formattedReason = reason
+    .replace(/_/g, ' ')
+    .replace(/^\w/, (ch) => ch.toUpperCase());
   const [details, setDetails] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -58,7 +61,7 @@ export function CancellationReasonScreen(): React.JSX.Element {
         {/* Selected reason display */}
         <View style={s.reasonCard}>
           <Text style={s.reasonCardLabel}> {t('sessions.selected_reason')} </Text>
-          <Text style={s.reasonCardValue}>{reason}</Text>
+          <Text style={s.reasonCardValue}>{formattedReason}</Text>
         </View>
 
         {/* Additional details */}

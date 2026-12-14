@@ -144,7 +144,7 @@ export function NotificationCenterScreen(): React.JSX.Element {
         ListHeaderComponent={unreadCount > 0 ?
         <View style={s.banner}>
               <Icon name="notifications-active" size={14} color={colors.gold} />
-              <Text style={s.bannerText}>{unreadCount}  {t('dashboard.unread')} </Text>
+              <Text style={s.bannerText}>{unreadCount} {t('dashboard.unread')}</Text>
             </View> :
         null}
         ListEmptyComponent={

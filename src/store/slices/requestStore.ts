@@ -38,7 +38,7 @@ interface RequestState {
 
   // ── API Actions ────────────────────────────────────────────────────────────
   /** Fetch requests from backend — replaces mock data */
-  fetchRequests: (ignoreFilters?: boolean) => Promise<void>;
+  fetchRequests: (ignoreFilters?: boolean, options?: { silent?: boolean }) => Promise<void>;
   /** Accept a booking request */
   acceptRequest: (requestId: string) => Promise<void>;
   /** Decline a booking request with reason */
@@ -80,8 +80,13 @@ export const useRequestStore = create<RequestState>((set, get) => ({
   error: null,
 
   // ── fetchRequests ────────────────────────────────────────────────────────
-  fetchRequests: async (ignoreFilters = false) => {
-    set({ isLoading: true, error: null });
+  fetchRequests: async (ignoreFilters = false, options?: { silent?: boolean }) => {
+    const showSpinner = !options?.silent && get().pendingRequests.length === 0 && get().reviewedRequests.length === 0;
+    if (showSpinner) {
+      set({ isLoading: true, error: null });
+    } else {
+      set({ error: null });
+    }
     try {
       const filter = ignoreFilters ? DEFAULT_FILTER : get().activeFilter;
       const res = await RequestsService.listRequests({
@@ -95,7 +100,7 @@ export const useRequestStore = create<RequestState>((set, get) => ({
         ? res
         : (res as { requests: BookingRequest[] }).requests ?? [];
 
-      // If filter has minEarning and result is empty AND there are actually requests → reset filter
+      // Keep both new pending and counter-proposed requests in the active bucket.
       const pending = requests.filter(r => r.status === 'pending' || r.status === 'counter_proposed');
       if (pending.length === 0 && filter.minEarning > 0) {
         // Auto-reset minEarning so user can see data
@@ -122,7 +127,9 @@ export const useRequestStore = create<RequestState>((set, get) => ({
     } catch (e: unknown) {
       set({ error: e instanceof Error ? e.message : 'Failed to load requests' });
     } finally {
-      set({ isLoading: false });
+      if (showSpinner) {
+        set({ isLoading: false });
+      }
     }
   },
 

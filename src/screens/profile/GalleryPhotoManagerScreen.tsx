@@ -15,6 +15,8 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { useProfileStore } from '../../store/slices/profileStore';
 import { pickMedia } from '../../utils/mediaPicker';
+import { resolveMediaUrl } from '../../utils/chatMedia';
+import { ENV } from '../../config/env';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -42,18 +44,19 @@ interface PhotoTileProps {
 const PhotoTile: React.FC<PhotoTileProps> = ({ index, photoRef, onDelete }) => {
   const { t } = useTranslation();
   const [imgFailed, setImgFailed] = React.useState(false);
+  const resolvedUri = resolveMediaUrl(photoRef, ENV.API_BASE_URL) || photoRef;
   React.useEffect(() => {
     setImgFailed(false);
-  }, [photoRef]);
+  }, [resolvedUri]);
   const isCover = index === 0;
-  const isUrl = typeof photoRef === 'string' && (photoRef.startsWith('http') || photoRef.startsWith('file') || photoRef.startsWith('data') || photoRef.startsWith('content'));
+  const isUrl = typeof resolvedUri === 'string' && (resolvedUri.startsWith('http') || resolvedUri.startsWith('file') || resolvedUri.startsWith('data') || resolvedUri.startsWith('content'));
   const colorIdx = photoRef.charCodeAt(photoRef.length - 1) % TILE_COLORS.length;
 
   return (
     <View style={[styles.tile, { backgroundColor: TILE_COLORS[colorIdx] }]}>
       {isUrl && !imgFailed ? (
         <Image
-          source={{ uri: photoRef }}
+          source={{ uri: resolvedUri }}
           onError={() => setImgFailed(true)}
           style={StyleSheet.absoluteFill}
           resizeMode="cover"

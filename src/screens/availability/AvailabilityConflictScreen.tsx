@@ -10,7 +10,7 @@
  *   sessionVenue   : string   — e.g. 'Café Coffee Day, BKC'
  */
 import React from 'react';
-import { View, Text, TouchableOpacity, Alert, StyleSheet, StatusBar } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Alert, StyleSheet, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -77,7 +77,10 @@ export function AvailabilityConflictScreen(): React.JSX.Element {
       <AppHeader title={t('availability.schedule_conflict')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
-      <View style={s.body}>
+      <ScrollView
+        style={s.scroll}
+        contentContainerStyle={s.body}
+        showsVerticalScrollIndicator={false}>
         {/* Warning icon */}
         <View style={s.iconCircle}>
           <Icon name="warning-amber" size={52} color="#F5A623" />
@@ -122,7 +125,7 @@ export function AvailabilityConflictScreen(): React.JSX.Element {
           <Icon name="cancel" size={18} color={colors.softWarning} style={{ marginRight: 8 }} />
           <Text style={s.cancelBookingText}> {t('availability.cancel_existing_booking')} </Text>
         </TouchableOpacity>
-      </View>
+      </ScrollView>
     </SafeAreaView>);
 
 }
@@ -130,7 +133,8 @@ export default AvailabilityConflictScreen;
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.rootBg },
-  body: { flex: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.xl, alignItems: 'center' },
+  scroll: { flex: 1 },
+  body: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xxl, alignItems: 'center' },
   iconCircle: { width: 96, height: 96, borderRadius: 48,
     backgroundColor: 'rgba(245,166,35,0.12)', borderWidth: 1.5, borderColor: 'rgba(245,166,35,0.35)',
     alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
@@ -142,7 +146,7 @@ const s = StyleSheet.create({
     borderWidth: 1.5, borderColor: 'rgba(245,166,35,0.30)',
     padding: spacing.md, marginBottom: spacing.lg },
   conflictRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  conflictTime: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.softWarning },
+  conflictTime: { flex: 1, fontFamily: fontFamily.interBold, fontSize: 14, color: colors.softWarning },
   conflictSep: { height: 1, backgroundColor: 'rgba(255,255,255,0.06)', marginVertical: spacing.sm },
   conflictSessionInfo: { flex: 1 },
   conflictSessionTitle: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary },

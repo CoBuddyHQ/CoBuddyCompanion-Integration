@@ -46,7 +46,7 @@ export function PerformanceInsightsScreen(): React.JSX.Element {
   const [liveMetrics, setLiveMetrics] = useState<any>(null);
 
   useEffect(() => {
-    apiGet('/companion/dashboard/performance')
+    apiGet(`/companion/dashboard/performance?period=${period}`)
       .then((res: any) => {
         if (res) {
           setLiveMetrics(res);

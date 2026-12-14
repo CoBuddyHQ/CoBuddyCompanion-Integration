@@ -33,12 +33,22 @@ export function AppLanguageSettingsScreen(): React.JSX.Element {
   }, []);
 
   const LANGUAGES = admin.appLanguages.length > 0
-    ? admin.appLanguages.map((al) => ({ id: al.code || al.id, label: al.name, sub: al.name }))
-    : DEFAULT_LANGUAGES;
+    ? admin.appLanguages.map((al) => {
+        const id = al.code || al.id;
+        const bundled = i18next.hasResourceBundle(id, 'translation');
+        return {
+          id,
+          label: al.name,
+          sub: bundled ? al.name : 'Coming soon (English active)',
+          supported: bundled,
+        };
+      })
+    : DEFAULT_LANGUAGES.map((l) => ({ ...l, supported: true }));
 
   const handleSave = async () => {
+    const selectedLang = i18next.hasResourceBundle(language, 'translation') ? language : 'en';
     try {
-      await apiPut(Endpoints.ACCOUNT.LANGUAGE, { language });
+      await apiPut(Endpoints.ACCOUNT.LANGUAGE, { language: selectedLang });
     } catch (e) {
       // Gracefully silent if offline
     }
@@ -65,16 +75,21 @@ export function AppLanguageSettingsScreen(): React.JSX.Element {
 
         <View style={s.card}>
           {LANGUAGES.map((lang, i) => {
-            const active = language === lang.id;
+            const active = (lang.supported ? language === lang.id : false) || (lang.id === 'en' && !i18next.hasResourceBundle(language, 'translation'));
             return (
               <View key={lang.id}>
                 {i > 0 && <View style={s.sep} />}
-                <TouchableOpacity accessibilityRole="button" style={s.row} onPress={() => setLanguage(lang.id)} activeOpacity={0.75}>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  style={[s.row, !lang.supported && { opacity: 0.55 }]}
+                  disabled={!lang.supported}
+                  onPress={() => { if (lang.supported) setLanguage(lang.id); }}
+                  activeOpacity={0.75}>
                   <View style={s.rowText}>
                     <Text style={[s.rowLabel, active && s.rowLabelActive]}>{lang.label}</Text>
                     <Text style={s.rowSub}>{lang.sub}</Text>
                   </View>
-                  <Icon name={active ? 'check-circle' : 'radio-button-unchecked'}
+                  <Icon name={active ? 'check-circle' : lang.supported ? 'radio-button-unchecked' : 'lock-outline'}
                   size={22} color={active ? colors.gold : colors.textMuted} />
                 </TouchableOpacity>
               </View>);
@@ -84,7 +99,9 @@ export function AppLanguageSettingsScreen(): React.JSX.Element {
 
         <View style={s.banner}>
           <Icon name="info-outline" size={16} color={colors.gold} style={{ flexShrink: 0 }} />
-          <Text style={s.bannerText}> {t('settings.changing_app_language_requires_a_restart')} </Text>
+          <Text style={s.bannerText}>
+            {t('settings.only_english_bundled', { defaultValue: 'English is currently active. Additional app interface translations are coming soon.' })}
+          </Text>
         </View>
 
         <View style={{ height: 40 }} />

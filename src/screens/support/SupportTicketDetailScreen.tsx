@@ -21,7 +21,7 @@ export function SupportTicketDetailScreen(): React.JSX.Element {
   const navigation = useNavigation<any>();
 
   const route = useRoute<any>();
-  const { ticketId = 'TKT-001', isNew = false } = route.params ?? {};
+  const { ticketId = '', isNew = false } = route.params ?? {};
 
   const ticket = useSupportStore((s) => s.tickets.find((t) => t.id === ticketId));
   const messages = ticket?.messages ?? [];
@@ -83,7 +83,7 @@ export function SupportTicketDetailScreen(): React.JSX.Element {
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
-      <AppHeader title={`Ticket #${ticketId}`} showBack
+      <AppHeader title={ticketId ? `Ticket #${ticketId}` : t('support.ticket_detail', { defaultValue: 'Ticket Detail' })} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
       {/* Success banner */}
