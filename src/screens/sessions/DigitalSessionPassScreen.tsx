@@ -80,7 +80,6 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
     }, [sessionId, upsertSession])
   );
 
-  const passCode = session?.sessionPassCode ?? 'PASS-???';
   const activity = session ? categoryLabel(session.category) : '—';
   const venueName = session?.venue.name ?? '—';
   const dateLabel = session ? formatShort(session.scheduledStart) : '—';
@@ -134,7 +133,7 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
           </View>
 
           {/* Pass code */}
-          <Text style={styles.passCode}>{isTerminalSession ? 'EXPIRED' : passCode}</Text>
+          <Text style={styles.passCode}>{isTerminalSession ? 'EXPIRED' : i18next.t('sessions.customer_holds_pass_code', 'Ask the customer for their session code')}</Text>
 
           <View style={styles.passDividerDashed} />
 
