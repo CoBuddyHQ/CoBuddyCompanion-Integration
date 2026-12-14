@@ -82,6 +82,9 @@ export interface RefreshTokenResponse {
 // ─── Service ──────────────────────────────────────────────────────────────────
 
 export const AuthService = {
+  verifyWidgetOtp: (dto: { phone: string; accessToken: string; deviceId?: string }): Promise<VerifyOtpResponse> =>
+    apiPost<VerifyOtpResponse>('/auth/companion/otp/widget/verify', dto),
+
   /**
    * POST /auth/companion/otp/send
    * Screen: PhoneLoginScreen (CPN-002)
