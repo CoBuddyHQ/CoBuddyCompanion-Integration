@@ -12,6 +12,7 @@ export type CoBuddyErrorCode =
 // Auth
 'AUTH_INVALID_OTP' |
 'AUTH_OTP_EXPIRED' |
+'AUTH_OTP_UNAVAILABLE' |
 'AUTH_SESSION_EXPIRED' |
 'AUTH_PIN_INCORRECT' |
 'AUTH_ACCOUNT_SUSPENDED' |
@@ -59,6 +60,14 @@ export interface CoBuddyError {
 const ERROR_MAP: Record<CoBuddyErrorCode, Omit<CoBuddyError, 'raw'>> = {
   AUTH_INVALID_OTP: { code: 'AUTH_INVALID_OTP', message: i18next.t("content.utils.errorHandler.the_otp_you_entered_is_incorrect_please"), retryable: true, supportable: false },
   AUTH_OTP_EXPIRED: { code: 'AUTH_OTP_EXPIRED', message: i18next.t("content.utils.errorHandler.your_otp_has_expired_please_request_a_ne"), retryable: true, supportable: false },
+  AUTH_OTP_UNAVAILABLE: {
+    code: 'AUTH_OTP_UNAVAILABLE',
+    message: i18next.t('auth.otpDeliveryUnavailable', {
+      defaultValue: 'SMS verification is currently unavailable. Please try again later or contact support.',
+    }),
+    retryable: true,
+    supportable: true,
+  },
   AUTH_SESSION_EXPIRED: { code: 'AUTH_SESSION_EXPIRED', message: i18next.t("content.utils.errorHandler.your_session_has_expired_please_log_in_a"), retryable: false, supportable: false },
   AUTH_PIN_INCORRECT: { code: 'AUTH_PIN_INCORRECT', message: i18next.t("content.utils.errorHandler.incorrect_pin_please_try_again"), retryable: true, supportable: false },
   AUTH_ACCOUNT_SUSPENDED: { code: 'AUTH_ACCOUNT_SUSPENDED', message: i18next.t("content.utils.errorHandler.your_account_is_temporarily_suspended_pl"), retryable: false, supportable: true },
@@ -138,7 +147,11 @@ export function handleError(error: unknown, context?: string): CoBuddyError {
     if (axiosError.response) {
       const { status, data } = axiosError.response;
       const serverCode = data?.code;
-      const errorCode = httpStatusToCode(status, serverCode);
+      const isSendOtp = typeof errUrl === 'string' &&
+        errUrl.split(/[?#]/, 1)[0].replace(/\/$/, '').endsWith('/auth/companion/otp/send');
+      const errorCode = status === 503 && isSendOtp && serverCode !== 'SERVER_MAINTENANCE'
+        ? 'AUTH_OTP_UNAVAILABLE'
+        : httpStatusToCode(status, serverCode);
       const base = ERROR_MAP[errorCode];
       const rawMsg = data?.message && typeof data.message === 'string' ? data.message.trim() : '';
       const finalMessage = status < 500 && rawMsg.length > 0
