@@ -27,7 +27,7 @@ describe('OTP verification errors', () => {
       response: { status: 503, data: { message: 'Internal server error' } },
       config: { url: '/auth/companion/otp/send' },
     });
-    expect(server503.code).toBe('SERVER_MAINTENANCE');
+    expect(server503.code).toBe('AUTH_OTP_UNAVAILABLE');
     expect(server503.message).not.toBe('Internal server error');
 
     const forbidden403 = handleError({
