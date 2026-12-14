@@ -5,7 +5,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  AppState, View, Text, TouchableOpacity, StyleSheet,
+  ActivityIndicator, AppState, View, Text, TouchableOpacity, StyleSheet,
   StatusBar, Animated, Dimensions, ScrollView, Alert } from
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -186,16 +186,29 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
   const isOverdue = totalSecs > 0 && elapsed >= totalSecs;
   const overdueSecs = Math.max(0, elapsed - totalSecs);
 
+  const [isCompleting, setIsCompleting] = useState(false);
+
   const handleEndSession = () => navigation.navigate(Routes.EARLY_END_SESSION, { sessionId });
 
   const handleCompleteSession = async () => {
+    if (isCompleting) return;
+    setIsCompleting(true);
     try {
       await endSession(sessionId);
       if (terminalTransitionGuard.claim(sessionId, 'completed')) {
         navigation.replace(Routes.SESSION_COMPLETE, { sessionId });
       }
     } catch (e: any) {
+      const latest = await SessionsService.getDetail(sessionId).catch(() => null);
+      if (latest && ['completed', 'ended_early', 'cancelled'].includes(latest.status)) {
+        if (terminalTransitionGuard.claim(sessionId, latest.status)) {
+          navigation.replace(Routes.SESSION_COMPLETE, { sessionId });
+        }
+        return;
+      }
       Alert.alert(t('alerts.error', 'Error'), e?.message || 'Failed to complete session');
+    } finally {
+      setIsCompleting(false);
     }
   };
 
@@ -311,7 +324,7 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
                   <Icon name="alarm" size={16} color={colors.softWarning} />
                   <Text style={styles.overdueBannerTitle}>
-                    {t('sessions.overdue_notice', 'Meetup time ended (+')}{fmtTimer(overdueSecs)})
+                    {t('sessions.overdue_notice', 'This session has passed its scheduled end time. Complete or extend it now.')}
                   </Text>
                 </View>
                 <View style={styles.overdueActionsRow}>
@@ -325,13 +338,20 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
                     <Text style={styles.overdueBtnPrimaryText}>{t('sessions.extend', 'Extend')}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    style={styles.overdueBtnSecondary}
+                    style={[styles.overdueBtnSecondary, isCompleting && { opacity: 0.6 }]}
                     onPress={handleCompleteSession}
+                    disabled={isCompleting}
                     accessibilityRole="button"
                     accessibilityLabel="Complete Session"
                   >
-                    <Icon name="check-circle" size={16} color={colors.gold} />
-                    <Text style={styles.overdueBtnSecondaryText}>{t('sessions.complete', 'Complete')}</Text>
+                    {isCompleting ? (
+                      <ActivityIndicator size="small" color={colors.gold} />
+                    ) : (
+                      <Icon name="check-circle" size={16} color={colors.gold} />
+                    )}
+                    <Text style={styles.overdueBtnSecondaryText}>
+                      {isCompleting ? t('sessions.completing', 'Completing...') : t('sessions.complete', 'Complete')}
+                    </Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -454,13 +474,18 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
       <View style={styles.footer}>
         {isOverdue ? (
           <TouchableOpacity accessibilityRole="button"
-            style={[styles.btnEnd, { backgroundColor: colors.gold, borderColor: colors.gold }]}
+            style={[styles.btnEnd, { backgroundColor: colors.gold, borderColor: colors.gold }, isCompleting && { opacity: 0.6 }]}
             onPress={handleCompleteSession}
+            disabled={isCompleting}
             activeOpacity={0.85}
             accessibilityLabel={t("accessibility.complete_session", "Complete Session")}>
-            <Icon name="check-circle" size={20} color={colors.rootBg} style={{ marginRight: 8 }} />
+            {isCompleting ? (
+              <ActivityIndicator size="small" color={colors.rootBg} style={{ marginRight: 8 }} />
+            ) : (
+              <Icon name="check-circle" size={20} color={colors.rootBg} style={{ marginRight: 8 }} />
+            )}
             <Text style={[styles.btnEndText, { color: colors.rootBg, fontFamily: fontFamily.interBold }]}>
-              {t('sessions.complete_session', 'Complete Session')}
+              {isCompleting ? t('sessions.completing', 'Completing...') : t('sessions.complete_session', 'Complete Session')}
             </Text>
           </TouchableOpacity>
         ) : (

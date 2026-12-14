@@ -3,7 +3,7 @@ import i18next from "i18next";
  * CPN-061 — Home Dashboard Screen
  * First screen companions see after login. All 6 sections per design spec.
  */
-import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
+import { formatCategoryLabel } from '../../config/adminValues';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import {
   View,
@@ -144,7 +144,6 @@ export function HomeDashboardScreen(): React.JSX.Element {
   const profile = useProfileStore((s) => s.profile);
   const upcomingSessions = useSessionStore((s) => s.upcomingSessions);
   const pendingRequests = useRequestStore((s) => s.pendingRequests);
-  const availableBalance = useEarningsStore((s) => s.availableBalance);
   const pendingClearance = useEarningsStore((s) => s.pendingClearance);
   const recentTransactions = useEarningsStore((s) => s.recentTransactions);
   const unreadCount = useNotificationStore((s) => s.unreadCount);
@@ -210,7 +209,20 @@ export function HomeDashboardScreen(): React.JSX.Element {
   const isSafetyActive = sosStatus === 'idle' && venueApproved;
   const pendingCount = pendingRequests?.length ?? 0;
   const availableSlots = useAvailabilityStore((s) => s.slots.length);
-  const liveUpcomingSessions = upcomingSessions.filter((s) => !isTerminalSessionStatus(s.status));
+  const liveUpcomingSessions = [...upcomingSessions]
+    .filter((s) => !isTerminalSessionStatus(s.status))
+    .sort((a, b) => {
+      const rank = (s: typeof a) => {
+        const st = String(s.status || '').toLowerCase();
+        const paid = ['paid', 'completed'].includes(String((s as any).paymentStatus || '').toLowerCase());
+        if (st === 'active' || st === 'extending') return 0;
+        if ((st === 'checked_in' || st === 'pre_arrival') && paid) return 1;
+        if (st === 'upcoming' && paid) return 2;
+        if (st === 'checked_in' || st === 'pre_arrival') return 3;
+        return 4;
+      };
+      return rank(a) - rank(b);
+    });
   const todaySessionCount = liveUpcomingSessions.length;
   const todayEarnings = useEarningsStore((s) => s.todayEarnings);
   // Week earnings: sum credits from recentTransactions

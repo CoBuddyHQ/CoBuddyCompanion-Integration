@@ -3,7 +3,7 @@
  * Main help & support hub.
  */
 import React, {useState, useEffect} from 'react';
-import {View, Text, ScrollView, TouchableOpacity, TextInput, StyleSheet, StatusBar} from 'react-native';
+import {View, Text, ScrollView, TouchableOpacity, TextInput, StyleSheet, StatusBar, Alert} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import {useNavigation, useFocusEffect} from '@react-navigation/native';
@@ -28,6 +28,7 @@ export function SupportCenterScreen(): React.JSX.Element {
    
   const navigation = useNavigation<any>();
   const articles = useSupportStore(s => s.articles);
+  const tickets = useSupportStore(s => s.tickets);
   const fetchArticles = useSupportStore(s => s.fetchArticles);
   const fetchTickets = useSupportStore(s => s.fetchTickets);
   const fetchDisputes = useSupportStore(s => s.fetchDisputes);
@@ -43,12 +44,34 @@ export function SupportCenterScreen(): React.JSX.Element {
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
 
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredArticles = normalizedQuery
+    ? articles.filter((art) =>
+        `${art.title ?? ''} ${art.category ?? ''}`.toLowerCase().includes(normalizedQuery)
+      )
+    : articles;
+
   const handleQuickHelp = (route: string | null) => {
     if (!route) {return;}
     if (route === Routes.SUPPORT_TICKET_DETAIL) {
-      navigation.navigate(Routes.SUPPORT_TICKET_DETAIL, {ticketId: 'TKT-001', isNew: false});
+      if (tickets.length > 0) {
+        navigation.navigate(Routes.SUPPORT_TICKET_DETAIL, {ticketId: tickets[0].id, isNew: false});
+      } else {
+        Alert.alert(
+          t('support.no_tickets_title', { defaultValue: 'No Support Tickets Yet' }),
+          t('support.no_tickets_body', { defaultValue: 'You have not created any support tickets yet. Would you like to create one now?' }),
+          [
+            { text: t('common.cancel', { defaultValue: 'Cancel' }), style: 'cancel' },
+            { text: t('support.create_new_ticket', { defaultValue: 'Create Ticket' }), onPress: () => navigation.navigate(Routes.CREATE_SUPPORT_TICKET) },
+          ],
+        );
+      }
     } else if (route === Routes.HELP_ARTICLE) {
-      navigation.navigate(Routes.HELP_ARTICLE, {articleId: 'general', title: 'Help Center'});
+      const firstArticle = articles[0];
+      navigation.navigate(Routes.HELP_ARTICLE, {
+        articleId: firstArticle?.id ?? 'general',
+        title: firstArticle?.title ?? 'Help Center',
+      });
     } else {
       navigation.navigate(route as any);
     }
@@ -92,18 +115,27 @@ export function SupportCenterScreen(): React.JSX.Element {
         {/* Popular articles */}
         <Text style={s.sectionLabel}> {t('support.popular_articles')} </Text>
         <View style={s.articlesCard}>
-          {articles.map((art, i) => (
-            <View key={art.id}>
-              <TouchableOpacity accessibilityRole="button" style={s.articleRow}
-                onPress={() => navigation.navigate(Routes.HELP_ARTICLE, {articleId: art.id, title: art.title})}
-                activeOpacity={0.75}>
-                <Icon name="article" size={18} color={colors.textMuted} />
-                <Text style={s.articleTitle}>{art.title}</Text>
-                <Icon name="chevron-right" size={18} color={colors.textMuted} />
-              </TouchableOpacity>
-              {i < articles.length - 1 && <View style={s.divider} />}
+          {filteredArticles.length === 0 ? (
+            <View style={s.articleRow}>
+              <Icon name="search-off" size={18} color={colors.textMuted} />
+              <Text style={s.articleTitle}>
+                {t('support.no_matching_articles', { defaultValue: 'No matching help articles found.' })}
+              </Text>
             </View>
-          ))}
+          ) : (
+            filteredArticles.map((art, i) => (
+              <View key={art.id}>
+                <TouchableOpacity accessibilityRole="button" style={s.articleRow}
+                  onPress={() => navigation.navigate(Routes.HELP_ARTICLE, {articleId: art.id, title: art.title})}
+                  activeOpacity={0.75}>
+                  <Icon name="article" size={18} color={colors.textMuted} />
+                  <Text style={s.articleTitle}>{art.title}</Text>
+                  <Icon name="chevron-right" size={18} color={colors.textMuted} />
+                </TouchableOpacity>
+                {i < filteredArticles.length - 1 && <View style={s.divider} />}
+              </View>
+            ))
+          )}
         </View>
 
         <View style={{height: 20}} />

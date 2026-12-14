@@ -9,6 +9,23 @@ import { create } from 'zustand';
 import type { CompanionProfile, VerificationStatus, ProfileStatus } from '../types/store.types';
 import { ProfileService } from '../../services/api/services/profile.service';
 import { queryClient } from '../../services/serverState';
+import { ENV } from '../../config/env';
+import { resolveMediaUrl } from '../../utils/chatMedia';
+
+function normalizeCompanionProfile(profile: CompanionProfile | null): CompanionProfile | null {
+  if (!profile) return profile;
+  const resolvedPhotoUrl = resolveMediaUrl(profile.photoUrl, ENV.API_BASE_URL) ?? undefined;
+  const resolvedGallery = Array.isArray(profile.galleryPhotos)
+    ? profile.galleryPhotos
+        .map((url) => resolveMediaUrl(url, ENV.API_BASE_URL) || url)
+        .filter((url): url is string => Boolean(url))
+    : profile.galleryPhotos;
+  return {
+    ...profile,
+    photoUrl: resolvedPhotoUrl || (resolvedGallery && resolvedGallery[0]) || profile.photoUrl,
+    galleryPhotos: resolvedGallery,
+  };
+}
 
 interface ProfileState {
   profile: CompanionProfile | null;
@@ -20,6 +37,7 @@ interface ProfileState {
   // ── API Actions ────────────────────────────────────────────────────────────
   fetchProfile: (forceRefresh?: boolean) => Promise<void>;
   toggleAvailability: (isAvailable: boolean) => Promise<void>;
+  uploadProfilePhoto: (photo: string | { uri: string; type?: string; name?: string }) => Promise<string>;
   uploadGalleryPhoto: (photo: string | { uri: string; type?: string; name?: string }) => Promise<void>;
   deleteGalleryPhoto: (photoId: string) => Promise<void>;
   
@@ -65,7 +83,8 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       set({ error: null });
     }
     try {
-      const profile = await ProfileService.getProfile(forceRefresh);
+      const rawProfile = await ProfileService.getProfile(forceRefresh);
+      const profile = normalizeCompanionProfile(rawProfile);
       set({ profile, lastFetchedAt: Date.now() });
     } catch (e: unknown) {
       set({ error: e instanceof Error ? e.message : 'Failed to load profile' });
@@ -85,6 +104,40 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       // Revert on failure
       get().updateAvailability(!isAvailable);
       set({ error: e instanceof Error ? e.message : 'Failed to update availability' });
+    }
+  },
+
+  uploadProfilePhoto: async (photo: string | { uri: string; type?: string; name?: string }) => {
+    try {
+      const { UploadsService } = require('../../services/api/services/uploads.service');
+      const result = await UploadsService.uploadProfilePhoto(photo);
+      const rawUrl =
+        result?.photoUrl ||
+        result?.url ||
+        result?.profile?.photoUrl ||
+        result?.data?.photoUrl ||
+        result?.data?.url;
+      const resolvedUrl = resolveMediaUrl(rawUrl, ENV.API_BASE_URL) || rawUrl;
+      if (!resolvedUrl) {
+        throw new Error('Upload succeeded but server did not return a profile photo URL');
+      }
+      const serverProfile = result?.profile?.companionId ? result.profile : null;
+      const state = get();
+      const nextProfile = normalizeCompanionProfile(
+        serverProfile
+          ? { ...serverProfile, photoUrl: resolvedUrl }
+          : state.profile
+            ? { ...state.profile, photoUrl: resolvedUrl }
+            : null,
+      );
+      if (nextProfile) {
+        queryClient.setQueryData(['companion', 'profile'], nextProfile, { persist: true });
+        set({ profile: nextProfile, lastFetchedAt: Date.now(), lastMutatedAt: Date.now() });
+      }
+      return resolvedUrl;
+    } catch (e: unknown) {
+      set({ error: e instanceof Error ? e.message : 'Failed to upload profile photo' });
+      throw e;
     }
   },
 
@@ -119,11 +172,12 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
         // Log API call
       }
 
-      const nextProfile = serverProfile?.companionId
+      const rawNext = serverProfile?.companionId
         ? serverProfile
         : state.profile
           ? { ...state.profile, galleryPhotos: updatedGallery }
           : null;
+      const nextProfile = normalizeCompanionProfile(rawNext);
       if (nextProfile) {
         queryClient.setQueryData(['companion', 'profile'], nextProfile, { persist: true });
         set({ profile: nextProfile, lastFetchedAt: Date.now(), lastMutatedAt: Date.now() });
@@ -154,11 +208,12 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
         // Log API call
       }
 
-      const nextProfile = serverProfile?.companionId
+      const rawNext = serverProfile?.companionId
         ? serverProfile
         : state.profile
           ? { ...state.profile, galleryPhotos: updatedGallery }
           : null;
+      const nextProfile = normalizeCompanionProfile(rawNext);
       if (nextProfile) {
         queryClient.setQueryData(['companion', 'profile'], nextProfile, { persist: true });
         set({ profile: nextProfile, lastFetchedAt: Date.now(), lastMutatedAt: Date.now() });

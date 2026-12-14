@@ -23,6 +23,8 @@ import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import { useTranslation } from "react-i18next";
 import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
+import { ENV } from '../../config/env';
+import { resolveMediaUrl } from '../../utils/chatMedia';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -71,7 +73,13 @@ export function CompanionProfileScreen(): React.JSX.Element {
 
   const languages = profile?.languages ?? [];
   const categories = profile?.categories ?? [];
-  const galleryPhotos = profile?.galleryPhotos ?? [];
+  const resolvedAvatarUri = resolveMediaUrl(
+    profile?.photoUrl || profile?.galleryPhotos?.[0],
+    ENV.API_BASE_URL,
+  );
+  const galleryPhotos = (profile?.galleryPhotos ?? [])
+    .map((photoUrl) => resolveMediaUrl(photoUrl, ENV.API_BASE_URL) || photoUrl)
+    .filter(Boolean);
 
   // Reviews — useReviewsStore is the single source of truth for all review data.
   const allReviews = useReviewsStore((s) => s.reviews ?? []);
@@ -113,9 +121,9 @@ export function CompanionProfileScreen(): React.JSX.Element {
           {/* Avatar */}
           <View style={styles.avatarWrap}>
             <View style={styles.avatar}>
-              {profile?.photoUrl && !avatarFailed ? (
+              {resolvedAvatarUri && !avatarFailed ? (
                 <Image
-                  source={{ uri: profile.photoUrl }}
+                  source={{ uri: resolvedAvatarUri }}
                   onError={() => setAvatarFailed(true)}
                   style={{ width: '100%', height: '100%', borderRadius: 48 }}
                   resizeMode="cover"

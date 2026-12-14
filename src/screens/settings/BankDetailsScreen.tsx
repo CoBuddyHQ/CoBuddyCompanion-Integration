@@ -128,7 +128,13 @@ export function BankDetailsScreen(): React.JSX.Element {
 
   const hasBank = Boolean(bankData?.maskedAccount || currentLast4);
   const displayBankName = bankData?.bankName || currentBankName || 'No Bank Linked';
-  const displayLast4 = bankData?.maskedAccount ? `Savings ${bankData.maskedAccount}` : (currentLast4 ? `Savings **** ${currentLast4}` : 'Account Not Added');
+  const rawMasked = bankData?.maskedAccount?.trim() || '';
+  const formattedMasked = rawMasked
+    ? (/^\d{4}$/.test(rawMasked) ? `•••• ${rawMasked}` : rawMasked)
+    : '';
+  const displayLast4 = formattedMasked
+    ? `Savings ${formattedMasked}`
+    : (currentLast4 ? `Savings •••• ${currentLast4}` : 'Account Not Added');
   const displayHolder = bankData?.holderName || accountHolder;
   const displayIfsc = bankData?.ifsc || '—';
 

@@ -1,4 +1,4 @@
-import i18next from "i18next"; /**
+/**
 * PreArrivalScreen (CPN-104)
 * Shows customer waiting status and pre-arrival checklist before check-in.
 */
@@ -10,6 +10,7 @@ import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/nativ
 import AppHeader from '../../components/layout/AppHeader';
 import { isTerminalSessionStatus, resolveSessionFromStore, useSessionStore } from '../../store/slices/sessionStore';
 import { SessionsService } from '../../services/api/services/sessions.service';
+import { formatPublicBookingId } from '../../utils/bookingRef';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -85,7 +86,7 @@ export function PreArrivalScreen(): React.JSX.Element {
   }
 
   const customerInitials = session.customer.displayInitials;
-  const bookingRef = session.sessionId;
+  const bookingRef = formatPublicBookingId(session.bookingRef);
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
@@ -109,7 +110,7 @@ export function PreArrivalScreen(): React.JSX.Element {
             </View>
             <View>
               <Text style={s.customerName}>{customerInitials}</Text>
-              <Text style={s.customerTag}> {t('sessions.booking')} {bookingRef}</Text>
+              {bookingRef ? <Text style={s.customerTag}>Booking ID: {bookingRef}</Text> : null}
             </View>
           </View>
         </View>

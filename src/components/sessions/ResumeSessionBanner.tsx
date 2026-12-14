@@ -7,7 +7,7 @@ import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { sessionEntry } from '../../utils/sessionEntry';
-import { isTerminalSessionStatus, useSessionStore } from '../../store/slices/sessionStore';
+import { isTerminalSessionStatus, selectPrioritizedActiveSession, useSessionStore } from '../../store/slices/sessionStore';
 import { formatPublicBookingId } from '../../utils/bookingRef';
 
 const LIVE_SESSION_STATUSES = new Set(['checked_in', 'active', 'extending']);
@@ -30,13 +30,12 @@ export const ResumeSessionBanner: React.FC = () => {
   const [tickNow, setTickNow] = useState(() => Date.now());
 
   const candidate =
-    (activeSession && !isTerminalSessionStatus(activeSession.status) && LIVE_SESSION_STATUSES.has(String(activeSession.status).toLowerCase())
+    selectPrioritizedActiveSession(upcomingSessions) ||
+    (activeSession &&
+    !isTerminalSessionStatus(activeSession.status) &&
+    LIVE_SESSION_STATUSES.has(String(activeSession.status).toLowerCase())
       ? activeSession
-      : null) ||
-    upcomingSessions.find(
-      (s) => !isTerminalSessionStatus(s.status) && LIVE_SESSION_STATUSES.has(String(s.status).toLowerCase()),
-    ) ||
-    null;
+      : null);
 
   useFocusEffect(
     React.useCallback(() => {

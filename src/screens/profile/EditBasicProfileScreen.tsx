@@ -4,17 +4,20 @@
  */
 import React, { useState, useEffect } from 'react';
 import {
-  View, Text, ScrollView, TextInput, TouchableOpacity,
+  View, Text, ScrollView, TextInput, TouchableOpacity, Image,
   StyleSheet, StatusBar, KeyboardAvoidingView, Platform,
   ActivityIndicator, Alert } from
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
 import AppHeader from '../../components/layout/AppHeader';
 import { useProfileStore } from '../../store/slices/profileStore';
 import { useAuthStore } from '../../store/slices/authStore';
+import { pickMedia, PickerMode } from '../../utils/mediaPicker';
+import { resolveMediaUrl } from '../../utils/chatMedia';
+import { ENV } from '../../config/env';
 import {
   clearPendingCompanionProfileEdit,
   getPendingCompanionProfileEdit,
@@ -119,7 +122,63 @@ export function EditBasicProfileScreen(): React.JSX.Element {
   const [bio, setBio] = useState(profile?.bio ?? '');
   const [city, setCity] = useState(profile?.city ?? '');
   const [loading, setLoading] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [previewPhotoUri, setPreviewPhotoUri] = useState<string | null>(null);
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const [pendingSync, setPendingSync] = useState<PendingCompanionProfileEdit | null>(null);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      useProfileStore.getState().fetchProfile(false);
+    }, []),
+  );
+
+  const serverAvatarUri = resolveMediaUrl(
+    profile?.photoUrl || profile?.galleryPhotos?.[0],
+    ENV.API_BASE_URL,
+  );
+  const displayedAvatarUri = previewPhotoUri || serverAvatarUri;
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [displayedAvatarUri]);
+
+  const handleUploadProfilePhoto = async (mode: PickerMode) => {
+    if (uploadingPhoto) return;
+    const media = await pickMedia(mode, { mediaType: 'photo', quality: 0.8 });
+    if (!media?.uri) return;
+    setPreviewPhotoUri(media.uri);
+    setAvatarFailed(false);
+    setUploadingPhoto(true);
+    try {
+      const savedUrl = await useProfileStore.getState().uploadProfilePhoto({
+        uri: media.uri,
+        type: media.type || 'image/jpeg',
+        name: media.name || `profile_${Date.now()}.jpg`,
+      });
+      setPreviewPhotoUri(savedUrl);
+      Alert.alert(t('alerts.success', 'Success'), t('alerts.photo_uploaded', 'Profile photo updated.'));
+    } catch (e: any) {
+      setPreviewPhotoUri(null);
+      Alert.alert(t('alerts.error', 'Error'), e?.message || 'Unable to upload profile photo.');
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const handlePickAvatarMenu = () => {
+    if (uploadingPhoto) return;
+    Alert.alert(
+      t('profile.edit_photo', 'Update Profile Photo'),
+      t('alerts.choose_an_option', 'Choose an option'),
+      [
+        { text: t('alerts.take_photo', 'Take Photo'), onPress: () => void handleUploadProfilePhoto('camera') },
+        { text: t('alerts.choose_from_gallery', 'Choose from Gallery'), onPress: () => void handleUploadProfilePhoto('gallery') },
+        { text: t('profile.manage_gallery', 'Manage Gallery'), onPress: () => navigation.navigate(Routes.GALLERY_PHOTO_MANAGER) },
+        { text: t('alerts.cancel', 'Cancel'), style: 'cancel' },
+      ],
+    );
+  };
 
   useEffect(() => {
     let active = true;
@@ -207,20 +266,44 @@ export function EditBasicProfileScreen(): React.JSX.Element {
                    AVATAR SECTION
                 ══════════════════════════════════════════ */}
           <View style={styles.avatarSection}>
-            <View style={styles.avatarWrap}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={t('profile.edit_photo', 'Update Profile Photo')}
+              activeOpacity={0.85}
+              onPress={handlePickAvatarMenu}
+              disabled={uploadingPhoto}
+              style={styles.avatarWrap}
+            >
               <View style={styles.avatar}>
-                <Text style={styles.avatarText}>{initials}</Text>
+                {displayedAvatarUri && !avatarFailed ? (
+                  <Image
+                    source={{ uri: displayedAvatarUri }}
+                    onError={() => setAvatarFailed(true)}
+                    style={styles.avatarImage}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <Text style={styles.avatarText}>{initials}</Text>
+                )}
+                {uploadingPhoto ? (
+                  <View style={styles.avatarUploadingOverlay}>
+                    <ActivityIndicator size="small" color={colors.gold} />
+                  </View>
+                ) : null}
               </View>
               {/* Online dot */}
               <View style={styles.onlineDot} />
-            </View>
+            </TouchableOpacity>
             <TouchableOpacity
               accessibilityRole="button"
               style={styles.editPhotoBtn}
               activeOpacity={0.7}
-              onPress={() => navigation.navigate(Routes.GALLERY_PHOTO_MANAGER)}>
+              disabled={uploadingPhoto}
+              onPress={handlePickAvatarMenu}>
               <Icon name="camera-alt" size={14} color={colors.gold} />
-              <Text style={styles.editPhotoText}> {t('profile.edit_photo')} </Text>
+              <Text style={styles.editPhotoText}>
+                {uploadingPhoto ? 'Uploading...' : ` ${t('profile.edit_photo')} `}
+              </Text>
             </TouchableOpacity>
             <Text style={styles.avatarHint}>
                {t('profile.your_profile_photo_must_comply_with_cobuddy_guidelines')} </Text>
@@ -372,8 +455,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#1A2540',
     borderWidth: 3, borderColor: colors.gold,
     alignItems: 'center', justifyContent: 'center',
+    overflow: 'hidden',
     shadowColor: colors.gold, shadowOpacity: 0.25,
     shadowRadius: 10, shadowOffset: { width: 0, height: 0 }
+  },
+  avatarImage: { width: '100%', height: '100%', borderRadius: 44 },
+  avatarUploadingOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(11,17,32,0.6)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   avatarText: { fontFamily: fontFamily.interBold, fontSize: 28, color: colors.gold },
   onlineDot: {

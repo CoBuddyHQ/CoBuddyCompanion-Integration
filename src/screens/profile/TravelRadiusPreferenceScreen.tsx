@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
   Alert,
   GestureResponderEvent,
+  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
@@ -112,7 +113,11 @@ export function TravelRadiusPreferenceScreen(): React.JSX.Element {
         </TouchableOpacity>
       </View>
 
-      <View style={s.content}>
+      <ScrollView
+        style={s.scroll}
+        contentContainerStyle={s.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={s.banner}>
           <Icon name="info-outline" size={16} color={colors.gold} style={{ flexShrink: 0 }} />
           <Text style={s.bannerText}>
@@ -207,7 +212,7 @@ export function TravelRadiusPreferenceScreen(): React.JSX.Element {
             </View>
           ))}
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -227,7 +232,8 @@ const s = StyleSheet.create({
   hBtn: { minWidth: 48, alignItems: 'center' },
   hTitle: { fontFamily: fontFamily.interBold, fontSize: 17, color: colors.textPrimary },
   saveText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.gold },
-  content: { flex: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
+  scroll: { flex: 1 },
+  content: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.xxxl },
   banner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -308,5 +314,5 @@ const s = StyleSheet.create({
     flexShrink: 0,
   },
   cardLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, flex: 1 },
-  cardVal: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.textPrimary },
+  cardVal: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.textPrimary, flexShrink: 1, textAlign: 'right', maxWidth: '52%' },
 });

@@ -202,6 +202,7 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
   const navigation = useNavigation<any>();
 
   const [refreshing, setRefreshing] = useState(false);
+  const [showExpiredSection, setShowExpiredSection] = useState(false);
 
   const handleRefresh = React.useCallback(() => {
     setRefreshing(true);
@@ -212,8 +213,8 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
     React.useCallback(() => {
       useRequestStore.getState().fetchRequests();
       const interval = setInterval(() => {
-        useRequestStore.getState().fetchRequests();
-      }, 3500);
+        useRequestStore.getState().fetchRequests(false, { silent: true });
+      }, 10000);
       return () => clearInterval(interval);
     }, [])
   );
@@ -223,23 +224,30 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
   const {
     allPending,
     allReviewed,
-    activeFilter
+    activeFilter,
+    setFilter,
   } = useRequestStore(useShallow(s => ({
     allPending: s.pendingRequests,
     allReviewed: s.reviewedRequests,
-    activeFilter: s.activeFilter
+    activeFilter: s.activeFilter,
+    setFilter: s.setFilter,
   })));
   // Safe: filter runs outside the selector, result stored in a local const.
-  const pendingRequests = allPending.filter(r => r.status === 'pending');
+  const pendingRequests = allPending.filter(r => r.status === 'pending' || r.status === 'counter_proposed');
+  const counteredRequests = allPending.filter(r => r.status === 'counter_proposed');
   const expiredRequests = allReviewed.filter(r => r.status === 'expired');
   const safeFilter = activeFilter || DEFAULT_FILTER;
   const hasActiveFilters = safeFilter.status !== 'all' || safeFilter.categories.length > 0 || safeFilter.minEarning > 0;
   const filteredRequests = useMemo(() => {
-    let result = [...pendingRequests];
-
-    // Status (if 'all', we keep all 'pending' requests since we already filtered them above)
-    if (safeFilter.status !== 'all') {
-      result = result.filter(r => r.status === safeFilter.status);
+    let result: BookingRequest[];
+    if (safeFilter.status === 'expired') {
+      result = [...expiredRequests];
+    } else if (safeFilter.status === 'counter_proposed') {
+      result = [...counteredRequests];
+    } else if (safeFilter.status === 'pending') {
+      result = allPending.filter(r => r.status === 'pending');
+    } else {
+      result = [...pendingRequests];
     }
 
     // Categories
@@ -261,7 +269,7 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
       result.sort((a, b) => b.estimatedEarning - a.estimatedEarning);
     }
     return result;
-  }, [pendingRequests, safeFilter]);
+  }, [allPending, pendingRequests, counteredRequests, expiredRequests, safeFilter]);
   const handleReview = (requestId: string) => {
     navigation.navigate(Routes.NEW_BOOKING_REQUEST_DETAIL, {
       requestId
@@ -272,15 +280,83 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
       requestId
     });
   };
+  const renderExpiredCard = (req: BR) => (
+    <TouchableOpacity
+      accessibilityRole="button"
+      key={req.requestId}
+      style={styles.expiredCard}
+      activeOpacity={0.8}
+      onPress={() => navigation.navigate(Routes.EXPIRED_BOOKING_REQUEST, { requestId: req.requestId })}
+    >
+      <View style={styles.expiredTopRow}>
+        <View style={styles.expiredBadge}>
+          <Icon name="timer-off" size={12} color={colors.softWarning} />
+          <Text style={styles.expiredBadgeText}>{i18next.t("application.expired")}</Text>
+        </View>
+        <Text style={styles.expiredPrice}>
+          {i18next.t("content.requests.BookingRequestsInboxScreen.text")}{req.estimatedEarning.toLocaleString('en-IN')}
+        </Text>
+      </View>
+      <Text style={styles.expiredTitle}>
+        {formatCategoryLabel(req.category)} {i18next.t("application.with")} {req.customer?.displayInitials || 'Customer'}
+      </Text>
+      <View style={styles.expiredDetailRow}>
+        <Icon name="schedule" size={13} color={colors.textMuted} />
+        <Text style={styles.expiredDetailText}>
+          {formatSchedule(req.proposedStart, req.durationMinutes)} {i18next.t("application.not_accepted_in_time")}
+        </Text>
+      </View>
+      <View style={styles.expiredDetailRow}>
+        <Icon name="place" size={13} color={colors.textMuted} />
+        <Text style={styles.expiredDetailText}>{formatVenueLocation(req.venue)}</Text>
+      </View>
+      <View style={styles.expiredFooterRow}>
+        <Icon name="info-outline" size={13} color={colors.textMuted} />
+        <Text style={styles.expiredFooterText}>{i18next.t("application.tap_to_view_details")}</Text>
+        <Icon name="chevron-right" size={15} color={colors.textMuted} />
+      </View>
+    </TouchableOpacity>
+  );
+
   const renderItem = ({
     item
   }: {
     item: BookingRequest;
-  }) => <RequestCard request={item} onReview={() => handleReview(item.requestId)} onDecline={() => handleDecline(item.requestId)} />;
+  }) =>
+    item.status === 'expired'
+      ? renderExpiredCard(item)
+      : <RequestCard request={item} onReview={() => handleReview(item.requestId)} onDecline={() => handleDecline(item.requestId)} />;
+
+  const statusTabs: Array<{ key: 'all' | 'pending' | 'counter_proposed' | 'expired'; label: string; count: number }> = [
+    { key: 'all', label: 'Inbox', count: pendingRequests.length },
+    { key: 'pending', label: i18next.t('application.pending', 'Pending'), count: allPending.filter(r => r.status === 'pending').length },
+    { key: 'counter_proposed', label: 'Countered', count: counteredRequests.length },
+    { key: 'expired', label: i18next.t('application.expired', 'Expired'), count: expiredRequests.length },
+  ];
+
   const isTabRoot = Boolean((navigation.getParent()?.getState()?.routeNames || []).includes('DashboardTab'));
   return <SafeAreaView style={styles.root} edges={isTabRoot ? ['top'] : ['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
-      <AppHeader tabScreen title={i18next.t("application.requests")} subtitle={i18next.t("application.your_booking_inbox")} rightIcon={i18next.t("application.inbox")} showBack={false} onRightPress={() => navigation.navigate(Routes.BOOKING_REQUESTS_FILTER)} rightBadge={hasActiveFilters ? 1 : 0} />
+      <AppHeader tabScreen title={i18next.t("application.requests")} subtitle={i18next.t("application.your_booking_inbox")} rightIcon="tune" showBack={false} onRightPress={() => navigation.navigate(Routes.BOOKING_REQUESTS_FILTER)} rightBadge={hasActiveFilters ? 1 : 0} />
+
+      <View style={styles.filterChipsRow}>
+        {statusTabs.map(tab => {
+          const active = safeFilter.status === tab.key;
+          return (
+            <TouchableOpacity
+              key={tab.key}
+              accessibilityRole="button"
+              style={[styles.filterChip, active && styles.filterChipActive]}
+              onPress={() => setFilter({ ...safeFilter, status: tab.key })}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.filterChipText, active && styles.filterChipTextActive]}>
+                {tab.label} ({tab.count})
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
 
       <FlatList<BookingRequest>
         data={filteredRequests}
@@ -300,43 +376,51 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
         }
         contentContainerStyle={[styles.listContent, filteredRequests.length === 0 && styles.listContentEmpty]}
         showsVerticalScrollIndicator={false}
-        ListEmptyComponent={<EmptyState onGoLive={() => navigation.navigate(Routes.LIVE_AVAILABILITY_TOGGLE)} />}
-        ListHeaderComponent={pendingRequests.length > 0 ? <Text style={styles.listHeader}>
-              {pendingRequests.length} {i18next.t("application.pending").toLowerCase()} {pendingRequests.length === 1 ? 'request' : 'requests'}
-            </Text> : null} ListFooterComponent={expiredRequests.length > 0 ? <>
-              <Text style={styles.expiredSectionLabel}>{i18next.t("application.expired_requests")}</Text>
-              {expiredRequests.map((req: BR) => {
-        return <TouchableOpacity accessibilityRole="button" key={req.requestId} style={styles.expiredCard} activeOpacity={0.8} onPress={() => navigation.navigate(Routes.EXPIRED_BOOKING_REQUEST, {
-          requestId: req.requestId
-        })}>
-                  <View style={styles.expiredTopRow}>
-                    <View style={styles.expiredBadge}>
-                      <Icon name="timer-off" size={12} color={colors.softWarning} />
-                      <Text style={styles.expiredBadgeText}>{i18next.t("application.expired")}</Text>
-                    </View>
-                    <Text style={styles.expiredPrice}>{i18next.t("content.requests.BookingRequestsInboxScreen.text")}{req.estimatedEarning.toLocaleString('en-IN')}</Text>
-                  </View>
-                  <Text style={styles.expiredTitle}>
-                    {formatCategoryLabel(req.category)} {i18next.t("application.with")} {req.customer?.displayInitials || 'Customer'}
-                  </Text>
-                  <View style={styles.expiredDetailRow}>
-                    <Icon name="schedule" size={13} color={colors.textMuted} />
-                    <Text style={styles.expiredDetailText}>
-                      {formatSchedule(req.proposedStart, req.durationMinutes)} {i18next.t("application.not_accepted_in_time")}
-                    </Text>
-                  </View>
-                  <View style={styles.expiredDetailRow}>
-                    <Icon name="place" size={13} color={colors.textMuted} />
-                    <Text style={styles.expiredDetailText}>{formatVenueLocation(req.venue)}</Text>
-                  </View>
-                  <View style={styles.expiredFooterRow}>
-                    <Icon name="info-outline" size={13} color={colors.textMuted} />
-                    <Text style={styles.expiredFooterText}>{i18next.t("application.tap_to_view_details")}</Text>
-                    <Icon name="chevron-right" size={15} color={colors.textMuted} />
-                  </View>
-                </TouchableOpacity>;
-      })}
-            </> : null} />
+        ListEmptyComponent={
+          safeFilter.status === 'expired' ? (
+            <View style={styles.emptyWrap}>
+              <View style={styles.emptyIconCircle}>
+                <Icon name="history" size={32} color={colors.textMuted} />
+              </View>
+              <Text style={styles.emptyTitle}>No expired requests</Text>
+              <Text style={styles.emptySubtitle}>
+                Expired booking requests will appear here for reference.
+              </Text>
+            </View>
+          ) : (
+            <EmptyState onGoLive={() => navigation.navigate(Routes.LIVE_AVAILABILITY_TOGGLE)} />
+          )
+        }
+        ListHeaderComponent={
+          filteredRequests.length > 0 && safeFilter.status !== 'expired' ? (
+            <Text style={styles.listHeader}>
+              {filteredRequests.length} {safeFilter.status === 'counter_proposed' ? 'countered' : i18next.t("application.pending").toLowerCase()} {filteredRequests.length === 1 ? 'request' : 'requests'}
+            </Text>
+          ) : null
+        }
+        ListFooterComponent={
+          safeFilter.status === 'all' && expiredRequests.length > 0 ? (
+            <>
+              <TouchableOpacity
+                accessibilityRole="button"
+                activeOpacity={0.8}
+                style={styles.expiredToggleRow}
+                onPress={() => setShowExpiredSection(prev => !prev)}
+              >
+                <Text style={styles.expiredToggleText}>
+                  {i18next.t("application.expired_requests", "Expired Requests")} ({expiredRequests.length})
+                </Text>
+                <Icon
+                  name={showExpiredSection ? 'expand-less' : 'expand-more'}
+                  size={20}
+                  color={colors.textMuted}
+                />
+              </TouchableOpacity>
+              {showExpiredSection ? expiredRequests.map(renderExpiredCard) : null}
+            </>
+          ) : null
+        }
+      />
       
     </SafeAreaView>;
 }
@@ -355,7 +439,7 @@ const styles = StyleSheet.create({
     paddingBottom: 100
   },
   listContentEmpty: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: 'center'
   },
   listHeader: {
@@ -528,7 +612,8 @@ const styles = StyleSheet.create({
   emptyWrap: {
     alignItems: 'center',
     paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.xxxxl
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.xl
   },
   emptyIconCircle: {
     width: 80,
@@ -605,6 +690,58 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.textMuted,
     flex: 1
+  },
+  // ── Filter chips & collapsible expired header ─────────────────────────────
+  filterChipsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.06)',
+  },
+  filterChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radius.full,
+    backgroundColor: colors.cardSurface,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.10)',
+  },
+  filterChipActive: {
+    backgroundColor: 'rgba(214,168,79,0.16)',
+    borderColor: colors.gold,
+  },
+  filterChipText: {
+    fontFamily: fontFamily.interMedium,
+    fontSize: 12,
+    color: colors.textMuted,
+  },
+  filterChipTextActive: {
+    fontFamily: fontFamily.interSemiBold,
+    color: colors.gold,
+  },
+  expiredToggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginHorizontal: spacing.lg,
+    marginTop: spacing.md,
+    marginBottom: spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.lg,
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+  },
+  expiredToggleText: {
+    fontFamily: fontFamily.interSemiBold,
+    fontSize: 12,
+    color: colors.textMuted,
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
   },
   // ── Expired section header ─────────────────────────────────────────────────
   expiredSectionLabel: {

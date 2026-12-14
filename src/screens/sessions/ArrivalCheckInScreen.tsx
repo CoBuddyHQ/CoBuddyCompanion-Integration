@@ -4,7 +4,7 @@
  */
 import React, { useRef, useState } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity,
+  View, Text, TextInput, TouchableOpacity, ScrollView, Keyboard,
   StyleSheet, StatusBar, NativeSyntheticEvent, TextInputKeyPressEventData } from
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,6 +14,7 @@ import { StackScreenProps } from '@react-navigation/stack';
 import AppHeader from '../../components/layout/AppHeader';
 import { isTerminalSessionStatus, resolveSessionFromStore, useSessionStore } from '../../store/slices/sessionStore';
 import { SessionsService } from '../../services/api/services/sessions.service';
+import { formatPublicBookingId } from '../../utils/bookingRef';
 import { useFocusEffect } from '@react-navigation/native';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
@@ -77,6 +78,8 @@ export function ArrivalCheckInScreen({ route, navigation }: Props): React.JSX.El
     setPinError('');
     if (digit && index < PIN_LENGTH - 1) {
       inputRefs.current[index + 1]?.focus();
+    } else if (digit && index === PIN_LENGTH - 1 && next.every(Boolean)) {
+      Keyboard.dismiss();
     }
   };
 
@@ -104,6 +107,9 @@ export function ArrivalCheckInScreen({ route, navigation }: Props): React.JSX.El
   const venueName = session?.venue.name ?? 'the venue';
   const area = session?.venue.area ?? '';
   const city = session?.venue.city ?? '';
+  const publicBookingId = formatPublicBookingId(session?.bookingRef);
+  const paymentStatus = String((session as any)?.paymentStatus || '').toLowerCase();
+  const isPaid = paymentStatus === 'paid' || paymentStatus === 'completed';
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
@@ -111,7 +117,12 @@ export function ArrivalCheckInScreen({ route, navigation }: Props): React.JSX.El
       <AppHeader title={t('sessions.check_in')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
-      <View style={styles.content}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
 
         {/* ── Venue arrived banner ── */}
         <View style={styles.arrivedBanner}>
@@ -122,6 +133,16 @@ export function ArrivalCheckInScreen({ route, navigation }: Props): React.JSX.El
             {(area || city) &&
             <Text style={styles.arrivedArea}>{[area, city].filter(Boolean).join(', ')}</Text>
             }
+            {publicBookingId ? (
+              <Text style={[styles.arrivedArea, { color: colors.gold, fontFamily: fontFamily.interSemiBold }]}>
+                Booking ID: {publicBookingId}
+              </Text>
+            ) : null}
+            {session && !isPaid ? (
+              <Text style={[styles.pinError, { marginTop: 4 }]}>
+                Customer payment is still pending for this booking. Ask the customer to pay before entering the code.
+              </Text>
+            ) : null}
           </View>
         </View>
 
@@ -160,7 +181,7 @@ export function ArrivalCheckInScreen({ route, navigation }: Props): React.JSX.El
           <Text style={styles.sosText}>
              {t('sessions.the')} <Text style={{ fontFamily: fontFamily.interBold }}> {t('sessions.sos_button')} </Text>  {t('sessions.is_now_active_for_this_session')} </Text>
         </View>
-      </View>
+      </ScrollView>
 
       {/* ── Footer ── */}
       <View style={styles.footer}>
@@ -186,23 +207,24 @@ export default ArrivalCheckInScreen;
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.rootBg },
-  content: { flex: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+  scroll: { flex: 1 },
+  content: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xl },
 
   arrivedBanner: {
     flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md,
     backgroundColor: 'rgba(214,168,79,0.10)',
     borderWidth: 1, borderColor: 'rgba(214,168,79,0.28)',
-    borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.xl
+    borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.md
   },
   arrivedLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted },
   arrivedVenue: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.gold, marginTop: 2 },
   arrivedArea: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textSecondary, marginTop: 2 },
 
-  pinSection: { alignItems: 'center', marginBottom: spacing.xl },
-  pinTitle: { fontFamily: fontFamily.playfairSemiBold, fontSize: 20, color: colors.textPrimary, marginBottom: spacing.sm },
+  pinSection: { alignItems: 'center', marginBottom: spacing.md },
+  pinTitle: { fontFamily: fontFamily.playfairSemiBold, fontSize: 20, color: colors.textPrimary, marginBottom: spacing.xs },
   pinSubtitle: {
     fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textMuted,
-    textAlign: 'center', lineHeight: 20, paddingHorizontal: spacing.md, marginBottom: spacing.xl
+    textAlign: 'center', lineHeight: 20, paddingHorizontal: spacing.md, marginBottom: spacing.md
   },
   pinSubHighlight: { fontFamily: fontFamily.interBold, color: colors.gold },
 
