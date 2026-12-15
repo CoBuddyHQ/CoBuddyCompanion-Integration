@@ -23,6 +23,7 @@ describe('Companion OTP delivery errors', () => {
     });
     expect(error.message).toMatch(/SMS.*verification/i);
     expect(error.message).not.toContain('Internal diagnostic');
+    expect(normalize('/auth/companion/otp/widget/verify', 503).code).toBe('AUTH_OTP_UNAVAILABLE');
   });
 
   it('does not relabel unrelated or explicitly declared maintenance', () => {
