@@ -75,6 +75,10 @@ jobs:
         env:
           API_BASE_URL: ${{ vars.COBUDDY_API_BASE_URL || 'https://cobuddy-companion-api-avinash-huhdawdkgjhedsgy.indiasouthcentral-01.azurewebsites.net/api/v1' }}
           SOCKET_URL: ${{ vars.COBUDDY_SOCKET_URL || 'https://cobuddy-companion-api-avinash-huhdawdkgjhedsgy.indiasouthcentral-01.azurewebsites.net' }}
+          APP_ENV: ${{ vars.COBUDDY_APP_ENV || 'production' }}
+          MSG91_WIDGET_ENABLED: ${{ vars.COBUDDY_MSG91_WIDGET_ENABLED || 'false' }}
+          MSG91_WIDGET_ID: ${{ vars.COBUDDY_MSG91_WIDGET_ID }}
+          MSG91_WIDGET_TOKEN_AUTH: ${{ secrets.COBUDDY_MSG91_WIDGET_TOKEN_AUTH }}
           GOOGLE_MAPS_API_KEY: ${{ secrets.COBUDDY_GOOGLE_MAPS_API_KEY }}
           RAZORPAY_KEY_ID: ${{ vars.COBUDDY_RAZORPAY_KEY_ID || 'rzp_test_TLCpKIamWxQBYy' }}
           FCM_SENDER_ID: ${{ vars.COBUDDY_FCM_SENDER_ID }}
@@ -84,7 +88,10 @@ jobs:
           {
             printf 'API_BASE_URL="%s"\n' "$API_BASE_URL"
             printf 'SOCKET_URL="%s"\n' "$SOCKET_URL"
-            printf 'APP_ENV="production"\n'
+            printf 'APP_ENV="%s"\n' "$APP_ENV"
+            printf 'MSG91_WIDGET_ENABLED="%s"\n' "$MSG91_WIDGET_ENABLED"
+            printf 'MSG91_WIDGET_ID="%s"\n' "$MSG91_WIDGET_ID"
+            printf 'MSG91_WIDGET_TOKEN_AUTH="%s"\n' "$MSG91_WIDGET_TOKEN_AUTH"
             printf 'GOOGLE_MAPS_API_KEY="%s"\n' "$GOOGLE_MAPS_API_KEY"
             printf 'RAZORPAY_KEY_ID="%s"\n' "$RAZORPAY_KEY_ID"
             printf 'FCM_SENDER_ID="%s"\n' "$FCM_SENDER_ID"
