@@ -161,7 +161,22 @@ apiClient.interceptors.response.use(
   },
   async (error: AxiosError) => {
     const status = error.response?.status;
-    const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
+    const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean; _getRetry?: boolean };
+
+    // Retry idempotent GET requests once on transient network / gateway glitches (e.g. brief Azure restart)
+    const method = (originalRequest?.method || '').toUpperCase();
+    const isTransient =
+      !status ||
+      status === 502 ||
+      status === 503 ||
+      status === 504 ||
+      error.code === 'ERR_NETWORK' ||
+      error.code === 'ECONNABORTED';
+    if (method === 'GET' && isTransient && originalRequest && !originalRequest._getRetry) {
+      originalRequest._getRetry = true;
+      await new Promise<void>((resolve) => setTimeout(() => resolve(), 700));
+      return apiClient(originalRequest);
+    }
 
     // If logout endpoint returns 401 or any error, resolve silently so local cleanup proceeds without red screen
     if (originalRequest?.url?.endsWith('/logout')) {

@@ -147,8 +147,12 @@ export function handleError(error: unknown, context?: string): CoBuddyError {
     if (axiosError.response) {
       const { status, data } = axiosError.response;
       const serverCode = data?.code;
-      const isSendOtp = typeof errUrl === 'string' &&
-        errUrl.split(/[?#]/, 1)[0].replace(/\/$/, '').endsWith('/auth/companion/otp/send');
+      const cleanPath = typeof errUrl === 'string'
+        ? errUrl.split(/[?#]/, 1)[0].replace(/\/$/, '')
+        : '';
+      const isSendOtp =
+        cleanPath.endsWith('/auth/companion/otp/send') ||
+        cleanPath.endsWith('/auth/companion/otp/widget/verify');
       const errorCode = status === 503 && isSendOtp && serverCode !== 'SERVER_MAINTENANCE'
         ? 'AUTH_OTP_UNAVAILABLE'
         : httpStatusToCode(status, serverCode);
