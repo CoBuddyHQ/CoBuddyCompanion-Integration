@@ -31,7 +31,10 @@ export function ReportCustomerScreen(): React.JSX.Element {
    
   const route = useRoute<any>();
   const customerName = typeof route.params?.customerName === 'string' ? route.params.customerName : 'Customer';
-  const customerId = typeof route.params?.customerId === 'string' ? route.params.customerId : 'CUST_PLACEHOLDER';
+  const customerId =
+    typeof route.params?.customerId === 'string' && route.params.customerId.trim().length > 0
+      ? route.params.customerId.trim()
+      : null;
 
   const [category,    setCategory]    = useState('');
   const [description, setDescription] = useState('');
@@ -39,10 +42,14 @@ export function ReportCustomerScreen(): React.JSX.Element {
   const [submitting,  setSubmitting]  = useState(false);
 
   const initials = customerName.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase();
-  const canSubmit = category.length > 0 && description.trim().length > 10;
+  const canSubmit = Boolean(customerId) && category.length > 0 && description.trim().length > 10;
 
 
   const handleSubmit = async () => {
+    if (!customerId) {
+      Alert.alert(t('alerts.error') || 'Error', 'Customer reference is unavailable. Please reopen this session or booking.');
+      return;
+    }
     if (!canSubmit || submitting) {return;}
     setSubmitting(true);
     try {

@@ -2,14 +2,20 @@
  * NotificationCenterScreen (CPN-065)
  * Connected to useNotificationStore — badge on HomeDashboard stays in sync.
  */
-import React, { useEffect } from 'react';
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, StatusBar } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { AppState, View, Text, FlatList, TouchableOpacity, StyleSheet, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { Routes } from '../../navigation/routes';
 import { useNotificationStore } from '../../store/slices/notificationStore';
+import {
+  areOsNotificationsEnabled,
+  openOsNotificationSettings,
+  requestOsNotificationPermission,
+} from '../../services/notifications/notificationBridge';
+import { firebaseService } from '../../services/firebase/firebase.service';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -77,17 +83,51 @@ export function NotificationCenterScreen(): React.JSX.Element {
   const navigation = useNavigation<any>();
   const notifications = useNotificationStore((s) => s.notifications);
   const unreadCount = useNotificationStore((s) => s.unreadCount);
+  const error = useNotificationStore((s) => s.error);
+  const actionError = useNotificationStore((s) => s.actionError);
+  const clearActionError = useNotificationStore((s) => s.clearActionError);
   const markAsRead = useNotificationStore((s) => s.markAsRead);
   const markAllAsRead = useNotificationStore((s) => s.markAllAsRead);
   const fetchNotifications = useNotificationStore((s) => s.fetchNotifications);
   const isLoading = useNotificationStore((s) => s.isLoading);
+  const [osNotifEnabled, setOsNotifEnabled] = useState<boolean>(true);
+  const [permBusy, setPermBusy] = useState(false);
+
+  const checkOsPermission = React.useCallback(async () => {
+    const enabled = await areOsNotificationsEnabled();
+    setOsNotifEnabled(enabled);
+  }, []);
 
   useEffect(() => {
     fetchNotifications();
-  }, [fetchNotifications]);
+    void checkOsPermission();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void checkOsPermission();
+    });
+    return () => sub.remove();
+  }, [fetchNotifications, checkOsPermission]);
 
-    const handlePressNotification = (item: AppNotification) => {
-    markAsRead(item.notificationId);
+  const handleEnablePush = async () => {
+    if (permBusy) return;
+    setPermBusy(true);
+    try {
+      const outcome = await requestOsNotificationPermission();
+      if (outcome === 'granted' || outcome === 'not-required') {
+        setOsNotifEnabled(true);
+        await firebaseService.registerFcmToken().catch(() => null);
+      } else if (outcome === 'blocked') {
+        await openOsNotificationSettings();
+      } else {
+        setOsNotifEnabled(false);
+      }
+    } finally {
+      setPermBusy(false);
+    }
+  };
+
+  const handlePressNotification = (item: AppNotification) => {
+    const notifId = item.notificationId || (item as any).id;
+    if (notifId) markAsRead(notifId);
 
     const targetRoute = item.actionRoute || (item as any).actionUrl || (item.data as any)?.route;
     const targetParams = item.actionParams || (item.data as any)?.params;
@@ -111,6 +151,11 @@ export function NotificationCenterScreen(): React.JSX.Element {
       navigation.navigate(Routes.UPCOMING_SESSIONS);
     } else if (item.category === 'payout' || item.category === 'wallet') {
       navigation.navigate(Routes.EARNINGS_DASHBOARD);
+    } else if (
+      ['kyc', 'verification', 'policy'].includes(String(item.category || '').toLowerCase()) ||
+      /kyc|verification|profile.*approved|profile.*published/i.test(String(item.title || ''))
+    ) {
+      navigation.navigate(Routes.VERIFICATION_HUB);
     }
   };
 
@@ -141,17 +186,73 @@ export function NotificationCenterScreen(): React.JSX.Element {
         showsVerticalScrollIndicator={false}
         refreshing={isLoading}
         onRefresh={() => fetchNotifications(true)}
-        ListHeaderComponent={unreadCount > 0 ?
-        <View style={s.banner}>
-              <Icon name="notifications-active" size={14} color={colors.gold} />
-              <Text style={s.bannerText}>{unreadCount} {t('dashboard.unread')}</Text>
-            </View> :
-        null}
+        ListHeaderComponent={
+          <View>
+            {!osNotifEnabled ? (
+              <View style={s.permCard}>
+                <View style={s.permIconWrap}>
+                  <Icon name="notifications-off" size={20} color={colors.gold} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.permTitle}>Enable mobile alerts</Text>
+                  <Text style={s.permSub}>Allow notifications so new booking requests pop up even when the app is closed.</Text>
+                </View>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel="Allow notifications"
+                  disabled={permBusy}
+                  onPress={() => void handleEnablePush()}
+                  style={[s.permBtn, permBusy && { opacity: 0.7 }]}
+                >
+                  <Text style={s.permBtnText}>Allow</Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
+            {actionError ? (
+              <View style={s.actionErrorCard}>
+                <Icon name="error-outline" size={16} color="#E74C3C" />
+                <Text style={s.actionErrorText} numberOfLines={2}>{actionError}</Text>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel="Retry marking notifications as read"
+                  onPress={() => {
+                    clearActionError();
+                    void markAllAsRead();
+                  }}
+                  style={s.retryPill}
+                >
+                  <Text style={s.retryPillText}>Retry</Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
+            {unreadCount > 0 ? (
+              <View style={s.banner}>
+                <Icon name="notifications-active" size={14} color={colors.gold} />
+                <Text style={s.bannerText}>{unreadCount} {t('dashboard.unread')}</Text>
+              </View>
+            ) : null}
+          </View>
+        }
         ListEmptyComponent={
+        error ? (
+          <View style={s.empty}>
+            <Icon name="error-outline" size={40} color="#E74C3C" />
+            <Text style={s.emptyText}>{error}</Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Retry loading notifications"
+              onPress={() => fetchNotifications(true)}
+              style={{ marginTop: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.lg, backgroundColor: colors.gold }}
+            >
+              <Text style={{ fontFamily: fontFamily.interSemiBold, color: colors.rootBg }}>Retry</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
         <View style={s.empty}>
             <Icon name="notifications-none" size={40} color={colors.textMuted} />
             <Text style={s.emptyText}> {t('dashboard.no_notifications_yet')} </Text>
-          </View>}
+          </View>
+        )}
         ItemSeparatorComponent={ItemSeparator}
         ListFooterComponent={<View style={{ height: 40 }} />} />
       
@@ -168,6 +269,54 @@ const s = StyleSheet.create({
     borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)',
     padding: spacing.sm, paddingHorizontal: spacing.md, marginBottom: spacing.sm },
   bannerText: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.gold },
+  permCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: 'rgba(214,168,79,0.09)',
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: 'rgba(214,168,79,0.28)',
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  permIconWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(214,168,79,0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  permTitle: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.textPrimary },
+  permSub: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textSecondary, marginTop: 2, lineHeight: 15 },
+  permBtn: {
+    backgroundColor: colors.gold,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: radius.lg,
+  },
+  permBtnText: { fontFamily: fontFamily.interBold, fontSize: 12, color: colors.rootBg },
+  actionErrorCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: 'rgba(231,76,60,0.10)',
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(231,76,60,0.30)',
+    padding: spacing.sm,
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  actionErrorText: { flex: 1, fontFamily: fontFamily.interRegular, fontSize: 12, color: '#FCA5A5' },
+  retryPill: {
+    backgroundColor: '#E74C3C',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radius.md,
+  },
+  retryPillText: { fontFamily: fontFamily.interBold, fontSize: 11, color: '#fff' },
   card: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
     backgroundColor: colors.cardSurface,
     borderRadius: radius.xl, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',

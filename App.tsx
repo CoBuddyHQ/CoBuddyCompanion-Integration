@@ -1,4 +1,6 @@
 import { GitHubUpdatePrompt } from './src/components/system/GitHubUpdatePrompt';
+import { NotificationBannerHost } from './src/components/notifications/NotificationBannerHost';
+import { registerNotificationNavigator } from './src/services/notifications/notificationRouter';
 import React, { useEffect } from 'react';
 import './src/i18n';
 import { StatusBar, StyleSheet } from 'react-native';
@@ -47,6 +49,10 @@ const App: React.FC = () => {
       } else {
         (navigationRef.navigate as any)(Routes.IN_SESSION_CALL, params);
       }
+    });
+    registerNotificationNavigator((screen, params) => {
+      if (!navigationRef.isReady()) return;
+      (navigationRef.navigate as any)(screen, params);
     });
     queryClient.initPersistence().catch(() => {});
     MasterDataService.fetchMasterData(false).catch(() => {});
@@ -106,6 +112,7 @@ const App: React.FC = () => {
         >
           <RootNavigator />
         </NavigationContainer>
+        <NotificationBannerHost />
         <GitHubUpdatePrompt />
       </SafeAreaProvider>
     </GestureHandlerRootView>

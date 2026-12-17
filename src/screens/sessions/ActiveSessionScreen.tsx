@@ -65,11 +65,13 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
   const sessionId: string = route.params?.sessionId ?? '';
   const endSession = useSessionStore((s) => s.endSession);
   const terminalTransitionGuard = useRef(new SessionTerminalTransitionGuard()).current;
+  const lastFingerprintRef = useRef<string | null>(null);
   // A restored route or a cached check-in is not proof that the customer code was accepted.
   const [confirmed, setConfirmed] = useState<Awaited<ReturnType<typeof SessionsService.getDetail>> | null>(null);
   const session = confirmed?.sessionId === sessionId && isLiveSession(confirmed.status) ? confirmed : null;
   const [offline, setOffline] = useState(false);
   useEffect(() => {
+    lastFingerprintRef.current = null;
     setConfirmed(null);
     if (!sessionId) return;
     let mounted = true;
@@ -88,12 +90,26 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
           return;
         }
         setOffline(false);
-        useSessionStore.getState().upsertSession(detail);
+        const fingerprint = [
+          detail.status,
+          detail.checkInTime ?? '',
+          detail.durationMinutes ?? '',
+          detail.extensionMinutes ?? '',
+          detail.bookingRef ?? '',
+          (detail as any).paymentStatus ?? '',
+          (detail as any).updatedAt ?? '',
+        ].join('|');
+        const changed = lastFingerprintRef.current !== fingerprint;
+        if (changed) {
+          lastFingerprintRef.current = fingerprint;
+          useSessionStore.getState().upsertSession(detail);
+        }
         if (isLiveSession(detail.status)) {
-          setConfirmed(detail);
+          if (changed) setConfirmed(detail);
           return;
         }
         leaving = true;
+        lastFingerprintRef.current = null;
         setConfirmed(null);
         if (terminalTransitionGuard.claim(sessionId, detail.status)) {
           navigation.replace(Routes.SESSION_COMPLETE, { sessionId });
@@ -111,7 +127,7 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
     const sub = AppState.addEventListener('change', state => {
       if (state === 'active') void checkStatus();
     });
-    const pollId = setInterval(() => { void checkStatus(); }, 2000);
+    const pollId = setInterval(() => { void checkStatus(); }, 3000);
     return () => { mounted = false; clearInterval(pollId); sub.remove(); };
   }, [sessionId, navigation, terminalTransitionGuard]);
 
@@ -321,7 +337,7 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
             {/* Overdue Quick Action Banner */}
             {isOverdue && (
               <View style={styles.overdueBanner}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+                <View style={{ width: '100%', flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginBottom: 8 }}>
                   <Icon name="alarm" size={16} color={colors.softWarning} />
                   <Text style={styles.overdueBannerTitle}>
                     {t('sessions.overdue_notice', 'This session has passed its scheduled end time. Complete or extend it now.')}
@@ -710,8 +726,11 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   overdueBannerTitle: {
+    flex: 1,
+    flexShrink: 1,
     fontFamily: fontFamily.interSemiBold, fontSize: 13,
-    color: colors.softWarning, textAlign: 'center'
+    color: colors.softWarning, textAlign: 'left',
+    lineHeight: 18,
   },
   overdueActionsRow: {
     flexDirection: 'row', gap: 10, width: '100%', marginTop: 10

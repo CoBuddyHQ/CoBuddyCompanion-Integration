@@ -22,6 +22,7 @@ import { useRequestStore } from '../../../store/slices/requestStore';
 import { useEarningsStore } from '../../../store/slices/earningsStore';
 import { Routes } from '../../../navigation/routes';
 import { companionCallManager } from './callManager';
+import { presentIncomingNotification } from '../../notifications/notificationRouter';
 import type { AppNotification } from '../../../store/types/store.types';
 
 const SOCKET_URL = ENV.SOCKET_URL;
@@ -123,11 +124,39 @@ class SocketService {
         data: { requestId: reqId, route: Routes.NEW_BOOKING_REQUEST_DETAIL, params: { requestId: reqId } },
       } as any;
       useNotificationStore.getState().addNotification(notification);
+      presentIncomingNotification({
+        id: `req-${reqId}`,
+        title: notification.title,
+        body: notification.body,
+        category: 'booking',
+        data: {
+          requestId: reqId,
+          route: Routes.NEW_BOOKING_REQUEST_DETAIL,
+          params: { requestId: reqId },
+        },
+      });
     });
 
     // Real-time notification push
     this.appSocket.on('notification', (data: AppNotification) => {
       useNotificationStore.getState().addNotification(data);
+      const rawData = (data as any)?.data || {};
+      const notifId = String((data as any)?.notificationId || (data as any)?.id || `notif-${Date.now()}`);
+      // Avoid double banner when backend emits both new_booking_request and notification for same request
+      const isBookingRequestDup = Boolean(rawData?.requestId && String(data?.title || '').toLowerCase().includes('new booking request'));
+      if (!isBookingRequestDup && data?.title) {
+        presentIncomingNotification({
+          id: notifId,
+          title: data.title,
+          body: data.body || '',
+          category: data.category || (data as any)?.type || 'system',
+          data: {
+            ...rawData,
+            route: data.actionRoute || rawData.route,
+            params: data.actionParams || rawData.params,
+          },
+        });
+      }
       if (data.category === 'request' || data.category === 'booking') {
         queryClient.invalidateQueries(['requests']);
         useRequestStore.getState().fetchRequests().catch(() => {});

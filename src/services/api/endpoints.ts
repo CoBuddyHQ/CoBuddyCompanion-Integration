@@ -63,6 +63,11 @@ export const Endpoints = {
     STATUS:                 '/companion/kyc/status',              // GET
     SAVE_DRAFT:             '/companion/application/draft',       // POST
     UPLOAD_GOVERNMENT_ID:   '/companion/kyc/government-id',       // POST
+    INITIATE_GOVT_ID:       '/companion/kyc/govt-id/initiate',    // POST
+    VERIFY_GOVT_ID_OTP:     '/companion/kyc/govt-id/verify-otp',  // POST
+    DIGILOCKER_INITIATE:    '/companion/kyc/digilocker/initiate', // POST
+    DIGILOCKER_STATUS:      '/companion/kyc/digilocker/status',   // GET
+    PHOTO_MATCH:            '/companion/kyc/photo-match',         // POST
     UPLOAD_SELFIE:          '/companion/kyc/selfie',              // POST
     SAVE_ADDRESS:           '/companion/kyc/address',             // POST
     SAVE_PAN:               '/companion/kyc/pan',                 // POST

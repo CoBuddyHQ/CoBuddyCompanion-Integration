@@ -125,12 +125,22 @@ export async function pickMedia(
   },
 ): Promise<PickedMedia | null> {
   const requestedMediaType = options?.mediaType ?? ('photo' as MediaType);
-  const granted = await requestPickerPermission(mode, requestedMediaType);
-  if (!granted) return null;
+  // Android 13+ (API 33+) uses the system Photo Picker for photo selection without storage permission prompts.
+  const useAndroidSystemPhotoPicker =
+    mode === 'gallery' &&
+    Platform.OS === 'android' &&
+    Number(Platform.Version) >= 33 &&
+    requestedMediaType === 'photo';
+  if (!useAndroidSystemPhotoPicker) {
+    const granted = await requestPickerPermission(mode, requestedMediaType);
+    if (!granted) return null;
+  }
 
   const pickerOptions = {
-    mediaType: options?.mediaType ?? ('photo' as MediaType),
-    quality: options?.quality ?? (0.8 as PhotoQuality),
+    mediaType: requestedMediaType,
+    quality: options?.quality ?? 0.8,
+    maxWidth: 1600,
+    maxHeight: 1600,
     videoQuality: options?.videoQuality ?? 'medium',
     durationLimit: options?.durationLimit ?? 15,
   };
@@ -151,10 +161,33 @@ export async function pickMedia(
       const asset: Asset = response.assets[0];
       if (!asset.uri) return null;
 
+      const rawMime = String(asset.type || '').trim().toLowerCase();
+      const isVideo = requestedMediaType === 'video' || rawMime.startsWith('video/');
+      if (!isVideo && (rawMime.includes('heic') || rawMime.includes('heif'))) {
+        Alert.alert('Unsupported Format', 'Please choose a JPG, PNG, or WebP photo (HEIC is not supported yet).');
+        return null;
+      }
+      const mime =
+        rawMime === 'image/jpg'
+          ? 'image/jpeg'
+          : rawMime || (isVideo ? 'video/mp4' : 'image/jpeg');
+      const ext =
+        mime === 'image/png'
+          ? '.png'
+          : mime === 'image/webp'
+            ? '.webp'
+            : isVideo
+              ? mime.includes('quicktime') ? '.mov' : '.mp4'
+              : '.jpg';
+      const rawName = (asset.fileName || '').trim();
+      const lowerName = rawName.toLowerCase();
+      const hasAllowedExt = /\.(jpg|jpeg|jfif|png|webp|mp4|mov)$/.test(lowerName);
+      const normalizedName = hasAllowedExt ? rawName : `upload_${Date.now()}${ext}`;
+
       return {
         uri: asset.uri,
-        type: asset.type || (options?.mediaType === 'video' ? 'video/mp4' : 'image/jpeg'),
-        name: asset.fileName || `upload_${Date.now()}.${options?.mediaType === 'video' ? 'mp4' : 'jpg'}`,
+        type: mime,
+        name: normalizedName,
         fileSize: asset.fileSize,
       };
     }

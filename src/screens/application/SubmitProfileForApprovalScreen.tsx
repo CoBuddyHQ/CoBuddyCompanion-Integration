@@ -224,12 +224,28 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
         <GlassCard style={styles.card}>
           <Text style={styles.cardTitle}>{t("content.application_kyc.SubmitProfileForApprovalContent.CHECKLIST_TITLE").toUpperCase()}</Text>
           <View style={styles.checkList}>
-            {((Array.isArray(t("content.application_kyc.SubmitProfileForApprovalContent.CHECKLIST_ITEMS", { returnObjects: true })) ? (t("content.application_kyc.SubmitProfileForApprovalContent.CHECKLIST_ITEMS", { returnObjects: true }) as any[]) : [])).map((item, index) =>
-            <View key={`ui-opt-${index}-${item}`} style={styles.checkRow}>
-                <Icon name="check" size={16} color={colors.safetyGreen} />
-                <Text style={styles.checkText}>{item}</Text>
-              </View>
-            )}
+            {((Array.isArray(t("content.application_kyc.SubmitProfileForApprovalContent.CHECKLIST_ITEMS", { returnObjects: true })) ? (t("content.application_kyc.SubmitProfileForApprovalContent.CHECKLIST_ITEMS", { returnObjects: true }) as any[]) : [])).map((item, index) => {
+              const lower = String(item || '').toLowerCase();
+              const isItemDone = lower.includes('identity')
+                ? Boolean(readiness.modules.identity.items.find((i) => i.key === 'id_submitted')?.done)
+                : lower.includes('selfie') || lower.includes('liveness')
+                  ? Boolean(readiness.modules.identity.items.find((i) => i.key === 'selfie_liveness')?.done)
+                  : lower.includes('address')
+                    ? Boolean(readiness.modules.identity.items.find((i) => i.key === 'address_details')?.done)
+                    : lower.includes('bank') || lower.includes('payout')
+                      ? readiness.modules.financial.allDone
+                      : readiness.ready;
+              return (
+                <View key={`ui-opt-${index}-${item}`} style={styles.checkRow}>
+                  <Icon
+                    name={isItemDone ? 'check-circle' : 'radio-button-unchecked'}
+                    size={16}
+                    color={isItemDone ? colors.safetyGreen : colors.warningAmber}
+                  />
+                  <Text style={[styles.checkText, !isItemDone && { color: colors.textMuted }]}>{item}</Text>
+                </View>
+              );
+            })}
           </View>
         </GlassCard>
 

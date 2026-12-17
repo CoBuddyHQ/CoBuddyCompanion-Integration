@@ -120,14 +120,6 @@ export const CANONICAL_APPLICATION_STEPS: ApplicationFlowStep[] = [
   },
   {
     route: Routes.GOVERNMENT_ID_TYPE,
-    moduleKey: 'government_id_type',
-    isComplete: (s) =>
-      (s.onboardingStatus?.completedModules?.includes('government_id') ?? false) ||
-      !!s.selectedIdType ||
-      s.idSubmittedForReview,
-  },
-  {
-    route: Routes.GOVERNMENT_ID_UPLOAD,
     moduleKey: 'government_id',
     isComplete: (s) =>
       (s.onboardingStatus?.completedModules?.includes('government_id') ?? false) ||

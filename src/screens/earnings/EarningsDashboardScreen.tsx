@@ -98,6 +98,7 @@ export function EarningsDashboardScreen(): React.JSX.Element {
 
   const availableBalance = useEarningsStore((s) => s.availableBalance);
   const pendingClearance = useEarningsStore((s) => s.pendingClearance);
+  const safetyHoldAmount = useEarningsStore((s) => s.safetyHoldAmount);
   const lifetimeEarnings = useEarningsStore((s) => s.lifetimeEarnings);
   const totalSessions = useEarningsStore((s) => s.totalSessions);
   const recentTransactions = useEarningsStore((s) => s.recentTransactions);
@@ -212,6 +213,37 @@ export function EarningsDashboardScreen(): React.JSX.Element {
           
         </View>
 
+        {/* Transparent Gross / Deductions / Net Breakdown */}
+        <View style={styles.breakdownCard}>
+          <Text style={styles.breakdownCardTitle}>Earnings Breakdown</Text>
+          <View style={styles.breakdownRow}>
+            <Text style={styles.breakdownLabel}>Gross balance (available + pending + hold)</Text>
+            <Text style={styles.breakdownVal}>
+              ₹{(availableBalance + pendingClearance + safetyHoldAmount).toLocaleString('en-IN')}
+            </Text>
+          </View>
+          <View style={styles.breakdownRow}>
+            <Text style={styles.breakdownLabel}>Pending clearance</Text>
+            <Text style={styles.breakdownSubVal}>
+              -₹{pendingClearance.toLocaleString('en-IN')}
+            </Text>
+          </View>
+          <View style={styles.breakdownRow}>
+            <Text style={styles.breakdownLabel}>Safety hold / deductions</Text>
+            <Text style={styles.breakdownSubVal}>
+              {safetyHoldAmount > 0 ? `-₹${safetyHoldAmount.toLocaleString('en-IN')}` : '₹0'}
+            </Text>
+          </View>
+          <View style={styles.breakdownDivider} />
+          <View style={styles.breakdownRow}>
+            <Text style={styles.breakdownNetLabel}>Net withdrawable payout</Text>
+            <Text style={styles.breakdownNetVal}>₹{availableBalance.toLocaleString('en-IN')}</Text>
+          </View>
+          <Text style={styles.breakdownHint}>
+            Commission &amp; tax deductions for each session appear in Tax Invoice details.
+          </Text>
+        </View>
+
         {/* Completed payouts link */}
         <TouchableOpacity accessibilityRole="button" style={styles.payoutsLink}
         onPress={() => navigation.navigate(Routes.COMPLETED_PAYOUTS)}
@@ -297,6 +329,30 @@ export default EarningsDashboardScreen;
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.rootBg },
+  breakdownCard: {
+    backgroundColor: colors.cardSurface,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.07)',
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    gap: 8,
+  },
+  breakdownCardTitle: {
+    fontFamily: fontFamily.interBold,
+    fontSize: 12,
+    color: colors.gold,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+  },
+  breakdownRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+  breakdownLabel: { flex: 1, fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textSecondary },
+  breakdownVal: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary },
+  breakdownSubVal: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textMuted },
+  breakdownDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginVertical: 2 },
+  breakdownNetLabel: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.textPrimary },
+  breakdownNetVal: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.safetyGreen },
+  breakdownHint: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, lineHeight: 15 },
   scroll: { flex: 1 },
   scrollContent: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
 

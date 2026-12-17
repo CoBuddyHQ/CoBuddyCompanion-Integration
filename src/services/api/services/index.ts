@@ -12,7 +12,7 @@ export * from './uploads.service';
 export * from './availability.service';
 export * from './admin.service';
 
-import { apiGet, apiPost, apiPut, apiPatch, apiDelete } from '../client';
+import { apiGet, apiPost, apiPut, apiPatch, apiDelete, apiUpload } from '../client';
 import { Endpoints, buildPath } from '../endpoints';
 import type { TrustedContact, AppNotification } from '../../../store/types/store.types';
 
@@ -93,7 +93,7 @@ export const SafetyService = {
     apiPost(Endpoints.SAFETY.INCIDENT_REPORT, dto),
 
   addIncidentEvidence: (reportId: string, formData: FormData) =>
-    apiPost(buildPath(Endpoints.SAFETY.INCIDENT_EVIDENCE, { reportId }), formData),
+    apiUpload(buildPath(Endpoints.SAFETY.INCIDENT_EVIDENCE, { reportId }), formData, 60_000),
 
   completeQuiz: (dto: { score: number; answers?: unknown[] }) =>
     apiPost(Endpoints.SAFETY.QUIZ_COMPLETE, dto),
@@ -146,7 +146,7 @@ export const SupportService = {
     apiPost(buildPath(Endpoints.SUPPORT.APPEAL, { disputeId }), dto),
 
   uploadDisputeEvidence: (disputeId: string, formData: FormData) =>
-    apiPost(buildPath(Endpoints.SUPPORT.DISPUTE_EVIDENCE, { disputeId }), formData),
+    apiUpload(buildPath(Endpoints.SUPPORT.DISPUTE_EVIDENCE, { disputeId }), formData, 60_000),
 
   getHelpCategories: () =>
     apiGet(Endpoints.SUPPORT.HELP_CATEGORIES),

@@ -72,11 +72,13 @@ export function ProfilePhotoUploadScreen({ navigation }: Props): React.JSX.Eleme
   } = useApplicationStore();
   // URI stays ONLY in component state  never written to Zustand (privacy rule)
   const [photoUri, setPhotoUri] = useState<string | null>(null);
-
+  const [isUploading, setIsUploading] = useState(false);
 
   // ─── AppState ref — used to recheck permission after returning from Settings ───
   const appStateRef = useRef<AppStateStatus>(AppState.currentState);
   const pendingPickerMode = useRef<'camera' | 'library' | 'gallery' | null>(null);
+  const pickedMetaRef = useRef<{ type: string; name: string } | null>(null);
+  const uploadLockRef = useRef(false);
 
   const getPermissionForMode = (mode: 'camera' | 'library' | 'gallery') => {
     if (mode === 'camera') return PermissionsAndroid.PERMISSIONS.CAMERA;
@@ -141,6 +143,8 @@ export function ProfilePhotoUploadScreen({ navigation }: Props): React.JSX.Eleme
     const options = {
       mediaType: 'photo' as MediaType,
       quality: 0.8 as PhotoQuality,
+      maxWidth: 1600,
+      maxHeight: 1600,
     };
     try {
       const response = mode === 'camera'
@@ -155,6 +159,18 @@ export function ProfilePhotoUploadScreen({ navigation }: Props): React.JSX.Eleme
       }
       if (response.assets && response.assets.length > 0) {
         const asset = response.assets[0];
+        const rawMime = String(asset.type || 'image/jpeg').trim().toLowerCase();
+        if (rawMime.includes('heic') || rawMime.includes('heif')) {
+          Alert.alert('Unsupported Format', 'Please choose a JPG, PNG, or WebP photo.');
+          return;
+        }
+        const mime = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
+        const ext = mime === 'image/png' ? '.png' : mime === 'image/webp' ? '.webp' : '.jpg';
+        const rawName = (asset.fileName || '').trim();
+        const name = /\.(jpg|jpeg|jfif|png|webp)$/i.test(rawName)
+          ? rawName
+          : `profile_${Date.now()}${ext}`;
+        pickedMetaRef.current = { type: mime, name };
         setPhotoUri(asset.uri ?? null);
       }
     } catch (err: any) {
@@ -182,6 +198,14 @@ export function ProfilePhotoUploadScreen({ navigation }: Props): React.JSX.Eleme
 
   // ─── Main entry point: check → request → open ────────────────────────────
   const handlePickPhoto = useCallback(async (mode: 'camera' | 'library' | 'gallery') => {
+    // Android 13+ (API 33+) uses the system Photo Picker without broad storage permission prompts.
+    const useSystemPhotoPicker =
+      mode !== 'camera' && Platform.OS === 'android' && Number(Platform.Version) >= 33;
+    if (useSystemPhotoPicker) {
+      openPicker(mode);
+      return;
+    }
+
     // 1. Check if already granted — skip the dialog
     const already = await checkPermission(mode);
     if (already) {
@@ -206,31 +230,34 @@ export function ProfilePhotoUploadScreen({ navigation }: Props): React.JSX.Eleme
   const showPicker = handlePickPhoto;
 
   const handleContinue = useCallback(async () => {
-    if (!photoUri) return;
-    setProfilePhotoComplete(true);
+    if (!photoUri || uploadLockRef.current) return;
+    uploadLockRef.current = true;
+    setIsUploading(true);
 
     try {
       if (photoUri.startsWith('http')) {
         await ProfileService.updatePhotos({ photoUrls: [photoUri] });
       } else {
-        // Prepare file object for FormData
+        const meta = pickedMetaRef.current;
         const file = {
           uri: photoUri,
-          type: 'image/jpeg',
-          name: `profile_${Date.now()}.jpg`
+          type: meta?.type || 'image/jpeg',
+          name: meta?.name || `profile_${Date.now()}.jpg`,
         };
         const result = await UploadsService.uploadProfilePhoto(file);
-        // Ensure photo is populated correctly in store
         useApplicationStore.getState().hydrateProfileData({ photoUrl: result.photoUrl });
         if (result.onboardingStatus) {
           useApplicationStore.getState().hydrateOnboardingStatus(result.onboardingStatus);
         }
       }
+      setProfilePhotoComplete(true);
     } catch (e: any) {
-      // ApiClient logs request & response
       Alert.alert(t("alerts.error"), e.message || 'Failed to upload photo');
-      setProfilePhotoComplete(false); // Revert on failure
+      setProfilePhotoComplete(false);
       return;
+    } finally {
+      uploadLockRef.current = false;
+      setIsUploading(false);
     }
 
     if (profileCorrectionContext.isActive) {
@@ -378,11 +405,11 @@ export function ProfilePhotoUploadScreen({ navigation }: Props): React.JSX.Eleme
       {/* ── CTA Footer ── */}
       <View style={styles.ctaWrap}>
         <ActionButton
-          label={t("content.application_kyc.ProfilePhotoUploadContent.CTA_PRIMARY")}
+          label={isUploading ? 'Uploading...' : t("content.application_kyc.ProfilePhotoUploadContent.CTA_PRIMARY")}
           onPress={handleContinue}
           variant="primary"
           rightIcon={t("application.arrow_forward")}
-          disabled={!photoUri}
+          disabled={!photoUri || isUploading}
           accessibilityLabel={t("accessibility.save_photo_and_continue")} />
         
         {/* Skip � hidden in correction mode (required section cannot be skipped) */}

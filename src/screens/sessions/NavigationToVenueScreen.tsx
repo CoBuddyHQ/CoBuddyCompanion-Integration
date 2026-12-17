@@ -3,7 +3,8 @@ import i18next from "i18next"; /**
 * Map placeholder, ETA, transport mode pills, "I've Arrived" button.
 */
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StatusBar } from 'react-native';
+import { Linking, Alert, View, Text, TouchableOpacity, StyleSheet, StatusBar } from 'react-native';
+import { buildGoogleMapsDirectionsUrl } from '../../utils/mapsDirections';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
@@ -102,11 +103,47 @@ export function NavigationToVenueScreen(): React.JSX.Element {
         )}
       </View>
 
-      {/* Address */}
+      {/* Address + Directions in Google Maps (no API key required) */}
       <View style={s.addrRow}>
         <Icon name="place" size={15} color={colors.textMuted} />
         <Text style={s.addrText}>{venueLine}</Text>
       </View>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel="Directions in Google Maps"
+        onPress={() => {
+          const url = buildGoogleMapsDirectionsUrl({
+            latitude: (session?.venue as any)?.latitude ?? null,
+            longitude: (session?.venue as any)?.longitude ?? null,
+            address: session?.venue?.name ? venueLine : null,
+          });
+          if (!url) {
+            Alert.alert('Directions Unavailable', 'Actual venue pin or address is missing for this booking.');
+            return;
+          }
+          Linking.openURL(url).catch(() => {
+            Alert.alert('Unable to Open Maps', 'Could not launch Google Maps on this device.');
+          });
+        }}
+        style={{
+          marginHorizontal: spacing.lg,
+          marginTop: spacing.sm,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 6,
+          paddingVertical: 11,
+          borderRadius: radius.lg,
+          borderWidth: 1,
+          borderColor: 'rgba(214,168,79,0.45)',
+          backgroundColor: 'rgba(214,168,79,0.10)',
+        }}
+      >
+        <Icon name="directions" size={18} color={colors.gold} />
+        <Text style={{ fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.gold }}>
+          Directions in Google Maps
+        </Text>
+      </TouchableOpacity>
 
       <View style={{ flex: 1 }} />
 

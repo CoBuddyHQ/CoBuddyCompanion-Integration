@@ -3,12 +3,15 @@ import { Endpoints } from '../endpoints';
 import { queryClient } from '../../serverState';
 
 export const KycService = {
-  getKycStatus: (): Promise<any> =>
-    queryClient.fetchQuery(
-      ['companion', 'kyc_status'],
-      () => apiGet(Endpoints.KYC.STATUS),
-      { staleTime: 30_000, cacheTime: 900_000, persist: true }
-    ),
+  getKycStatus: (forceRefresh = false): Promise<any> =>
+    forceRefresh
+      ? (queryClient.invalidateQueries(['companion', 'kyc_status']),
+        apiGet(Endpoints.KYC.STATUS))
+      : queryClient.fetchQuery(
+          ['companion', 'kyc_status'],
+          () => apiGet(Endpoints.KYC.STATUS),
+          { staleTime: 30_000, cacheTime: 900_000, persist: true }
+        ),
   saveDraft: async (data: any) => {
     const res = await apiPost(Endpoints.KYC.SAVE_DRAFT, data);
     queryClient.invalidateQueries(['companion', 'kyc_status']);
@@ -36,6 +39,88 @@ export const KycService = {
   
     submitGovernmentId: (data: { documentType: string; frontUrl: string; backUrl?: string }) => 
       apiPost(Endpoints.KYC.UPLOAD_GOVERNMENT_ID, data),
+
+  initiateGovtId: (data: {
+    documentType: 'AADHAAR' | 'PAN' | 'DRIVING_LICENCE';
+    idNumber: string;
+    dateOfBirth?: string;
+    consentAccepted: boolean;
+  }): Promise<any> =>
+    apiPost(Endpoints.KYC.INITIATE_GOVT_ID, data),
+
+  verifyGovtIdOtp: (data: {
+    documentType: 'AADHAAR' | 'PAN' | 'DRIVING_LICENCE';
+    referenceId: string;
+    otp: string;
+  }): Promise<any> =>
+    apiPost(Endpoints.KYC.VERIFY_GOVT_ID_OTP, data),
+
+  startDigiLockerAadhaar: (
+    consentAccepted: boolean,
+    documentType: 'AADHAAR' | 'PAN' | 'DRIVING_LICENSE' = 'AADHAAR',
+  ): Promise<{
+    provider: string;
+    environment: 'sandbox' | 'production' | null;
+    isSandbox?: boolean;
+    documentType?: 'AADHAAR' | 'PAN' | 'DRIVING_LICENSE';
+    verificationId: string | null;
+    referenceId: string | null;
+    url: string | null;
+    status: string;
+    verified?: boolean;
+    sandboxVerified?: boolean;
+    alreadyVerified?: boolean;
+    documentFetched?: boolean;
+    photoFetched?: boolean;
+    photoByteLength?: number | null;
+    message?: string;
+  }> =>
+    apiPost(Endpoints.KYC.DIGILOCKER_INITIATE, { consentAccepted, documentType }),
+
+  getDigiLockerStatus: (verificationId?: string): Promise<{
+    provider: string;
+    environment: 'sandbox' | 'production' | null;
+    isSandbox?: boolean;
+    documentType?: 'AADHAAR' | 'PAN' | 'DRIVING_LICENSE';
+    verificationId: string | null;
+    referenceId: string | null;
+    status: string;
+    verified?: boolean;
+    sandboxVerified?: boolean;
+    documentFetched?: boolean;
+    photoFetched?: boolean;
+    photoByteLength?: number | null;
+    authenticatedAt?: string | null;
+    verifiedAt?: string | null;
+    message?: string;
+  }> =>
+    apiGet(
+      verificationId
+        ? `${Endpoints.KYC.DIGILOCKER_STATUS}?verificationId=${encodeURIComponent(verificationId)}`
+        : Endpoints.KYC.DIGILOCKER_STATUS,
+    ),
+
+  evaluatePhotoMatch: (): Promise<{
+    matched: boolean;
+    status: 'not_ready' | 'matched' | 'retake_required' | 'manual_review';
+    provider?: string;
+    aadhaarKycDone?: boolean;
+    liveSelfieSaved?: boolean;
+    publicPhotoCount?: number;
+    matchedCount?: number;
+    mismatchCount?: number;
+    manualReviewCount?: number;
+    repeatAadhaarRequired?: boolean;
+    message?: string;
+    photos?: Array<{
+      url: string;
+      kind: 'profile' | 'gallery';
+      status: 'matched' | 'mismatch' | 'no_face' | 'manual_review';
+      similarity: number | null;
+      reason: string;
+    }>;
+  }> =>
+    apiPost(Endpoints.KYC.PHOTO_MATCH, {}),
     
   submitSelfie: (data: { imageUrl: string; videoUrl?: string }) => 
     apiPost(Endpoints.KYC.UPLOAD_SELFIE, data),

@@ -3,17 +3,19 @@ import { useTranslation } from 'react-i18next';
  * CPN-057 — Profile Review Pending Screen
  * Phase 4C — Profile submitted for CoBuddy review by Trust & Safety team.
  */
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useCallback, useRef, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl } from 'react-native';
 import { StackScreenProps } from '@react-navigation/stack';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 
 import ScreenTopBar from '../../components/layout/ScreenTopBar';
 import GlassCard from '../../components/cards/GlassCard';
 import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { useAuthStore } from '../../store/slices/authStore';
+import { KycService } from '../../services/api/services/kyc.service';
 
 import { colors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
@@ -36,25 +38,105 @@ const STATUS_ICONS = {
   pending: 'radio-button-unchecked'
 };
 
-export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Element {const { t } = useTranslation();
-  const { profileReviewStatus } = useApplicationStore();
+export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Element {
+  const { t } = useTranslation();
+  const { profileReviewStatus, setProfileReviewStatus, setVerificationStatus } = useApplicationStore();
   const { setAuthStatus } = useAuthStore();
+  const [refreshing, setRefreshing] = useState(false);
+  const [statusError, setStatusError] = useState<string | null>(null);
+  const [pendingStepDetail, setPendingStepDetail] = useState<string | null>(null);
+  const [idVerified, setIdVerified] = useState<boolean | null>(null);
+  const [kycApproved, setKycApproved] = useState<boolean>(false);
+  const [kycStatusLabel, setKycStatusLabel] = useState<string | null>(null);
+  const fetchLockRef = useRef(false);
+
+  const syncReviewStatusFromServer = useCallback(
+    async (force = false, navigateOnChange = false) => {
+      if (fetchLockRef.current) return;
+      fetchLockRef.current = true;
+      setRefreshing(true);
+      try {
+        const res: any = await KycService.getKycStatus(force);
+        const statusObj = res?.onboardingStatus || res || {};
+        const vStatus = String(statusObj.verificationStatus || '').toLowerCase();
+        const appStatus = String(statusObj.applicationStatus || statusObj.draftStatus || '').toLowerCase();
+        const approved =
+          statusObj.kycApproved === true ||
+          vStatus === 'approved' ||
+          appStatus === 'published' ||
+          appStatus === 'approved';
+        const rejected = vStatus === 'rejected' || appStatus === 'rejected';
+
+        setStatusError(null);
+        setIdVerified(typeof statusObj.idVerified === 'boolean' ? statusObj.idVerified : null);
+        setKycApproved(approved);
+        setKycStatusLabel(
+          typeof statusObj.kycStatusLabel === 'string' && statusObj.kycStatusLabel.trim()
+            ? statusObj.kycStatusLabel.trim()
+            : null,
+        );
+        setPendingStepDetail(
+          typeof statusObj.pendingReviewReason === 'string' ? statusObj.pendingReviewReason : null,
+        );
+
+        if (approved) {
+          setProfileReviewStatus('approved');
+          setVerificationStatus('approved');
+          setAuthStatus('active');
+          if (navigateOnChange) {
+            navigation.replace(Routes.PROFILE_APPROVED_PUBLISHED);
+          }
+        } else if (rejected) {
+          setProfileReviewStatus('rejected');
+          setVerificationStatus('rejected');
+          if (navigateOnChange) {
+            navigation.replace(Routes.PROFILE_EDIT_REJECTED);
+          }
+        } else {
+          setProfileReviewStatus('pending');
+        }
+      } catch (e: any) {
+        setStatusError(e?.message || 'Unable to refresh verification status. Please try again.');
+      } finally {
+        fetchLockRef.current = false;
+        setRefreshing(false);
+      }
+    },
+    [navigation, setAuthStatus, setProfileReviewStatus, setVerificationStatus],
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      void syncReviewStatusFromServer(true, false);
+    }, [syncReviewStatusFromServer]),
+  );
 
   const handleCheckStatus = () => {
-    if (profileReviewStatus === 'approved') {
-      navigation.navigate(Routes.PROFILE_APPROVED_PUBLISHED);
+    if (profileReviewStatus === 'approved' || kycApproved) {
+      navigation.replace(Routes.PROFILE_APPROVED_PUBLISHED);
     } else if (profileReviewStatus === 'rejected') {
-      navigation.navigate(Routes.PROFILE_EDIT_REJECTED);
+      navigation.replace(Routes.PROFILE_EDIT_REJECTED);
+    } else {
+      void syncReviewStatusFromServer(true, true);
     }
-    // If still 'pending' or 'not_submitted', stay on this screen — no navigation.
-    // The companion can pull-to-refresh or check back later.
   };
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <ScreenTopBar title={t("application.cobuddy_companion")} onBack={() => navigation.goBack()} />
 
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void syncReviewStatusFromServer(true, false)}
+            tintColor={colors.gold}
+          />
+        }
+      >
 
         {/* ── Hero ── */}
         <View style={styles.stepBadge}>
@@ -75,11 +157,27 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
         {/* ── Status badge ── */}
         <View style={styles.statusBadge}>
           <Icon name="schedule" size={14} color={colors.warningAmber} />
-          <Text style={styles.statusBadgeText}>{t("content.application_kyc.ProfileReviewPendingContent.STATUS_BADGE")}</Text>
+          <Text style={styles.statusBadgeText}>
+            {kycStatusLabel || t("content.application_kyc.ProfileReviewPendingContent.STATUS_BADGE")}
+          </Text>
         </View>
 
         <Text style={styles.headline}>{t("content.application_kyc.ProfileReviewPendingContent.HEADLINE")}</Text>
         <Text style={styles.subheadline}>{t("content.application_kyc.ProfileReviewPendingContent.SUBHEADLINE")}</Text>
+
+        {statusError ? (
+          <GlassCard style={styles.noteCard}>
+            <Text style={[styles.noteText, { color: colors.softWarning }]}>{statusError}</Text>
+          </GlassCard>
+        ) : pendingStepDetail || idVerified !== null ? (
+          <GlassCard style={styles.noteCard}>
+            <Text style={styles.noteText}>
+              {kycApproved
+                ? 'KYC Approved — your profile is verified and ready.'
+                : `ID Verification: ${idVerified ? 'Submitted' : 'Pending'} · KYC Approval: Pending${pendingStepDetail ? `\nNext step: ${pendingStepDetail}` : ''}`}
+            </Text>
+          </GlassCard>
+        ) : null}
 
         {/* ── Status card ── */}
         <GlassCard style={styles.card}>

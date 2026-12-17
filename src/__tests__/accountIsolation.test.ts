@@ -5,6 +5,7 @@ import {
   savePendingCompanionProfileEdit,
 } from '../services/pendingProfileEdits';
 import { useProfileStore } from '../store/slices/profileStore';
+import { useApplicationStore } from '../store/slices/applicationStore';
 
 describe('Companion cross-account isolation & offline pending edits', () => {
   beforeEach(async () => {
@@ -42,5 +43,36 @@ describe('Companion cross-account isolation & offline pending edits', () => {
 
     await clearPendingCompanionProfileEdit('comp-a');
     expect(await getPendingCompanionProfileEdit('comp-a')).toBeNull();
+  });
+
+  it('never leaks stale KYC completion flags across accounts when backend completedModules is empty', () => {
+    useApplicationStore.setState({
+      idSubmittedForReview: true,
+      selfieCaptureComplete: true,
+      livenessComplete: true,
+      profilePhotoComplete: true,
+      bankVerified: true,
+      panConfirmed: true,
+      addressDetailsComplete: true,
+    });
+
+    useApplicationStore.getState().hydrateOnboardingStatus({
+      completedModules: [],
+      pendingModules: ['eligibility', 'government_id', 'selfie'],
+      profileCompletion: 0,
+      verificationStatus: 'not_started',
+      applicationStatus: 'draft',
+      resumeRoute: 'CPN_022_EligibilityConfirmation',
+      lastUpdated: new Date().toISOString(),
+    } as any);
+
+    const next = useApplicationStore.getState();
+    expect(next.idSubmittedForReview).toBe(false);
+    expect(next.selfieCaptureComplete).toBe(false);
+    expect(next.livenessComplete).toBe(false);
+    expect(next.profilePhotoComplete).toBe(false);
+    expect(next.bankVerified).toBe(false);
+    expect(next.panConfirmed).toBe(false);
+    expect(next.addressDetailsComplete).toBe(false);
   });
 });

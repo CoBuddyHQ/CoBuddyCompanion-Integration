@@ -131,7 +131,10 @@ export function GovernmentIDUploadScreen({ navigation, route }: Props): React.JS
         name: frontFile.name || `id_front_${Date.now()}.jpg`,
       };
       const frontRes: any = await UploadsService.uploadKycIdentity(frontUpload);
-      const frontUrl = frontRes?.url || frontRes?.photoUrl || frontFile.uri;
+      const frontUrl = frontRes?.url || frontRes?.photoUrl;
+      if (!frontUrl) {
+        throw new Error('Server did not return a stored URL for your front ID image. Please retry.');
+      }
 
       let backUrl: string | undefined;
       if (requiresBackDoc && backFile) {
@@ -141,7 +144,10 @@ export function GovernmentIDUploadScreen({ navigation, route }: Props): React.JS
           name: backFile.name || `id_back_${Date.now()}.jpg`,
         };
         const backRes: any = await UploadsService.uploadKycIdentity(backUpload);
-        backUrl = backRes?.url || backRes?.photoUrl || backFile.uri;
+        backUrl = backRes?.url || backRes?.photoUrl;
+        if (!backUrl) {
+          throw new Error('Server did not return a stored URL for your back ID image. Please retry.');
+        }
       }
 
       await KycService.submitGovernmentId({

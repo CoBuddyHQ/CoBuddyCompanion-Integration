@@ -3,16 +3,18 @@ import { useTranslation } from 'react-i18next';
  * CPN-052 — Verification Pending Screen
  * Phase 4C — All 6 steps submitted; waiting for manual CoBuddy review.
  */
-import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, RefreshControl } from 'react-native';
 import { StackScreenProps } from '@react-navigation/stack';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 
 import ScreenTopBar from '../../components/layout/ScreenTopBar';
 import GlassCard from '../../components/cards/GlassCard';
 import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
+import { KycService } from '../../services/api/services/kyc.service';
 
 import { colors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
@@ -23,8 +25,45 @@ import { Routes } from '../../navigation/routes';
 
 type Props = StackScreenProps<VerificationStackParamList, typeof Routes.VERIFICATION_PENDING>;
 
-export function VerificationPendingScreen({ navigation }: Props): React.JSX.Element {const { t } = useTranslation();
+export function VerificationPendingScreen({ navigation }: Props): React.JSX.Element {
+  const { t } = useTranslation();
   const { verificationStatus, setVerificationStatus } = useApplicationStore();
+  const [refreshing, setRefreshing] = useState(false);
+  const [kycStatusLabel, setKycStatusLabel] = useState<string | null>(null);
+  const [pendingStepDetail, setPendingStepDetail] = useState<string | null>(null);
+
+  const syncFromServer = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const res: any = await KycService.getKycStatus(true);
+      const statusObj = res?.onboardingStatus || res || {};
+      const vStatus = String(statusObj.verificationStatus || '').toLowerCase();
+      const appStatus = String(statusObj.applicationStatus || statusObj.draftStatus || '').toLowerCase();
+      setKycStatusLabel(
+        typeof statusObj.kycStatusLabel === 'string' && statusObj.kycStatusLabel.trim()
+          ? statusObj.kycStatusLabel.trim()
+          : null,
+      );
+      setPendingStepDetail(
+        typeof statusObj.pendingReviewReason === 'string' ? statusObj.pendingReviewReason : null,
+      );
+      if (statusObj.kycApproved === true || vStatus === 'approved' || appStatus === 'published' || appStatus === 'approved') {
+        setVerificationStatus('approved');
+      } else if (vStatus === 'rejected' || appStatus === 'rejected') {
+        setVerificationStatus('rejected');
+      }
+    } catch {
+      // Keep last known state when offline
+    } finally {
+      setRefreshing(false);
+    }
+  }, [setVerificationStatus]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void syncFromServer();
+    }, [syncFromServer]),
+  );
 
   // Branch immediately when the store reflects a changed verification outcome.
   // Use replace() so the back button cannot return to this stale status screen.
@@ -43,7 +82,12 @@ export function VerificationPendingScreen({ navigation }: Props): React.JSX.Elem
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <ScreenTopBar title={t("application.cobuddy_companion")} onBack={() => navigation.goBack()} />
 
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void syncFromServer()} tintColor={colors.gold} />}
+      >
 
         {/* ── Hero (pending = warningAmber) ── */}
         <View style={styles.heroWrap}>
@@ -58,11 +102,36 @@ export function VerificationPendingScreen({ navigation }: Props): React.JSX.Elem
         {/* ── Status badge ── */}
         <View style={styles.statusBadge}>
           <Icon name="schedule" size={14} color={colors.warningAmber} />
-          <Text style={styles.statusBadgeText}>{t("content.application_kyc.VerificationPendingContent.STATUS_BADGE")}</Text>
+          <Text style={styles.statusBadgeText}>
+            {kycStatusLabel || t("content.application_kyc.VerificationPendingContent.STATUS_BADGE")}
+          </Text>
         </View>
 
         <Text style={styles.headline}>{t("content.application_kyc.VerificationPendingContent.HEADLINE")}</Text>
-        <Text style={styles.subheadline}>{t("content.application_kyc.VerificationPendingContent.SUBHEADLINE")}</Text>
+        <Text style={styles.subheadline}>
+          {pendingStepDetail || t("content.application_kyc.VerificationPendingContent.SUBHEADLINE")}
+        </Text>
+
+        {/* ── Explicit Pending Reason & Next Action ── */}
+        <GlassCard style={styles.card}>
+          <Text style={styles.cardTitle}>Pending Step &amp; Next Action</Text>
+          <View style={styles.noteRow}>
+            <View style={styles.warningIconWrap}>
+              <Icon name="hourglass-top" size={spacing.iconMd} color={colors.warningAmber} />
+            </View>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={styles.stepLabel}>
+                {kycStatusLabel || 'Manual review awaiting admin decision'}
+              </Text>
+              <Text style={styles.noteText}>
+                {pendingStepDetail || 'Our verification team reviews submitted identity and selfie evidence before approval.'}
+              </Text>
+              <Text style={[styles.noteText, { color: colors.gold }]}>
+                Next action: Pull down to refresh status, or check Verification Hub if a step requests re-upload.
+              </Text>
+            </View>
+          </View>
+        </GlassCard>
 
         {/* ── Submitted steps card ── */}
         <GlassCard style={styles.card}>

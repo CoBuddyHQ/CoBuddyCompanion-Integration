@@ -111,6 +111,8 @@ function resetCompanionAccountStores(): void {
     isLoading: false,
     error: null,
   });
+  // Always clear onboarding/KYC wizard state so a new Companion never inherits the prior user's 100% progress.
+  useApplicationStore.getState().resetApplication();
   void queryClient.clearAll();
 }
 
@@ -348,7 +350,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       }
 
       const prevCompanionId = get().companionId;
-      if (prevCompanionId && prevCompanionId !== res.companionId) {
+      if (prevCompanionId !== res.companionId) {
         resetCompanionAccountStores();
       }
 

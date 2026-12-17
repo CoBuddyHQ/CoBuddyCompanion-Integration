@@ -10,6 +10,7 @@ import { EarningsService } from '../../services/api/services/earnings.service';
 interface EarningsState {
   availableBalance: number;
   pendingClearance: number;
+  safetyHoldAmount: number;
   todayEarnings: number;
   lifetimeEarnings: number;
   totalSessions: number;
@@ -36,6 +37,7 @@ interface EarningsState {
 export const useEarningsStore = create<EarningsState>((set, get) => ({
   availableBalance: 0,
   pendingClearance: 0,
+  safetyHoldAmount: 0,
   todayEarnings: 0,
   lifetimeEarnings: 0,
   totalSessions: 0,
@@ -54,6 +56,7 @@ export const useEarningsStore = create<EarningsState>((set, get) => ({
       set({
         availableBalance: summary.availableBalance ?? 0,
         pendingClearance: summary.pendingBalance ?? 0,
+        safetyHoldAmount: summary.safetyHoldAmount ?? 0,
         todayEarnings: summary.todayEarnings ?? ((summary.availableBalance ?? 0) + (summary.pendingBalance ?? 0)),
         lifetimeEarnings: summary.totalEarnedAllTime ?? 0,
         totalSessions: (summary as any).totalSessions ?? summary.totalSessionsThisMonth ?? 0,

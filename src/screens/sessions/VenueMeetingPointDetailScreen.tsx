@@ -4,9 +4,10 @@
  */
 import React, { useState } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity,
+  Alert, View, Text, ScrollView, TouchableOpacity,
   StyleSheet, StatusBar, Linking } from
 'react-native';
+import { buildGoogleMapsDirectionsUrl } from '../../utils/mapsDirections';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
@@ -59,10 +60,19 @@ export function VenueMeetingPointDetailScreen(): React.JSX.Element {
     setTimeout(() => setCopied(false), 2000);
   };
   const handleDirections = () => {
-    Linking.openURL(`geo:0,0?q=${encodeURIComponent(venueAddress)}`).catch(() => {
-
-      // Fallback if no map app exists
-    });};
+    const url = buildGoogleMapsDirectionsUrl({
+      latitude: (session?.venue as any)?.latitude ?? null,
+      longitude: (session?.venue as any)?.longitude ?? null,
+      address: session?.venue?.name ? venueAddress : null,
+    });
+    if (!url) {
+      Alert.alert('Directions Unavailable', 'Actual venue pin or address is missing for this booking.');
+      return;
+    }
+    Linking.openURL(url).catch(() => {
+      Alert.alert('Unable to Open Maps', 'Could not launch Google Maps on this device.');
+    });
+  };
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>

@@ -71,15 +71,18 @@ export function AccessibilitySettingsScreen(): React.JSX.Element {
         </View>
 
         {/* Preview card — uses real profile data */}
-        <View style={s.previewCard}>
-          <Text style={s.previewLabel}> {t('settings.preview')} </Text>
-          <Text style={[s.previewHeading, { fontSize: previewFontSize + 4 }]}>{previewName}</Text>
-          <Text style={[s.previewBody, { fontSize: previewFontSize }]}>
+        <View style={[s.previewCard, highContrast && { backgroundColor: '#0A0F1A', borderColor: colors.gold, borderWidth: 1.5 }]}>
+          <Text style={[s.previewLabel, highContrast && { color: colors.gold }]}> {t('settings.preview')} </Text>
+          <Text style={[s.previewHeading, { fontSize: previewFontSize + 4 }, highContrast && { color: '#FFFFFF' }]}>{previewName}</Text>
+          <Text style={[s.previewBody, { fontSize: previewFontSize }, highContrast && { color: '#F3F4F6' }]}>
             {profile?.city ?? 'Your City'}  {t('settings.cobuddy_companion')} </Text>
-          <Text style={[s.previewMuted, { fontSize: previewFontSize - 2 }]}>
+          <Text style={[s.previewMuted, { fontSize: previewFontSize - 2 }, highContrast && { color: '#E5E7EB' }]}>
             {previewRating.toFixed(1)} {t("content.settings.AccessibilitySettingsScreen.text")} {previewReviews} {t('settings.reviews')} {previewSessions} {t('settings.sessions')}
           </Text>
         </View>
+        <Text style={s.previewNote}>
+          Saved on this device for preview. App-wide text scaling and contrast theming will roll out in a future update.
+        </Text>
 
         {/* Contrast */}
         <Text style={[s.sectionLabel, { marginTop: spacing.lg }]}> {t('settings.contrast')} </Text>
@@ -133,5 +136,6 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', padding: spacing.md, gap: spacing.md },
   rowText: { flex: 1 },
   rowLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary, marginBottom: 2 },
-  rowSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, lineHeight: 17 }
+  rowSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, lineHeight: 17 },
+  previewNote: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, marginTop: spacing.xs, lineHeight: 16 }
 });

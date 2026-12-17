@@ -259,3 +259,13 @@ npx tsc --noEmit
 * **Recent Verified Fixes (PR #29 + follow-up)**:
   * Reconciled stale active-session banner, improved Requests inbox filters (`tune` icon and non-clipping empty state), added Booking ID on Check-In, and fixed `EditBasicProfile` avatar display.
   * Masked OTP phone numbers via shared `maskPhone()` (`+91 ••••••2398`), fixed bare 4-digit bank account masking (`Savings •••• 2398`), wired `?period=week|month` on Performance Insights, enabled Support help-article search and removed hardcoded `'TKT-001'` ticket fallback, labeled unbundled app locales (`bn`, `gu`, `hi`, `mr`) as coming soon, added scroll/text-wrap fixes on `TravelRadiusPreferenceScreen` and `AvailabilityConflictScreen`, cleaned notification double spacing, and formatted cancellation reason labels (`Personal emergency`).
+
+---
+
+## 11. December 17, 2026 Update — Honest KYC, Push UX, Uploads & Safety Fixes
+
+* **Mobile Push & Heads-Up Notification UX**: Added native Android `CoBuddyNotificationsModule` (7 `IMPORTANCE_HIGH` channels + local system-tray alerts + tap intent forwarding), top-level `registerCompanionBackgroundMessageHandler()` in `index.js`, dark-and-gold `NotificationBannerHost`, Socket.IO live alert triggers, OS permission prompt card in `NotificationCenterScreen`, and `notificationStore` rollback + Retry banner on failed `markAsRead`/`markAllAsRead`. *(Place `android/app/google-services.json` and configure `FIREBASE_*` backend vars for closed-app FCM delivery.)*
+* **Honest KYC & Safety States**: `LivenessDetectionScreen` now reads backend `livenessCheck` (`Selfie Received · Under Review`, `Liveness Verified`, `Retake Required`) instead of faking completion; `VerificationPendingScreen` shows Pending Step & Next Action; `GalleryPhotoManagerScreen` shows per-photo match/pending status badges; `LiveLocationSharingScreen` clearly marks emergency-contact GPS dispatch as not configured yet instead of showing a misleading ON toggle.
+* **Uploads, Earnings & Accessibility**: Android 13+ System Photo Picker, compression & `60s` upload timeouts, double-tap guard on `ProfilePhotoUploadScreen`, image preview in `IncidentEvidenceUploadScreen`, transparent Gross/Pending/Hold/Net card on `EarningsDashboardScreen`, and preview-only disclosure + visual preview on `AccessibilitySettingsScreen`.
+* **Signed Android Beta Releases**: Triggered automatically on pushes to `main` via [android-beta-release.yml](.github/workflows/android-beta-release.yml) and published under [GitHub Releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases).
+* **Verification**: `tsc --noEmit` exit `0`, Jest **29/29 suites (161/161 tests) PASS**.

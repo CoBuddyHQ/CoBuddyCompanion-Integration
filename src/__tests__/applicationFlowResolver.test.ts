@@ -18,10 +18,19 @@ describe('applicationFlowResolver', () => {
       expect(uniqueRoutes.size).toBe(routes.length);
       expect(routes[0]).toBe(Routes.ELIGIBILITY_CONFIRMATION);
       expect(routes[1]).toBe(Routes.BASIC_DETAILS);
+      expect(routes).not.toContain(Routes.GOVERNMENT_ID_UPLOAD);
     });
   });
 
   describe('getNextApplicationStep', () => {
+    it('does not treat merely selecting an ID type as completed ID verification', () => {
+      useApplicationStore.setState({
+        selectedIdType: 'AADHAAR' as any,
+        idSubmittedForReview: false,
+      });
+      const next = getNextApplicationStep(Routes.BOUNDARIES_SAFETY);
+      expect(next.route).toBe(Routes.GOVERNMENT_ID_TYPE);
+    });
     it('resolves the immediate next step if uncompleted', () => {
       const next = getNextApplicationStep(Routes.ELIGIBILITY_CONFIRMATION);
       expect(next.route).toBe(Routes.BASIC_DETAILS);

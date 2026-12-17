@@ -74,6 +74,7 @@ export function IncidentReportScreen(): React.JSX.Element {
     if (!canSubmit) {return;}
     try {
       const reportId = await fileIncident(sessionId.trim() || null, incidentType, description.trim());
+      let evidenceWarning: string | null = null;
       if (reportId && evidenceFiles.length > 0) {
         const formData = new FormData();
         evidenceFiles.forEach((file) => {
@@ -85,9 +86,17 @@ export function IncidentReportScreen(): React.JSX.Element {
         });
         try {
           await SafetyService.addIncidentEvidence(reportId, formData);
-        } catch (evidenceError) {
-          console.warn('Failed to upload evidence, but incident was submitted', evidenceError);
+        } catch (evidenceError: any) {
+          evidenceWarning = evidenceError?.message || 'Evidence photos could not be uploaded.';
         }
+      }
+      if (evidenceWarning) {
+        Alert.alert(
+          'Report Submitted Without Evidence',
+          `Your incident report was saved, but the attached photos failed to upload: ${evidenceWarning}`,
+          [{ text: 'OK', onPress: () => navigation.navigate(Routes.INCIDENT_SUBMITTED, { type: 'incident' }) }],
+        );
+        return;
       }
       navigation.navigate(Routes.INCIDENT_SUBMITTED, {type: 'incident'});
     } catch (e: any) {

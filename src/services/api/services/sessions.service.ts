@@ -4,7 +4,7 @@
  * DTOs verified against sessions.controller.ts
  */
 
-import { apiGet, apiPost } from '../client';
+import { apiGet, apiPost, apiUpload } from '../client';
 import { Endpoints, buildPath } from '../endpoints';
 import type { Session } from '../../../store/types/store.types';
 
@@ -87,7 +87,7 @@ export const SessionsService = {
 
   /** POST /companion/sessions/:sessionId/verify-selfie */
   verifySelfie: (sessionId: string, formData: FormData) =>
-    apiPost(buildPath(Endpoints.SESSIONS.VERIFY_SELFIE, { sessionId }), formData),
+    apiUpload(buildPath(Endpoints.SESSIONS.VERIFY_SELFIE, { sessionId }), formData, 60_000),
 
   /** POST /companion/sessions/:sessionId/extend/request */
   requestExtension: (sessionId: string, dto: ExtendSessionDto) =>

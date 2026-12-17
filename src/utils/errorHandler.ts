@@ -150,27 +150,26 @@ export function handleError(error: unknown, context?: string): CoBuddyError {
       const cleanPath = typeof errUrl === 'string'
         ? errUrl.split(/[?#]/, 1)[0].replace(/\/$/, '')
         : '';
-      const isSendOtp =
+      const isOtpEndpoint =
         cleanPath.endsWith('/auth/companion/otp/send') ||
         cleanPath.endsWith('/auth/companion/otp/widget/verify');
-      const errorCode = status === 503 && isSendOtp && serverCode !== 'SERVER_MAINTENANCE'
+      const errorCode = status === 503 && isOtpEndpoint && serverCode !== 'SERVER_MAINTENANCE'
         ? 'AUTH_OTP_UNAVAILABLE'
         : httpStatusToCode(status, serverCode);
       const base = ERROR_MAP[errorCode];
       const rawMsg = data?.message && typeof data.message === 'string' ? data.message.trim() : '';
       const isExplicitOtpUnavailable =
         status === 503 &&
-        /sms otp|sms sender|not integrated|allowlisted|otp service/i.test(rawMsg);
-      const isOtpSend503 = status === 503 && /\/otp\/send/i.test(errUrl);
+        /sms otp|sms sender|sms verification|not integrated|allowlisted|otp service|unavailable/i.test(rawMsg);
       const finalMessage =
         (status < 500 || isExplicitOtpUnavailable) && rawMsg.length > 0
           ? rawMsg
-          : isOtpSend503
+          : isOtpEndpoint && status === 503
             ? 'SMS OTP verification is currently unavailable. Please contact CoBuddy Support.'
             : base.message;
       return {
         ...base,
-        ...(isExplicitOtpUnavailable && !isOtpSend503
+        ...(isExplicitOtpUnavailable && !isOtpEndpoint
           ? { code: 'SERVER_ERROR' as CoBuddyErrorCode, supportable: true }
           : {}),
         message: finalMessage,

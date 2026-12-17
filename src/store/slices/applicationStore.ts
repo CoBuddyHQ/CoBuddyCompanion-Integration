@@ -831,6 +831,7 @@ export const useApplicationStore = create<ApplicationState>((set, get) => ({
       const upiDone = completed.includes('upi');
       const boundariesDone = completed.includes('boundaries');
 
+      const hasAuthoritativeModules = Array.isArray(status?.completedModules);
       return {
         onboardingStatus: status,
         completionPct: status.profileCompletion,
@@ -839,15 +840,15 @@ export const useApplicationStore = create<ApplicationState>((set, get) => ({
         draftSavedAt: status.lastUpdated,
         applicationResumeTarget: { route: status.resumeRoute as any },
 
-        profilePhotoComplete: photoDone || s.profilePhotoComplete,
-        idSubmittedForReview: idDone || s.idSubmittedForReview,
-        panConfirmed: panDone || s.panConfirmed,
-        bankVerified: bankDone || s.bankVerified,
-        upiVerified: upiDone || s.upiVerified,
-        selfieCaptureComplete: selfieDone || s.selfieCaptureComplete,
-        livenessComplete: selfieDone || s.livenessComplete,
-        addressDetailsComplete: addressDone || s.addressDetailsComplete,
-        boundariesAccepted: boundariesDone || s.boundariesAccepted,
+        profilePhotoComplete: hasAuthoritativeModules ? photoDone : (photoDone || s.profilePhotoComplete),
+        idSubmittedForReview: hasAuthoritativeModules ? idDone : (idDone || s.idSubmittedForReview),
+        panConfirmed: hasAuthoritativeModules ? panDone : (panDone || s.panConfirmed),
+        bankVerified: hasAuthoritativeModules ? bankDone : (bankDone || s.bankVerified),
+        upiVerified: hasAuthoritativeModules ? upiDone : (upiDone || s.upiVerified),
+        selfieCaptureComplete: hasAuthoritativeModules ? selfieDone : (selfieDone || s.selfieCaptureComplete),
+        livenessComplete: hasAuthoritativeModules ? selfieDone : (selfieDone || s.livenessComplete),
+        addressDetailsComplete: hasAuthoritativeModules ? addressDone : (addressDone || s.addressDetailsComplete),
+        boundariesAccepted: hasAuthoritativeModules ? boundariesDone : (boundariesDone || s.boundariesAccepted),
 
         eligibilityConfirmed: eligibilityDone
           ? {
@@ -857,7 +858,9 @@ export const useApplicationStore = create<ApplicationState>((set, get) => ({
               in_app: true,
               verification: true,
             }
-          : s.eligibilityConfirmed,
+          : hasAuthoritativeModules
+            ? { ...initialState.eligibilityConfirmed }
+            : s.eligibilityConfirmed,
 
         backgroundDeclaration: declarationDone
           ? {
@@ -868,7 +871,9 @@ export const useApplicationStore = create<ApplicationState>((set, get) => ({
               safety_policy: true,
               no_misrepresentation: true,
             }
-          : s.backgroundDeclaration,
+          : hasAuthoritativeModules
+            ? { ...initialState.backgroundDeclaration }
+            : s.backgroundDeclaration,
       };
     }),
 

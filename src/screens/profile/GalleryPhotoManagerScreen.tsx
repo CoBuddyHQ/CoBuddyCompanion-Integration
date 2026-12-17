@@ -14,6 +14,7 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native';
 
 import AppHeader from '../../components/layout/AppHeader';
 import { useProfileStore } from '../../store/slices/profileStore';
+import { KycService } from '../../services/api/services/kyc.service';
 import { pickMedia } from '../../utils/mediaPicker';
 import { resolveMediaUrl } from '../../utils/chatMedia';
 import { ENV } from '../../config/env';
@@ -35,13 +36,16 @@ const TILE_COLORS = ["#1A2D48", "#162638", "#1E3350", "#15243A", "#1B3044", "#12
 
 // ─── Photo Tile ───────────────────────────────────────────────────────────────
 
+type TileMatchStatus = 'matched' | 'mismatch' | 'no_face' | 'manual_review' | 'pending';
+
 interface PhotoTileProps {
   index: number;
   photoRef: string;
+  matchStatus?: TileMatchStatus;
   onDelete: () => void;
 }
 
-const PhotoTile: React.FC<PhotoTileProps> = ({ index, photoRef, onDelete }) => {
+const PhotoTile: React.FC<PhotoTileProps> = ({ index, photoRef, matchStatus, onDelete }) => {
   const { t } = useTranslation();
   const [imgFailed, setImgFailed] = React.useState(false);
   const resolvedUri = resolveMediaUrl(photoRef, ENV.API_BASE_URL) || photoRef;
@@ -88,6 +92,33 @@ const PhotoTile: React.FC<PhotoTileProps> = ({ index, photoRef, onDelete }) => {
         accessibilityLabel={t("accessibility.delete_photo_num", { num: index + 1 })}>
         <Icon name="close" size={13} color="#fff" />
       </TouchableOpacity>
+
+      {/* Per-photo face-match badge against private live selfie */}
+      {(() => {
+        const badgeStatus: TileMatchStatus = matchStatus || 'pending';
+        return (
+          <View
+            style={[
+              styles.matchPill,
+              badgeStatus === 'matched'
+                ? styles.matchPillOk
+                : badgeStatus === 'manual_review' || badgeStatus === 'pending'
+                  ? styles.matchPillReview
+                  : styles.matchPillRetry,
+            ]}
+          >
+            <Text style={styles.matchPillText}>
+              {badgeStatus === 'matched'
+                ? 'Matched'
+                : badgeStatus === 'manual_review'
+                  ? 'Review'
+                  : badgeStatus === 'pending'
+                    ? 'Pending'
+                    : 'Retake'}
+            </Text>
+          </View>
+        );
+      })()}
     </View>);
 
 };
@@ -114,10 +145,26 @@ export function GalleryPhotoManagerScreen(): React.JSX.Element {
   const profile = useProfileStore((s) => s.profile);
   const updateProfile = useProfileStore((s) => s.updateProfile);
 
+  const [matchResult, setMatchResult] = useState<any>(null);
+  const [checkingMatch, setCheckingMatch] = useState(false);
+
+  const refreshPhotoMatch = React.useCallback(async () => {
+    setCheckingMatch(true);
+    try {
+      const res = await KycService.evaluatePhotoMatch();
+      setMatchResult(res);
+    } catch {
+      // Leave previous result untouched on transient failure
+    } finally {
+      setCheckingMatch(false);
+    }
+  }, []);
+
   useFocusEffect(
     React.useCallback(() => {
       useProfileStore.getState().fetchProfile(false);
-    }, [])
+      void refreshPhotoMatch();
+    }, [refreshPhotoMatch])
   );
 
   // Seed local gallery state from store (or mock fallback)
@@ -141,6 +188,7 @@ export function GalleryPhotoManagerScreen(): React.JSX.Element {
           try {
             const photoId = photos[idx];
             await useProfileStore.getState().deleteGalleryPhoto(photoId);
+            void refreshPhotoMatch();
             Alert.alert(t("alerts.success"), t("alerts.photo_deleted"));
           } catch (e: any) {
             Alert.alert(t("alerts.error"), e.message || 'Failed to delete photo');
@@ -170,6 +218,7 @@ export function GalleryPhotoManagerScreen(): React.JSX.Element {
                 type: media.type || 'image/jpeg',
                 name: media.name || `gallery_${Date.now()}.jpg`,
               });
+              void refreshPhotoMatch();
               Alert.alert(t("alerts.success"), t("alerts.photo_uploaded"));
             } catch (e: any) {
               Alert.alert(t("alerts.error"), e.message || 'Failed to upload photo');
@@ -190,6 +239,7 @@ export function GalleryPhotoManagerScreen(): React.JSX.Element {
                 type: media.type || 'image/jpeg',
                 name: media.name || `gallery_${Date.now()}.jpg`,
               });
+              void refreshPhotoMatch();
               Alert.alert(t("alerts.success"), t("alerts.photo_uploaded"));
             } catch (e: any) {
               Alert.alert(t("alerts.error"), e.message || 'Failed to upload photo');
@@ -252,17 +302,72 @@ export function GalleryPhotoManagerScreen(): React.JSX.Element {
         </View>
 
         {/* ══════════════════════════════════════════
+                 PRIVATE SELFIE PHOTO MATCH STATUS
+              ══════════════════════════════════════════ */}
+        {matchResult ? (
+          <View style={styles.matchCard}>
+            <View style={styles.matchHeaderRow}>
+              <Icon
+                name={
+                  matchResult.status === 'matched'
+                    ? 'verified'
+                    : matchResult.status === 'retake_required'
+                      ? 'warning'
+                      : 'face'
+                }
+                size={16}
+                color={
+                  matchResult.status === 'matched'
+                    ? colors.safetyGreen
+                    : matchResult.status === 'retake_required'
+                      ? colors.softWarning
+                      : colors.gold
+                }
+              />
+              <Text style={styles.matchCardTitle}>
+                {matchResult.status === 'matched'
+                  ? 'Face Match Verified'
+                  : matchResult.status === 'retake_required'
+                    ? 'Photo Retake Needed'
+                    : matchResult.status === 'not_ready'
+                      ? 'Selfie Required First'
+                      : 'Photo Review Pending'}
+              </Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                onPress={() => void refreshPhotoMatch()}
+                disabled={checkingMatch}
+              >
+                <Text style={styles.matchRecheckText}>
+                  {checkingMatch ? 'Checking…' : 'Re-check'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.matchCardBody}>
+              {matchResult.message ||
+                'Your public photos are matched against your private live selfie. Aadhaar KYC never needs to be repeated.'}
+            </Text>
+          </View>
+        ) : null}
+
+        {/* ══════════════════════════════════════════
                  PHOTO GRID
               ══════════════════════════════════════════ */}
         <View style={styles.grid}>
-          {photos.map((photo, idx) =>
-          <PhotoTile
-            key={`${photo}-${idx}`}
-            index={idx}
-            photoRef={photo}
-            onDelete={() => handleDelete(idx)} />
-
-          )}
+          {photos.map((photo, idx) => {
+            const matchEntry = Array.isArray(matchResult?.photos)
+              ? matchResult.photos.find((p: any) => p?.url === photo)
+              : undefined;
+            return (
+              <PhotoTile
+                key={`${photo}-${idx}`}
+                index={idx}
+                photoRef={photo}
+                matchStatus={matchEntry?.status}
+                onDelete={() => handleDelete(idx)}
+              />
+            );
+          })}
 
           {/* Upload tile (only if slots remain) */}
           {canAddMore && <UploadTile onPress={handleUpload} />}
@@ -385,6 +490,48 @@ const styles = StyleSheet.create({
     width: 22, height: 22, borderRadius: 11,
     backgroundColor: 'rgba(0,0,0,0.65)',
     alignItems: 'center', justifyContent: 'center'
+  },
+  matchPill: {
+    position: 'absolute', bottom: 5, left: 5, right: 5,
+    borderRadius: radius.full, paddingVertical: 2, paddingHorizontal: 6,
+    alignItems: 'center',
+  },
+  matchPillOk: { backgroundColor: 'rgba(16,185,129,0.88)' },
+  matchPillReview: { backgroundColor: 'rgba(214,168,79,0.88)' },
+  matchPillRetry: { backgroundColor: 'rgba(239,68,68,0.88)' },
+  matchPillText: {
+    fontFamily: fontFamily.interBold, fontSize: 9, color: '#0A0E17',
+  },
+  matchCard: {
+    backgroundColor: colors.cardSurface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: 'rgba(214,168,79,0.28)',
+    padding: spacing.md,
+    marginBottom: spacing.md,
+  },
+  matchHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 4,
+  },
+  matchCardTitle: {
+    flex: 1,
+    fontFamily: fontFamily.interBold,
+    fontSize: 13,
+    color: colors.textPrimary,
+  },
+  matchRecheckText: {
+    fontFamily: fontFamily.interSemiBold,
+    fontSize: 12,
+    color: colors.gold,
+  },
+  matchCardBody: {
+    fontFamily: fontFamily.interRegular,
+    fontSize: 12,
+    lineHeight: 17,
+    color: colors.textSecondary,
   },
 
   // Upload tile

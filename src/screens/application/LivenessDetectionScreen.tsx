@@ -51,7 +51,7 @@ import { navigateToNextApplicationStep } from '../../navigation/applicationFlowR
 
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.LIVENESS_DETECTION>;
 
-type LivenessState = 'ready' | 'checking' | 'complete';
+type LivenessState = 'ready' | 'checking' | 'selfie_received' | 'verified' | 'retake_required';
 
 const LIVENESS_INSTRUCTIONS = [
 { icon: 'face', label: i18next.t("content.application.LivenessDetectionScreen.keep_your_face_visible"), body: 'Stay centred in the frame.' },
@@ -66,33 +66,78 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
     missingRequirementFixContext, completeMissingRequirementFix, clearMissingRequirementFix
   } = useApplicationStore();
   const [state, setState] = useState<LivenessState>('ready');
+  const [statusMessage, setStatusMessage] = useState<string>('');
 
   const handleStartCheck = useCallback(async () => {
-    const result = await pickMedia('camera', { mediaType: 'photo' });
+    const result = await pickMedia('camera', { mediaType: 'photo', quality: 0.8 });
     if (!result) return;
 
     setState('checking');
+    setStatusMessage('');
     try {
       const selfieFile = {
         uri: result.uri,
         type: result.type || 'image/jpeg',
-        name: result.name || `selfie_liveness_${Date.now()}.jpg`,
+        name: result.name || `selfie_${Date.now()}.jpg`,
       };
 
       const uploadRes = await UploadsService.uploadKycSelfie(selfieFile);
-      const fileUrl = uploadRes?.url || uploadRes?.photoUrl || uploadRes?.videoUrl || result.uri;
+      const fileUrl = uploadRes?.url || uploadRes?.photoUrl;
+      if (!fileUrl) {
+        throw new Error('Server did not return a stored URL for your selfie capture. Please retry.');
+      }
 
-      await KycService.submitSelfie({
-        imageUrl: fileUrl,
-        videoUrl: fileUrl,
-      });
+      // Send only imageUrl for a still photo — never disguise a still photo as a video.
+      const submitRes: any = await KycService.submitSelfie({ imageUrl: fileUrl });
+      const livenessCheck = submitRes?.livenessCheck || {};
+      const rawStatus = String(
+        livenessCheck.status ||
+          submitRes?.livenessStatus ||
+          submitRes?.selfieStatus ||
+          '',
+      ).trim().toLowerCase();
+      const livenessExplicitlyVerified =
+        livenessCheck.isLive === true &&
+        (rawStatus === 'verified' || rawStatus === 'passed' || rawStatus === 'live' || rawStatus === 'approved');
+      const needsRetake =
+        livenessCheck.isLive === false ||
+        submitRes?.retakeRequired === true ||
+        rawStatus === 'retake_required' ||
+        rawStatus === 'rejected' ||
+        rawStatus === 'failed';
 
-      setLivenessComplete(true);
-      setSelfieCaptureComplete(true);
-      setState('complete');
+      if (livenessExplicitlyVerified) {
+        setSelfieCaptureComplete(true);
+        setLivenessComplete(true);
+        setStatusMessage(livenessCheck.message || submitRes?.message || 'Your live selfie passed verification.');
+        setState('verified');
+      } else if (needsRetake) {
+        setSelfieCaptureComplete(false);
+        setLivenessComplete(false);
+        setStatusMessage(
+          livenessCheck.message ||
+            submitRes?.reason ||
+            submitRes?.message ||
+            'Please retake your selfie in brighter light with your face centered.',
+        );
+        setState('retake_required');
+      } else {
+        // Still photo captured & stored — liveness is NOT automatically marked passed.
+        setSelfieCaptureComplete(true);
+        setLivenessComplete(false);
+        setStatusMessage(
+          livenessCheck.message ||
+            submitRes?.message ||
+            'Your selfie was received and is awaiting manual or provider-backed liveness review.',
+        );
+        setState('selfie_received');
+      }
     } catch (e: any) {
-      Alert.alert(t("alerts.error"), e?.message || 'Liveness check failed');
-      setState('ready');
+      setSelfieCaptureComplete(false);
+      setLivenessComplete(false);
+      setStatusMessage(e?.message || 'Could not submit your selfie. Please retry.');
+      setState('retake_required');
+      Alert.alert(t("alerts.error"), e?.message || 'Selfie upload failed');
     }
   }, [setLivenessComplete, setSelfieCaptureComplete, t]);
 
@@ -113,13 +158,23 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
 
   // Hero icon is state-aware
   const heroIcon =
-  state === 'complete' ? 'check-circle' :
-  state === 'checking' ? 'hourglass-empty' :
-  'verified-user';
+    state === 'verified'
+      ? 'check-circle'
+      : state === 'selfie_received'
+        ? 'pending-actions'
+        : state === 'retake_required'
+          ? 'error-outline'
+          : state === 'checking'
+            ? 'hourglass-empty'
+            : 'verified-user';
   const heroIconColor =
-  state === 'complete' ? colors.safetyGreen :
-  state === 'checking' ? colors.gold :
-  colors.gold;
+    state === 'verified'
+      ? colors.safetyGreen
+      : state === 'retake_required'
+        ? colors.softWarning
+        : state === 'selfie_received'
+          ? colors.warningAmber
+          : colors.gold;
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
@@ -143,7 +198,7 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
         <View style={styles.heroWrap}>
           <View style={[
           styles.heroCircle,
-          state === 'complete' && styles.heroCircleComplete]
+          state === 'verified' && styles.heroCircleComplete]
           }>
             <Icon name={heroIcon} size={44} color={heroIconColor} />
           </View>
@@ -169,16 +224,46 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
           </GlassCard>
         }
 
-        {/* ── Complete state card ── */}
-        {state === 'complete' &&
-        <GlassCard style={styles.completeCard}>
+        {/* ── Honest backend-driven status cards ── */}
+        {state === 'selfie_received' && (
+          <GlassCard style={styles.checkingCard}>
+            <View style={styles.completeIconRow}>
+              <Icon name="pending-actions" size={40} color={colors.warningAmber} />
+            </View>
+            <Text style={[styles.completeTitle, { color: colors.warningAmber }]}>
+              Selfie Received · Under Review
+            </Text>
+            <Text style={styles.completeNote}>
+              {statusMessage || 'Your selfie has been received. A still photo cannot prove liveness automatically, so it awaits provider or manual review.'}
+            </Text>
+          </GlassCard>
+        )}
+
+        {state === 'verified' && (
+          <GlassCard style={styles.completeCard}>
             <View style={styles.completeIconRow}>
               <Icon name="check-circle" size={40} color={colors.safetyGreen} />
             </View>
-            <Text style={styles.completeTitle}>{t("application.live_check_complete")}</Text>
-            <Text style={styles.completeNote}>{t("content.application_kyc.LivenessDetectionContent.PROCESSING_NOTE")}</Text>
+            <Text style={styles.completeTitle}>Liveness Verified</Text>
+            <Text style={styles.completeNote}>
+              {statusMessage || t("content.application_kyc.LivenessDetectionContent.PROCESSING_NOTE")}
+            </Text>
           </GlassCard>
-        }
+        )}
+
+        {state === 'retake_required' && (
+          <GlassCard style={styles.checkingCard}>
+            <View style={styles.completeIconRow}>
+              <Icon name="error-outline" size={40} color={colors.softWarning} />
+            </View>
+            <Text style={[styles.completeTitle, { color: colors.softWarning }]}>
+              Retake Required
+            </Text>
+            <Text style={styles.completeNote}>
+              {statusMessage || 'We could not verify your selfie. Retake it in good lighting with your face clearly visible.'}
+            </Text>
+          </GlassCard>
+        )}
 
         {/* ── Instructions Card (visible in ready state) ── */}
         {state === 'ready' &&
@@ -224,13 +309,13 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
 
       {/* ── CTA Footer (state-aware) ── */}
       <View style={styles.ctaWrap}>
-        {state === 'ready' &&
+        {(state === 'ready' || state === 'retake_required') &&
         <ActionButton
-          label={t("content.application_kyc.LivenessDetectionContent.CTA_START")}
+          label={state === 'retake_required' ? 'Retake Selfie' : t("content.application_kyc.LivenessDetectionContent.CTA_START")}
           onPress={handleStartCheck}
           variant="primary"
-          rightIcon={t("application.play_arrow")}
-          accessibilityLabel={t("accessibility.start_live_check")} />
+          rightIcon={state === 'retake_required' ? 'refresh' : t("application.play_arrow")}
+          accessibilityLabel={state === 'retake_required' ? 'Retake selfie' : t("accessibility.start_live_check")} />
 
         }
         {state === 'checking' &&
@@ -242,13 +327,13 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
           accessibilityLabel={t("accessibility.liveness_check_in_progress")} />
 
         }
-        {state === 'complete' &&
+        {(state === 'selfie_received' || state === 'verified') &&
         <ActionButton
-          label={t("application.continue_to_address_verification")}
+          label={state === 'verified' ? t("application.continue_to_address_verification") : 'Continue (Review Pending)'}
           onPress={handleContinue}
           variant="primary"
           rightIcon={t("application.arrow_forward")}
-          accessibilityLabel={t("accessibility.continue_to_address_verification")} />
+          accessibilityLabel={state === 'verified' ? t("accessibility.continue_to_address_verification") : 'Continue while selfie review is pending'} />
 
         }
         <ActionButton

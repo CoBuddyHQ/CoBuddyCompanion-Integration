@@ -314,25 +314,25 @@ export function CompanionSafetyHubScreen(): React.JSX.Element {
         </TouchableOpacity>
 
         {/* ══════════════════════════════════════════
-                SOS DEMO BUTTON
+                EMERGENCY SOS
              ══════════════════════════════════════════ */}
         <View style={styles.sosSection}>
           <TouchableOpacity accessibilityRole="button"
             style={styles.sosBtn}
             onPress={handleSOS}
             activeOpacity={0.8}
-            accessibilityLabel={t("accessibility.test_sos_button")}>
+            accessibilityLabel={t('accessibility.emergency_sos', { defaultValue: 'Open emergency SOS screen' })}>
             {/* Pulse rings */}
             <View style={styles.sosPulse1} />
             <View style={styles.sosPulse2} />
             <View style={styles.sosInner}>
               <Icon name="sos" size={32} color="#fff" />
-              <Text style={styles.sosBtnText}> {t('safety.test_sos')} </Text>
+              <Text style={styles.sosBtnText}> {t('safety.sos', { defaultValue: 'SOS' })} </Text>
             </View>
           </TouchableOpacity>
 
           <Text style={styles.sosDisclaimer}>
-             {t('safety.in_a_real_emergency_tapping_sos_immediately_alerts_local_authorities_and_cobuddy_support')} </Text>
+             {t('safety.sos_hold_required', { defaultValue: 'Opens the Emergency SOS screen. Holding the button is required before any alert is sent.' })} </Text>
         </View>
 
         <View style={{ height: 80 }} />

@@ -18,6 +18,36 @@ function isValidMediaUri(uri: string): boolean {
   );
 }
 
+function normalizeUploadMeta(
+  file: any,
+  prefix: string,
+  kind: 'image' | 'video' | 'document' = 'image',
+): { uri: string; type: string; name: string } {
+  const uri = extractUri(file);
+  const rawMime = String(file?.type || '').trim().toLowerCase();
+  if (kind === 'image' && (rawMime.includes('heic') || rawMime.includes('heif'))) {
+    throw new Error('HEIC photos are not supported yet. Please pick a JPG, PNG, or WebP photo.');
+  }
+  const type =
+    rawMime === 'image/jpg'
+      ? 'image/jpeg'
+      : rawMime || (kind === 'video' ? 'video/mp4' : 'image/jpeg');
+  const ext =
+    type === 'image/png'
+      ? '.png'
+      : type === 'image/webp'
+        ? '.webp'
+        : type === 'application/pdf'
+          ? '.pdf'
+          : type.startsWith('video/')
+            ? type.includes('quicktime') ? '.mov' : '.mp4'
+            : '.jpg';
+  const rawName = String(file?.name || '').trim();
+  const hasAllowedExt = /\.(jpg|jpeg|jfif|png|webp|pdf|mp4|mov)$/i.test(rawName);
+  const name = hasAllowedExt ? rawName : `${prefix}_${Date.now()}${ext}`;
+  return { uri, type, name };
+}
+
 export const UploadsService = {
   uploadProfilePhoto: async (file: any) => {
     const uri = extractUri(file);
@@ -25,14 +55,11 @@ export const UploadsService = {
       throw new Error('No valid image file provided');
     }
 
+    const meta = normalizeUploadMeta(file, 'profile_photo', 'image');
     const formData = new FormData();
-    formData.append('photo', {
-      uri,
-      type: file?.type || 'image/jpeg',
-      name: file?.name || 'profile_photo.jpg',
-    } as any);
+    formData.append('photo', meta as any);
 
-    return apiUpload<any>(Endpoints.UPLOADS.PROFILE_PHOTO, formData);
+    return apiUpload<any>(Endpoints.UPLOADS.PROFILE_PHOTO, formData, 60_000);
   },
 
   uploadGalleryPhoto: async (file: any) => {
@@ -41,14 +68,11 @@ export const UploadsService = {
       throw new Error('No valid image file provided');
     }
 
+    const meta = normalizeUploadMeta(file, 'gallery_photo', 'image');
     const formData = new FormData();
-    formData.append('photo', {
-      uri,
-      type: file?.type || 'image/jpeg',
-      name: file?.name || `gallery_photo_${Date.now()}.jpg`,
-    } as any);
+    formData.append('photo', meta as any);
 
-    return apiUpload<any>(Endpoints.UPLOADS.GALLERY_PHOTO, formData);
+    return apiUpload<any>(Endpoints.UPLOADS.GALLERY_PHOTO, formData, 60_000);
   },
 
   deleteGalleryPhoto: async (photoId: string) => {
@@ -63,12 +87,9 @@ export const UploadsService = {
       throw new Error('No valid document file provided');
     }
 
+    const meta = normalizeUploadMeta(file, 'kyc_identity', 'document');
     const formData = new FormData();
-    formData.append('document', {
-      uri,
-      type: file?.type || 'image/jpeg',
-      name: file?.name || `kyc_identity_${Date.now()}.jpg`,
-    } as any);
+    formData.append('document', meta as any);
 
     return apiUpload<any>(Endpoints.UPLOADS.KYC_IDENTITY, formData, 60_000);
   },
@@ -79,12 +100,9 @@ export const UploadsService = {
       throw new Error('No valid video/photo file provided');
     }
 
+    const meta = normalizeUploadMeta(file, 'kyc_selfie', 'video');
     const formData = new FormData();
-    formData.append('video', {
-      uri,
-      type: file?.type || 'video/mp4',
-      name: file?.name || `kyc_selfie_${Date.now()}.mp4`,
-    } as any);
+    formData.append('video', meta as any);
 
     return apiUpload<any>(Endpoints.UPLOADS.KYC_SELFIE, formData, 60_000);
   },
@@ -95,12 +113,9 @@ export const UploadsService = {
       throw new Error('No valid address proof file provided');
     }
 
+    const meta = normalizeUploadMeta(file, 'kyc_address', 'document');
     const formData = new FormData();
-    formData.append('document', {
-      uri,
-      type: file?.type || 'image/jpeg',
-      name: file?.name || `kyc_address_${Date.now()}.jpg`,
-    } as any);
+    formData.append('document', meta as any);
 
     return apiUpload<any>(Endpoints.UPLOADS.KYC_ADDRESS, formData, 60_000);
   },
@@ -111,12 +126,9 @@ export const UploadsService = {
       throw new Error('No valid evidence file provided');
     }
 
+    const meta = normalizeUploadMeta(file, 'evidence', 'document');
     const formData = new FormData();
-    formData.append('document', {
-      uri,
-      type: file?.type || 'image/jpeg',
-      name: file?.name || `evidence_${Date.now()}.jpg`,
-    } as any);
+    formData.append('document', meta as any);
 
     return apiUpload<any>(Endpoints.UPLOADS.EVIDENCE, formData, 60_000);
   },
@@ -127,12 +139,9 @@ export const UploadsService = {
       throw new Error('No valid image file provided');
     }
 
+    const meta = normalizeUploadMeta(file, 'chat', 'image');
     const formData = new FormData();
-    formData.append('photo', {
-      uri,
-      type: file?.type || 'image/jpeg',
-      name: file?.name || `chat_${Date.now()}.jpg`,
-    } as any);
+    formData.append('photo', meta as any);
 
     return apiUpload<any>(Endpoints.UPLOADS.CHAT_MEDIA, formData, 60_000);
   },

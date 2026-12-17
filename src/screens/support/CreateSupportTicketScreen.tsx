@@ -5,7 +5,7 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, TextInput, StyleSheet, StatusBar, KeyboardAvoidingView, Platform, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { launchImageLibrary } from 'react-native-image-picker';
+import { pickMedia } from '../../utils/mediaPicker';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
@@ -47,19 +47,18 @@ export function CreateSupportTicketScreen(): React.JSX.Element {
   const handleAttach = async () => {
     if (uploading) return;
     try {
-      const res = await launchImageLibrary({ mediaType: 'photo', quality: 0.8 });
-      if (res.didCancel || !res.assets?.[0]?.uri) return;
-      const asset = res.assets[0];
+      const asset = await pickMedia('gallery', { mediaType: 'photo', quality: 0.8 });
+      if (!asset?.uri) return;
       setUploading(true);
       const uploaded = await UploadsService.uploadEvidence({
         uri: asset.uri,
         type: asset.type || 'image/jpeg',
-        name: asset.fileName || `ticket_${Date.now()}.jpg`,
+        name: asset.name || `ticket_${Date.now()}.jpg`,
       });
       const url = uploaded?.url || uploaded?.filename;
       if (url) {
         setAttachmentUrl(url);
-        setAttachmentName(asset.fileName || 'screenshot.jpg');
+        setAttachmentName(asset.name || 'screenshot.jpg');
       } else {
         Alert.alert('Upload Failed', 'Could not upload attachment.');
       }

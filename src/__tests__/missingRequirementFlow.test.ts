@@ -169,7 +169,7 @@ describe('MandatoryItemResult.route matches expected route constant', () => {
     venue_preference:       Routes.PUBLIC_VENUE_PREFERENCE,
     boundaries:             Routes.BOUNDARIES_SAFETY,
     id_type:                Routes.GOVERNMENT_ID_TYPE,
-    id_submitted:           Routes.GOVERNMENT_ID_UPLOAD,
+    id_submitted:           Routes.GOVERNMENT_ID_TYPE,
     selfie_liveness:        Routes.SELFIE_CAPTURE,
     address_details:        Routes.ADDRESS_VERIFICATION,
     address_proof:          Routes.ADDRESS_VERIFICATION,

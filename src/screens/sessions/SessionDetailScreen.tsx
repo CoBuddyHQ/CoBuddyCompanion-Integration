@@ -84,7 +84,9 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
   useFocusEffect(
     React.useCallback(() => {
       let active = true;
-      if (sessionId) {
+      let inFlight = false;
+      if (sessionId && !inFlight) {
+        inFlight = true;
         if (!session) setLoadingRemote(true);
         SessionsService.getDetail(sessionId)
           .then((fetched) => {
@@ -94,6 +96,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
           })
           .catch(() => {})
           .finally(() => {
+            inFlight = false;
             if (active) setLoadingRemote(false);
           });
       }

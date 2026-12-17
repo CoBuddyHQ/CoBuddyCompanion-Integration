@@ -35,7 +35,11 @@ export function BlockCustomerScreen(): React.JSX.Element {
   const navigation = useNavigation<any>();
 
   const route = useRoute<any>();
-  const { customerName = 'Customer', customerId = 'CUST_PLACEHOLDER' } = route.params ?? {};
+  const { customerName = 'Customer' } = route.params ?? {};
+  const customerId =
+    typeof route.params?.customerId === 'string' && route.params.customerId.trim().length > 0
+      ? route.params.customerId.trim()
+      : null;
 
   const blockCustomer = useSafetyStore((s) => s.blockCustomer);
 
@@ -44,9 +48,16 @@ export function BlockCustomerScreen(): React.JSX.Element {
   const [blocking, setBlocking] = useState(false);
 
   const initials = customerName.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase();
-  const canBlock = reason.length > 0 && (reason !== 'Other' || otherText.trim().length > 0);
+  const canBlock =
+    Boolean(customerId) &&
+    reason.length > 0 &&
+    (reason !== 'Other' || otherText.trim().length > 0);
 
   const handleBlock = () => {
+    if (!customerId) {
+      Alert.alert(t('alerts.error', 'Error'), 'Customer reference is unavailable. Please reopen this booking.');
+      return;
+    }
     if (!canBlock || blocking) {return;}
     Alert.alert(
       `Block ${customerName}?`, t("alerts.they_will_no_longer_be_able_to_book_sess"),
@@ -55,10 +66,16 @@ export function BlockCustomerScreen(): React.JSX.Element {
       { text: t("alerts.cancel"), style: 'cancel' },
       {
         text: t("alerts.yes_block"), style: 'destructive',
-        onPress: () => {
+        onPress: async () => {
           setBlocking(true);
-          blockCustomer(customerId, reason === 'Other' ? otherText : reason);
-          navigation.canGoBack() ? navigation.goBack() : undefined;
+          try {
+            await blockCustomer(customerId, reason === 'Other' ? otherText.trim() : reason);
+            if (navigation.canGoBack()) navigation.goBack();
+          } catch (e: any) {
+            Alert.alert(t('alerts.error', 'Error'), e?.message || 'Unable to block this customer. Please try again.');
+          } finally {
+            setBlocking(false);
+          }
         }
       }]
 
@@ -80,7 +97,11 @@ export function BlockCustomerScreen(): React.JSX.Element {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={s.customerName}>{customerName}</Text>
-            <Text style={s.customerPhone}>{t("content.safety.BlockCustomerScreen.91")}</Text>
+            {!customerId ? (
+              <Text style={[s.customerPhone, { color: '#E74C3C' }]}>
+                Customer reference unavailable
+              </Text>
+            ) : null}
           </View>
         </View>
 

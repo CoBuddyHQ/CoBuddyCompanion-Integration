@@ -183,10 +183,10 @@ export function getApplicationReadiness(s: ReadinessSelectorInput): ApplicationR
   const identityItems: MandatoryItemResult[] = [
   {
     key: 'id_type', label: i18next.t("content.selectors.applicationReadinessSelector.government_id_type"), route: Routes.GOVERNMENT_ID_TYPE,
-    done: isDone('government_id', !!s.selectedIdType || s.idSubmittedForReview)
+    done: isDone('government_id', s.idSubmittedForReview)
   },
   {
-    key: 'id_submitted', label: i18next.t("content.selectors.applicationReadinessSelector.government_id_submitted"), route: Routes.GOVERNMENT_ID_UPLOAD,
+    key: 'id_submitted', label: i18next.t("content.selectors.applicationReadinessSelector.government_id_submitted"), route: Routes.GOVERNMENT_ID_TYPE,
     done: isDone('government_id', s.idSubmittedForReview)
   },
   {

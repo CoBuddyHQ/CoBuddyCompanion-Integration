@@ -53,18 +53,24 @@ export function PreArrivalScreen(): React.JSX.Element {
 
   const checkInSession = useSessionStore((s) => s.checkInSession);
   const [loading, setLoading] = React.useState(false);
+  const didReplaceRef = React.useRef(false);
+  const checkInLockRef = React.useRef(false);
   const isTerminal = isTerminalSessionStatus(session?.status);
 
-  // Auto-navigate if session already checked in, active, or terminal
+  // Auto-navigate if session already checked in, active, or terminal (once only — avoids double-replace flicker)
   React.useEffect(() => {
-    if (!session) return;
+    if (!session || didReplaceRef.current) return;
     if (session.status === 'active' || session.status === 'extending') {
+      didReplaceRef.current = true;
       navigation.replace(Routes.ACTIVE_SESSION, { sessionId: session.sessionId });
     } else if (session.status === 'checked_in') {
+      didReplaceRef.current = true;
       navigation.replace(Routes.ARRIVAL_CHECK_IN, { sessionId: session.sessionId });
     } else if (session.status === 'completed') {
+      didReplaceRef.current = true;
       navigation.replace(Routes.SESSION_COMPLETE, { sessionId: session.sessionId });
     } else if (isTerminalSessionStatus(session.status)) {
+      didReplaceRef.current = true;
       navigation.replace(Routes.SESSION_DETAIL, { sessionId: session.sessionId });
     }
   }, [session, navigation]);
@@ -137,18 +143,27 @@ export function PreArrivalScreen(): React.JSX.Element {
           <TouchableOpacity accessibilityRole="button" style={[s.btn, loading && { opacity: 0.7 }]}
           disabled={loading}
           onPress={async () => {
+            if (checkInLockRef.current || didReplaceRef.current) return;
+            checkInLockRef.current = true;
             setLoading(true);
             try {
               await checkInSession(session.sessionId);
-              navigation.navigate(Routes.ARRIVAL_CHECK_IN, { sessionId: session.sessionId });
+              if (!didReplaceRef.current) {
+                didReplaceRef.current = true;
+                navigation.replace(Routes.ARRIVAL_CHECK_IN, { sessionId: session.sessionId });
+              }
             } catch (e: any) {
               const msg = String(e?.message || '');
               if (msg.toLowerCase().includes('already') || msg.toLowerCase().includes('checked') || msg.toLowerCase().includes('active')) {
-                navigation.navigate(Routes.ARRIVAL_CHECK_IN, { sessionId: session.sessionId });
+                if (!didReplaceRef.current) {
+                  didReplaceRef.current = true;
+                  navigation.replace(Routes.ARRIVAL_CHECK_IN, { sessionId: session.sessionId });
+                }
               } else {
                 Alert.alert(t('alerts.error', 'Error'), msg || 'Check-in failed');
               }
             } finally {
+              checkInLockRef.current = false;
               setLoading(false);
             }
           }} activeOpacity={0.85}>

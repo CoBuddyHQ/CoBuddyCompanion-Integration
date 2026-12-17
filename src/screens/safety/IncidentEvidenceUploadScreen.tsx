@@ -3,7 +3,7 @@
  * Upload photo/document evidence for an incident report.
  */
 import React, {useState} from 'react';
-import {View, Text, TouchableOpacity, StyleSheet, StatusBar, Alert} from 'react-native';
+import {View, Text, TouchableOpacity, StyleSheet, StatusBar, Alert, Image, ActivityIndicator} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import {useNavigation} from '@react-navigation/native';
@@ -15,6 +15,8 @@ import {radius} from '../../theme/radius';
 import { useTranslation } from "react-i18next";
 import { UploadsService } from '../../services/api/services/uploads.service';
 import { pickMedia } from '../../utils/mediaPicker';
+import { resolveMediaUrl } from '../../utils/chatMedia';
+import { ENV } from '../../config/env';
 
 const MAX_FILES = 6;
 
@@ -33,50 +35,38 @@ export function IncidentEvidenceUploadScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const [slots, setSlots] = useState<FileSlot[]>(INITIAL_SLOTS);
+  const [uploadingSlotId, setUploadingSlotId] = useState<string | null>(null);
 
   const uploadedCount = slots.filter(s => s.filled).length;
 
+  const uploadToSlot = async (id: string, mode: 'camera' | 'gallery') => {
+    if (uploadingSlotId) return;
+    const result = await pickMedia(mode, { mediaType: 'photo', quality: 0.8 });
+    if (!result?.uri) return;
+    setUploadingSlotId(id);
+    try {
+      const res = await UploadsService.uploadEvidence({
+        uri: result.uri,
+        type: result.type || 'image/jpeg',
+        name: result.name || `evidence_${Date.now()}.jpg`,
+      });
+      const resolvedUrl = resolveMediaUrl(res?.url, ENV.API_BASE_URL) || res?.url || result.uri;
+      setSlots(prev => prev.map(sl => sl.id === id ? {...sl, filled: true, uri: resolvedUrl} : sl));
+    } catch (e: any) {
+      Alert.alert(t('alerts.error'), e?.message || 'Failed to upload evidence');
+    } finally {
+      setUploadingSlotId(null);
+    }
+  };
+
   const handleAdd = async (id: string) => {
+    if (uploadingSlotId) return;
     Alert.alert(
       t('safety.add_evidence'),
       t('alerts.choose_how_you_want_to_upload'),
       [
-        {
-          text: t('alerts.camera'),
-          onPress: async () => {
-            const result = await pickMedia('camera', { mediaType: 'photo' });
-            if (!result) return;
-            try {
-              const file = {
-                uri: result.uri,
-                type: result.type || 'image/jpeg',
-                name: result.name || `evidence_${Date.now()}.jpg`,
-              };
-              const res = await UploadsService.uploadEvidence(file);
-              setSlots(prev => prev.map(sl => sl.id === id ? {...sl, filled: true, uri: res?.url || result.uri} : sl));
-            } catch (e: any) {
-              Alert.alert(t('alerts.error'), e?.message || 'Failed to upload evidence');
-            }
-          },
-        },
-        {
-          text: t('alerts.gallery'),
-          onPress: async () => {
-            const result = await pickMedia('gallery', { mediaType: 'photo' });
-            if (!result) return;
-            try {
-              const file = {
-                uri: result.uri,
-                type: result.type || 'image/jpeg',
-                name: result.name || `evidence_${Date.now()}.jpg`,
-              };
-              const res = await UploadsService.uploadEvidence(file);
-              setSlots(prev => prev.map(sl => sl.id === id ? {...sl, filled: true, uri: res?.url || result.uri} : sl));
-            } catch (e: any) {
-              Alert.alert(t('alerts.error'), e?.message || 'Failed to upload evidence');
-            }
-          },
-        },
+        { text: t('alerts.camera'), onPress: () => { void uploadToSlot(id, 'camera'); } },
+        { text: t('alerts.gallery'), onPress: () => { void uploadToSlot(id, 'gallery'); } },
         { text: t('alerts.cancel'), style: 'cancel' },
       ],
     );
@@ -108,9 +98,13 @@ export function IncidentEvidenceUploadScreen(): React.JSX.Element {
           {slots.map(slot => (
             <View key={slot.id} style={s.cell}>
               {slot.filled ? (
-                /* Filled slot */
+                /* Filled slot with actual photo preview */
                 <View style={s.filledCell}>
-                  <Icon name="image" size={32} color="rgba(255,255,255,0.25)" />
+                  {slot.uri ? (
+                    <Image source={{ uri: slot.uri }} style={s.previewImg} resizeMode="cover" />
+                  ) : (
+                    <Icon name="image" size={32} color="rgba(255,255,255,0.25)" />
+                  )}
                   <TouchableOpacity accessibilityRole="button" style={s.removeBtn}
                     onPress={() => handleRemove(slot.id)} hitSlop={{top: 4, bottom: 4, left: 4, right: 4}}>
                     <Icon name="cancel" size={20} color="#E74C3C" />
@@ -118,8 +112,12 @@ export function IncidentEvidenceUploadScreen(): React.JSX.Element {
                 </View>
               ) : (
                 /* Empty slot */
-                <TouchableOpacity accessibilityRole="button" style={s.emptyCell} onPress={() => handleAdd(slot.id)} activeOpacity={0.7}>
-                  <Icon name="add-circle-outline" size={30} color={colors.gold} />
+                <TouchableOpacity accessibilityRole="button" style={s.emptyCell} onPress={() => handleAdd(slot.id)} disabled={Boolean(uploadingSlotId)} activeOpacity={0.7}>
+                  {uploadingSlotId === slot.id ? (
+                    <ActivityIndicator size="small" color={colors.gold} />
+                  ) : (
+                    <Icon name="add-circle-outline" size={30} color={colors.gold} />
+                  )}
                 </TouchableOpacity>
               )}
             </View>
@@ -159,7 +157,8 @@ const s = StyleSheet.create({
   grid: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
   cell: {width: '31%', aspectRatio: 1},
   filledCell: {flex: 1, backgroundColor: colors.elevatedSurface, borderRadius: radius.lg,
-    alignItems: 'center', justifyContent: 'center', position: 'relative'},
+    alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden'},
+  previewImg: {width: '100%', height: '100%', borderRadius: radius.lg},
   removeBtn: {position: 'absolute', top: -6, right: -6,
     backgroundColor: colors.rootBg, borderRadius: 10},
   emptyCell: {flex: 1, borderRadius: radius.lg,

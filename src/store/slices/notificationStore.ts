@@ -15,11 +15,13 @@ interface NotificationState {
   activeTab: NotificationCategory | 'all';
   isLoading: boolean;
   error: string | null;
+  actionError: string | null;
 
   // ── API Actions ────────────────────────────────────────────────────────────
   fetchNotifications: (force?: boolean) => Promise<void>;
-  markAsRead: (notificationId: string) => Promise<void>;
-  markAllAsRead: () => Promise<void>;
+  markAsRead: (notificationId: string) => Promise<boolean>;
+  markAllAsRead: () => Promise<boolean>;
+  clearActionError: () => void;
 
   // ── Local Actions (e.g. from WebSockets) ───────────────────────────────────
   addNotification: (notification: AppNotification) => void;
@@ -40,6 +42,7 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
   activeTab: 'all',
   isLoading: false,
   error: null,
+  actionError: null,
 
   // ── API Actions ────────────────────────────────────────────────────────────
   fetchNotifications: async (force = false) => {
@@ -56,7 +59,7 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
       const notifications = Array.isArray(res) ? res : (Array.isArray(res?.notifications) ? res.notifications : []);
       const unreadCount = typeof res?.unreadCount === 'number' ? res.unreadCount : countUnread(notifications);
       lastFetchedAt = Date.now();
-      set({ notifications, unreadCount });
+      set({ notifications, unreadCount, error: null });
     } catch (e: unknown) {
       set({ error: e instanceof Error ? e.message : 'Failed to load notifications' });
     } finally {
@@ -65,34 +68,51 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
   },
 
   markAsRead: async (notificationId: string) => {
-    // Optimistic update
+    const prevNotifications = get().notifications;
+    const prevUnread = get().unreadCount;
     set((state) => {
       const notifications = state.notifications.map((n) =>
-        n.notificationId === notificationId ? { ...n, isRead: true } : n
+        (n.notificationId || (n as any).id) === notificationId ? { ...n, isRead: true } : n
       );
-      return { notifications, unreadCount: countUnread(notifications) };
+      return { notifications, unreadCount: countUnread(notifications), actionError: null };
     });
 
     try {
       await NotificationsService.markRead(notificationId);
+      return true;
     } catch (e: unknown) {
-      // Revert if API fails (optional, ignoring for UX smoothness)
+      set({
+        notifications: prevNotifications,
+        unreadCount: prevUnread,
+        actionError: e instanceof Error ? e.message : 'Could not mark notification as read. Please retry.',
+      });
+      return false;
     }
   },
 
   markAllAsRead: async () => {
-    // Optimistic update
+    const prevNotifications = get().notifications;
+    const prevUnread = get().unreadCount;
     set((state) => ({
       notifications: state.notifications.map((n) => ({ ...n, isRead: true })),
-      unreadCount: 0
+      unreadCount: 0,
+      actionError: null,
     }));
 
     try {
       await NotificationsService.markAllRead();
+      return true;
     } catch (e: unknown) {
-      // Revert if API fails (optional)
+      set({
+        notifications: prevNotifications,
+        unreadCount: prevUnread,
+        actionError: e instanceof Error ? e.message : 'Could not mark all notifications as read. Please retry.',
+      });
+      return false;
     }
   },
+
+  clearActionError: () => set({ actionError: null }),
 
   // ── Local Actions ──────────────────────────────────────────────────────────
   addNotification: (notification) =>

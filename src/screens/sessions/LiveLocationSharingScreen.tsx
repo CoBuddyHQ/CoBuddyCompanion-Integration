@@ -51,6 +51,15 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
   })();
 
   const [shareContacts, setShareContacts] = useState(false);
+
+  const handleToggleEmergencyContacts = () => {
+    setShareContacts(false);
+    Alert.alert(
+      'Emergency Contact Sharing Unavailable',
+      'Automatic live GPS sharing to emergency contacts is not connected yet. Your live GPS is only streamed to the CoBuddy safety team during this active session. Use SOS inside the session for urgent help.',
+      [{ text: 'OK' }],
+    );
+  };
   const [consentActive, setConsentActive] = useState(true);
   const [gpsStatus, setGpsStatus] = useState<'starting' | 'live' | 'stale' | 'stopped' | 'unavailable'>('starting');
   const [statusNote, setStatusNote] = useState<string>('Acquiring live device GPS...');
@@ -310,20 +319,20 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
           </View>
         </View>
 
-        {/* Emergency contacts toggle */}
+        {/* Emergency contacts toggle — honestly reports unconfigured dispatch */}
         <View style={s.toggleCard}>
           <View style={s.toggleLeft}>
-            <Icon name="contacts" size={18} color={colors.gold} />
+            <Icon name="contacts" size={18} color={colors.textMuted} />
             <View style={s.toggleMid}>
               <Text style={s.toggleLabel}> {t('sessions.share_with_emergency_contacts')} </Text>
-              <Text style={s.toggleSub}> {t('sessions.your_trusted_contacts_can_see_your_location')} </Text>
+              <Text style={s.toggleSub}>Not configured yet — live GPS is shared with the CoBuddy safety team only, not sent to contacts.</Text>
             </View>
           </View>
           <Switch
             value={shareContacts}
-            onValueChange={setShareContacts}
+            onValueChange={handleToggleEmergencyContacts}
             trackColor={{ false: colors.elevatedSurface, true: 'rgba(109,214,165,0.30)' }}
-            thumbColor={shareContacts ? colors.safetyGreen : colors.border} />
+            thumbColor={colors.border} />
           
         </View>
 

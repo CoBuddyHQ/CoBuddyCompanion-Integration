@@ -90,7 +90,8 @@ export const useRequestStore = create<RequestState>((set, get) => ({
     try {
       const filter = ignoreFilters ? DEFAULT_FILTER : get().activeFilter;
       const res = await RequestsService.listRequests({
-        status: filter.status,
+        // Always fetch all inbox buckets so refreshing on the Expired tab never wipes active counts.
+        status: 'all',
         categories: filter.categories.length > 0 ? filter.categories.join(',') : undefined,
         // Never send minEarning to server — server returns all; client filters locally.
         // This prevents a persisted minEarning from hiding seeded demo data.

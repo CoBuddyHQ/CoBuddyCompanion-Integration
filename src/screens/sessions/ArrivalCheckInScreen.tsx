@@ -53,16 +53,21 @@ export function ArrivalCheckInScreen({ route, navigation }: Props): React.JSX.El
   const startSession = useSessionStore((s) => s.startSession);
   const inputRefs = useRef<(TextInput | null)[]>([]);
 
+  const startLockRef = useRef(false);
+  const didReplaceRef = useRef(false);
   const resolvedSessionId = session?.sessionId || sessionId;
   const isTerminal = isTerminalSessionStatus(session?.status);
 
   React.useEffect(() => {
-    if (!session) return;
+    if (!session || didReplaceRef.current) return;
     if (session.status === 'active' || session.status === 'extending') {
+      didReplaceRef.current = true;
       navigation.replace(Routes.ACTIVE_SESSION, { sessionId: resolvedSessionId });
     } else if (session.status === 'completed') {
+      didReplaceRef.current = true;
       navigation.replace(Routes.SESSION_COMPLETE, { sessionId: resolvedSessionId });
     } else if (isTerminalSessionStatus(session.status)) {
+      didReplaceRef.current = true;
       navigation.replace(Routes.SESSION_DETAIL, { sessionId: resolvedSessionId });
     }
   }, [session, resolvedSessionId, navigation]);
@@ -90,16 +95,21 @@ export function ArrivalCheckInScreen({ route, navigation }: Props): React.JSX.El
   };
 
   const handleStart = async () => {
-    if (!canStart || starting || isTerminal) {return;}
+    if (!canStart || starting || startLockRef.current || didReplaceRef.current || isTerminal) {return;}
+    startLockRef.current = true;
     setStarting(true);
     setPinError('');
     try {
       await startSession(resolvedSessionId, pinValue);
-      navigation.replace(Routes.ACTIVE_SESSION, { sessionId: resolvedSessionId });
+      if (!didReplaceRef.current) {
+        didReplaceRef.current = true;
+        navigation.replace(Routes.ACTIVE_SESSION, { sessionId: resolvedSessionId });
+      }
     } catch (e: any) {
       const msg = e?.message || t('sessions.invalid_pin', 'Invalid 4-digit PIN. Please verify with customer.');
       setPinError(msg);
     } finally {
+      startLockRef.current = false;
       setStarting(false);
     }
   };
