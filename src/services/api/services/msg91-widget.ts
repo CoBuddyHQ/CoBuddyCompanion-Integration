@@ -14,7 +14,7 @@ let active: {phone: string; requestId: string} | undefined;
 let initialization: Promise<OtpWidgetSdk> | undefined;
 
 export const usesMsg91Widget = () =>
-  ENV.APP_ENV === 'staging' && ENV.MSG91_WIDGET_ENABLED;
+  ENV.MSG91_WIDGET_ENABLED && ['development', 'staging', 'production'].includes(ENV.APP_ENV);
 
 function getWidget(): Promise<OtpWidgetSdk> {
   if (!ENV.MSG91_WIDGET_ID || !ENV.MSG91_WIDGET_TOKEN_AUTH) {
@@ -41,12 +41,22 @@ function expired(result: WidgetResult | undefined) {
 export async function sendWidgetOtp(phone: string) {
   const sdk = await getWidget();
   active = undefined;
+  let sdkError = '';
   const result: WidgetResult | undefined = await sdk.sendOTP({
     identifier: phone.replace(/^\+/, ''),
-  }).catch(() => undefined);
+  }).catch((err: unknown) => {
+    sdkError = err instanceof Error ? err.message.trim() : '';
+    return undefined;
+  });
   // This flow requires a visible SMS code. Do not accept a silent verification result.
   if (result?.type !== 'success' || result.invisibleVerified || !result.message) {
-    throw new Error('Unable to send a verification SMS. Please try again.');
+    const safeProviderMsg =
+      !result?.invisibleVerified && typeof result?.message === 'string' && result.message.trim()
+        ? result.message.trim()
+        : !result?.invisibleVerified && sdkError
+          ? sdkError
+          : 'Unable to send a verification SMS. Please try again.';
+    throw new Error(safeProviderMsg);
   }
   active = {phone, requestId: result.message};
 }

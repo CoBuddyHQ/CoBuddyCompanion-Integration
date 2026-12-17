@@ -51,4 +51,9 @@ it('rejects expired codes and does not accept an invisible login result', async 
     type: 'success', message: 'not-an-otp-challenge', invisibleVerified: true,
   });
   await expect(sendWidgetOtp(phone)).rejects.toThrow('Unable to send');
+
+  jest.mocked(OTPWidget.sendOTP).mockResolvedValue({
+    type: 'error', message: 'Blocked country code',
+  });
+  await expect(sendWidgetOtp(phone)).rejects.toThrow('Blocked country code');
 });
