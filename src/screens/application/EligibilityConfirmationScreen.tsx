@@ -73,8 +73,8 @@ const EligibilityConfirmationScreen: React.FC<Props> = ({ navigation }) => {
       }
       setCurrentStage('eligibility');
       navigateToNextApplicationStep(navigation, Routes.ELIGIBILITY_CONFIRMATION);
-    } catch {
-      Alert.alert('Unable to save', 'Eligibility confirmation was not saved. Please try again.');
+    } catch (e: any) {
+      Alert.alert('Unable to save', e?.message || 'Eligibility confirmation was not saved. Please try again.');
     } finally {
       setIsSubmitting(false);
     }

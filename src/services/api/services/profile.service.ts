@@ -46,7 +46,6 @@ export interface UpdatePricingDto {
 }
 
 export interface UpdatePhotosDto {
-  photoUrls?: string[];
   galleryPhotos?: string[];
   photoUrl?: string;
 }

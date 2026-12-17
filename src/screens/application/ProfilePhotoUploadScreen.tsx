@@ -236,7 +236,7 @@ export function ProfilePhotoUploadScreen({ navigation }: Props): React.JSX.Eleme
 
     try {
       if (photoUri.startsWith('http')) {
-        await ProfileService.updatePhotos({ photoUrls: [photoUri] });
+        await ProfileService.updatePhotos({ photoUrl: photoUri });
       } else {
         const meta = pickedMetaRef.current;
         const file = {

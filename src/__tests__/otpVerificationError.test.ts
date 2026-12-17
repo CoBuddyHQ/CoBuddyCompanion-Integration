@@ -63,4 +63,27 @@ describe('OTP verification errors', () => {
     expect(i18n.t('auth.sign_in_help_title', 'Trouble Signing In?')).toBe('Trouble Signing In?');
     expect(i18n.t('common.got_it', 'Got It')).toBe('Got It');
   });
+
+  it('shows storage/upload/DigiLocker 503 messages truthfully instead of under-maintenance copy', () => {
+    const upload503 = handleError({
+      response: {
+        status: 503,
+        data: { message: 'Persistent media storage is not configured' },
+      },
+      config: { url: '/companion/uploads/profile-photo' },
+    });
+    expect(upload503.code).toBe('SERVER_ERROR');
+    expect(upload503.message).toBe('Persistent media storage is not configured');
+    expect(upload503.message.toLowerCase()).not.toContain('maintenance');
+
+    const private503 = handleError({
+      response: {
+        status: 503,
+        data: { message: 'Private document storage is not configured' },
+      },
+      config: { url: '/companion/uploads/kyc/selfie' },
+    });
+    expect(private503.code).toBe('SERVER_ERROR');
+    expect(private503.message).toBe('Private document storage is not configured');
+  });
 });

@@ -158,18 +158,19 @@ export function handleError(error: unknown, context?: string): CoBuddyError {
         : httpStatusToCode(status, serverCode);
       const base = ERROR_MAP[errorCode];
       const rawMsg = data?.message && typeof data.message === 'string' ? data.message.trim() : '';
-      const isExplicitOtpUnavailable =
+      const isExplicitServiceUnavailable =
         status === 503 &&
-        /sms otp|sms sender|sms verification|not integrated|allowlisted|otp service|unavailable/i.test(rawMsg);
+        serverCode !== 'SERVER_MAINTENANCE' &&
+        /sms otp|sms sender|sms verification|not integrated|allowlisted|otp service|unavailable|not configured|storage|upload provider|digilocker|govt-id/i.test(rawMsg);
       const finalMessage =
-        (status < 500 || isExplicitOtpUnavailable) && rawMsg.length > 0
+        (status < 500 || isExplicitServiceUnavailable) && rawMsg.length > 0
           ? rawMsg
           : isOtpEndpoint && status === 503
             ? 'SMS OTP verification is currently unavailable. Please contact CoBuddy Support.'
             : base.message;
       return {
         ...base,
-        ...(isExplicitOtpUnavailable && !isOtpEndpoint
+        ...(isExplicitServiceUnavailable && !isOtpEndpoint
           ? { code: 'SERVER_ERROR' as CoBuddyErrorCode, supportable: true }
           : {}),
         message: finalMessage,
