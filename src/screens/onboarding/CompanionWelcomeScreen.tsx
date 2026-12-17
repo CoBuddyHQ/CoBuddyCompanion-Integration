@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
+    paddingTop: spacing.md,
     paddingBottom: spacing.xl,
     alignItems: 'center'
   },
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    marginBottom: spacing.lg
+    marginBottom: spacing.sm
   },
   brandIconCircle: {
     width: 48,
@@ -193,21 +193,21 @@ const styles = StyleSheet.create({
     ...textStyles.displayMd,
     color: colors.gold,
     textAlign: 'center',
-    marginBottom: spacing.md,
-    lineHeight: 38
+    marginBottom: spacing.xs,
+    lineHeight: 34
   },
   heroSubheadline: {
     ...textStyles.bodyMd,
     color: colors.textSecondary,
     textAlign: 'center',
-    marginBottom: spacing.xxl,
-    lineHeight: 22,
+    marginBottom: spacing.lg,
+    lineHeight: 20,
     maxWidth: 320
   },
   cardList: {
     width: '100%',
-    gap: spacing.md,
-    marginBottom: spacing.xxl
+    gap: spacing.sm,
+    marginBottom: spacing.lg
   },
   valueCard: {
     width: '100%'

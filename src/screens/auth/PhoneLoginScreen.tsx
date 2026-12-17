@@ -34,7 +34,7 @@ import {
 'react-native';
 import { StackScreenProps } from '@react-navigation/stack';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import ScreenTopBar from '../../components/layout/ScreenTopBar';
 import GlassCard from '../../components/cards/GlassCard';
 import ActionButton from '../../components/actions/ActionButton';
@@ -80,6 +80,7 @@ function maskPhone(digits: string, code: string): string {
 
 const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const { setMaskedPhone, sendOtp } = useAuthStore();
 
   const [phone, setPhone] = useState('');
@@ -91,6 +92,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
   const [helpOpen, setHelpOpen] = useState(false);
 
   const shakeAnim = useRef(new Animated.Value(0)).current;
+  const scrollRef = useRef<ScrollView>(null);
   const inputRef = useRef<TextInput>(null);
   const submitLockRef = useRef(false);
 
@@ -150,6 +152,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
       const errorMessage = e?.message || 'OTP service is temporarily unavailable. Please try again later.';
       setError(errorMessage);
       shake();
+      setTimeout(() => scrollRef.current?.scrollTo({ y: 90, animated: true }), 120);
     } finally {
       submitLockRef.current = false;
       setLoading(false);
@@ -205,6 +208,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
       <View style={styles.topGlow} />
 
       <ScrollView
+        ref={scrollRef}
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
@@ -325,7 +329,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
           style={styles.modalOverlay}
           activeOpacity={1}
           onPress={() => setHelpOpen(false)}>
-          <View style={styles.helpSheet} onStartShouldSetResponder={() => true}>
+          <View style={[styles.helpSheet, { paddingBottom: Math.max(spacing.xxxl, insets.bottom + spacing.lg) }]} onStartShouldSetResponder={() => true}>
             <View style={styles.modalHandle} />
             <View style={styles.helpHeaderRow}>
               <View style={styles.helpHeaderIcon}>
@@ -406,7 +410,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
           style={styles.modalOverlay}
           activeOpacity={1}
           onPress={() => setPickerOpen(false)}>
-          <View style={styles.modalSheet}>
+          <View style={[styles.modalSheet, { paddingBottom: Math.max(spacing.xxxl, insets.bottom + spacing.lg) }]}>
             <View style={styles.modalHandle} />
             <Text style={styles.modalTitle}>{t("content.auth_onboarding.PhoneLoginContent.SELECT_COUNTRY")}</Text>
             <FlatList
@@ -505,7 +509,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
+    paddingTop: spacing.md,
     paddingBottom: spacing.xxxl
   },
   badgePill: {
@@ -534,11 +538,11 @@ const styles = StyleSheet.create({
   subBody: {
     ...textStyles.bodyMd,
     color: colors.textSecondary,
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
     lineHeight: 22
   },
   phoneCard: {
-    marginBottom: spacing.sm
+    marginBottom: spacing.xs
   },
   inputLabel: {
     ...textStyles.labelSm,
@@ -587,15 +591,17 @@ const styles = StyleSheet.create({
   },
   errorRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: spacing.xs,
+    marginTop: spacing.xs,
     marginBottom: spacing.md,
     paddingHorizontal: spacing.xs
   },
   errorText: {
     ...textStyles.labelXs,
     color: colors.softWarning,
-    flex: 1
+    flex: 1,
+    lineHeight: 18
   },
   infoCard: {
     flexDirection: 'row',
