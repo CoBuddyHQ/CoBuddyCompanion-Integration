@@ -52,7 +52,16 @@ beforeEach(() => {
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   jest.spyOn(KycService, 'submit').mockResolvedValue({ success: true });
   jest.spyOn(ProfileService, 'submitForReview').mockResolvedValue({ profileStatus: 'submitted' });
-  jest.spyOn(KycService, 'getKycStatus').mockResolvedValue({ verificationStatus: 'pending_review' });
+  jest.spyOn(KycService, 'getKycStatus').mockResolvedValue({
+    onboardingStatus: {
+      completedModules: [
+        'basic_details', 'bio', 'interests', 'categories', 'languages', 'photo',
+        'declaration', 'work_preference', 'service_area', 'service_style', 'public_venue',
+        'boundaries', 'government_id', 'selfie', 'address', 'pricing', 'pan', 'bank', 'upi',
+      ],
+      verificationStatus: 'pending_review',
+    },
+  });
 });
 
 afterEach(async () => {

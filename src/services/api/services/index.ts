@@ -50,8 +50,8 @@ export const SafetyService = {
   triggerSos: (dto: SosTriggerDto) =>
     apiPost(Endpoints.SAFETY.SOS_TRIGGER, dto),
 
-  resolveSos: (dto?: { resolution?: string }) =>
-    apiPost(Endpoints.SAFETY.SOS_RESOLVE, dto ?? {}),
+  resolveSos: (dto: { sosId: string }) =>
+    apiPost(Endpoints.SAFETY.SOS_RESOLVE, dto),
 
   startTimer: (dto: SafetyTimerStartDto) =>
     apiPost(Endpoints.SAFETY.TIMER_START, dto),

@@ -59,10 +59,20 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
   const [confirmed, setConfirmed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // ── Clear stale fix context when returning via Back from a fix screen ──
+  // ── Clear stale fix context & refresh latest backend readiness on focus ──
   useFocusEffect(
     useCallback(() => {
       clearMissingRequirementFix();
+      let active = true;
+      KycService.getKycStatus(true)
+        .then((res: any) => {
+          const statusObj = res?.onboardingStatus || res;
+          if (active && statusObj && typeof statusObj === 'object') {
+            useApplicationStore.getState().hydrateOnboardingStatus(statusObj);
+          }
+        })
+        .catch(() => {});
+      return () => { active = false; };
     }, [clearMissingRequirementFix])
   );
 
@@ -111,7 +121,7 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
   const canSubmit = confirmed && readiness.ready;
 
   const handleSubmit = useCallback(async () => {
-    if (!confirmed || submitLock.current) return;
+    if (!confirmed || submitLock.current || isSubmitting) return;
     if (!readiness.ready) {
       Alert.alert(t('common.error', 'Incomplete Application'), t('application.complete_all_required_items', 'Please complete all required sections before submitting.'));
       return;
@@ -166,6 +176,7 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
     }
   }, [
     confirmed,
+    isSubmitting,
     authStatus,
     navigation,
     readiness.ready,
@@ -249,10 +260,12 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
                 : lower.includes('selfie') || lower.includes('liveness')
                   ? Boolean(readiness.modules.identity.items.find((i) => i.key === 'selfie_liveness')?.done)
                   : lower.includes('address')
-                    ? Boolean(readiness.modules.identity.items.find((i) => i.key === 'address_details')?.done)
-                    : lower.includes('bank') || lower.includes('payout')
-                      ? readiness.modules.financial.allDone
-                      : readiness.ready;
+                    ? Boolean(readiness.modules.identity.items.find((i) => i.key === 'address_proof')?.done)
+                    : lower.includes('pricing') || lower.includes('rate')
+                      ? Boolean(readiness.modules.financial.items.find((i) => i.key === 'pricing')?.done)
+                      : lower.includes('bank') || lower.includes('payout')
+                        ? Boolean(readiness.modules.financial.items.find((i) => i.key === 'bank')?.done)
+                        : readiness.ready;
               return (
                 <View key={`ui-opt-${index}-${item}`} style={styles.checkRow}>
                   <Icon

@@ -199,3 +199,156 @@ export async function pickMedia(
     return null;
   }
 }
+
+export interface MultiPickResult {
+  assets: PickedMedia[];
+  skippedUnsupported: number;
+  skippedOversized: number;
+  skippedDuplicates: number;
+  cancelled: boolean;
+  error?: string;
+}
+
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+
+function normalizeImageAsset(asset: Asset): { media?: PickedMedia; reason?: 'unsupported' | 'oversized' | 'missing' } {
+  if (!asset?.uri) return { reason: 'missing' };
+  const rawMime = String(asset.type || '').trim().toLowerCase();
+  const rawName = (asset.fileName || '').trim();
+  const lowerName = rawName.toLowerCase();
+  if (
+    rawMime.includes('heic') ||
+    rawMime.includes('heif') ||
+    /\.(heic|heif|gif|bmp|svg|tiff?)$/.test(lowerName)
+  ) {
+    return { reason: 'unsupported' };
+  }
+  if (typeof asset.fileSize === 'number' && asset.fileSize >= MAX_IMAGE_BYTES) {
+    return { reason: 'oversized' };
+  }
+  const mime =
+    rawMime === 'image/jpg'
+      ? 'image/jpeg'
+      : rawMime && rawMime.startsWith('image/')
+        ? rawMime
+        : 'image/jpeg';
+  const ext =
+    mime === 'image/png' ? '.png' : mime === 'image/webp' ? '.webp' : '.jpg';
+  const hasAllowedExt = /\.(jpg|jpeg|jfif|png|webp)$/.test(lowerName);
+  const normalizedName = hasAllowedExt ? rawName : `upload_${Date.now()}_${Math.random().toString(36).slice(2, 6)}${ext}`;
+  return {
+    media: {
+      uri: asset.uri,
+      type: mime,
+      name: normalizedName,
+      fileSize: asset.fileSize,
+    },
+  };
+}
+
+/**
+ * Multi-select photo picker for Android Photo Picker (API 33+) & gallery.
+ * Enforces `selectionLimit` strictly, validates format & max size (10 MB),
+ * and deduplicates repeated picks within the same batch.
+ */
+export async function pickMultipleMedia(options?: {
+  selectionLimit?: number;
+  quality?: PhotoQuality;
+}): Promise<MultiPickResult> {
+  const limit = Math.max(0, Math.floor(options?.selectionLimit ?? 9));
+  if (limit === 0) {
+    return {
+      assets: [],
+      skippedUnsupported: 0,
+      skippedOversized: 0,
+      skippedDuplicates: 0,
+      cancelled: true,
+    };
+  }
+
+  const useAndroidSystemPhotoPicker =
+    Platform.OS === 'android' && Number(Platform.Version) >= 33;
+  if (!useAndroidSystemPhotoPicker) {
+    const granted = await requestPickerPermission('gallery', 'photo');
+    if (!granted) {
+      return {
+        assets: [],
+        skippedUnsupported: 0,
+        skippedOversized: 0,
+        skippedDuplicates: 0,
+        cancelled: true,
+      };
+    }
+  }
+
+  try {
+    const response: ImagePickerResponse = await launchImageLibrary({
+      mediaType: 'photo',
+      selectionLimit: limit,
+      quality: options?.quality ?? 0.8,
+      maxWidth: 1600,
+      maxHeight: 1600,
+    });
+
+    if (response.didCancel) {
+      return {
+        assets: [],
+        skippedUnsupported: 0,
+        skippedOversized: 0,
+        skippedDuplicates: 0,
+        cancelled: true,
+      };
+    }
+    if (response.errorCode) {
+      return {
+        assets: [],
+        skippedUnsupported: 0,
+        skippedOversized: 0,
+        skippedDuplicates: 0,
+        cancelled: false,
+        error: response.errorMessage || 'Failed to select photos.',
+      };
+    }
+
+    const rawAssets = Array.isArray(response.assets) ? response.assets : [];
+    const accepted: PickedMedia[] = [];
+    const seenKeys = new Set<string>();
+    let skippedUnsupported = 0;
+    let skippedOversized = 0;
+    let skippedDuplicates = 0;
+
+    for (const raw of rawAssets) {
+      if (accepted.length >= limit) break;
+      const parsed = normalizeImageAsset(raw);
+      if (!parsed.media) {
+        if (parsed.reason === 'unsupported') skippedUnsupported += 1;
+        else if (parsed.reason === 'oversized') skippedOversized += 1;
+        continue;
+      }
+      const dedupKey = `${parsed.media.uri}::${parsed.media.fileSize || 0}`;
+      if (seenKeys.has(dedupKey)) {
+        skippedDuplicates += 1;
+        continue;
+      }
+      seenKeys.add(dedupKey);
+      accepted.push(parsed.media);
+    }
+
+    return {
+      assets: accepted,
+      skippedUnsupported,
+      skippedOversized,
+      skippedDuplicates,
+      cancelled: accepted.length === 0 && skippedUnsupported === 0 && skippedOversized === 0,
+    };
+  } catch (err: any) {
+    return {
+      assets: [],
+      skippedUnsupported: 0,
+      skippedOversized: 0,
+      skippedDuplicates: 0,
+      cancelled: false,
+      error: err?.message || 'Could not open gallery. Please try again.',
+    };
+  }
+}

@@ -121,11 +121,15 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       if (!resolvedUrl) {
         throw new Error('Upload succeeded but server did not return a profile photo URL');
       }
-      const serverProfile = result?.profile?.companionId ? result.profile : null;
+      const serverProfileCandidate = result?.profile || result?.data?.profile || null;
+      const serverProfile =
+        serverProfileCandidate && (serverProfileCandidate.companionId || serverProfileCandidate.id)
+          ? serverProfileCandidate
+          : null;
       const state = get();
       const nextProfile = normalizeCompanionProfile(
         serverProfile
-          ? { ...serverProfile, photoUrl: resolvedUrl }
+          ? { ...(state.profile || {}), ...serverProfile, photoUrl: resolvedUrl }
           : state.profile
             ? { ...state.profile, photoUrl: resolvedUrl }
             : null,
@@ -163,7 +167,12 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       }
       const state = get();
       const currentGallery = state.profile?.galleryPhotos || [];
-      const updatedGallery = [...currentGallery, photoUrl];
+      if (currentGallery.length >= 9) {
+        throw new Error('Gallery limit reached (maximum 9 photos).');
+      }
+      const updatedGallery = currentGallery.includes(photoUrl)
+        ? currentGallery
+        : [...currentGallery, photoUrl];
 
       let serverProfile: any = null;
       try {
@@ -199,7 +208,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       }
       const state = get();
       const currentGallery = state.profile?.galleryPhotos || [];
-      const updatedGallery = currentGallery.filter(p => !p.includes(photoId));
+      const updatedGallery = currentGallery.filter(p => p !== photoId && !p.includes(photoId));
 
       let serverProfile: any = null;
       try {
@@ -226,7 +235,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
 
   // ── Local Actions ──────────────────────────────────────────────────────────
 
-  setProfile: profile => set({ profile, error: null }),
+  setProfile: profile => set({ profile: normalizeCompanionProfile(profile), error: null }),
 
   updateVerificationStatus: status =>
     set(state =>

@@ -52,20 +52,22 @@ export function PayoutRequestScreen(): React.JSX.Element {
 
   useFocusEffect(
     useCallback(() => {
-      KycService.getKycStatus()
-        .then((res: any) => {
-          const b = res?.steps?.bank;
-          if (b?.maskedAccount) {
-            const digits = String(b.maskedAccount).replace(/\D/g, '').slice(-4);
-            setKycBank({ bankName: b.bankName || 'Bank Account', last4: digits });
+      import('../../services/api/client')
+        .then(({ apiGet }) =>
+          import('../../services/api/endpoints').then(({ Endpoints }) =>
+            apiGet<any>(Endpoints.SETTINGS.GET_BANK),
+          ),
+        )
+        .then((b: any) => {
+          const rawMasked = b?.maskedBankAccount || b?.steps?.bank?.maskedAccount || '';
+          const bankName = b?.bankName || b?.steps?.bank?.bankName || 'Bank Account';
+          const ifsc = b?.bankIfsc || b?.steps?.bank?.ifsc || '';
+          if (rawMasked) {
+            const digits = String(rawMasked).replace(/\D/g, '').slice(-4);
+            setKycBank({ bankName, last4: digits });
             if (digits) {
-              useApplicationStore.getState().setBankAccount(
-                digits,
-                b.bankName || 'Bank Account',
-                b.ifsc || '',
-                'savings',
-              );
-              useApplicationStore.getState().setBankVerified(Boolean(b.verified ?? true));
+              useApplicationStore.getState().setBankAccount(digits, bankName, ifsc, 'savings');
+              useApplicationStore.getState().setBankVerified(b?.bankVerified === true);
             }
           }
         })

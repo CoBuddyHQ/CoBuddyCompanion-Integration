@@ -45,6 +45,7 @@ import { KycService } from '../../services/api/services/kyc.service';
 import type { BankAccountType } from '../../store/slices/applicationStore';
 
 import { validateBankAccount, validateIFSC } from '../../utils/validators';
+import { setTransientBankVerification } from '../../utils/transientBankVerification';
 import { colors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -91,20 +92,24 @@ export function AddBankAccountScreen({ navigation }: Props): React.JSX.Element {
   }, [errors.ifsc]);
 
   const canSubmit =
-  holderName.trim().length > 2 &&
-  accountNum.length >= 8 &&
+  holderName.trim().length >= 2 &&
+  accountNum.length >= 6 &&
   accountNum === confirmNum &&
   ifsc.length === 11 &&
   confirmed;
 
   const handleSubmit = useCallback(async () => {
     const newErrors: Record<string, string> = {};
-    if (holderName.trim().length < 3) {newErrors.holderName = 'Name must be at least 3 characters.';}
+    if (holderName.trim().length < 2) {newErrors.holderName = 'Account holder name must be at least 2 characters.';}
     const accErr = validateBankAccount(accountNum);
     if (accErr) {newErrors.accountNum = accErr;}
     if (accountNum !== confirmNum) {newErrors.confirmNum = 'Account numbers do not match.';}
     const ifscErr = validateIFSC(ifsc);
     if (ifscErr) {newErrors.ifsc = ifscErr;}
+    if (!confirmed) {
+      Alert.alert(t("alerts.confirmation_required"), 'Please confirm that these bank details belong to you.');
+      return;
+    }
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) {return;}
 
@@ -120,7 +125,13 @@ export function AddBankAccountScreen({ navigation }: Props): React.JSX.Element {
         accountType,
       });
 
-      // PRIVACY: extract last 4 only  full account NOT stored in Zustand
+      // PRIVACY: extract last 4 only — full account NOT stored in Zustand or AsyncStorage.
+      // Hold transiently in JS memory only for immediate Verify Bank check on next screen.
+      setTransientBankVerification({
+        bankAccount: accountNum,
+        ifsc,
+        name: holderName.trim(),
+      });
       setBankAccount(last4, detectedBank || 'Unknown Bank', ifsc, accountType);
       setCurrentStage('bank_account');
 
@@ -198,13 +209,14 @@ export function AddBankAccountScreen({ navigation }: Props): React.JSX.Element {
               label={t("content.application_kyc.AddBankAccountContent.ACCOUNT_LABEL")}
               value={accountNum}
               onChangeText={(t) => {
-                setAccountNum(t.replace(/[^0-9]/g, '').slice(0, 18));
+                setAccountNum(t.replace(/[^A-Za-z0-9]/g, '').slice(0, 40));
                 if (errors.accountNum) {setErrors((prev) => ({ ...prev, accountNum: '' }));}
               }}
               placeholder={t("content.application_kyc.AddBankAccountContent.ACCOUNT_PLACEHOLDER")}
-              keyboardType="number-pad"
+              keyboardType="default"
+              autoCapitalize="characters"
               secureTextEntry
-              maxLength={18}
+              maxLength={40}
               error={errors.accountNum}
               accessibilityLabel={t("accessibility.bank_account_number")}
               accessibilityHint={t("accessibility.field_masked")} />
@@ -214,13 +226,14 @@ export function AddBankAccountScreen({ navigation }: Props): React.JSX.Element {
               label={t("content.application_kyc.AddBankAccountContent.CONFIRM_LABEL")}
               value={confirmNum}
               onChangeText={(t) => {
-                setConfirmNum(t.replace(/[^0-9]/g, '').slice(0, 18));
+                setConfirmNum(t.replace(/[^A-Za-z0-9]/g, '').slice(0, 40));
                 if (errors.confirmNum) {setErrors((prev) => ({ ...prev, confirmNum: '' }));}
               }}
               placeholder={t("content.application_kyc.AddBankAccountContent.CONFIRM_PLACEHOLDER")}
-              keyboardType="number-pad"
+              keyboardType="default"
+              autoCapitalize="characters"
               secureTextEntry
-              maxLength={18}
+              maxLength={40}
               error={errors.confirmNum}
               accessibilityLabel={t("accessibility.confirm_bank_account_number")} />
             
@@ -312,7 +325,7 @@ export function AddBankAccountScreen({ navigation }: Props): React.JSX.Element {
               <View style={styles.precheckContent}>
                 <Text style={styles.precheckLabel}>{t("content.application_kyc.AddBankAccountContent.PRECHECK_IFSC")}</Text>
                 <Text style={styles.precheckHint}>
-                  {detectedBank ? `${detectedBank} — branch confirmed` : t("content.application_kyc.AddBankAccountContent.PRECHECK_IFSC_HINT")}
+                  {detectedBank ? `${detectedBank} (prefix matched — full branch checked during live verification)` : t("content.application_kyc.AddBankAccountContent.PRECHECK_IFSC_HINT")}
                 </Text>
               </View>
             </View>

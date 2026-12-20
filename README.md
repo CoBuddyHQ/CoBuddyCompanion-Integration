@@ -234,13 +234,13 @@ npm test
 # Run TypeScript type check
 npx tsc --noEmit
 ```
-* **Current Status**: **29 / 29 Jest suites (162 / 162 tests) passing**, **0 TypeScript errors**.
+* **Current Status**: **33 / 33 Jest suites (182 / 182 tests) passing**, **0 TypeScript errors**.
 
 ---
 
 ## 9. Android Beta Releases, CI/CD & Auto-Updates
 
-* **Download Companion Android Beta APKs**: [GitHub Releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases) · Latest: [CoBuddy-Companion-v1.0.86.apk](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.86/CoBuddy-Companion-v1.0.86.apk) (`135.0 MB`, published 2026-12-17) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.86/CoBuddy-Companion-v1.0.86.apk.sha256)
+* **Download Companion Android Beta APKs**: [GitHub Releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases) · Latest: [CoBuddy-Companion-v1.0.92.apk](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.92/CoBuddy-Companion-v1.0.92.apk) (`128.9 MB`, published 2026-12-20) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.92/CoBuddy-Companion-v1.0.92.apk.sha256)
 * **Automated CI/CD Workflows**:
   * [CoBuddy Companion Android Beta Release](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/actions/workflows/android-beta-release.yml) — validates TypeScript + Jest, restores the signing keystore from `COBUDDY_RELEASE_*` secrets, compiles & signs the release APK, saves the APK as a workflow artifact, and publishes versioned pre-releases (`v1.0.<run_number>`).
   * [CoBuddy Companion Mobile CI](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/actions/workflows/mobile-ci.yml) — fast PR/push TypeScript & Jest verification.
@@ -267,5 +267,25 @@ npx tsc --noEmit
 * **Mobile Push & Heads-Up Notification UX**: Added native Android `CoBuddyNotificationsModule` (7 `IMPORTANCE_HIGH` channels + local system-tray alerts + tap intent forwarding), top-level `registerCompanionBackgroundMessageHandler()` in `index.js`, dark-and-gold `NotificationBannerHost`, Socket.IO live alert triggers, OS permission prompt card in `NotificationCenterScreen`, and `notificationStore` rollback + Retry banner on failed `markAsRead`/`markAllAsRead`. *(Place `android/app/google-services.json` and configure `FIREBASE_*` backend vars for closed-app FCM delivery.)*
 * **Honest KYC & Safety States**: `LivenessDetectionScreen` now reads backend `livenessCheck` (`Selfie Received · Under Review`, `Liveness Verified`, `Retake Required`) instead of faking completion; `VerificationPendingScreen` shows Pending Step & Next Action; `GalleryPhotoManagerScreen` shows per-photo match/pending status badges; `LiveLocationSharingScreen` clearly marks emergency-contact GPS dispatch as not configured yet instead of showing a misleading ON toggle.
 * **Uploads, Earnings & Accessibility**: Android 13+ System Photo Picker, compression & `60s` upload timeouts, double-tap guard on `ProfilePhotoUploadScreen`, image preview in `IncidentEvidenceUploadScreen`, transparent Gross/Pending/Hold/Net card on `EarningsDashboardScreen`, and preview-only disclosure + visual preview on `AccessibilitySettingsScreen`.
-* **Signed Android Beta Releases**: Triggered automatically on pushes to `main` via [android-beta-release.yml](.github/workflows/android-beta-release.yml) and published under [GitHub Releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases) (latest: [v1.0.86](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.86)).
-* **Verification**: `tsc --noEmit` exit `0`, Jest **29/29 suites (162/162 tests) PASS**.
+* **Signed Android Beta Releases**: Triggered automatically on pushes to `main` via [android-beta-release.yml](.github/workflows/android-beta-release.yml) and published under [GitHub Releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases) (latest: [v1.0.92](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.92)).
+* **Verification**: `tsc --noEmit` exit `0`, Jest **33/33 suites (182/182 tests) PASS**.
+
+---
+
+## 12. December 20, 2026 Update — KoBuddy Rebrand, KB Icon, Login UX, P0/P1 Audit & Review Flow
+
+* **KoBuddy Display Rebrand & Dual KB Icon**: App launcher label updated to **KoBuddy Companion** (`strings.xml`, 166 i18n strings) with the new **navy-on-gold KB** adaptive icon (`com.cobuddycompanion` package ID and release signing key preserved for in-place updates).
+* **Login & Dual KYC Fixes**: Fixed `PhoneLoginScreen` auto-scroll clipping, server-error input border, and placeholder helpline; added **DigiLocker | Upload Photo** dual KYC tabs, Profile → Identity Verification entry, real `ResubmitVerificationScreen` upload + `KycService.resubmit`, `AddressVerificationScreen` local URI fallback removal, and `BankAccountVerificationScreen` HTTP `503` pending-verification progression (keeping `bankVerified` strictly `false` until verified).
+* **Submit → Review Pending → Auto Home Dashboard (`7ff344f`)**: `VerificationNavigator` now lands directly on `ProfileReviewPendingScreen` after submit; added 15s foreground polling + `AppState` resume check to transition automatically straight into `MainApp` (`DashboardTab` / `ProfileTab`) on Admin approval.
+* **P0/P1 Audit Fixes**: Fixed `authStore` pending/rejected routing, `OTPVerificationScreen` resend `digitsRef` reset, `ConfirmPINScreen` double-tap lock, `safetyStore` / `SafetyTimerScreen` / `SOSConfirmationScreen` SOS false-success guards, `SessionDetailScreen` / `SessionCompleteScreen` / `CustomerNoShowScreen` / `CustomerProfileSafetySummaryScreen`, `sessionStore` chat scoping, `earningsStore` `todayEarnings` & tx dedup, `NewBookingRequestDetailScreen` status guard, `ReviewsDashboardScreen` fetch, `PerformanceInsightsScreen` real API states, `TrustScoreImprovementTasksScreen`, `BioIntroductionScreen`, and `WorkPreferenceScreen`.
+* **Verification**: `tsc --noEmit` exit `0`, Jest **33/33 suites (182/182 tests) PASS**; published APK [v1.0.92](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.92) (`128.9 MB`, from `7ff344f`, run [`50646494980`](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/actions/runs/50646494980)).
+
+---
+
+## 13. December 21, 2026 Update — Cashfree Bank Wiring, Validation Audit, Gallery & Themed Alerts
+
+* **`AddBankAccountScreen` → `BankAccountVerificationScreen` & `BankDetailsScreen`**: Added memory-only `transientBankVerification` helper (cleared after verification or unmount; never persisted in Zustand/AsyncStorage/navigation params), wired **Verify Bank** to `POST /companion/kyc/bank/verify`, added masked re-entry on reopened screens, and rendered distinct states (`Verified`, `Sandbox Validated (Test)`, `Invalid`, `Pending / Unavailable`) without treating sandbox results as live verification.
+* **Manage Gallery Multi-Select, Avatar Sync & Themed Alerts**: Aligned the `10 MB` cap in `mediaPicker.ts`, added double-tap `uploadLockRef`, `44×44` delete targets, accessible status/retry cards, clean cover-photo tips, and expanded `galleryMultiAndLifecycle.test.ts`; synced avatar updates across `AccountSettingsScreen`, `HomeDashboardScreen`, and profile screens; added dark-gold `ThemedAlertHost`; removed bypass controls from `ProfileReviewPendingScreen` / `VerificationHubScreen`; added in-app legal-policy fallback, responsive `BlockTimeDayOffScreen` date fields, and deduplicated `EditServiceAreasScreen` counter.
+* **Form Validation Audit**: Hardened `src/utils/validators.ts` (Cashfree 6–40 alphanum bank account, UPI regex, PAN/GST cross-field state-code match, Unicode/mononym names, `NaN` DOB guard, phone normalization, trimmed PIN match) plus auth, KYC, bio, pricing, address, readiness, and bank screens.
+* **Verification**: `tsc --noEmit` exit `0`, Jest **38/38 suites (194/194 tests) PASS**. Pushing to `main` triggers [android-beta-release.yml](.github/workflows/android-beta-release.yml) and [mobile-ci.yml](.github/workflows/mobile-ci.yml).
+* **MSG91 Invisible-Verified Follow-Up (Dec 21, 2026)**: Fixed `msg91-widget.ts` rejecting MSG91's `invisibleVerified: true` response (which showed `"Unable to send a verification SMS. Please try again."` because `invisible: 1` is active on the widget). Valid widget tokens are now forwarded to server-side `POST /api/v1/auth/companion/otp/widget/verify` (no OTP bypass), `authStore.ts` shares `completeVerifiedAuth`, `PhoneLoginScreen` clears stale errors immediately on retry, and CAPTCHA/provider errors map to safe non-leaking copy. Re-verified: `tsc --noEmit` exit `0`, focused auth/MSG91 Jest **5/5 suites (22/22 PASS)**.

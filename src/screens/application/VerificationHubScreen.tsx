@@ -195,17 +195,6 @@ export function VerificationHubScreen({ navigation }: Props): React.JSX.Element 
           variant="ghost"
           style={styles.saveBtn}
           accessibilityLabel={t("accessibility.save_and_continue_later")} />
-
-        
-        {/* ─── DEV BYPASS — development only ─── */}
-        {__DEV__ && (
-          <TouchableOpacity accessibilityRole="button"
-            style={styles.devBypass}
-            onPress={() => setAuthStatus('active')}
-            accessibilityLabel={t("accessibility.dev_bypass_force_approve")}>
-            <Text style={styles.devBypassText}>{t("application.dev_bypass_skip_to_main_app")}</Text>
-          </TouchableOpacity>
-        )}
       </View>
     </SafeAreaView>);
 

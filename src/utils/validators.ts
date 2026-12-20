@@ -13,10 +13,19 @@ import i18next from 'i18next';
  * Input should be the digits only — no country code, no spaces.
  */
 export function validatePhone(value: string): string | null {
-  const cleaned = value.replace(/\D/g, '');
+  let cleaned = value.trim().replace(/[\s().-]/g, '');
   if (cleaned.length === 0) { return i18next.t('validation.mobile_number_is_required'); }
-  if (cleaned.length !== 10) { return i18next.t('validation.enter_a_valid_10_digit_mobile_number'); }
-  if (!/^[6-9]/.test(cleaned)) { return i18next.t('validation.mobile_numbers_must_start_with_6_7_8_or_'); }
+  if (cleaned.startsWith('00')) { cleaned = `+${cleaned.slice(2)}`; }
+  if (cleaned.startsWith('+91')) { cleaned = cleaned.slice(3); }
+  else if (cleaned.startsWith('91') && cleaned.length === 12) { cleaned = cleaned.slice(2); }
+  else if (cleaned.startsWith('+')) {
+    const intl = cleaned.slice(1);
+    if (/^[1-9]\d{7,14}$/.test(intl)) { return null; }
+    return i18next.t('validation.enter_a_valid_10_digit_mobile_number');
+  }
+  const digits = cleaned.replace(/\D/g, '');
+  if (digits.length !== 10) { return i18next.t('validation.enter_a_valid_10_digit_mobile_number'); }
+  if (!/^[6-9]/.test(digits)) { return i18next.t('validation.mobile_numbers_must_start_with_6_7_8_or_'); }
   return null;
 }
 
@@ -62,8 +71,10 @@ export function validatePIN(value: string): string | null {
  * Validates PIN confirmation match.
  */
 export function validatePINMatch(pin: string, confirm: string): string | null {
-  if (confirm.length === 0) { return i18next.t('validation.please_re_enter_your_pin_to_confirm'); }
-  if (pin !== confirm) { return i18next.t('validation.pins_do_not_match_please_try_again'); }
+  const a = pin.trim();
+  const b = confirm.trim();
+  if (b.length === 0) { return i18next.t('validation.please_re_enter_your_pin_to_confirm'); }
+  if (a !== b) { return i18next.t('validation.pins_do_not_match_please_try_again'); }
   return null;
 }
 
@@ -71,7 +82,7 @@ export function validatePINMatch(pin: string, confirm: string): string | null {
 
 /**
  * Validates a legal full name (for KYC/verification use).
- * Min 2 words, no digits, no special characters.
+ * Allows Unicode letters, mononyms (single-word names on valid IDs), spaces, dots, hyphens, apostrophes.
  */
 export function validateLegalName(value: string): string | null {
   const trimmed = value.trim();
@@ -79,22 +90,20 @@ export function validateLegalName(value: string): string | null {
   if (trimmed.length < 2) { return i18next.t('validation.name_is_too_short'); }
   if (trimmed.length > 100) { return i18next.t('validation.name_is_too_long'); }
   if (/\d/.test(trimmed)) { return i18next.t('validation.name_must_not_contain_numbers'); }
-  if (/[^a-zA-Z\s'.\-]/u.test(trimmed)) { return i18next.t('validation.name_contains_invalid_characters'); }
-  const words = trimmed.split(/\s+/).filter(Boolean);
-  if (words.length < 2) { return i18next.t('validation.please_enter_your_full_name_first_and_la'); }
+  if (/[^\p{L}\p{M}\s'.\-]/u.test(trimmed)) { return i18next.t('validation.name_contains_invalid_characters'); }
   return null;
 }
 
 /**
  * Validates a companion display name (public-facing).
- * Single word or two words. No special characters except hyphen.
+ * Unicode letters, spaces, dots, apostrophes, hyphens; 2–50 characters.
  */
 export function validateDisplayName(value: string): string | null {
   const trimmed = value.trim();
   if (trimmed.length === 0) { return i18next.t('validation.display_name_is_required'); }
   if (trimmed.length < 2) { return i18next.t('validation.display_name_is_too_short'); }
-  if (trimmed.length > 30) { return i18next.t('validation.display_name_must_be_30_characters_or_fe'); }
-  if (/[^a-zA-Z\s-]/u.test(trimmed)) { return i18next.t('validation.display_name_can_only_contain_letters_sp'); }
+  if (trimmed.length > 50) { return i18next.t('validation.display_name_must_be_30_characters_or_fe'); }
+  if (/[^\p{L}\p{M}\s'.\-]/u.test(trimmed)) { return i18next.t('validation.display_name_can_only_contain_letters_sp'); }
   return null;
 }
 
@@ -163,7 +172,7 @@ export function validateBio(value: string): string | null {
  * Validates Indian PAN card number (format: ABCDE1234F).
  */
 export function validatePAN(value: string): string | null {
-  const cleaned = value.trim().toUpperCase();
+  const cleaned = value.trim().replace(/\s+/g, '').toUpperCase();
   if (cleaned.length === 0) { return i18next.t('validation.pan_number_is_required'); }
   if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(cleaned)) {
     return i18next.t('validation.enter_a_valid_pan_number_e_g_abcde1234f');
@@ -171,16 +180,45 @@ export function validatePAN(value: string): string | null {
   return null;
 }
 
+const VALID_GST_STATE_CODES = new Set([
+  '01','02','03','04','05','06','07','08','09','10',
+  '11','12','13','14','15','16','17','18','19','20',
+  '21','22','23','24','25','26','27','28','29','30',
+  '31','32','33','34','35','36','37','38','97','99',
+]);
+
+/**
+ * Validates Indian GSTIN format, state code, and optional cross-field PAN match (chars 3–12).
+ */
+export function validateGST(value: string, pan?: string): string | null {
+  const cleaned = value.trim().replace(/\s+/g, '').toUpperCase();
+  if (cleaned.length === 0) { return 'Enter your 15-character GSTIN'; }
+  if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(cleaned)) {
+    return 'Invalid GSTIN format (e.g. 22ABCDE1234F1Z5)';
+  }
+  if (!VALID_GST_STATE_CODES.has(cleaned.slice(0, 2))) {
+    return 'GSTIN has an invalid Indian state code';
+  }
+  if (pan) {
+    const cleanedPan = pan.trim().replace(/\s+/g, '').toUpperCase();
+    if (/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(cleanedPan) && cleaned.slice(2, 12) !== cleanedPan) {
+      return 'GSTIN must match your entered PAN number (characters 3–12)';
+    }
+  }
+  return null;
+}
+
 // ─── Bank Account ─────────────────────────────────────────────────────────────
 
 /**
- * Validates an Indian bank account number (8–18 digits).
+ * Validates a bank account number per Cashfree BAV V2 rules (6–40 alphanumeric).
+ * Preserves leading zeros (e.g. 026291800001191).
  */
 export function validateBankAccount(value: string): string | null {
   const cleaned = value.replace(/\s/g, '');
   if (cleaned.length === 0) { return i18next.t('validation.bank_account_number_is_required'); }
-  if (!/^\d{8,18}$/.test(cleaned)) {
-    return i18next.t('validation.enter_a_valid_bank_account_number_8_18_d');
+  if (!/^[A-Za-z0-9]{6,40}$/.test(cleaned)) {
+    return 'Enter a valid bank account number (6 to 40 letters or digits).';
   }
   return null;
 }
@@ -200,13 +238,13 @@ export function validateIFSC(value: string): string | null {
 // ─── UPI ─────────────────────────────────────────────────────────────────────
 
 /**
- * Validates a UPI ID for payout disbursement.
- * Format: username@provider (e.g. name@upi, name@okaxis)
+ * Validates a UPI ID for payout disbursement (format check only — NOT VPA verification).
+ * Format: username@handle (e.g. name@upi, name.123@okaxis)
  */
 export function validateUPI(value: string): string | null {
   const trimmed = value.trim().toLowerCase();
   if (trimmed.length === 0) { return i18next.t('validation.upi_id_is_required'); }
-  if (!/^[a-z0-9.-_]{3,}@[a-z]{2,}$/.test(trimmed)) {
+  if (!/^[a-z0-9._-]{2,256}@[a-z][a-z0-9.-]{1,63}$/.test(trimmed)) {
     return i18next.t('validation.enter_a_valid_upi_id_e_g_yourname_upi');
   }
   return null;
@@ -239,6 +277,9 @@ export function validatePayoutAmount(amount: number, available: number): string 
  * Companion must be 18+ years old.
  */
 export function validateDateOfBirth(dob: Date): string | null {
+  if (!(dob instanceof Date) || Number.isNaN(dob.getTime())) {
+    return i18next.t('validation.please_enter_a_valid_date_of_birth');
+  }
   const today = new Date();
   const age = today.getFullYear() - dob.getFullYear();
   const monthDiff = today.getMonth() - dob.getMonth();
@@ -249,7 +290,7 @@ export function validateDateOfBirth(dob: Date): string | null {
   if (exactAge < 18) {
     return i18next.t('validation.you_must_be_18_years_or_older_to_become_');
   }
-  if (exactAge > 80) {
+  if (exactAge > 120) {
     return i18next.t('validation.please_enter_a_valid_date_of_birth');
   }
   return null;
@@ -319,7 +360,7 @@ export function validateAddressLine(value: string, fieldName = 'Address'): strin
   if (trimmed.length === 0) { return i18next.t('validation.var_is_required', { fieldName: fieldName }); }
   if (trimmed.length < 3) { return i18next.t('validation.var_is_too_short', { fieldName: fieldName }); }
   if (trimmed.length > 100) { return i18next.t('validation.var_must_be_100_characters_or_fewer', { fieldName: fieldName }); }
-  if (!/^[a-zA-Z0-9\s,.#\-/]+$/.test(trimmed)) {
+  if (!/^[\p{L}\p{M}0-9\s,.#&'()\-/:;]+$/u.test(trimmed)) {
     return i18next.t('validation.var_contains_invalid_characters', { fieldName: fieldName });
   }
   return null;

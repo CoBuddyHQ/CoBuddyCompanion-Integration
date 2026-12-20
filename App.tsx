@@ -1,5 +1,6 @@
 import { GitHubUpdatePrompt } from './src/components/system/GitHubUpdatePrompt';
 import { NotificationBannerHost } from './src/components/notifications/NotificationBannerHost';
+import { ThemedAlertHost } from './src/components/feedback/ThemedAlertHost';
 import { registerNotificationNavigator } from './src/services/notifications/notificationRouter';
 import React, { useEffect } from 'react';
 import './src/i18n';
@@ -113,6 +114,7 @@ const App: React.FC = () => {
           <RootNavigator />
         </NavigationContainer>
         <NotificationBannerHost />
+        <ThemedAlertHost />
         <GitHubUpdatePrompt />
       </SafeAreaProvider>
     </GestureHandlerRootView>

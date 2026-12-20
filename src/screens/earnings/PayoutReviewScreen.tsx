@@ -37,19 +37,25 @@ export function PayoutReviewScreen(): React.JSX.Element {
 
   React.useEffect(() => {
     if (storeLast4) return;
-    import('../../services/api/services/kyc.service').then(({ KycService }) => {
-      KycService.getKycStatus().then((res: any) => {
-        const b = res?.steps?.bank;
-        if (b?.maskedAccount) {
-          const digits = String(b.maskedAccount).replace(/\D/g, '').slice(-4);
-          setFetchedBank({ bankName: b.bankName || 'Bank Account', last4: digits });
+    import('../../services/api/client')
+      .then(({ apiGet }) =>
+        import('../../services/api/endpoints').then(({ Endpoints }) =>
+          apiGet<any>(Endpoints.SETTINGS.GET_BANK),
+        ),
+      )
+      .then((b: any) => {
+        const rawMasked = b?.maskedBankAccount || '';
+        if (rawMasked) {
+          const digits = String(rawMasked).replace(/\D/g, '').slice(-4);
+          const bankName = b?.bankName || 'Bank Account';
+          setFetchedBank({ bankName, last4: digits });
           if (digits) {
-            useApplicationStore.getState().setBankAccount(digits, b.bankName || 'Bank Account', b.ifsc || '', 'savings');
-            useApplicationStore.getState().setBankVerified(b.verified === true);
+            useApplicationStore.getState().setBankAccount(digits, bankName, b?.bankIfsc || '', 'savings');
+            useApplicationStore.getState().setBankVerified(b?.bankVerified === true);
           }
         }
-      }).catch(() => {});
-    }).catch(() => {});
+      })
+      .catch(() => {});
   }, [storeLast4]);
 
   const bankName = storeBankName || fetchedBank?.bankName || '';

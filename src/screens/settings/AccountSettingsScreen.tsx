@@ -11,13 +11,16 @@ import {
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 
 import AppHeader from '../../components/layout/AppHeader';
+import ProfileAvatar from '../../components/profile/ProfileAvatar';
 import { useAuthStore } from '../../store/slices/authStore';
 import { useProfileStore } from '../../store/slices/profileStore';
 import { useSettingsStore } from '../../store/slices/settingsStore';
 import { useUIStore } from '../../store/slices/uiStore';
+import { resolveMediaUrl } from '../../utils/chatMedia';
+import { ENV } from '../../config/env';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -104,12 +107,22 @@ export function AccountSettingsScreen(): React.JSX.Element {
 
   useEffect(() => {
     fetchSettings();
-  }, []);
+  }, [fetchSettings]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      useProfileStore.getState().fetchProfile(false);
+    }, []),
+  );
 
   const displayName = profile?.displayName ?? 'Companion';
   const rawPhone = maskedPhone ?? profile?.maskedPhone ?? '';
   const phone = rawPhone ? maskPhone(rawPhone) : '';
   const initials = displayName.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+  const resolvedAvatarUri = resolveMediaUrl(
+    profile?.photoUrl || profile?.galleryPhotos?.[0],
+    ENV.API_BASE_URL,
+  );
 
   const confirmLogout = () => {
     Alert.alert(t("alerts.log_out"), t("alerts.are_you_sure_you_want_to_log_out_of_cobu"),
@@ -157,9 +170,12 @@ export function AccountSettingsScreen(): React.JSX.Element {
           style={styles.profileRow}
           onPress={() => navigation.navigate(Routes.EDIT_BASIC_PROFILE)}
           activeOpacity={0.8}>
-          <View style={styles.profileAvatar}>
-            <Text style={styles.profileInitials}>{initials}</Text>
-          </View>
+          <ProfileAvatar
+            uri={resolvedAvatarUri}
+            initials={initials}
+            size="md"
+            verified={profile?.verificationStatus === 'approved'}
+          />
           <View style={styles.profileInfo}>
             <Text style={styles.profileName}>{displayName}</Text>
             <Text style={styles.profilePhone}>{phone}</Text>

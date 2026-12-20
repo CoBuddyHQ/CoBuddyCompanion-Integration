@@ -32,28 +32,40 @@ it('normalizes the phone, resends by SMS, then returns only the provider token',
   jest.mocked(OTPWidget.retryOTP).mockResolvedValue({type: 'success', message: second});
   jest.mocked(OTPWidget.verifyOTP).mockResolvedValue({type: 'success', message: 'widget-result-token'});
 
-  await sendWidgetOtp(phone);
+  await expect(sendWidgetOtp(phone)).resolves.toEqual({status: 'sent', requestId: first});
   expect(OTPWidget.sendOTP).toHaveBeenCalledWith({identifier: '12025550123'});
-  await resendWidgetOtp(phone);
+  await expect(resendWidgetOtp(phone)).resolves.toEqual({status: 'sent', requestId: second});
   expect(OTPWidget.retryOTP).toHaveBeenCalledWith({reqId: first, retryChannel: 11});
   await expect(verifyWidgetOtp(phone, code)).resolves.toBe('widget-result-token');
   expect(OTPWidget.verifyOTP).toHaveBeenCalledWith({reqId: second, otp: code});
   await expect(verifyWidgetOtp(phone, code)).rejects.toThrow('expired');
 });
 
-it('rejects expired codes and does not accept an invisible login result', async () => {
+it('forwards MSG91 invisible-verified tokens for server-side verification and handles errors safely', async () => {
   jest.mocked(OTPWidget.sendOTP).mockResolvedValue({type: 'success', message: first});
   await sendWidgetOtp(phone);
   jest.mocked(OTPWidget.verifyOTP).mockResolvedValue({type: 'error', message: 'OTP expired'});
   await expect(verifyWidgetOtp(phone, code)).rejects.toThrow('expired');
 
   jest.mocked(OTPWidget.sendOTP).mockResolvedValue({
-    type: 'success', message: 'not-an-otp-challenge', invisibleVerified: true,
+    type: 'success', message: 'signed-msg91-token', invisibleVerified: true,
   });
-  await expect(sendWidgetOtp(phone)).rejects.toThrow('Unable to send');
+  await expect(sendWidgetOtp(phone)).resolves.toEqual({
+    status: 'verified', accessToken: 'signed-msg91-token',
+  });
+
+  jest.mocked(OTPWidget.sendOTP).mockResolvedValue({
+    type: 'success', message: '', invisibleVerified: true,
+  });
+  await expect(sendWidgetOtp(phone)).rejects.toThrow('Unable to complete SMS verification');
 
   jest.mocked(OTPWidget.sendOTP).mockResolvedValue({
     type: 'error', message: 'Blocked country code',
   });
   await expect(sendWidgetOtp(phone)).rejects.toThrow('Blocked country code');
+
+  jest.mocked(OTPWidget.sendOTP).mockResolvedValue({
+    type: 'error', message: 'Captcha verification failed',
+  });
+  await expect(sendWidgetOtp(phone)).rejects.toThrow('SMS provider requested a verification check');
 });

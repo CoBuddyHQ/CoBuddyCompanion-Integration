@@ -30,9 +30,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ScreenTopBar from '../../components/layout/ScreenTopBar';
 import GlassCard from '../../components/cards/GlassCard';
+import FormInput from '../../components/form/FormInput';
 import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { KycService } from '../../services/api/services/kyc.service';
+import {
+  clearTransientBankVerification,
+  getTransientBankVerification,
+} from '../../utils/transientBankVerification';
+import { validateBankAccount, validateIFSC } from '../../utils/validators';
 import { colors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -62,6 +68,7 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
   const {
     bankAccountLast4,
     bankName,
+    ifscCode,
     accountType,
     setBankVerified,
     setCurrentStage,
@@ -69,58 +76,182 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
     completeMissingRequirementFix
   } = useApplicationStore();
 
+  const initialTransient = React.useMemo(() => getTransientBankVerification(), []);
+  const [hasTransientAccount, setHasTransientAccount] = React.useState(
+    Boolean(initialTransient?.bankAccount),
+  );
+  const [reenteredAccount, setReenteredAccount] = React.useState('');
+  const [reenteredIfsc, setReenteredIfsc] = React.useState(
+    initialTransient?.ifsc || ifscCode || '',
+  );
+  const [inputError, setInputError] = React.useState('');
+  const [verifyState, setVerifyState] = React.useState<
+    'pending' | 'verified' | 'sandbox_verified' | 'invalid' | 'unavailable'
+  >('pending');
+  const [verifyMeta, setVerifyMeta] = React.useState<{
+    message?: string;
+    accountStatus?: string;
+    referenceId?: string | null;
+    nameAtBank?: string | null;
+    bankName?: string | null;
+    nameMatchResult?: string | null;
+    nameMatchScore?: string | null;
+    isSandbox?: boolean;
+  } | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const submitLockRef = React.useRef(false);
 
-  const handleContinue = useCallback(async () => {
+  React.useEffect(() => {
+    return () => {
+      clearTransientBankVerification();
+    };
+  }, []);
+
+  const handleProceed = useCallback(
+    (isProdVerified: boolean) => {
+      setBankVerified(isProdVerified);
+      setCurrentStage('bank_verification');
+      navigateToNextApplicationStep(navigation, Routes.BANK_ACCOUNT_VERIFICATION, {
+        missingRequirementKey: isProdVerified ? 'bank' : undefined,
+      });
+    },
+    [navigation, setBankVerified, setCurrentStage],
+  );
+
+  const handleVerifyBank = useCallback(async () => {
     if (submitLockRef.current || isSubmitting) return;
+    setInputError('');
+
+    const transient = getTransientBankVerification();
+    const accountToVerify = (transient?.bankAccount || reenteredAccount).replace(/\s+/g, '');
+    const ifscToVerify = (transient?.ifsc || reenteredIfsc || ifscCode || '').trim().toUpperCase();
+
+    if (!accountToVerify) {
+      setHasTransientAccount(false);
+      setInputError('Enter your bank account number to verify it live.');
+      return;
+    }
+    const accErr = validateBankAccount(accountToVerify);
+    if (accErr) {
+      setInputError(accErr);
+      return;
+    }
+    const ifscErr = validateIFSC(ifscToVerify);
+    if (ifscErr) {
+      setInputError(ifscErr);
+      return;
+    }
+
     submitLockRef.current = true;
     setIsSubmitting(true);
     try {
-      const res: any = await KycService.verifyBank({ bankId: `bank-${bankAccountLast4}` });
-      const verified = res?.bankVerified === true;
-      setBankVerified(verified);
-      setCurrentStage('bank_verification');
-      navigateToNextApplicationStep(navigation, Routes.BANK_ACCOUNT_VERIFICATION, {
-        missingRequirementKey: verified ? 'bank' : undefined,
+      const res = await KycService.verifyBank({
+        bankId: `bank-${bankAccountLast4 || accountToVerify.slice(-4)}`,
+        bankAccount: accountToVerify,
+        ifsc: ifscToVerify,
+        name: transient?.name || undefined,
       });
+      // Always discard full account number immediately after server call.
+      clearTransientBankVerification();
+      setHasTransientAccount(false);
+      setReenteredAccount('');
+
+      const isProdVerified = res?.bankVerified === true && !res?.isSandbox;
+      const isSandboxVerified = res?.isSandbox === true && res?.sandboxVerified === true;
+
+      setVerifyMeta({
+        message: res?.message,
+        accountStatus: res?.accountStatus,
+        referenceId: res?.referenceId ?? null,
+        nameAtBank: res?.nameAtBank ?? null,
+        bankName: res?.bankName ?? null,
+        nameMatchResult: res?.nameMatchResult ?? null,
+        nameMatchScore: res?.nameMatchScore ?? null,
+        isSandbox: res?.isSandbox,
+      });
+
+      if (isProdVerified) {
+        setBankVerified(true);
+        setVerifyState('verified');
+      } else if (isSandboxVerified) {
+        // Strict sandbox isolation: never mark production bankVerified = true.
+        setBankVerified(false);
+        setVerifyState('sandbox_verified');
+      } else {
+        setBankVerified(false);
+        setVerifyState('invalid');
+      }
     } catch (e: any) {
       const status = e?.response?.status ?? e?.statusCode;
-      const msg = String(e?.message || e?.response?.data?.message || '');
-      const providerUnavailable = status === 503 || /not configured|provider is not|unavailable/i.test(msg);
-      if (providerUnavailable) {
-        // Keep bankVerified strictly false — allow onboarding to continue with pending status.
+      const serverMsg = String(
+        e?.response?.data?.message || e?.message || '',
+      );
+      const providerUnavailable =
+        status === 503 ||
+        /not configured|provider is not|ip whitelist|unavailable/i.test(serverMsg);
+      if (status === 400) {
         setBankVerified(false);
+        setInputError(serverMsg || 'Check your bank account number and IFSC code.');
+      } else if (providerUnavailable) {
+        clearTransientBankVerification();
+        setHasTransientAccount(false);
+        setReenteredAccount('');
+        setBankVerified(false);
+        setVerifyState('unavailable');
+        setVerifyMeta({
+          message:
+            serverMsg ||
+            'Automated bank verification is not enabled yet. Your account stays pending verification.',
+        });
         setCurrentStage('bank_verification');
         Alert.alert(
           'Bank Details Saved · Pending',
-          'Automated bank verification is not enabled yet. Your account stays pending manual verification, and you can continue submitting your application for Admin review.',
+          serverMsg ||
+            'Automated bank verification is not enabled yet. Your account stays pending manual verification, and you can continue submitting your application for Admin review.',
           [
             {
               text: t('alerts.continue', 'Continue'),
-              onPress: () => {
-                navigateToNextApplicationStep(navigation, Routes.BANK_ACCOUNT_VERIFICATION);
-              },
+              onPress: () => handleProceed(false),
             },
           ],
         );
       } else {
-        Alert.alert(t("alerts.error"), 'Bank verification failed. Please try again.');
+        Alert.alert(
+          t('alerts.error'),
+          serverMsg || 'Bank verification failed. Please try again.',
+        );
       }
     } finally {
       submitLockRef.current = false;
       setIsSubmitting(false);
     }
-  }, [isSubmitting, setBankVerified, setCurrentStage, navigation, bankAccountLast4, t]);
+  }, [
+    isSubmitting,
+    reenteredAccount,
+    reenteredIfsc,
+    ifscCode,
+    bankAccountLast4,
+    setBankVerified,
+    setCurrentStage,
+    handleProceed,
+    t,
+  ]);
 
   const maskedAccount = bankAccountLast4 ?
   `•••• •••• ${bankAccountLast4}` :
   '•••• ••••';
 
+  const checkStepStatus: StepStatus =
+    verifyState === 'verified' || verifyState === 'sandbox_verified'
+      ? 'done'
+      : verifyState === 'invalid'
+        ? 'failed'
+        : 'pending';
+
   // We map the steps array dynamically for i18n
   const steps = [
   { key: 'submitted', label: t('application.bank_verification_step_submitted'), status: 'done' },
-  { key: 'checking', label: t('application.bank_verification_step_checking'), status: 'pending' },
+  { key: 'checking', label: t('application.bank_verification_step_checking'), status: checkStepStatus },
   { key: 'kyc', label: t('application.bank_verification_step_kyc'), status: 'pending' },
   { key: 'activation', label: t('application.bank_verification_step_activation'), status: 'pending' }];
 
@@ -165,10 +296,41 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
             </View>
             <View style={styles.accountDetails}>
               <View style={styles.accountHeaderRow}>
-                <Text style={styles.accountBank}>{bankName || 'Bank'}</Text>
+                <Text style={styles.accountBank}>{verifyMeta?.bankName || bankName || 'Bank'}</Text>
                 <View style={styles.pendingBadge}>
-                  <Icon name="schedule" size={12} color={colors.warningAmber} />
-                  <Text style={styles.pendingBadgeText}>{t('application.bank_verification_pending_status')}</Text>
+                  <Icon
+                    name={
+                      verifyState === 'verified'
+                        ? 'check-circle'
+                        : verifyState === 'sandbox_verified'
+                          ? 'science'
+                          : verifyState === 'invalid'
+                            ? 'cancel'
+                            : 'schedule'
+                    }
+                    size={12}
+                    color={
+                      verifyState === 'verified'
+                        ? colors.safetyGreen
+                        : verifyState === 'invalid'
+                          ? colors.softWarning
+                          : colors.warningAmber
+                    }
+                  />
+                  <Text
+                    style={[
+                      styles.pendingBadgeText,
+                      verifyState === 'verified' && { color: colors.safetyGreen },
+                      verifyState === 'invalid' && { color: colors.softWarning },
+                    ]}>
+                    {verifyState === 'verified'
+                      ? 'Verified'
+                      : verifyState === 'sandbox_verified'
+                        ? 'Sandbox Validated (Test)'
+                        : verifyState === 'invalid'
+                          ? verifyMeta?.accountStatus || 'Invalid'
+                          : t('application.bank_verification_pending_status')}
+                  </Text>
                 </View>
               </View>
               <Text style={styles.accountNumber} numberOfLines={1} adjustsFontSizeToFit>
@@ -180,6 +342,74 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
             </View>
           </View>
         </GlassCard>
+
+        {/* •• Cashfree Verification Result / Re-entry Card •• */}
+        {verifyMeta && (
+          <GlassCard style={styles.card}>
+            <Text style={styles.cardTitle}>
+              {verifyState === 'sandbox_verified'
+                ? 'CASHFREE SANDBOX RESULT (TEST ONLY)'
+                : verifyState === 'verified'
+                  ? 'BANK VERIFICATION RESULT'
+                  : 'VERIFICATION STATUS'}
+            </Text>
+            {verifyMeta.message ? (
+              <Text style={styles.resultBody}>{verifyMeta.message}</Text>
+            ) : null}
+            {verifyMeta.accountStatus ? (
+              <Text style={styles.stepLabel}>
+                Status: {verifyMeta.accountStatus}
+                {verifyMeta.referenceId ? ` · Ref: ${verifyMeta.referenceId}` : ''}
+              </Text>
+            ) : null}
+            {verifyMeta.nameAtBank ? (
+              <Text style={styles.stepLabel}>Name at bank: {verifyMeta.nameAtBank}</Text>
+            ) : null}
+            {verifyMeta.nameMatchResult ? (
+              <Text style={styles.stepLabel}>
+                Name match: {verifyMeta.nameMatchResult}
+                {verifyMeta.nameMatchScore ? ` (${verifyMeta.nameMatchScore}%)` : ''}
+              </Text>
+            ) : null}
+          </GlassCard>
+        )}
+
+        {!hasTransientAccount && verifyState !== 'verified' && verifyState !== 'sandbox_verified' && (
+          <GlassCard style={styles.card}>
+            <Text style={styles.cardTitle}>VERIFY BANK ACCOUNT</Text>
+            <Text style={styles.resultBody}>
+              Full account numbers are never stored on CoBuddy. Re-enter your account number to run a live bank check.
+            </Text>
+            <FormInput
+              label="Account Number"
+              value={reenteredAccount}
+              onChangeText={(txt) => {
+                setReenteredAccount(txt.replace(/[^A-Za-z0-9]/g, '').slice(0, 40));
+                if (inputError) setInputError('');
+              }}
+              placeholder="Re-enter account number"
+              keyboardType="default"
+              autoCapitalize="characters"
+              secureTextEntry
+              maxLength={40}
+              error={inputError && !/ifsc/i.test(inputError) ? inputError : undefined}
+              accessibilityLabel={t('accessibility.bank_account_number')}
+            />
+            <FormInput
+              label="IFSC Code"
+              value={reenteredIfsc}
+              onChangeText={(txt) => {
+                setReenteredIfsc(txt.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 11));
+                if (inputError) setInputError('');
+              }}
+              placeholder="e.g. YESB0000262"
+              autoCapitalize="characters"
+              maxLength={11}
+              error={inputError && /ifsc/i.test(inputError) ? inputError : undefined}
+              accessibilityLabel={t('accessibility.ifsc_code')}
+            />
+          </GlassCard>
+        )}
 
         {/* •• Verification steps card •• */}
         <GlassCard style={styles.card}>
@@ -225,13 +455,33 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
 
       {/* •• CTA Footer •• */}
       <View style={styles.ctaWrap}>
-        <ActionButton
-          label={isSubmitting ? t("alerts.processing") : t('application.bank_verification_cta_primary')}
-          onPress={handleContinue}
-          variant="primary"
-          disabled={isSubmitting}
-          rightIcon={!isSubmitting ? "arrow-forward" : undefined}
-          accessibilityLabel={t('accessibility.continue_to_next_step')} />
+        {verifyState === 'verified' || verifyState === 'sandbox_verified' ? (
+          <ActionButton
+            label={t('application.bank_verification_cta_primary')}
+            onPress={() => handleProceed(verifyState === 'verified')}
+            variant="primary"
+            rightIcon="arrow-forward"
+            accessibilityLabel={t('accessibility.continue_to_next_step')}
+          />
+        ) : (
+          <ActionButton
+            label={isSubmitting ? t('alerts.processing') : 'Verify Bank'}
+            onPress={handleVerifyBank}
+            variant="primary"
+            disabled={isSubmitting}
+            rightIcon={!isSubmitting ? 'verified-user' : undefined}
+            accessibilityLabel="Verify Bank Account"
+          />
+        )}
+        {verifyState !== 'verified' && verifyState !== 'sandbox_verified' && (
+          <ActionButton
+            label="Skip for now & Continue"
+            onPress={() => handleProceed(false)}
+            variant="ghost"
+            disabled={isSubmitting}
+            accessibilityLabel={t('accessibility.continue_to_next_step')}
+          />
+        )}
       </View>
     </SafeAreaView>);
 
@@ -358,6 +608,7 @@ const styles = StyleSheet.create({
     flexShrink: 0
   },
   warningText: { flex: 1, ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+  resultBody: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
 
   bottomPad: { height: spacing.xl },
 

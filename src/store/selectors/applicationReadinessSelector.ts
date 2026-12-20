@@ -191,7 +191,7 @@ export function getApplicationReadiness(s: ReadinessSelectorInput): ApplicationR
   },
   {
     key: 'selfie_liveness', label: i18next.t("content.selectors.applicationReadinessSelector.selfie_liveness_check"), route: Routes.SELFIE_CAPTURE,
-    done: isDone('selfie', s.selfieCaptureComplete && s.livenessComplete)
+    done: s.selfieCaptureComplete && s.livenessComplete
   },
   {
     key: 'address_details', label: i18next.t("content.selectors.applicationReadinessSelector.address_details"), route: Routes.ADDRESS_VERIFICATION,
@@ -199,7 +199,7 @@ export function getApplicationReadiness(s: ReadinessSelectorInput): ApplicationR
   },
   {
     key: 'address_proof', label: i18next.t("content.selectors.applicationReadinessSelector.address_proof_uploaded"), route: Routes.ADDRESS_VERIFICATION,
-    done: isDone('address', s.addressProofSubmitted),
+    done: Boolean(s.addressProofSubmitted),
     optional: true
   }];
 
@@ -215,11 +215,11 @@ export function getApplicationReadiness(s: ReadinessSelectorInput): ApplicationR
   },
   {
     key: 'bank', label: i18next.t("content.selectors.applicationReadinessSelector.bank_account_verified"), route: Routes.BANK_ACCOUNT_VERIFICATION,
-    done: isDone('bank', s.bankVerified)
+    done: Boolean(s.bankVerified)
   },
   {
     key: 'upi', label: i18next.t("content.selectors.applicationReadinessSelector.upi_payout_details"), route: Routes.UPI_DETAILS,
-    done: isDone('upi', s.upiVerified),
+    done: Boolean(s.upiVerified),
     optional: true
   }];
 

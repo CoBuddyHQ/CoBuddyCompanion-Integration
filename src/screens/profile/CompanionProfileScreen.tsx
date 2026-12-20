@@ -66,17 +66,16 @@ export function CompanionProfileScreen(): React.JSX.Element {
   const [avatarFailed, setAvatarFailed] = React.useState(false);
   const [failedGallery, setFailedGallery] = React.useState<Record<number, boolean>>({});
 
-  React.useEffect(() => {
-    setAvatarFailed(false);
-    setFailedGallery({});
-  }, [profile?.photoUrl, profile?.galleryPhotos?.length]);
-
   const languages = profile?.languages ?? [];
   const categories = profile?.categories ?? [];
   const resolvedAvatarUri = resolveMediaUrl(
     profile?.photoUrl || profile?.galleryPhotos?.[0],
     ENV.API_BASE_URL,
   );
+  React.useEffect(() => {
+    setAvatarFailed(false);
+    setFailedGallery({});
+  }, [resolvedAvatarUri, profile?.galleryPhotos?.length]);
   const galleryPhotos = (profile?.galleryPhotos ?? [])
     .map((photoUrl) => resolveMediaUrl(photoUrl, ENV.API_BASE_URL) || photoUrl)
     .filter(Boolean);

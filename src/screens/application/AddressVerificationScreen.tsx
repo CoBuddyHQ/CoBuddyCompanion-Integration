@@ -92,29 +92,33 @@ export function AddressVerificationScreen({ navigation }: Props): React.JSX.Elem
   }, [line1, city, state, pinCode]);
 
   const canContinue =
-  line1.trim().length >= 3 &&
-  city.trim().length >= 2 &&
-  state.length > 0 &&
-  pinCode.length === 6;
+    line1.trim().length >= 3 &&
+    city.trim().length >= 2 &&
+    state.length > 0 &&
+    /^[1-9][0-9]{5}$/.test(pinCode.trim());
 
   const handleContinue = useCallback(async () => {
     if (!validateAll()) {return;}
     setIsSubmitting(true);
-    
+    const cleanLine1 = line1.trim();
+    const cleanLine2 = line2.trim();
+    const cleanCity = city.trim();
+    const cleanPin = pinCode.trim();
+
     try {
       await KycService.saveAddress({
-        line1,
-        line2,
-        city,
+        line1: cleanLine1,
+        line2: cleanLine2,
+        city: cleanCity,
         state,
-        pinCode,
+        pinCode: cleanPin,
         addressType,
         idMatch,
         documentType: proofAdded ? 'Utility bill' : undefined,
         proofUrl: proofUrl || undefined,
       });
 
-      setAddress({ line1, line2, city, state, pinCode, addressType });
+      setAddress({ line1: cleanLine1, line2: cleanLine2, city: cleanCity, state, pinCode: cleanPin, addressType });
       setAddressDetailsComplete(true);
       if (proofAdded) {setAddressProofSubmitted(true);}
       setCurrentStage('address_verification');

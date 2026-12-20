@@ -29,6 +29,7 @@ import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
+import { useNotificationBannerStore } from '../../services/notifications/notificationBannerStore';
 import { useTranslation } from "react-i18next";
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -126,10 +127,23 @@ export function EditBasicProfileScreen(): React.JSX.Element {
   const [previewPhotoUri, setPreviewPhotoUri] = useState<string | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [pendingSync, setPendingSync] = useState<PendingCompanionProfileEdit | null>(null);
+  const isMountedRef = React.useRef(true);
+  const isFocusedRef = React.useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   useFocusEffect(
     React.useCallback(() => {
+      isFocusedRef.current = true;
       useProfileStore.getState().fetchProfile(false);
+      return () => {
+        isFocusedRef.current = false;
+      };
     }, []),
   );
 
@@ -156,13 +170,35 @@ export function EditBasicProfileScreen(): React.JSX.Element {
         type: media.type || 'image/jpeg',
         name: media.name || `profile_${Date.now()}.jpg`,
       });
-      setPreviewPhotoUri(savedUrl);
-      Alert.alert(t('alerts.success', 'Success'), t('alerts.photo_uploaded', 'Profile photo updated.'));
+      if (isMountedRef.current) {
+        setPreviewPhotoUri(savedUrl);
+      }
+      if (isMountedRef.current && isFocusedRef.current) {
+        Alert.alert(t('alerts.success', 'Success'), t('alerts.photo_uploaded', 'Profile photo updated.'));
+      } else {
+        useNotificationBannerStore.getState().showBanner({
+          id: `profile-photo-${Date.now()}`,
+          title: 'Profile Photo Updated',
+          body: 'Your profile photo is saved and visible across Home, Profile, and Settings.',
+          category: 'profile',
+          data: { route: Routes.EDIT_BASIC_PROFILE },
+        });
+      }
     } catch (e: any) {
-      setPreviewPhotoUri(null);
-      Alert.alert(t('alerts.error', 'Error'), e?.message || 'Unable to upload profile photo.');
+      if (isMountedRef.current) setPreviewPhotoUri(null);
+      if (isMountedRef.current && isFocusedRef.current) {
+        Alert.alert(t('alerts.error', 'Error'), e?.message || 'Unable to upload profile photo.');
+      } else {
+        useNotificationBannerStore.getState().showBanner({
+          id: `profile-photo-err-${Date.now()}`,
+          title: 'Profile Photo Upload Failed',
+          body: e?.message || 'Unable to upload profile photo.',
+          category: 'profile',
+          data: { route: Routes.EDIT_BASIC_PROFILE },
+        });
+      }
     } finally {
-      setUploadingPhoto(false);
+      if (isMountedRef.current) setUploadingPhoto(false);
     }
   };
 
