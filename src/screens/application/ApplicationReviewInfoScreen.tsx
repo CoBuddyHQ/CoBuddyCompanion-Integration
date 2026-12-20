@@ -44,7 +44,7 @@ export function ApplicationReviewInfoScreen({ navigation }: Props): React.JSX.El
   useFocusEffect(
     useCallback(() => {
       clearMissingRequirementFix();
-      KycService.getKycStatus().catch(() => null);
+      KycService.getKycStatus(true).catch(() => null);
     }, [clearMissingRequirementFix])
   );
 
@@ -104,7 +104,9 @@ export function ApplicationReviewInfoScreen({ navigation }: Props): React.JSX.El
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <ScreenTopBar title={t("application.cobuddy_companion")} onBack={() => navigation.goBack()} />
+      <ScreenTopBar
+        title={t("application.cobuddy_companion")}
+        onBack={() => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate(Routes.APPLICATION_PROGRESS))} />
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
 
@@ -198,17 +200,31 @@ export function ApplicationReviewInfoScreen({ navigation }: Props): React.JSX.El
         <GlassCard style={styles.card}>
           <Text style={styles.cardTitle}>{t("content.application_kyc.ApplicationReviewInfoContent.REVIEW_TITLE").toUpperCase()}</Text>
           <View style={styles.itemList}>
-            {((Array.isArray(t("content.application_kyc.ApplicationReviewInfoContent.REVIEW_ITEMS", { returnObjects: true })) ? (t("content.application_kyc.ApplicationReviewInfoContent.REVIEW_ITEMS", { returnObjects: true }) as any[]) : [])).map((item, index) =>
-            <View key={`ui-opt-${index}-${item.label}`} style={styles.itemRow}>
-                <View style={styles.itemIconWrap}>
-                  <Icon name={item.icon as any} size={22} color={colors.gold} />
+            {((Array.isArray(t("content.application_kyc.ApplicationReviewInfoContent.REVIEW_ITEMS", { returnObjects: true })) ? (t("content.application_kyc.ApplicationReviewInfoContent.REVIEW_ITEMS", { returnObjects: true }) as any[]) : [])).map((item, index) => {
+              const sectionDone = [
+                modules.identity.allDone,
+                modules.profile.allDone,
+                modules.safetyService.allDone,
+                modules.financial.allDone,
+                Boolean(modules.financial.items.find((i) => i.key === 'pricing')?.done),
+              ][index] ?? false;
+              return (
+                <View key={`ui-opt-${index}-${item.label}`} style={styles.itemRow}>
+                  <View style={styles.itemIconWrap}>
+                    <Icon name={item.icon as any} size={22} color={sectionDone ? colors.safetyGreen : colors.gold} />
+                  </View>
+                  <View style={styles.itemContent}>
+                    <Text style={styles.itemLabel}>{item.label}</Text>
+                    <Text style={styles.itemDesc}>{item.description}</Text>
+                  </View>
+                  <Icon
+                    name={sectionDone ? 'check-circle' : 'schedule'}
+                    size={18}
+                    color={sectionDone ? colors.safetyGreen : colors.warningAmber}
+                  />
                 </View>
-                <View style={styles.itemContent}>
-                  <Text style={styles.itemLabel}>{item.label}</Text>
-                  <Text style={styles.itemDesc}>{item.description}</Text>
-                </View>
-              </View>
-            )}
+              );
+            })}
           </View>
         </GlassCard>
 
@@ -240,7 +256,7 @@ export function ApplicationReviewInfoScreen({ navigation }: Props): React.JSX.El
         
         <ActionButton
           label={t("content.application_kyc.ApplicationReviewInfoContent.CTA_REVIEW")}
-          onPress={() => navigation.goBack()}
+          onPress={() => navigation.navigate(Routes.APPLICATION_PROGRESS)}
           variant="ghost"
           style={styles.reviewBtn}
           accessibilityLabel={t("accessibility.review_application_details")} />

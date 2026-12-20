@@ -4,7 +4,7 @@
 */
 import React, { useState } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity,
+  Alert, View, Text, ScrollView, TouchableOpacity,
   TextInput, StyleSheet, StatusBar } from
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -48,12 +48,14 @@ export function CustomerRatingFeedbackScreen(): React.JSX.Element {
   const [tags, setTags] = useState<string[]>([]);
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const submitInFlightRef = React.useRef(false);
 
   const toggleTag = (t: string) =>
   setTags((prev) => prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]);
 
   const handleSubmit = async () => {
-    if (!rating || submitting) {return;}
+    if (!rating || submitting || submitInFlightRef.current) {return;}
+    submitInFlightRef.current = true;
     setSubmitting(true);
     try {
       await SessionsService.rateCustomer(sessionId, {
@@ -63,10 +65,20 @@ export function CustomerRatingFeedbackScreen(): React.JSX.Element {
         isPublic: false,
       });
       navigation.navigate(Routes.POST_SESSION_NOTES, { sessionId });
-    } catch {
-      // Navigate anyway — rating is non-blocking
-      navigation.navigate(Routes.POST_SESSION_NOTES, { sessionId });
+    } catch (e: any) {
+      Alert.alert(
+        t('alerts.error', { defaultValue: 'Rating Not Saved' }),
+        e?.message || 'Could not submit your rating right now. You can retry or continue to notes.',
+        [
+          { text: t('common.retry', { defaultValue: 'Retry' }), onPress: () => { void handleSubmit(); } },
+          {
+            text: t('common.continue', { defaultValue: 'Continue' }),
+            onPress: () => navigation.navigate(Routes.POST_SESSION_NOTES, { sessionId }),
+          },
+        ],
+      );
     } finally {
+      submitInFlightRef.current = false;
       setSubmitting(false);
     }
   };

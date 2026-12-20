@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
 import { MasterDataService } from '../../services/api/services/masterData.service';
 import { RUPEE } from '../../utils/currency';
+import { parseWholeRupees } from '../../utils/companionScreenValidation';
 
 export function EditPricingScreen(): React.JSX.Element {
   const { t } = useTranslation();
@@ -33,8 +34,10 @@ export function EditPricingScreen(): React.JSX.Element {
   );
   const [focused, setFocused] = useState(false);
   const [saving, setSaving] = useState(false);
+  const saveInFlightRef = React.useRef(false);
 
-  const rate = parseFloat(rateText) || 0;
+  const parsedRate = parseWholeRupees(rateText);
+  const rate = parsedRate ?? 0;
   const feePct = admin.commission.platformFeePercentage ?? 20;
   const fee = Math.round(rate * (feePct / 100));
   const earnings = rate - fee;
@@ -42,18 +45,20 @@ export function EditPricingScreen(): React.JSX.Element {
   const maxSuggested = admin.pricing.newCitySuggestedRateFallback?.max ?? admin.pricing.baseHourlyRateLimit?.max ?? 800;
 
   const handleSave = async () => {
-    if (saving) return;
-    if (rate <= 0) {
-      Alert.alert(t('common.error', 'Invalid Rate'), 'Please enter a valid hourly rate.');
+    if (saving || saveInFlightRef.current) return;
+    if (parsedRate === null || parsedRate <= 0) {
+      Alert.alert(t('common.error', 'Invalid Rate'), 'Please enter a valid whole-rupee hourly rate.');
       return;
     }
+    saveInFlightRef.current = true;
     setSaving(true);
     try {
-      await updateProfile({ hourlyRate: rate });
+      await updateProfile({ hourlyRate: parsedRate });
       if (navigation.canGoBack()) navigation.goBack();
     } catch (e: any) {
       Alert.alert(t('common.error', 'Error'), e?.message || 'Unable to save hourly rate. Please try again.');
     } finally {
+      saveInFlightRef.current = false;
       setSaving(false);
     }
   };

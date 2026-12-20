@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
  */
 import React from 'react';
 import {
-  View, Text, TouchableOpacity, ScrollView,
+  Alert, View, Text, TouchableOpacity, ScrollView,
   StyleSheet, StatusBar, ActivityIndicator } from
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -76,19 +76,24 @@ export function CustomerTrustSnapshotScreen(): React.JSX.Element {const { t } = 
   const updateRequestStatus = useRequestStore((s) => s.updateRequestStatus);
 
   const [loading, setLoading] = React.useState(false);
+  const acceptInFlightRef = React.useRef(false);
 
-  // ── Accept — writes to store ─────────────────────────────────────────────────
+  // ── Accept — updates store ONLY after server confirms ────────────────────────
   const handleAccept = async () => {
-    if (!requestId || loading) {return;}
+    if (!requestId || loading || acceptInFlightRef.current) {return;}
+    acceptInFlightRef.current = true;
     setLoading(true);
     try {
       await RequestsService.acceptRequest(requestId);
       updateRequestStatus(requestId, 'accepted');
       navigation.navigate(Routes.BOOKING_ACCEPTED_SUCCESS, { requestId });
-    } catch {
-      updateRequestStatus(requestId, 'accepted');
-      navigation.navigate(Routes.BOOKING_ACCEPTED_SUCCESS, { requestId });
+    } catch (e: any) {
+      Alert.alert(
+        t('alerts.error', { defaultValue: 'Error' }),
+        e?.message || 'Failed to accept booking request. Please try again.',
+      );
     } finally {
+      acceptInFlightRef.current = false;
       setLoading(false);
     }
   };

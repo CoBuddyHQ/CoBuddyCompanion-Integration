@@ -3,7 +3,7 @@ import i18next from "i18next"; /**
 * Companion controls push/email notification preferences per event category.
 * Accessed from: AccountSettingsScreen → Preferences → "Notification Preferences".
 */
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,
   Switch, StyleSheet, StatusBar, ActivityIndicator, Alert } from
@@ -18,6 +18,7 @@ import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
+import { togglePreference } from '../../utils/companionScreenValidation';
 import { useTranslation } from "react-i18next";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -251,29 +252,34 @@ export function NotificationPreferencesScreen(): React.JSX.Element {
   const fetchSettings = useSettingsStore((s) => s.fetchSettings);
   const updateNotificationPrefs = useSettingsStore((s) => s.updateNotificationPrefs);
 
-  const [prefs, setPrefs] = useState(storedPrefs);
+  const [edits, setEdits] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(false);
+  const savingRef = useRef(false);
+  const initialLoad = useRef<Promise<void> | null>(null);
+  const prefs = {...storedPrefs, ...edits, safety_alerts: true};
 
   useEffect(() => {
-    fetchSettings();
+    initialLoad.current = fetchSettings();
   }, [fetchSettings]);
 
-  useEffect(() => {
-    setPrefs(storedPrefs);
-  }, [storedPrefs]);
-
-  const toggle = (key: string) =>
-  setPrefs((prev) => ({ ...prev, [key]: !prev[key as keyof typeof prev] }));
+  const toggle = (key: string) => {
+    if (!savingRef.current) setEdits(prev => togglePreference(storedPrefs, prev, key));
+  };
 
   const handleSave = async () => {
-    if (loading) {return;}
+    if (savingRef.current) return;
+    savingRef.current = true;
     setLoading(true);
     try {
-      await updateNotificationPrefs(prefs);
+      if (Object.keys(edits).length > 0) {
+        await initialLoad.current;
+        await updateNotificationPrefs(edits);
+      }
       navigation.canGoBack() ? navigation.goBack() : undefined;
     } catch (e: any) {
       Alert.alert(t('alerts.error') || 'Error', e?.message || 'Unable to save notification preferences.');
     } finally {
+      savingRef.current = false;
       setLoading(false);
     }
   };

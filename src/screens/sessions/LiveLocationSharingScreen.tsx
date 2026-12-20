@@ -67,18 +67,38 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
   const [lastUpdatedMs, setLastUpdatedMs] = useState<number | null>(null);
   const [, setClockTick] = useState(0);
   const stopWatchRef = useRef<(() => void) | null>(null);
+  const stoppedLocally = useRef(false);
+  const stopRequestPending = useRef(false);
+  const pendingUpdates = useRef(new Set<Promise<unknown>>());
+  const [stopSync, setStopSync] = useState<'idle' | 'pending' | 'failed' | 'confirmed'>('idle');
   const updateLocation = useSessionStore((s) => s.updateLocation);
   const stopLocationSharing = useSessionStore((s) => s.stopLocationSharing);
 
   const haltSharing = useCallback(
     async (notifyServer = true) => {
+      stoppedLocally.current = true;
       stopWatchRef.current?.();
       stopWatchRef.current = null;
       setConsentActive(false);
       setGpsStatus('stopped');
-      setStatusNote('Location sharing stopped');
-      if (notifyServer && sessionId) {
-        await stopLocationSharing(sessionId).catch(() => {});
+      if (!notifyServer) return true;
+      if (!sessionId || stopRequestPending.current) return false;
+
+      stopRequestPending.current = true;
+      setStopSync('pending');
+      setStatusNote('GPS stopped on this device. Confirming with the safety server…');
+      try {
+        await Promise.allSettled([...pendingUpdates.current]);
+        await stopLocationSharing(sessionId);
+        setStopSync('confirmed');
+        setStatusNote('Location sharing stopped.');
+        return true;
+      } catch {
+        setStopSync('failed');
+        setStatusNote('GPS stopped on this device. The safety server did not confirm yet. Retry to clear the last shared location.');
+        return false;
+      } finally {
+        stopRequestPending.current = false;
       }
     },
     [sessionId, stopLocationSharing],
@@ -139,24 +159,28 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
       stopWatchRef.current?.();
       stopWatchRef.current = startDeviceLocationWatch(
         async (coords) => {
-          if (cancelled) return;
+          if (cancelled || stoppedLocally.current) return;
           setLastCoords(coords);
           setLastUpdatedMs(Date.now());
+          const update = updateLocation(sessionId, coords.latitude, coords.longitude, coords.accuracy, {
+            timestamp: coords.timestamp,
+            consentGranted: true,
+            provider: coords.provider,
+          });
+          pendingUpdates.current.add(update);
           try {
-            await updateLocation(sessionId, coords.latitude, coords.longitude, coords.accuracy, {
-              timestamp: coords.timestamp,
-              consentGranted: true,
-              provider: coords.provider,
-            });
-            if (!cancelled) {
+            await update;
+            if (!cancelled && !stoppedLocally.current) {
               setGpsStatus('live');
               setStatusNote('Real device GPS streaming to CoBuddy safety team.');
             }
           } catch (err: any) {
-            if (!cancelled) {
+            if (!cancelled && !stoppedLocally.current) {
               setGpsStatus('unavailable');
               setStatusNote(err?.message || 'Unable to sync GPS update with server.');
             }
+          } finally {
+            pendingUpdates.current.delete(update);
           }
         },
         (err) => {
@@ -183,8 +207,7 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
           text: t("alerts.stop_sharing"),
           style: 'destructive',
           onPress: async () => {
-            await haltSharing(true);
-            if (navigation.canGoBack()) navigation.goBack();
+            if (await haltSharing(true) && navigation.canGoBack()) navigation.goBack();
           },
         },
       ],
@@ -337,10 +360,16 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
         </View>
 
         {/* Stop sharing */}
-        <TouchableOpacity accessibilityRole="button" style={s.stopBtn} onPress={handleStopSharing} activeOpacity={0.7}>
-          <Icon name="location-off" size={15} color={colors.softWarning} />
-          <Text style={s.stopBtnText}> {t('sessions.stop_sharing_early')} </Text>
-        </TouchableOpacity>
+        {!isSessionEnded && stopSync !== 'confirmed' && (
+          <TouchableOpacity accessibilityRole="button" style={s.stopBtn} disabled={stopSync === 'pending'}
+            onPress={stopSync === 'failed' ? () => { void haltSharing(true); } : handleStopSharing} activeOpacity={0.7}>
+            <Icon name="location-off" size={15} color={colors.softWarning} />
+            <Text style={s.stopBtnText}>
+              {stopSync === 'failed' ? 'Retry stop confirmation'
+                : stopSync === 'pending' ? 'Confirming stop…' : t('sessions.stop_sharing_early')}
+            </Text>
+          </TouchableOpacity>
+        )}
 
         <View style={{ height: 40 }} />
       </ScrollView>

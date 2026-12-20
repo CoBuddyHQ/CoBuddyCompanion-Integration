@@ -138,7 +138,7 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
               <Icon name="account-balance" size={spacing.iconMd} color={colors.gold} />
             </View>
             <View style={styles.accountDetails}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View style={styles.accountHeaderRow}>
                 <Text style={styles.accountBank}>{bankName || 'Bank'}</Text>
                 <View style={styles.pendingBadge}>
                   <Icon name="schedule" size={12} color={colors.warningAmber} />
@@ -272,8 +272,15 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     flexShrink: 0
   },
-  accountDetails: { flex: 1, gap: 2 },
-  accountBank: { ...textStyles.labelMd, color: colors.textPrimary },
+  accountDetails: { flex: 1, minWidth: 0, gap: 4 },
+  accountHeaderRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: spacing.xs
+  },
+  accountBank: { ...textStyles.labelMd, color: colors.textPrimary, flexShrink: 1 },
   accountNumber: {
     fontSize: 18, color: colors.textPrimary,
     fontFamily: 'Inter-Bold', letterSpacing: 2

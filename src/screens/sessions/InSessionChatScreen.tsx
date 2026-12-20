@@ -208,7 +208,11 @@ export function InSessionChatScreen(): React.JSX.Element {
     });
   };
 
+  const uploadInFlight = useRef(false);
   const performPhotoUpload = async (item: PendingUpload) => {
+    if (uploadInFlight.current || !sessionId || isTerminalSession) return;
+    uploadInFlight.current = true;
+    let mediaUploaded = false;
     setUploading(true);
     setPendingUpload({ ...item, status: 'uploading', errorMessage: undefined });
     try {
@@ -221,6 +225,7 @@ export function InSessionChatScreen(): React.JSX.Element {
       if (!fileUrl) {
         throw new Error('Server did not return uploaded image URL.');
       }
+      mediaUploaded = true;
       const caption = input.trim();
       if (caption) setInput('');
       setPendingUpload(null);
@@ -232,9 +237,13 @@ export function InSessionChatScreen(): React.JSX.Element {
       setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 80);
     } catch (e: any) {
       const errMsg = e?.message || 'Could not send photo.';
-      setPendingUpload({ ...item, status: 'failed', errorMessage: errMsg });
-      Alert.alert('Attachment Error', errMsg);
+      if (!mediaUploaded) {
+        setPendingUpload({ ...item, status: 'failed', errorMessage: errMsg });
+      }
+      // A send failure already has a retryable chat bubble with the uploaded URL and original message ID.
+      Alert.alert(mediaUploaded ? 'Send Failed' : 'Attachment Error', errMsg);
     } finally {
+      uploadInFlight.current = false;
       setUploading(false);
     }
   };

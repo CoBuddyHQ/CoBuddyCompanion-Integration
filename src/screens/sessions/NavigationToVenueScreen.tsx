@@ -1,6 +1,6 @@
 import i18next from "i18next"; /**
 * NavigationToVenueScreen (CPN-103)
-* Map placeholder, ETA, transport mode pills, "I've Arrived" button.
+* Directions handoff with transport mode, plus arrival check-in.
 */
 import React, { useState } from 'react';
 import { Linking, Alert, View, Text, TouchableOpacity, StyleSheet, StatusBar } from 'react-native';
@@ -19,11 +19,12 @@ import { Routes } from '../../navigation/routes';
 import { useTranslation } from "react-i18next";
 
 type Mode = 'metro' | 'cab' | 'walk';
-const MODES: {key: Mode;emoji: string;label: string;eta: string;}[] = [{ key: "metro", emoji: "\uD83D\uDE87", label: "content.sessions.NavigationToVenueScreen.modes.0.label", eta: "~20 min" }, { key: "cab", emoji: "\uD83D\uDE97", label: "content.sessions.NavigationToVenueScreen.modes.1.label", eta: "~15 min" }, { key: "walk", emoji: "\uD83D\uDEB6", label: "content.sessions.NavigationToVenueScreen.modes.2.label", eta: "~45 min" }] as any[];
-
-
-
-
+const MODES: { key: Mode; emoji: string; label: string }[] = [
+  { key: 'metro', emoji: '\uD83D\uDE87', label: 'content.sessions.NavigationToVenueScreen.modes.0.label' },
+  { key: 'cab', emoji: '\uD83D\uDE97', label: 'content.sessions.NavigationToVenueScreen.modes.1.label' },
+  { key: 'walk', emoji: '\uD83D\uDEB6', label: 'content.sessions.NavigationToVenueScreen.modes.2.label' },
+];
+const TRAVEL_MODES = { metro: 'transit', cab: 'driving', walk: 'walking' } as const;
 
 export function NavigationToVenueScreen(): React.JSX.Element {
   const { t } = useTranslation();
@@ -62,7 +63,6 @@ export function NavigationToVenueScreen(): React.JSX.Element {
   [session.venue.name, session.venue.area, session.venue.city].filter(Boolean).join(', ') : t("content.sessions.NavigationToVenueScreen.venue_address_unavailable");
 
   const [mode, setMode] = useState<Mode>('cab');
-  const active = MODES.find((m) => m.key === mode)!;;
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
@@ -70,33 +70,16 @@ export function NavigationToVenueScreen(): React.JSX.Element {
       <AppHeader title={t('sessions.navigate_to_venue')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
-      {/* Map placeholder */}
-      <View style={s.map}>
-        {[0, 1, 2, 3, 4, 5].map((i) => <View key={`h${i}`} style={[s.gh, { top: `${i * 20}%` as any }]} />)}
-        {[0, 1, 2, 3, 4, 5].map((i) => <View key={`v${i}`} style={[s.gv, { left: `${i * 20}%` as any }]} />)}
-        <View style={s.routeLine} />
-        <View style={s.pin}><Icon name="location-on" size={44} color={colors.softWarning} /></View>
-        <View style={s.yourDot} />
-      </View>
-
-      {/* ETA card */}
-      <View style={s.etaCard}>
-        <View style={{ flex: 1 }}>
-          <Text style={s.etaVal}>{active.eta}</Text>
-          <Text style={s.etaLbl}> {t('sessions.estimated_arrival')} </Text>
-        </View>
-        <View style={s.div} />
-        <View style={{ alignItems: 'center' }}>
-          <Text style={{ fontSize: 24 }}>{active.emoji}</Text>
-          <Text style={s.modeLbl}>{t(active.label)}</Text>
-        </View>
+      <View style={s.directionsInfo}>
+        <Icon name="directions" size={28} color={colors.gold} />
+        <Text style={s.addrText}>{t('sessions.live_directions_in_maps', { defaultValue: 'Open Google Maps to see your route and current travel time.' })}</Text>
       </View>
 
       {/* Mode pills */}
       <View style={s.pills}>
         {MODES.map((m) =>
         <TouchableOpacity accessibilityRole="button" key={m.key} style={[s.pill, m.key === mode && s.pillActive]}
-        onPress={() => setMode(m.key)} activeOpacity={0.75}>
+        onPress={() => setMode(m.key)} accessibilityState={{ selected: m.key === mode }} activeOpacity={0.75}>
             <Text style={{ fontSize: 16 }}>{m.emoji}</Text>
             <Text style={[s.pillLbl, m.key === mode && s.pillLblActive]}>{t(m.label)}</Text>
           </TouchableOpacity>
@@ -116,6 +99,7 @@ export function NavigationToVenueScreen(): React.JSX.Element {
             latitude: (session?.venue as any)?.latitude ?? null,
             longitude: (session?.venue as any)?.longitude ?? null,
             address: session?.venue?.name ? venueLine : null,
+            travelMode: TRAVEL_MODES[mode],
           });
           if (!url) {
             Alert.alert('Directions Unavailable', 'Actual venue pin or address is missing for this booking.');
@@ -164,25 +148,7 @@ export default NavigationToVenueScreen;
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.rootBg },
-  map: { height: 240, backgroundColor: '#0B1726', position: 'relative', overflow: 'hidden',
-    alignItems: 'center', justifyContent: 'center',
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.07)' },
-  gh: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.04)' },
-  gv: { position: 'absolute', top: 0, bottom: 0, width: 1, backgroundColor: 'rgba(255,255,255,0.04)' },
-  routeLine: { position: 'absolute', width: 3, height: 120, backgroundColor: colors.gold,
-    opacity: 0.4, borderRadius: 2, bottom: '30%', alignSelf: 'center' },
-  pin: { position: 'absolute', top: '20%', alignSelf: 'center' },
-  yourDot: { position: 'absolute', bottom: '26%', alignSelf: 'center',
-    width: 14, height: 14, borderRadius: 7, backgroundColor: '#4A90E2',
-    borderWidth: 3, borderColor: '#fff' },
-  etaCard: { flexDirection: 'row', alignItems: 'center',
-    backgroundColor: colors.cardSurface, marginHorizontal: spacing.lg, marginTop: -18,
-    borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)', zIndex: 10 },
-  etaVal: { fontFamily: fontFamily.playfairBold, fontSize: 26, color: colors.gold },
-  etaLbl: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, marginTop: 2 },
-  div: { width: 1, height: 36, backgroundColor: 'rgba(255,255,255,0.08)', marginHorizontal: spacing.lg },
-  modeLbl: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: colors.textMuted, marginTop: 3 },
+  directionsInfo: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginHorizontal: spacing.lg, marginTop: spacing.lg },
   pills: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
   pill: { flex: 1, alignItems: 'center', paddingVertical: 9,
     borderRadius: radius.full, borderWidth: 1.5, borderColor: colors.border,

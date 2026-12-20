@@ -37,6 +37,7 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import { navigateToNextApplicationStep } from '../../navigation/applicationFlowResolver';
+import { cancelMissingRequirementFixAndReturn } from '../../navigation/missingRequirementNavigation';
 import type { ApplicationStackParamList } from '../../types/navigation.types';
 
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.GOVERNMENT_ID_TYPE>;
@@ -122,13 +123,14 @@ function maskPreviewId(docType: GovtIdOptionCode, rawId: string): string {
 export function GovernmentIDTypeScreen({ navigation }: Props): React.JSX.Element {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { setSelectedIdType, setIdSubmitted } = useApplicationStore();
+  const { setSelectedIdType, setIdSubmitted, missingRequirementFixContext, clearMissingRequirementFix } = useApplicationStore();
 
   const [selectedType, setSelectedType] = useState<GovtIdOptionCode>('AADHAAR');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [idNumber, setIdNumber] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [consentAccepted, setConsentAccepted] = useState(false);
+  const hasManualTypeChangeRef = useRef(false);
 
   // Aadhaar OKYC OTP step — rendered ONLY when provider returns a real referenceId.
   const [otpReferenceId, setOtpReferenceId] = useState<string | null>(null);
@@ -165,6 +167,12 @@ export function GovernmentIDTypeScreen({ navigation }: Props): React.JSX.Element
     const resDoc = String(res?.documentType || '').toUpperCase();
     if (resDoc === 'AADHAAR' || resDoc === 'PAN' || resDoc === 'DRIVING_LICENSE') {
       setDlDocType(resDoc);
+      const mappedType: GovtIdOptionCode =
+        resDoc === 'DRIVING_LICENSE' ? 'DRIVING_LICENCE' : resDoc;
+      if (!hasManualTypeChangeRef.current) {
+        setSelectedType(mappedType);
+        setSelectedIdType(mappedType);
+      }
     }
     if (res?.verificationId) setDlVerificationId(String(res.verificationId));
     if (res?.referenceId) setDlReferenceId(String(res.referenceId));
@@ -231,7 +239,7 @@ export function GovernmentIDTypeScreen({ navigation }: Props): React.JSX.Element
       return;
     }
     setSubmitting(true);
-    setSelectedIdType('AADHAAR');
+    setSelectedIdType(selectedType);
     try {
       const res = await KycService.startDigiLockerAadhaar(true, activeDlDocType);
       setDlDocType(activeDlDocType);
@@ -264,7 +272,9 @@ export function GovernmentIDTypeScreen({ navigation }: Props): React.JSX.Element
 
   const resetFlow = (nextType?: GovtIdOptionCode) => {
     if (nextType && nextType !== selectedType) {
+      hasManualTypeChangeRef.current = true;
       setSelectedType(nextType);
+      setSelectedIdType(nextType);
       setIdNumber('');
       setDateOfBirth('');
       setConsentAccepted(false);
@@ -446,7 +456,9 @@ export function GovernmentIDTypeScreen({ navigation }: Props): React.JSX.Element
               <Text style={styles.statusBody}>
                 {currentDlStatus === 'VERIFIED'
                   ? `Your ${activeOption.label} has been securely verified via DigiLocker.`
-                  : `Your ${activeOption.label} was verified via DigiLocker in test mode. Test verification does not approve live KYC.`}
+                  : missingRequirementFixContext.isActive
+                    ? `Your ${activeOption.label} was verified in DigiLocker test mode. Sandbox testing cannot complete live Government ID submission.`
+                    : `Your ${activeOption.label} was verified via DigiLocker in test mode. Test verification does not approve live KYC.`}
               </Text>
 
               {currentDlRefId ? (
@@ -564,10 +576,25 @@ export function GovernmentIDTypeScreen({ navigation }: Props): React.JSX.Element
           </View>
         ) : isCurrentDlVerified ? (
           <ActionButton
-            label={currentDlStatus === 'VERIFIED' ? 'Continue' : 'Continue (Test Mode)'}
+            label={
+              currentDlStatus === 'VERIFIED'
+                ? 'Continue'
+                : missingRequirementFixContext.isActive
+                  ? 'Back to Review'
+                  : 'Continue (Test Mode)'
+            }
             onPress={() => {
+              if (currentDlStatus !== 'VERIFIED' && missingRequirementFixContext.isActive) {
+                cancelMissingRequirementFixAndReturn(
+                  navigation,
+                  missingRequirementFixContext.isActive,
+                  missingRequirementFixContext.returnRoute,
+                  clearMissingRequirementFix,
+                );
+                return;
+              }
               navigateToNextApplicationStep(navigation, Routes.GOVERNMENT_ID_TYPE, {
-                missingRequirementKey: 'id_submitted',
+                missingRequirementKey: currentDlStatus === 'VERIFIED' ? 'id_submitted' : undefined,
               });
             }}
             variant="primary"

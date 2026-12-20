@@ -157,5 +157,5 @@ export const SessionsService = {
 
   /** POST /companion/sessions/:sessionId/location/stop */
   stopLocationSharing: (sessionId: string) =>
-    apiPost(buildPath(Endpoints.SESSIONS.STOP_LOCATION, { sessionId }), {}),
+    apiPost<{stopped?: boolean; adminSynced?: boolean}>(buildPath(Endpoints.SESSIONS.STOP_LOCATION, { sessionId }), {}),
 };

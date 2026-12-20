@@ -147,23 +147,27 @@ const RootNavigator: React.FC = () => {
   }, [authStatus, isHardBlocked]);
 
   useEffect(() => {
-    const isLoggedIn =
+    const canReceiveCalls =
       !isHardBlocked &&
       !maintenanceActive &&
       !forceUpdateActive &&
-      (authStatus === 'active' ||
-        authStatus === 'pending_verification' ||
-        authStatus === 'applying');
-    if (!isLoggedIn) return;
+      authStatus === 'active';
+    if (!canReceiveCalls) return;
 
-    void companionCallManager.checkPendingCall();
+    let appState = AppState.currentState || 'active';
+    if (appState === 'active') {
+      void companionCallManager.checkPendingCall();
+    }
     const sub = AppState.addEventListener('change', (state) => {
+      appState = state;
       if (state === 'active') {
         void companionCallManager.checkPendingCall();
       }
     });
     const timer = setInterval(() => {
-      void companionCallManager.checkPendingCall();
+      if (appState === 'active') {
+        void companionCallManager.checkPendingCall();
+      }
     }, 8000);
     (timer as any)?.unref?.();
     return () => {

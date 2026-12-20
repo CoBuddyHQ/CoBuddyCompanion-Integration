@@ -47,7 +47,7 @@ export function ApplicationProgressScreen({ navigation }: Props): React.JSX.Elem
   useFocusEffect(
     useCallback(() => {
       clearMissingRequirementFix();
-      KycService.getKycStatus().catch(() => null);
+      KycService.getKycStatus(true).catch(() => null);
     }, [clearMissingRequirementFix])
   );
 
@@ -207,7 +207,8 @@ export function ApplicationProgressScreen({ navigation }: Props): React.JSX.Elem
 
         })}
 
-        {/* -- Completed steps card -- */}
+        {/* -- Static completed milestone summary only when all required items are actually ready -- */}
+        {readiness.ready &&
         <GlassCard style={styles.card}>
           <Text style={styles.cardTitle}>{t("content.application_kyc.ApplicationProgressContent.COMPLETED_TITLE").toUpperCase()}</Text>
           <View style={styles.stepList}>
@@ -222,6 +223,7 @@ export function ApplicationProgressScreen({ navigation }: Props): React.JSX.Elem
             )}
           </View>
         </GlassCard>
+        }
 
         <View style={styles.bottomPad} />
       </ScrollView>

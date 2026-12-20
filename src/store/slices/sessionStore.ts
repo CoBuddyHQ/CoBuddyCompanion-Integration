@@ -576,10 +576,9 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   },
 
   stopLocationSharing: async (sessionId) => {
-    try {
-      await SessionsService.stopLocationSharing(sessionId);
-    } catch (e: unknown) {
-      console.warn('Failed to stop location sharing', e);
+    const result = await SessionsService.stopLocationSharing(sessionId);
+    if (result?.stopped !== true || result?.adminSynced !== true) {
+      throw new Error('Location sharing stop was not confirmed by the safety server.');
     }
   },
 

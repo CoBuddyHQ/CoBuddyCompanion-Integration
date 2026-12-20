@@ -569,7 +569,7 @@ const styles = StyleSheet.create({
 
 
   // ── Hero Timer ──────────────────────────────────────────────────────────────
-  timerCardOuter: { alignItems: 'center', position: 'relative' },
+  timerCardOuter: { alignItems: 'center', position: 'relative', overflow: 'hidden', borderRadius: radius.xxl },
   timerGlow: {
     position: 'absolute',
     width: SCREEN_W * 0.7, height: SCREEN_W * 0.7,
@@ -585,8 +585,6 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(109,214,165,0.18)',
     paddingVertical: 24, paddingHorizontal: spacing.lg,
     alignItems: 'center',
-    shadowColor: '#6DD6A5', shadowOpacity: 0.10,
-    shadowRadius: 24, shadowOffset: { width: 0, height: 0 }, elevation: 6
   },
   timerHeaderLabel: {
     fontFamily: fontFamily.interBold,

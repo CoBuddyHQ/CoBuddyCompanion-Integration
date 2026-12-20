@@ -23,6 +23,7 @@ import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import { useTranslation } from "react-i18next";
 import { useAdminConfig } from '../../config/adminValues';
+import { parseWholeRupees } from '../../utils/companionScreenValidation';
 import { MasterDataService } from '../../services/api/services/masterData.service';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -80,10 +81,12 @@ export function PayoutRequestScreen(): React.JSX.Element {
   const [loading, setLoading] = useState(false);
 
   // ── Derived values ──────────────────────────────────────────────────────────
-  const numericAmount = parseFloat(amountText) || 0;
+  const parsedAmount = parseWholeRupees(amountText);
+  const numericAmount = parsedAmount ?? 0;
+  const invalidFormat = amountText.length > 0 && parsedAmount === null;
   const exceedsBalance = numericAmount > availableBalance;
-  const belowMinimum = numericAmount > 0 && numericAmount < MIN_PAYOUT;
-  const isValid = numericAmount >= MIN_PAYOUT && !exceedsBalance;
+  const belowMinimum = parsedAmount !== null && numericAmount < MIN_PAYOUT;
+  const isValid = parsedAmount !== null && numericAmount >= MIN_PAYOUT && !exceedsBalance;
 
   // ── Quick fill helpers ──────────────────────────────────────────────────────
   const fillPct = useCallback((pct: number) => {
@@ -163,19 +166,18 @@ export function PayoutRequestScreen(): React.JSX.Element {
 
             {/* ₹ prefix + TextInput */}
             <View style={[styles.inputWrap, focused && styles.inputWrapFocused,
-            exceedsBalance && styles.inputWrapError]}>
+            (invalidFormat || exceedsBalance) && styles.inputWrapError]}>
               <Text style={styles.rupeeSymbol}>{t("content.earnings.PayoutRequestScreen.text")}</Text>
               <TextInput
                 style={styles.amountInput}
                 value={amountText}
-                onChangeText={(text) => setAmountText(text.replace(/[^0-9]/g, ''))}
+                onChangeText={setAmountText}
                 keyboardType="numeric"
                 placeholder="0"
                 placeholderTextColor={colors.textMuted}
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}
                 selectionColor={colors.gold}
-                maxLength={7}
                 accessibilityLabel={t("accessibility.withdrawal_amount")} />
               
               {amountText.length > 0 &&
@@ -186,6 +188,14 @@ export function PayoutRequestScreen(): React.JSX.Element {
             </View>
 
             {/* Validation messages */}
+            {invalidFormat && (
+              <View style={styles.errorBanner}>
+                <Icon name="error-outline" size={14} color={colors.softWarning} />
+                <Text accessibilityLiveRegion="polite" style={styles.errorText}>
+                  {t('earnings.whole_rupees_only', {defaultValue: 'Enter up to 7 digits in whole rupees. No decimals or minus sign.'})}
+                </Text>
+              </View>
+            )}
             {exceedsBalance &&
             <View style={styles.errorBanner}>
                 <Icon name="error-outline" size={14} color={colors.softWarning} />

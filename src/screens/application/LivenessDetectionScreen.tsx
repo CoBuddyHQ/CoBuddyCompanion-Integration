@@ -143,10 +143,20 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
 
   const handleContinue = useCallback(() => {
     setCurrentStage('liveness_detection');
-    navigateToNextApplicationStep(navigation, Routes.LIVENESS_DETECTION, {
-      missingRequirementKey: 'selfie_liveness',
-    });
-  }, [setCurrentStage, navigation]);
+    if (state === 'verified') {
+      navigateToNextApplicationStep(navigation, Routes.LIVENESS_DETECTION, {
+        missingRequirementKey: 'selfie_liveness',
+      });
+      return;
+    }
+    if (missingRequirementFixContext.isActive && missingRequirementFixContext.returnRoute) {
+      navigateToNextApplicationStep(navigation, Routes.LIVENESS_DETECTION, {
+        missingRequirementKey: undefined,
+      });
+      return;
+    }
+    navigateToNextApplicationStep(navigation, Routes.LIVENESS_DETECTION);
+  }, [state, setCurrentStage, navigation, missingRequirementFixContext.isActive, missingRequirementFixContext.returnRoute]);
 
   const handleRetakeSelfie = useCallback(() => {
     // Reset BOTH liveness AND selfie completion so that the user must

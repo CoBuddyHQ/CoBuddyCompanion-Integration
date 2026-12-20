@@ -85,13 +85,14 @@ export function BookingAcceptConfirmationScreen({ route, navigation }: Props): R
   const [check1, setCheck1] = useState(false);
   const [check2, setCheck2] = useState(false);
   const [loading, setLoading] = useState(false);
+  const acceptInFlight = React.useRef(false);
   const isActionableRequest = !!request && (request.status === 'pending' || request.status === 'counter_proposed');
   const canConfirm = check1 && check2 && !loading && isActionableRequest;
 
   const upcomingSessions = useSessionStore(s => s.upcomingSessions);
 
   const handleConfirm = async () => {
-    if (!canConfirm) {return;}
+    if (!canConfirm || acceptInFlight.current) {return;}
     
     // Double-booking check
     if (request?.proposedStart && request?.proposedEnd) {
@@ -115,6 +116,7 @@ export function BookingAcceptConfirmationScreen({ route, navigation }: Props): R
       }
     }
 
+    acceptInFlight.current = true;
     setLoading(true);
     try {
       await RequestsService.acceptRequest(requestId);
@@ -123,6 +125,7 @@ export function BookingAcceptConfirmationScreen({ route, navigation }: Props): R
     } catch (e: any) {
       Alert.alert(t("alerts.error"), e.message || 'Failed to accept booking');
     } finally {
+      acceptInFlight.current = false;
       setLoading(false);
     }
   };

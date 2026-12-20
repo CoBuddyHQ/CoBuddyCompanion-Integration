@@ -67,6 +67,18 @@ function validatePAN(pan: string): string | null {
   return null;
 }
 
+function validateGST(gst: string): string | null {
+  const normalized = gst.trim().toUpperCase();
+  if (!normalized) {
+    return 'Enter your 15-character GSTIN';
+  }
+  const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+  if (!gstRegex.test(normalized)) {
+    return 'Invalid GSTIN format (e.g. 22ABCDE1234F1Z5)';
+  }
+  return null;
+}
+
 export function PANTaxDetailsScreen({ navigation }: Props): React.JSX.Element {const { t } = useTranslation();
   const {
     setPANDetails, setPANConfirmed, setCurrentStage, basicDetails,
@@ -86,8 +98,15 @@ export function PANTaxDetailsScreen({ navigation }: Props): React.JSX.Element {c
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [panError, setPANError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
+  const [gstError, setGstError] = useState<string | null>(null);
 
-  const canSave = panRaw.length === 10 && panName.trim().length > 2 && confirmed && !panError;
+  const normalizedGst = gstNumber.trim().toUpperCase();
+  const canSave =
+    panRaw.length === 10 &&
+    panName.trim().length > 2 &&
+    confirmed &&
+    !panError &&
+    (!hasGST || !validateGST(normalizedGst));
 
   const handlePANChange = useCallback((text: string) => {
     const upper = text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
@@ -99,10 +118,25 @@ export function PANTaxDetailsScreen({ navigation }: Props): React.JSX.Element {c
     }
   }, []);
 
+  const handleGSTChange = useCallback((text: string) => {
+    const upper = text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 15);
+    setGstNumber(upper);
+    if (upper.length === 15) {
+      setGstError(validateGST(upper));
+    } else {
+      setGstError(null);
+    }
+  }, []);
+
   const handleSave = useCallback(async () => {
     const panErr = validatePAN(panRaw);
     if (panErr) {setPANError(panErr);return;}
     if (panName.trim().length < 3) {setNameError('Name must be at least 3 characters.');return;}
+    const gstTrimmed = gstNumber.trim().toUpperCase();
+    if (hasGST) {
+      const gstErr = validateGST(gstTrimmed);
+      if (gstErr) {setGstError(gstErr);return;}
+    }
     if (!confirmed) {
       Alert.alert(t("alerts.confirmation_required"), t("alerts.please_confirm_the_pan_details_are_accur"));
       return;
@@ -115,12 +149,12 @@ export function PANTaxDetailsScreen({ navigation }: Props): React.JSX.Element {c
         panNumber: panRaw,
         taxResidency,
         hasGST,
-        gstNumber: hasGST ? gstNumber.trim() : undefined,
+        gstNumber: hasGST ? gstTrimmed : undefined,
       });
 
       // PRIVACY: mask PAN before storing  raw PAN NOT stored in Zustand
       const masked = maskPAN(panRaw);
-      setPANDetails(panName.trim(), masked, taxResidency, hasGST, gstNumber.trim());
+      setPANDetails(panName.trim(), masked, taxResidency, hasGST, hasGST ? gstTrimmed : '');
       setPANConfirmed(true);
       setCurrentStage('pan_tax_details');
       setPANRaw(''); // clear raw PAN from component state
@@ -231,7 +265,11 @@ export function PANTaxDetailsScreen({ navigation }: Props): React.JSX.Element {c
             <Text style={styles.cardTitle}>{t("application.gst_optional")}</Text>
             <TouchableOpacity accessibilityRole="button"
               style={styles.gstToggleRow}
-              onPress={() => setHasGST(!hasGST)}
+              onPress={() => {
+                const nextHasGST = !hasGST;
+                setHasGST(nextHasGST);
+                if (!nextHasGST) {setGstError(null);}
+              }}
               accessibilityLabel={t("content.application_kyc.PANTaxDetailsContent.GST_TOGGLE_LABEL")}
               accessibilityState={{ checked: hasGST }}>
               <View style={[styles.checkbox, hasGST && styles.checkboxChecked]}>
@@ -248,10 +286,11 @@ export function PANTaxDetailsScreen({ navigation }: Props): React.JSX.Element {c
                 <FormInput
                 label={t("content.application_kyc.PANTaxDetailsContent.GST_LABEL")}
                 value={gstNumber}
-                onChangeText={setGstNumber}
+                onChangeText={handleGSTChange}
                 placeholder={t("content.application_kyc.PANTaxDetailsContent.GST_PLACEHOLDER")}
                 autoCapitalize="characters"
                 maxLength={15}
+                error={gstError ?? undefined}
                 accessibilityLabel={t("accessibility.gst_number")} />
               
               </View>

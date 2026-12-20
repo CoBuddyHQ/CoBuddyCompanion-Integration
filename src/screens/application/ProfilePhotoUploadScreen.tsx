@@ -50,6 +50,7 @@ import { colors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
+import { validateProfilePhoto } from '../../utils/companionScreenValidation';
 import type { ApplicationStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
 import { navigateToMissingRequirementReturn, cancelMissingRequirementFixAndReturn } from '../../navigation/missingRequirementNavigation';
@@ -159,19 +160,18 @@ export function ProfilePhotoUploadScreen({ navigation }: Props): React.JSX.Eleme
       }
       if (response.assets && response.assets.length > 0) {
         const asset = response.assets[0];
-        const rawMime = String(asset.type || 'image/jpeg').trim().toLowerCase();
-        if (rawMime.includes('heic') || rawMime.includes('heif')) {
-          Alert.alert('Unsupported Format', 'Please choose a JPG, PNG, or WebP photo.');
+        const selected = validateProfilePhoto(asset);
+        if ('error' in selected) {
+          const message = selected.error === 'format'
+            ? 'Please choose a JPG, PNG, or WebP photo.'
+            : selected.error === 'size'
+              ? 'Please choose a photo under 10 MB.'
+              : 'The selected photo could not be opened. Please choose it again.';
+          Alert.alert(t('alerts.error'), message);
           return;
         }
-        const mime = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
-        const ext = mime === 'image/png' ? '.png' : mime === 'image/webp' ? '.webp' : '.jpg';
-        const rawName = (asset.fileName || '').trim();
-        const name = /\.(jpg|jpeg|jfif|png|webp)$/i.test(rawName)
-          ? rawName
-          : `profile_${Date.now()}${ext}`;
-        pickedMetaRef.current = { type: mime, name };
-        setPhotoUri(asset.uri ?? null);
+        pickedMetaRef.current = {type: selected.type, name: `profile_${Date.now()}.${selected.extension}`};
+        setPhotoUri(selected.uri);
       }
     } catch (err: any) {
       // Don't show alert on user cancellation

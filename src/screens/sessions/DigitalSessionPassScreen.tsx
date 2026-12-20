@@ -1,7 +1,7 @@
 import i18next from "i18next";
 /**
  * CPN-098 — Digital Session Pass Screen
- * Shows the companion's scannable pass for premium venue entry.
+ * Shows booking details and directs companions to the customer-held code.
  */
 import React from 'react';
 import {
@@ -40,22 +40,6 @@ function formatShort(iso: string): string {
   const t = d.toLocaleTimeString(i18next.language || 'en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
   return `${day}, ${t}`;
 }
-
-// ─── QR Code Placeholder ─────────────────────────────────────────────────────
-// Renders a grid of tiny squares simulating a QR pattern.
-
-const QRPlaceholder: React.FC<{size: number;}> = ({ size }) => {
-  return (
-    <View style={{
-      width: size, height: size, backgroundColor: '#fff',
-      alignItems: 'center', justifyContent: 'center',
-      borderRadius: 12, elevation: 2,
-      shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }
-    }}>
-      <Icon name="qr-code-2" size={size - 32} color="#1A2540" />
-    </View>);
-
-};
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
@@ -112,7 +96,7 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
               <Text style={styles.passLogoText}> {i18next.t('sessions.cobuddy')} </Text>
             </View>
             <View style={styles.passBadge}>
-              <Text style={styles.passBadgeText}> {i18next.t('sessions.premium_entry')} </Text>
+              <Text style={styles.passBadgeText}> {t('sessions.booking_details', { defaultValue: 'Booking details' })} </Text>
             </View>
           </View>
 
@@ -128,7 +112,7 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
                 </Text>
               </View>
             ) : (
-              <QRPlaceholder size={180} />
+              <Icon name="confirmation-number" size={52} color={colors.gold} accessibilityElementsHidden importantForAccessibility="no" />
             )}
           </View>
 
@@ -190,8 +174,8 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
         <View style={styles.instructionCard}>
           <Icon name="info-outline" size={16} color={colors.textMuted} style={{ flexShrink: 0 }} />
           <Text style={styles.instructionText}>
-             {i18next.t('sessions.present_this_qr_code_to_venue_staff_at_the_entrance_valid_only')} <Text style={{ fontFamily: fontFamily.interBold, color: colors.gold }}>
-               {i18next.t('sessions.15_minutes_before')} </Text>  {i18next.t('sessions.your_session_start_time')} </Text>
+            {t('sessions.customer_code_check_in_instruction', { defaultValue: 'This screen is not a scannable venue pass. At check-in, ask the customer for their session code.' })}
+          </Text>
         </View>
 
         {/* ── Safety reminder ── */}

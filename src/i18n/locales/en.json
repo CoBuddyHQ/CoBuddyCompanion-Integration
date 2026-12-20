@@ -2574,7 +2574,7 @@
         "PAN_NAME_LABEL": "Name as per PAN",
         "PAN_NAME_PLACEHOLDER": "Full name as printed on your PAN card",
         "DOB_LABEL": "Date of Birth",
-        "DOB_HINT": "Pre-filled from your basic details. Edit if different from PAN.",
+        "DOB_HINT": "Pre-filled from your basic details.",
         "RESIDENCY_LABEL": "Tax Residency",
         "RESIDENCY_DEFAULT": "India",
         "GST_TOGGLE_LABEL": "I have GST registration",
@@ -2791,27 +2791,27 @@
           {
             "label": "Identity & Documents",
             "icon": "badge",
-            "description": "Government ID, selfie match, and address have been verified."
+            "description": "Government ID, live selfie check, and residential address details."
           },
           {
             "label": "Profile Content",
             "icon": "person",
-            "description": "Photo, bio, and languages meet CoBuddy quality guidelines."
+            "description": "Photo, bio, and languages checked against CoBuddy quality guidelines."
           },
           {
             "label": "Safety & Background",
             "icon": "shield",
-            "description": "Background declaration and preferences are complete."
+            "description": "Background declaration, service areas, and safety commitments."
           },
           {
             "label": "Financial Details",
             "icon": "account-balance",
-            "description": "Bank account and UPI are verified for payout."
+            "description": "Bank account verification and optional UPI payout setup."
           },
           {
             "label": "Pricing Confirmed",
             "icon": "payments",
-            "description": "Session pricing has been set and saved."
+            "description": "Session pricing reviewed before your profile goes live."
           }
         ]
       },
@@ -5230,7 +5230,7 @@
     "application": {
       "ApplicationProgressScreen": {
         "text": "%",
-        "optional": "(optional)"
+        "optional": " (optional)"
       },
       "ApplicationReviewInfoScreen": {
         "text": "%",

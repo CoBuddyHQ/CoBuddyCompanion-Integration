@@ -110,31 +110,31 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
   const canSubmit = confirmed && readiness.ready;
 
   const handleSubmit = useCallback(async () => {
+    if (isSubmitting) return;
+    if (!readiness.ready) {
+      Alert.alert(t('common.error', 'Incomplete Application'), t('application.complete_all_required_items', 'Please complete all required sections before submitting.'));
+      return;
+    }
     setIsSubmitting(true);
     try {
       const appState = useApplicationStore.getState();
 
-      // Ensure categories, languages, and pricing are persisted to backend before submission
-      const categories = (appState.experienceCategories && appState.experienceCategories.length > 0)
-        ? appState.experienceCategories
-        : ['cafe_conversation'];
-      await ProfileService.updateCategories({ categories }).catch(() => {});
+      // Persist client-edited categories/languages/pricing only when non-empty/valid — never invent defaults or swallow submission failures.
+      if (appState.experienceCategories && appState.experienceCategories.length > 0) {
+        await ProfileService.updateCategories({ categories: appState.experienceCategories });
+      }
+      if (appState.spokenLanguages && appState.spokenLanguages.length > 0) {
+        await ProfileService.updateLanguages({
+          languages: appState.spokenLanguages,
+          primaryLanguage: appState.primaryLanguage || appState.spokenLanguages[0],
+        });
+      }
+      if (appState.sessionRateINR && appState.sessionRateINR > 0) {
+        await ProfileService.updatePricing({ hourlyRate: appState.sessionRateINR });
+      }
 
-      const languages = (appState.spokenLanguages && appState.spokenLanguages.length > 0)
-        ? appState.spokenLanguages
-        : ['English', 'Hindi'];
-      await ProfileService.updateLanguages({
-        languages,
-        primaryLanguage: appState.primaryLanguage || languages[0],
-      }).catch(() => {});
-
-      const hourlyRate = (appState.sessionRateINR && appState.sessionRateINR > 0)
-        ? appState.sessionRateINR
-        : 500;
-      await ProfileService.updatePricing({ hourlyRate }).catch(() => {});
-
-      await KycService.submit({}).catch(() => {});
-      await ProfileService.submitForReview().catch(() => {});
+      await KycService.submit({});
+      await ProfileService.submitForReview();
 
       setProfileSubmittedForApproval(true);
       setProfileReviewStatus('pending');
@@ -142,7 +142,7 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
       setProfileEditRejectionSections([]);
       clearProfileCorrection();
       setProfileChecklistMode('profile_setup');
-      setAuthStatus('active');
+      setAuthStatus('pending_verification');
     } catch (e: any) {
       console.warn('[SubmitProfileForApproval] Error:', e);
       const errMsg = e?.response?.data?.message || e?.message || 'Submission failed. Please check your network and try again.';
@@ -151,6 +151,8 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
       setIsSubmitting(false);
     }
   }, [
+    isSubmitting,
+    readiness.ready,
     setProfileSubmittedForApproval,
     setProfileReviewStatus,
     setCurrentStage,

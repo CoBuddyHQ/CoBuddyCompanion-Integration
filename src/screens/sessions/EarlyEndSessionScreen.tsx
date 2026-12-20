@@ -46,9 +46,11 @@ export function EarlyEndSessionScreen(): React.JSX.Element {
 
   const [selected, setSelected] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const endInFlightRef = React.useRef(false);
 
   const handleConfirm = async () => {
-    if (!selected || loading) {return;}
+    if (!selected || loading || endInFlightRef.current) {return;}
+    endInFlightRef.current = true;
     setLoading(true);
     try {
       await endEarly(sessionId, selected);
@@ -56,6 +58,7 @@ export function EarlyEndSessionScreen(): React.JSX.Element {
     } catch (e: any) {
       Alert.alert(t('alerts.error'), e?.message || 'Failed to end session early');
     } finally {
+      endInFlightRef.current = false;
       setLoading(false);
     }
   };
@@ -114,11 +117,11 @@ export function EarlyEndSessionScreen(): React.JSX.Element {
       {/* Sticky buttons */}
       <View style={s.bar}>
         <TouchableOpacity accessibilityRole="button"
-          style={[s.btnRed, !selected && s.btnDisabled]}
-          onPress={handleConfirm} disabled={!selected}
+          style={[s.btnRed, (!selected || loading) && s.btnDisabled]}
+          onPress={handleConfirm} disabled={!selected || loading}
           activeOpacity={0.85} accessibilityLabel={t("accessibility.confirm_early_end")}>
           <Icon name="stop-circle" size={18} color="#fff" style={{ marginRight: 8 }} />
-          <Text style={s.btnRedText}> {t('sessions.confirm_early_end')} </Text>
+          <Text style={s.btnRedText}> {loading ? t('common.processing', { defaultValue: 'Ending...' }) : t('sessions.confirm_early_end')} </Text>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" style={s.btnOutline}
         onPress={() => navigation.canGoBack() ? navigation.goBack() : undefined}

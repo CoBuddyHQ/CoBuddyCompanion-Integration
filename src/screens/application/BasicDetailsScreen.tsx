@@ -702,8 +702,10 @@ const styles = StyleSheet.create({
   phaseBadge: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: spacing.xs,
     alignSelf: 'center',
+    maxWidth: '100%',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
     borderRadius: radius.full,
@@ -715,7 +717,9 @@ const styles = StyleSheet.create({
     ...textStyles.labelSm,
     color: colors.gold,
     textTransform: 'uppercase',
-    letterSpacing: 1
+    letterSpacing: 1,
+    textAlign: 'center',
+    flexShrink: 1
   },
   heroWrap: {
     alignSelf: 'center'

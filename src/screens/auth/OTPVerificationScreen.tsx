@@ -66,6 +66,7 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
   const [canResend, setCanResend] = useState(false);
 
   const inputRefs = useRef<Array<TextInput | null>>(Array(OTP_LENGTH).fill(null));
+  const digitsRef = useRef<string[]>(digits);
   const mountedRef = useRef(true);
   const verifyLockRef = useRef(false);
 
@@ -86,7 +87,10 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
   // Validation is NOT bypassed — OTP must still pass validateOTP().
   // This block is dead code in production release builds.
   useEffect(() => {
-    if (QA_OTP_DIGITS.length === OTP_LENGTH) {setDigits(QA_OTP_DIGITS);}
+    if (QA_OTP_DIGITS.length === OTP_LENGTH) {
+      digitsRef.current = QA_OTP_DIGITS;
+      setDigits(QA_OTP_DIGITS);
+    }
   }, []);
 
   const focusNext = (index: number) => {
@@ -98,18 +102,33 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
 
   const handleDigitChange = (value: string, index: number) => {
     const cleaned = value.replace(/\D/g, '');
+    const prev = digitsRef.current;
     if (cleaned.length > 1) {
-      const pasted = cleaned.slice(0, OTP_LENGTH).split('');
-      const next = Array.from({ length: OTP_LENGTH }, (_, i) => pasted[i] ?? '');
+      const next =
+        cleaned.length >= OTP_LENGTH
+          ? Array.from({ length: OTP_LENGTH }, (_, i) => cleaned[i] ?? '')
+          : (() => {
+              const copy = [...prev];
+              const slice = cleaned.slice(0, OTP_LENGTH - index);
+              for (let i = 0; i < slice.length; i += 1) {
+                copy[index + i] = slice[i];
+              }
+              return copy;
+            })();
+      digitsRef.current = next;
       setDigits(next);
       if (error) {setError(null);}
-      const focusIdx = Math.min(pasted.length - 1, OTP_LENGTH - 1);
-      inputRefs.current[focusIdx]?.focus();
+      const nextFocus =
+        cleaned.length >= OTP_LENGTH
+          ? OTP_LENGTH - 1
+          : Math.min(index + cleaned.length, OTP_LENGTH - 1);
+      inputRefs.current[nextFocus]?.focus();
       return;
     }
     const digit = cleaned.slice(-1);
-    const next = [...digits];
+    const next = [...prev];
     next[index] = digit;
+    digitsRef.current = next;
     setDigits(next);
     if (error) {setError(null);}
     if (digit) {focusNext(index);}
@@ -269,7 +288,9 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
             onChangeText={(v) => handleDigitChange(v, idx)}
             onKeyPress={(e) => handleKeyPress(e, idx)}
             keyboardType="number-pad"
-            maxLength={idx === 0 ? OTP_LENGTH : 1}
+            maxLength={OTP_LENGTH}
+            autoComplete="sms-otp"
+            textContentType="oneTimeCode"
             textAlign="center"
             selectionColor={colors.gold}
             accessibilityLabel={t("accessibility.otp_digit", { digit: idx + 1 })}
@@ -365,11 +386,11 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xxxl
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.lg
   },
   phoneCard: {
-    marginBottom: spacing.xxl
+    marginBottom: spacing.md
   },
   phoneRow: {
     flexDirection: 'row',
@@ -403,19 +424,19 @@ const styles = StyleSheet.create({
   headline: {
     ...textStyles.displayMd,
     color: colors.textPrimary,
-    marginBottom: spacing.md,
-    lineHeight: 36
+    marginBottom: spacing.sm,
+    lineHeight: 34
   },
   otpLabel: {
     ...textStyles.capsSm,
     color: colors.textMuted,
     letterSpacing: 2,
-    marginBottom: spacing.md
+    marginBottom: spacing.sm
   },
   digitRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: spacing.lg
+    marginBottom: spacing.md
   },
   digitBox: {
     width: 48,
@@ -450,7 +471,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    marginBottom: spacing.xxl
+    marginBottom: spacing.md
   },
   resendTimer: {
     ...textStyles.bodySm,
@@ -477,8 +498,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(184, 192, 204, 0.10)',
     borderRadius: radius.lg,
-    padding: spacing.lg,
-    marginBottom: spacing.lg
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    marginBottom: spacing.xs
   },
   securityContent: {
     flex: 1,
@@ -504,7 +526,7 @@ const styles = StyleSheet.create({
   },
   ghostBtn: {
     alignItems: 'center',
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.sm,
     borderWidth: 1,
     borderColor: 'rgba(184, 192, 204, 0.20)',
     borderRadius: radius.sm

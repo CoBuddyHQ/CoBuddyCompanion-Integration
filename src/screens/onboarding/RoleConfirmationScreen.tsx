@@ -16,7 +16,7 @@ import i18next from 'i18next';
  * Content: RoleConfirmContent from authOnboardingContent.ts
  */
 
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -38,23 +38,38 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 
 import { useTranslation } from "react-i18next";
+import { useAuthStore } from '../../store/slices/authStore';
+import OnboardingPolicyModal from '../../components/feedback/OnboardingPolicyModal';
 
 type Props = StackScreenProps<OnboardingStackParamList, typeof Routes.ROLE_CONFIRMATION>;
 
-const COMMITMENTS = [
-{ icon: i18next.t("content.auth_onboarding.RoleConfirmContent.COMMIT_1_ICON"), text: i18next.t("content.auth_onboarding.RoleConfirmContent.COMMIT_1") },
-{ icon: i18next.t("content.auth_onboarding.RoleConfirmContent.COMMIT_2_ICON"), text: i18next.t("content.auth_onboarding.RoleConfirmContent.COMMIT_2") },
-{ icon: i18next.t("content.auth_onboarding.RoleConfirmContent.COMMIT_3_ICON"), text: i18next.t("content.auth_onboarding.RoleConfirmContent.COMMIT_3") },
-{ icon: i18next.t("content.auth_onboarding.RoleConfirmContent.COMMIT_4_ICON"), text: i18next.t("content.auth_onboarding.RoleConfirmContent.COMMIT_4") },
-{ icon: i18next.t("content.auth_onboarding.RoleConfirmContent.COMMIT_5_ICON"), text: i18next.t("content.auth_onboarding.RoleConfirmContent.COMMIT_5") }];
-
-
 const RoleConfirmationScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
+  const logout = useAuthStore((s) => s.logout);
+  const [showGuidelines, setShowGuidelines] = useState(false);
+
+  const commitments = useMemo(
+    () => [
+      { icon: t('content.auth_onboarding.RoleConfirmContent.COMMIT_1_ICON'), text: t('content.auth_onboarding.RoleConfirmContent.COMMIT_1') },
+      { icon: t('content.auth_onboarding.RoleConfirmContent.COMMIT_2_ICON'), text: t('content.auth_onboarding.RoleConfirmContent.COMMIT_2') },
+      { icon: t('content.auth_onboarding.RoleConfirmContent.COMMIT_3_ICON'), text: t('content.auth_onboarding.RoleConfirmContent.COMMIT_3') },
+      { icon: t('content.auth_onboarding.RoleConfirmContent.COMMIT_4_ICON'), text: t('content.auth_onboarding.RoleConfirmContent.COMMIT_4') },
+      { icon: t('content.auth_onboarding.RoleConfirmContent.COMMIT_5_ICON'), text: t('content.auth_onboarding.RoleConfirmContent.COMMIT_5') },
+    ],
+    [t],
+  );
+
+  const handleLeaveOnboarding = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+      return;
+    }
+    void logout();
+  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <ScreenTopBar onBack={() => navigation.goBack()} />
+      <ScreenTopBar onBack={handleLeaveOnboarding} />
 
       {/* Ambient glow */}
       <View style={styles.ambientGlow} />
@@ -88,7 +103,7 @@ const RoleConfirmationScreen: React.FC<Props> = ({ navigation }) => {
 
           {/* Commitment rows */}
           <View style={styles.commitmentList}>
-            {COMMITMENTS.map((c, idx) =>
+            {commitments.map((c, idx) =>
             <View key={idx} style={styles.commitRow}>
                 <Icon name={c.icon} size={20} color={colors.textMuted} />
                 <Text style={styles.commitText}>{c.text}</Text>
@@ -114,7 +129,7 @@ const RoleConfirmationScreen: React.FC<Props> = ({ navigation }) => {
           
           <TouchableOpacity accessibilityRole="button"
             style={styles.ghostBtn}
-            onPress={() => navigation.goBack()}>
+            onPress={handleLeaveOnboarding}>
             <Text style={styles.ghostBtnText}> {t('onboarding.not_a_companion_go_back')} </Text>
           </TouchableOpacity>
         </View>
@@ -122,7 +137,7 @@ const RoleConfirmationScreen: React.FC<Props> = ({ navigation }) => {
         {/* Footer */}
         <View style={styles.guidelinesRow}>
           <Icon name="menu-book" size={14} color={colors.gold} />
-          <TouchableOpacity accessibilityRole="button">
+          <TouchableOpacity accessibilityRole="button" onPress={() => setShowGuidelines(true)}>
             <Text style={styles.guidelinesLink}>{t("content.auth_onboarding.RoleConfirmContent.CTA_SECONDARY")}</Text>
           </TouchableOpacity>
         </View>
@@ -130,6 +145,12 @@ const RoleConfirmationScreen: React.FC<Props> = ({ navigation }) => {
         <Text style={styles.disclaimer}>
            {t('onboarding.your_identity_and_profile_details_will_be_verified_before_your_profile_goes_live')} </Text>
       </ScrollView>
+
+      <OnboardingPolicyModal
+        visible={showGuidelines}
+        docType="guidelines"
+        onClose={() => setShowGuidelines(false)}
+      />
     </SafeAreaView>);
 
 };

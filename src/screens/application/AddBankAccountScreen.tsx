@@ -272,7 +272,11 @@ export function AddBankAccountScreen({ navigation }: Props): React.JSX.Element {
                 onPress={() => setAccountType(opt.value as BankAccountType)}
                 accessibilityLabel={opt.label}
                 accessibilityState={{ selected: accountType === opt.value }}>
-                  <Text style={[styles.typeChipText, accountType === opt.value && styles.typeChipTextSelected]}>
+                  <Text
+                    style={[styles.typeChipText, accountType === opt.value && styles.typeChipTextSelected]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.85}>
                     {opt.label}
                   </Text>
                 </TouchableOpacity>
@@ -443,10 +447,11 @@ const styles = StyleSheet.create({
   typeRow: { flexDirection: 'row', gap: spacing.sm },
   typeChip: {
     flex: 1, borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.md,
-    paddingVertical: spacing.sm, alignItems: 'center', backgroundColor: colors.cardSurface
+    paddingHorizontal: spacing.xs, paddingVertical: spacing.sm,
+    alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cardSurface
   },
   typeChipSelected: { borderColor: colors.gold, backgroundColor: colors.goldSubtle },
-  typeChipText: { ...textStyles.labelSm, color: colors.textSecondary },
+  typeChipText: { ...textStyles.labelSm, color: colors.textSecondary, textAlign: 'center' },
   typeChipTextSelected: { color: colors.gold, fontFamily: 'Inter-SemiBold' },
 
   // Pre-check rows

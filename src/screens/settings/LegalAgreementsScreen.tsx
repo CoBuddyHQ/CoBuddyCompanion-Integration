@@ -26,7 +26,7 @@ export function LegalAgreementsScreen(): React.JSX.Element {
 
   const openDoc = (label: string, url: string) =>
   Linking.openURL(url).catch(() =>
-  Alert.alert(t("alerts.could_not_open"), t("alerts.unable_to_open_v0_please_visit_cobuddy_a", { v0: label }))
+  Alert.alert(t("alerts.could_not_open"), t("alerts.unable_to_open_v0_please_visit_cobuddy_a", { v0: t(label) }))
   );
 
   return (

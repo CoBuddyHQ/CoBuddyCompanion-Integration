@@ -25,15 +25,36 @@ import { RequestsService } from '../../services/api/services/requests.service';
 
 // ─── Dynamic date generator (same pattern as Availability module) ─────────────
 
-function genNextDays(count: number): string[] {
-  const result: string[] = [];
+function genNextDays(count: number): { label: string; year: number; month: number; day: number }[] {
+  const result: { label: string; year: number; month: number; day: number }[] = [];
   const now = new Date();
   for (let i = 1; i <= count; i++) {
     const d = new Date(now);
     d.setDate(now.getDate() + i);
-    result.push(d.toLocaleDateString(i18next.language || 'en-IN', { day: '2-digit', month: 'short', year: 'numeric' }));
+    result.push({
+      label: d.toLocaleDateString(i18next.language || 'en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      year: d.getFullYear(),
+      month: d.getMonth(),
+      day: d.getDate(),
+    });
   }
   return result;
+}
+
+function buildIsoFromDateAndTime(
+  dayObj: { year: number; month: number; day: number },
+  timeLabel: string,
+): string | null {
+  const match = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(timeLabel.trim());
+  if (!match) return null;
+  let hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  const period = match[3].toUpperCase();
+  if (hours < 1 || hours > 12 || minutes < 0 || minutes > 59) return null;
+  if (period === 'PM' && hours !== 12) hours += 12;
+  if (period === 'AM' && hours === 12) hours = 0;
+  const date = new Date(dayObj.year, dayObj.month, dayObj.day, hours, minutes, 0, 0);
+  return Number.isFinite(date.getTime()) ? date.toISOString() : null;
 }
 
 // ─── Time slots ──────────────────────────────────────────────────────────────
@@ -110,26 +131,37 @@ export function SuggestDifferentTimeScreen(): React.JSX.Element {const { t } = u
   const updateRequestStatus = useRequestStore((s) => s.updateRequestStatus);
 
   // Dynamic dates — re-computed once on mount
-  const DATES = useMemo(() => genNextDays(14), []);
+  const DAY_OPTIONS = useMemo(() => genNextDays(14), []);
+  const DATES = useMemo(() => DAY_OPTIONS.map((d) => d.label), [DAY_OPTIONS]);
 
   const [newDate, setNewDate] = useState(DATES[0] ?? '');
   const [start, setStart] = useState(STARTS[2]); // 10:00 AM
   const [end, setEnd] = useState(ENDS[4]); // 02:00 PM
-  const [rate, setRate] = useState('');
-  const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const sendInFlightRef = React.useRef(false);
 
   const handleSend = async () => {
     if (!requestId) {
       Alert.alert(i18next.t("alerts.error"), i18next.t("alerts.request_not_found"));
       return;
     }
+    if (loading || sendInFlightRef.current) {
+      return;
+    }
+    const dayObj = DAY_OPTIONS.find((d) => d.label === newDate) ?? DAY_OPTIONS[0];
+    const newStart = dayObj ? buildIsoFromDateAndTime(dayObj, start) : null;
+    const newEnd = dayObj ? buildIsoFromDateAndTime(dayObj, end) : null;
+    if (!newStart || !newEnd || new Date(newEnd).getTime() <= new Date(newStart).getTime()) {
+      Alert.alert(
+        i18next.t("alerts.error"),
+        t('requests.invalid_time_range', { defaultValue: 'End time must be after start time.' }),
+      );
+      return;
+    }
     
+    sendInFlightRef.current = true;
     setLoading(true);
     try {
-      const newStart = new Date(`${newDate} ${start}`).toISOString();
-      const newEnd = new Date(`${newDate} ${end}`).toISOString();
-      
       const payload: any = { newStart, newEnd };
       await RequestsService.counterPropose(requestId, payload);
       
@@ -144,6 +176,7 @@ export function SuggestDifferentTimeScreen(): React.JSX.Element {const { t } = u
     } catch (e: any) {
       Alert.alert(t("alerts.error"), e.message || 'Failed to send counter proposal');
     } finally {
+      sendInFlightRef.current = false;
       setLoading(false);
     }
   };
@@ -202,19 +235,15 @@ export function SuggestDifferentTimeScreen(): React.JSX.Element {const { t } = u
               <Text style={s.bold}>{newDate}</Text>{' | '}
               <Text style={s.bold}>{start}</Text>{' to '}
               <Text style={s.bold}>{end}</Text>
-              {rate ? <Text style={s.bold}> | \u20B9{rate}</Text> : null}
             </Text>
           </View>
 
-          {/* ── Optional message ── */}
-          <Text style={s.secLabel}>{i18next.t("application.message_to_customer")}</Text>
-          <View style={s.msgCard}>
-            <TextInput style={s.msgInput} value={message}
-            onChangeText={(t) => setMessage(t.slice(0, 300))}
-            placeholder={i18next.t("application.optional_message_to_customer")}
-            placeholderTextColor={colors.textMuted}
-            multiline textAlignVertical="top" selectionColor={colors.gold} />
-            <Text style={s.charCount}>{message.length}/300</Text>
+          {/* ── Message note (not sent by current API) ── */}
+          <View style={s.previewCard}>
+            <Icon name="chat-bubble-outline" size={15} color={colors.textMuted} />
+            <Text style={s.previewText}>
+              {t('requests.counter_note_hint', { defaultValue: 'The customer will see your suggested date and time. Use session chat after acceptance to share extra details.' })}
+            </Text>
           </View>
 
           <View style={{ height: 32 }} />

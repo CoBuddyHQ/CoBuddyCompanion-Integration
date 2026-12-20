@@ -18,7 +18,7 @@ import i18next from 'i18next';
  * Content: TermsConsentContent from authOnboardingContent.ts
  */
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -41,22 +41,29 @@ import { radius } from '../../theme/radius';
 import { Alert } from 'react-native';
 import { useAuthStore } from '../../store/slices/authStore';
 import { useTranslation } from "react-i18next";
+import OnboardingPolicyModal, { type OnboardingPolicyDocType } from '../../components/feedback/OnboardingPolicyModal';
 
 type Props = StackScreenProps<OnboardingStackParamList, typeof Routes.TERMS_CONSENT>;
-
-const CHECKBOX_LABELS = [i18next.t("content.auth_onboarding.TermsConsentContent.CHECKBOX_LABEL"),
-
-...((Array.isArray(i18next.t("content.auth_onboarding.TermsConsentContent.SECTION_2_ITEMS", { returnObjects: true })) ? (i18next.t("content.auth_onboarding.TermsConsentContent.SECTION_2_ITEMS", { returnObjects: true }) as any[]) : [])).slice(0, 3)];
-
 
 const TermsConsentScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
 
-  const [checked, setChecked] = useState<boolean[]>(Array(CHECKBOX_LABELS.length).fill(false));
+  const checkboxLabels = useMemo(() => {
+    const extra = t('content.auth_onboarding.TermsConsentContent.SECTION_2_ITEMS', {
+      returnObjects: true,
+    });
+    return [
+      t('content.auth_onboarding.TermsConsentContent.CHECKBOX_LABEL'),
+      ...(Array.isArray(extra) ? extra.map(String) : []).slice(0, 3),
+    ];
+  }, [t]);
+
+  const [checked, setChecked] = useState<boolean[]>(() => Array(checkboxLabels.length).fill(false));
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [activePolicyDoc, setActivePolicyDoc] = useState<OnboardingPolicyDocType | null>(null);
   const { acceptTerms } = useAuthStore();
 
-  const allChecked = checked.every(Boolean);
+  const allChecked = checkboxLabels.length > 0 && checkboxLabels.every((_, idx) => Boolean(checked[idx]));
 
   const toggleCheck = (idx: number) => {
     const next = [...checked];
@@ -89,12 +96,18 @@ const TermsConsentScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const handleReviewLater = () => {
-    navigation.goBack();
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
   };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <ScreenTopBar onBack={() => navigation.goBack()} />
+      <ScreenTopBar onBack={() => {
+        if (navigation.canGoBack()) {
+          navigation.goBack();
+        }
+      }} />
 
       <ScrollView
         style={styles.scroll}
@@ -134,14 +147,14 @@ const TermsConsentScreen: React.FC<Props> = ({ navigation }) => {
 
         {/* Checkboxes */}
         <View style={styles.checkboxSection}>
-          {CHECKBOX_LABELS.map((label, idx) =>
-          <TouchableOpacity accessibilityRole="button"
+          {checkboxLabels.map((label, idx) =>
+          <TouchableOpacity accessibilityRole="checkbox"
             key={`ui-opt-${idx}-${idx}`}
             style={styles.checkRow}
             onPress={() => toggleCheck(idx)}
             activeOpacity={0.8}
             
-            accessibilityState={{ checked: checked[idx] }}
+            accessibilityState={{ checked: Boolean(checked[idx]) }}
             accessibilityLabel={label}>
               <View style={[styles.checkbox, checked[idx] && styles.checkboxChecked]}>
                 {checked[idx] &&
@@ -155,15 +168,15 @@ const TermsConsentScreen: React.FC<Props> = ({ navigation }) => {
 
         {/* Links row */}
         <View style={styles.linksRow}>
-          <TouchableOpacity accessibilityRole="button">
+          <TouchableOpacity accessibilityRole="button" onPress={() => setActivePolicyDoc('terms')}>
             <Text style={styles.linkText}>{t("content.auth_onboarding.TermsConsentContent.TERMS_LINK")}</Text>
           </TouchableOpacity>
           <Text style={styles.linkDot}>{t("content.onboarding.TermsConsentScreen.text")}</Text>
-          <TouchableOpacity accessibilityRole="button">
+          <TouchableOpacity accessibilityRole="button" onPress={() => setActivePolicyDoc('safety')}>
             <Text style={styles.linkText}>{t("content.auth_onboarding.TermsConsentContent.SAFETY_LINK")}</Text>
           </TouchableOpacity>
           <Text style={styles.linkDot}>{t("content.onboarding.TermsConsentScreen.text")}</Text>
-          <TouchableOpacity accessibilityRole="button">
+          <TouchableOpacity accessibilityRole="button" onPress={() => setActivePolicyDoc('privacy')}>
             <Text style={styles.linkText}>{t("content.auth_onboarding.TermsConsentContent.PRIVACY_LINK")}</Text>
           </TouchableOpacity>
         </View>
@@ -198,6 +211,12 @@ const TermsConsentScreen: React.FC<Props> = ({ navigation }) => {
              {t('onboarding.consent_is_required_to_continue_as_a_cobuddy_companion')} </Text>
         </View>
       </ScrollView>
+
+      <OnboardingPolicyModal
+        visible={activePolicyDoc !== null}
+        docType={activePolicyDoc}
+        onClose={() => setActivePolicyDoc(null)}
+      />
     </SafeAreaView>);
 
 };
@@ -322,7 +341,9 @@ const styles = StyleSheet.create({
   linkText: {
     ...textStyles.labelSm,
     color: colors.textMuted,
-    textDecorationLine: 'underline'
+    textDecorationLine: 'underline',
+    paddingHorizontal: 2,
+    flexShrink: 1
   },
   linkDot: {
     ...textStyles.labelSm,

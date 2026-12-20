@@ -41,15 +41,17 @@ export function BookingRejectReasonScreen({ route, navigation }: Props): React.J
   const [selected, setSelected] = useState<string | null>(null);
   const [otherText, setOtherText] = useState('');
   const [loading, setLoading] = useState(false);
+  const declineInFlightRef = React.useRef(false);
 
   const canDecline = selected !== null && !loading && (
   String(selected).toLowerCase() !== 'other' || otherText.trim().length > 0);
 
   const handleDecline = async () => {
-    if (!canDecline) {return;}
+    if (!canDecline || declineInFlightRef.current) {return;}
     
     const effectiveReason = String(selected).toLowerCase() === 'other' ? otherText.trim() : selected!;
     
+    declineInFlightRef.current = true;
     setLoading(true);
     try {
       await RequestsService.declineRequest(requestId, { reason: effectiveReason });
@@ -61,6 +63,7 @@ export function BookingRejectReasonScreen({ route, navigation }: Props): React.J
     } catch (e: any) {
       Alert.alert(t("alerts.error"), e.message || 'Failed to decline booking');
     } finally {
+      declineInFlightRef.current = false;
       setLoading(false);
     }
   };
