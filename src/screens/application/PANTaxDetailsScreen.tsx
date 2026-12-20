@@ -52,31 +52,13 @@ import { Routes } from '../../navigation/routes';
 import { navigateToMissingRequirementReturn, cancelMissingRequirementFixAndReturn } from '../../navigation/missingRequirementNavigation';
 import { navigateToNextApplicationStep } from '../../navigation/applicationFlowResolver';
 
+import { validatePAN, validateGST, validateLegalName } from '../../utils/validators';
+
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.PAN_TAX_DETAILS>;
 
 function maskPAN(pan: string): string {
   if (pan.length !== 10) {return pan;}
   return `${pan[0]}${pan[1]}${pan[8]}${pan[9]}`;
-}
-
-function validatePAN(pan: string): string | null {
-  const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
-  if (!panRegex.test(pan)) {
-    return 'Invalid PAN format';
-  }
-  return null;
-}
-
-function validateGST(gst: string): string | null {
-  const normalized = gst.trim().toUpperCase();
-  if (!normalized) {
-    return 'Enter your 15-character GSTIN';
-  }
-  const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
-  if (!gstRegex.test(normalized)) {
-    return 'Invalid GSTIN format (e.g. 22ABCDE1234F1Z5)';
-  }
-  return null;
 }
 
 export function PANTaxDetailsScreen({ navigation }: Props): React.JSX.Element {const { t } = useTranslation();
@@ -102,39 +84,47 @@ export function PANTaxDetailsScreen({ navigation }: Props): React.JSX.Element {c
 
   const normalizedGst = gstNumber.trim().toUpperCase();
   const canSave =
-    panRaw.length === 10 &&
-    panName.trim().length > 2 &&
+    !validatePAN(panRaw) &&
+    !validateLegalName(panName) &&
     confirmed &&
     !panError &&
-    (!hasGST || !validateGST(normalizedGst));
+    (!hasGST || !validateGST(normalizedGst, panRaw));
 
   const handlePANChange = useCallback((text: string) => {
     const upper = text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
     setPANRaw(upper);
     if (upper.length === 10) {
       setPANError(validatePAN(upper));
+      if (hasGST && gstNumber.length === 15) {
+        setGstError(validateGST(gstNumber, upper));
+      }
+    } else if (upper.length > 0) {
+      setPANError(`Enter all 10 characters (${upper.length}/10)`);
     } else {
       setPANError(null);
     }
-  }, []);
+  }, [hasGST, gstNumber]);
 
   const handleGSTChange = useCallback((text: string) => {
     const upper = text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 15);
     setGstNumber(upper);
     if (upper.length === 15) {
-      setGstError(validateGST(upper));
+      setGstError(validateGST(upper, panRaw));
+    } else if (upper.length > 0) {
+      setGstError(`Enter all 15 characters (${upper.length}/15)`);
     } else {
       setGstError(null);
     }
-  }, []);
+  }, [panRaw]);
 
   const handleSave = useCallback(async () => {
     const panErr = validatePAN(panRaw);
     if (panErr) {setPANError(panErr);return;}
-    if (panName.trim().length < 3) {setNameError('Name must be at least 3 characters.');return;}
+    const nameErr = validateLegalName(panName);
+    if (nameErr) {setNameError(nameErr);return;}
     const gstTrimmed = gstNumber.trim().toUpperCase();
     if (hasGST) {
-      const gstErr = validateGST(gstTrimmed);
+      const gstErr = validateGST(gstTrimmed, panRaw);
       if (gstErr) {setGstError(gstErr);return;}
     }
     if (!confirmed) {

@@ -70,48 +70,65 @@ export function CompanionPricingScreen({
   } = useApplicationStore();
   const [rate, setRate] = useState(DEFAULT_RATE);
   const [customInput, setCustomInput] = useState(String(DEFAULT_RATE));
-  const [duration, setDuration] = useState<number>(90);
+  const [duration, setDuration] = useState<number>(DURATIONS[0] ?? 60);
+  const [rateError, setRateError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const platformFee = Math.round(rate * (PLATFORM_FEE_PERCENT / 100));
   const estimatedEarning = Math.max(0, rate - platformFee);
   const handleCustomInput = useCallback((val: string) => {
-    const cleaned = val.replace(/[^0-9]/g, '');
+    const cleaned = val.replace(/[^0-9]/g, '').slice(0, 6);
     setCustomInput(cleaned);
+    if (!cleaned) {
+      setRateError(`Enter a rate between ${RUPEE}${MIN_RATE} and ${RUPEE}${MAX_RATE}.`);
+      return;
+    }
     const n = parseInt(cleaned, 10) || 0;
-    if (n >= MIN_RATE && n <= MAX_RATE) {
-      setRate(n);
+    setRate(n);
+    if (n < MIN_RATE || n > MAX_RATE) {
+      setRateError(`Enter a rate between ${RUPEE}${MIN_RATE} and ${RUPEE}${MAX_RATE}.`);
+    } else {
+      setRateError(null);
     }
   }, [MIN_RATE, MAX_RATE]);
   const handleSliderStep = useCallback((dir: 'dec' | 'inc') => {
+    setRateError(null);
     setRate((r) => {
-      const next = dir === 'inc' ? Math.min(r + 50, MAX_RATE) : Math.max(r - 50, MIN_RATE);
+      const base = Math.min(Math.max(r, MIN_RATE), MAX_RATE);
+      const next = dir === 'inc' ? Math.min(base + 50, MAX_RATE) : Math.max(base - 50, MIN_RATE);
       setCustomInput(String(next));
       return next;
     });
   }, [MIN_RATE, MAX_RATE]);
   const handleContinue = useCallback(async () => {
+    if (isSaving) return;
     const err = validateSessionRate(rate);
-    if (err) {
-      Alert.alert(t("alerts.rate_error"), err);
+    if (err || rate < MIN_RATE || rate > MAX_RATE) {
+      const msg = err || `Enter a rate between ${RUPEE}${MIN_RATE} and ${RUPEE}${MAX_RATE}.`;
+      setRateError(msg);
+      Alert.alert(t("alerts.rate_error"), msg);
       return;
     }
-    setPricing(rate, duration);
-    setCurrentStage('companion_pricing');
-
+    setIsSaving(true);
     try {
       await ProfileService.updatePricing({
         hourlyRate: rate,
         sessionDuration: duration,
         sessionDurations: [duration],
       });
-    } catch (e) {
-      // Backend call logs via apiClient
+      setPricing(rate, duration);
+      setCurrentStage('companion_pricing');
+      navigateToNextApplicationStep(navigation, Routes.COMPANION_PRICING, {
+        correctionSection: 'pricing',
+        missingRequirementKey: 'pricing',
+      });
+    } catch (e: any) {
+      const msg = e?.response?.data?.message || e?.message || 'Could not save your pricing. Please retry.';
+      setRateError(Array.isArray(msg) ? msg[0] : msg);
+      Alert.alert(t("alerts.error"), Array.isArray(msg) ? msg[0] : msg);
+    } finally {
+      setIsSaving(false);
     }
-
-    navigateToNextApplicationStep(navigation, Routes.COMPANION_PRICING, {
-      correctionSection: 'pricing',
-      missingRequirementKey: 'pricing',
-    });
-  }, [rate, duration, setPricing, setCurrentStage, navigation]);
+  }, [isSaving, rate, duration, MIN_RATE, MAX_RATE, setPricing, setCurrentStage, navigation, t]);
   return <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <ScreenTopBar title={t("application.cobuddy_companion")} onBack={() => cancelMissingRequirementFixAndReturn(navigation, missingRequirementFixContext.isActive, missingRequirementFixContext.returnRoute, clearMissingRequirementFix)} />
       
@@ -164,7 +181,7 @@ export function CompanionPricingScreen({
               <View style={styles.trackWrap}>
                 <View style={styles.track} />
                 <View style={[styles.trackFill, {
-                width: `${(rate - MIN_RATE) / (MAX_RATE - MIN_RATE) * 100}%`
+                width: `${Math.min(100, Math.max(0, (rate - MIN_RATE) / Math.max(1, MAX_RATE - MIN_RATE) * 100))}%`
               }]} />
                 
               </View>
@@ -190,9 +207,13 @@ export function CompanionPricingScreen({
             <Text style={styles.inputLabel}>{t("application.custom_hourly_price") || "Custom hourly price"}</Text>
             <View style={styles.inputWrap}>
               <Text style={styles.currencySymbol}>{RUPEE}</Text>
-              <TextInput style={styles.input} value={customInput} onChangeText={handleCustomInput} keyboardType="number-pad" placeholder="0" placeholderTextColor={colors.textMuted} accessibilityLabel={t("accessibility.custom_session_price")} />
-              
+              <TextInput style={styles.input} value={customInput} onChangeText={handleCustomInput} keyboardType="number-pad" maxLength={6} placeholder="0" placeholderTextColor={colors.textMuted} accessibilityLabel={t("accessibility.custom_session_price")} />
             </View>
+            {rateError ? (
+              <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ color: colors.softWarning, fontSize: 12, marginTop: 6 }}>
+                {rateError}
+              </Text>
+            ) : null}
           </View>
           
           {/* Category-wise Price Breakdown */}

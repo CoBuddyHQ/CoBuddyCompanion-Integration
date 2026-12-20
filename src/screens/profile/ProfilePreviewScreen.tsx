@@ -9,6 +9,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { colors } from '../../theme/colors';
+import { resolveMediaUrl } from '../../utils/chatMedia';
+import { ENV } from '../../config/env';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -40,10 +42,14 @@ export function ProfilePreviewScreen(): React.JSX.Element {
   const categories = profile?.categories ?? [];
   const isVerified = profile?.verificationStatus === 'approved';
   const [avatarFailed, setAvatarFailed] = React.useState(false);
+  const resolvedAvatarUri = resolveMediaUrl(
+    profile?.photoUrl || profile?.galleryPhotos?.[0],
+    ENV.API_BASE_URL,
+  );
 
   React.useEffect(() => {
     setAvatarFailed(false);
-  }, [profile?.photoUrl]);
+  }, [resolvedAvatarUri]);
 
   // Age is not stored on CompanionProfile — display name only
   const nameDisplay = displayName;
@@ -78,9 +84,9 @@ export function ProfilePreviewScreen(): React.JSX.Element {
           <View style={s.dot2} />
           <View style={s.avatarWrap}>
             <View style={s.avatar}>
-              {profile?.photoUrl && !avatarFailed ? (
+              {resolvedAvatarUri && !avatarFailed ? (
                 <Image
-                  source={{ uri: profile.photoUrl }}
+                  source={{ uri: resolvedAvatarUri }}
                   onError={() => setAvatarFailed(true)}
                   style={{ width: '100%', height: '100%', borderRadius: 48 }}
                   resizeMode="cover"

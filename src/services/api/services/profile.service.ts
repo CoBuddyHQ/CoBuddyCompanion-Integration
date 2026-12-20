@@ -128,8 +128,8 @@ export const ProfileService = {
   },
 
   /** PUT /companion/profile/photos/reorder */
-  reorderPhotos: async (photoUrls: string[]) => {
-    const res = await apiPut(Endpoints.PROFILE.REORDER_PHOTOS, { photoUrls });
+  reorderPhotos: async (photoIds: string[]) => {
+    const res = await apiPut(Endpoints.PROFILE.REORDER_PHOTOS, { photoIds });
     queryClient.invalidateQueries(['companion', 'profile']);
     return res;
   },

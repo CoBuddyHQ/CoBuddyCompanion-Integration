@@ -30,6 +30,7 @@ import { colors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
+import { validatePIN } from '../../utils/validators';
 type Props = StackScreenProps<AuthStackParamList, typeof Routes.CREATE_PIN>;
 const PIN_LENGTH = 4;
 const CreatePINScreen: React.FC<Props> = ({
@@ -60,9 +61,9 @@ const CreatePINScreen: React.FC<Props> = ({
     if (pin.length < PIN_LENGTH) {
       return;
     }
-    const isWeak = /^(\d)\1+$/.test(pin) || pin === '1234' || pin === '0000' || pin === '1111' || pin === '2222' || pin === '3333' || pin === '4444';
-    if (isWeak) {
-      setError(t("content.auth_onboarding.CreatePINContent.HELPER"));
+    const pinError = validatePIN(pin);
+    if (pinError) {
+      setError(pinError);
       setPin('');
       hiddenInputRef.current?.focus();
       return;
@@ -122,7 +123,7 @@ const CreatePINScreen: React.FC<Props> = ({
         </TouchableOpacity>
 
         {/* Error */}
-        {error && <View style={styles.errorRow}>
+        {error && <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.errorRow}>
             <Icon name="error-outline" size={13} color={colors.softWarning} />
             <Text style={styles.errorText}>{error}</Text>
           </View>}

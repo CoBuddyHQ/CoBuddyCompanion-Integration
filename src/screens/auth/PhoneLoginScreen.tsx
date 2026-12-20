@@ -64,7 +64,6 @@ const COUNTRIES = [
 { code: '+65', name: 'Singapore', flag: '🇸🇬' },
 { code: '+60', name: 'Malaysia', flag: '🇲🇾' },
 { code: '+66', name: 'Thailand', flag: '🇹🇭' },
-{ code: '+1', name: 'Canada', flag: '🇨🇦' },
 { code: '+64', name: 'New Zealand', flag: '🇳🇿' },
 { code: '+27', name: 'South Africa', flag: '🇿🇦' },
 { code: '+55', name: 'Brazil', flag: '🇧🇷' },
@@ -117,11 +116,14 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
   const handlePhoneChange = (raw: string) => {
     let digits = raw.replace(/\D/g, '');
     const ccDigits = country.code.replace(/\D/g, '');
+    if (digits.startsWith('00') && digits.length > 12) {
+      digits = digits.slice(2);
+    }
     if (digits.length > 10 && ccDigits && digits.startsWith(ccDigits)) {
       digits = digits.slice(ccDigits.length);
     }
     if (digits.length > 10 && digits.startsWith('0')) {
-      digits = digits.slice(1);
+      digits = digits.replace(/^0+/, '');
     }
     setPhone(digits.slice(0, 10));
     if (error) {
@@ -261,7 +263,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
                 placeholder={t("content.auth_onboarding.PhoneLoginContent.PHONE_PLACEHOLDER")}
                 placeholderTextColor={colors.textMuted}
                 keyboardType="phone-pad"
-                maxLength={16}
+                maxLength={20}
                 returnKeyType="done"
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}
@@ -278,7 +280,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
 
         {/* Error */}
         {error &&
-        <View style={styles.errorRow}>
+        <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.errorRow}>
             <Icon name="error-outline" size={13} color={colors.softWarning} />
             <Text style={styles.errorText}>{error}</Text>
           </View>

@@ -25,6 +25,7 @@ import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useTranslation } from "react-i18next";
+import { validateBankAccount, validateIFSC, validateLegalName } from '../../utils/validators';
 
 // ─── Labelled input ───────────────────────────────────────────────────────────
 
@@ -92,6 +93,7 @@ export function BankDetailsScreen(): React.JSX.Element {
   const lifetimeEarnings = useEarningsStore((s) => s.lifetimeEarnings);
   const currentBankName = useApplicationStore((s) => s.bankName);
   const currentLast4 = useApplicationStore((s) => s.bankAccountLast4);
+  const storeBankVerified = useApplicationStore((s) => s.bankVerified);
   const accountHolder = profile?.displayName ?? 'Account Holder';
   const formattedLifetime = `₹${lifetimeEarnings.toLocaleString('en-IN')}`;
 
@@ -100,33 +102,36 @@ export function BankDetailsScreen(): React.JSX.Element {
     maskedAccount: string;
     holderName: string;
     ifsc: string;
+    bankVerified?: boolean;
   } | null>(null);
 
   React.useEffect(() => {
     let active = true;
-    Promise.all([
-      KycService.getKycStatus().catch(() => null),
-      apiGet<any>(Endpoints.SETTINGS.GET_BANK).catch(() => null),
-    ]).then(([kycRes, settingsBank]: [any, any]) => {
-      if (!active) return;
-      const b = kycRes?.steps?.bank || kycRes?.payoutDetails || {};
-      const masked = b.maskedAccount || settingsBank?.maskedBankAccount || '';
-      const name = b.bankName || settingsBank?.bankName || '';
-      const holder = b.holderName || settingsBank?.bankHolderName || profile?.displayName || 'Account Holder';
-      const ifsc = b.ifsc || settingsBank?.bankIfsc || '';
-      if (masked || name) {
-        setBankData({
-          bankName: name || 'Bank Account',
-          maskedAccount: masked || '••••',
-          holderName: holder,
-          ifsc: ifsc || '—',
-        });
-      }
-    });
+    apiGet<any>(Endpoints.SETTINGS.GET_BANK)
+      .catch(() => null)
+      .then((settingsBank: any) => {
+        if (!active || !settingsBank) return;
+        const masked = settingsBank?.maskedBankAccount || '';
+        const name = settingsBank?.bankName || '';
+        const holder = settingsBank?.bankHolderName || profile?.displayName || 'Account Holder';
+        const ifsc = settingsBank?.bankIfsc || '';
+        const verified = settingsBank?.bankVerified === true;
+        if (masked || name) {
+          setBankData({
+            bankName: name || 'Bank Account',
+            maskedAccount: masked || '••••',
+            holderName: holder,
+            ifsc: ifsc || '—',
+            bankVerified: verified,
+          });
+          useApplicationStore.getState().setBankVerified(verified);
+        }
+      });
     return () => { active = false; };
   }, [profile]);
 
   const hasBank = Boolean(bankData?.maskedAccount || currentLast4);
+  const isBankVerified = bankData?.bankVerified === true || (bankData === null && storeBankVerified === true);
   const displayBankName = bankData?.bankName || currentBankName || 'No Bank Linked';
   const rawMasked = bankData?.maskedAccount?.trim() || '';
   const formattedMasked = rawMasked
@@ -145,37 +150,82 @@ export function BankDetailsScreen(): React.JSX.Element {
   const [ifscCode, setIfscCode] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const isFormFilled = holderName.trim() && bankName.trim() &&
-    accountNo.trim().length >= 9 && ifscCode.trim().length === 11;
+  const cleanAccount = accountNo.replace(/\s+/g, '');
+  const cleanIfscInput = ifscCode.trim().toUpperCase();
+  const isFormFilled =
+    !validateLegalName(holderName) &&
+    bankName.trim().length >= 2 &&
+    !validateBankAccount(cleanAccount) &&
+    !validateIFSC(cleanIfscInput);
 
   const handleSave = async () => {
-    if (!isFormFilled || loading) return;
+    if (loading) return;
+    const nameErr = validateLegalName(holderName);
+    if (nameErr) { Alert.alert(t('alerts.error'), nameErr); return; }
+    if (bankName.trim().length < 2) { Alert.alert(t('alerts.error'), 'Enter your bank name.'); return; }
+    const accErr = validateBankAccount(cleanAccount);
+    if (accErr) { Alert.alert(t('alerts.error'), accErr); return; }
+    const ifscErr = validateIFSC(cleanIfscInput);
+    if (ifscErr) { Alert.alert(t('alerts.error'), ifscErr); return; }
     setLoading(true);
     try {
+      const last4Digits = cleanAccount.slice(-4);
       const saved: any = await KycService.saveBank({
         holderName: holderName.trim(),
         bankName: bankName.trim(),
-        accountNumber: accountNo.trim(),
-        ifsc: ifscCode.trim().toUpperCase(),
+        maskedAccount: last4Digits,
+        ifsc: cleanIfscInput,
       });
+      const cleanIfsc = cleanIfscInput;
       let isVerified = Boolean(saved?.bankVerified);
+      let statusMessage = 'Your payout bank account has been saved and is pending verification.';
       if (!isVerified) {
-        const verifiedRes: any = await KycService.verifyBank({ method: 'instant' });
-        isVerified = Boolean(verifiedRes?.bankVerified ?? true);
+        try {
+          const verifiedRes = await KycService.verifyBank({
+            bankId: saved?.bankId || `bank-${last4Digits}`,
+            bankAccount: cleanAccount,
+            ifsc: cleanIfsc,
+            name: holderName.trim(),
+          });
+          if (verifiedRes?.bankVerified === true && !verifiedRes?.isSandbox) {
+            isVerified = true;
+            statusMessage = 'Your payout bank account has been verified and is ready for withdrawals.';
+          } else if (verifiedRes?.isSandbox && verifiedRes?.sandboxVerified) {
+            isVerified = false;
+            statusMessage =
+              verifiedRes.message ||
+              'Validated in Cashfree Sandbox (test only — does not approve live payouts).';
+          } else {
+            isVerified = false;
+            statusMessage =
+              verifiedRes?.message ||
+              'Bank account details were saved, but verification did not pass.';
+          }
+        } catch (verifyErr: any) {
+          isVerified = false;
+          statusMessage =
+            verifyErr?.response?.data?.message ||
+            verifyErr?.message ||
+            'Bank account details were saved and remain pending verification.';
+        }
+      } else {
+        statusMessage = 'Your payout bank account has been verified and is ready for withdrawals.';
       }
-      const last4Digits = accountNo.trim().replace(/\D/g, '').slice(-4);
-      useApplicationStore.getState().setBankAccount(last4Digits, bankName.trim(), ifscCode.trim().toUpperCase(), 'savings');
+      useApplicationStore.getState().setBankAccount(last4Digits, bankName.trim(), cleanIfsc, 'savings');
       useApplicationStore.getState().setBankVerified(isVerified);
       setBankData({
         bankName: bankName.trim(),
         maskedAccount: saved?.maskedAccount || `••••${last4Digits}`,
         holderName: holderName.trim(),
-        ifsc: ifscCode.trim().toUpperCase(),
+        ifsc: cleanIfsc,
+        bankVerified: isVerified,
       });
 
       Alert.alert(
-        t('alerts.bank_linked', { defaultValue: 'Bank Account Linked' }),
-        'Your payout bank account has been verified and is ready for withdrawals.',
+        isVerified
+          ? t('alerts.bank_linked', { defaultValue: 'Bank Account Linked' })
+          : 'Bank Account Saved · Pending',
+        statusMessage,
         [{ text: t('alerts.ok') || 'OK', onPress: () => navigation.canGoBack() ? navigation.goBack() : undefined }]
       );
     } catch (e: any) {
@@ -222,9 +272,20 @@ export function BankDetailsScreen(): React.JSX.Element {
                 <Text style={styles.bankHolder}>{displayHolder}</Text>
               </View>
               {hasBank && (
-                <View style={styles.verifiedBadge}>
-                  <Icon name="verified" size={12} color={colors.safetyGreen} />
-                  <Text style={styles.verifiedText}> {t('settings.verified')} </Text>
+                <View
+                  style={[
+                    styles.verifiedBadge,
+                    !isBankVerified && { backgroundColor: 'rgba(245,158,11,0.12)', borderColor: 'rgba(245,158,11,0.35)' },
+                  ]}
+                >
+                  <Icon
+                    name={isBankVerified ? 'verified' : 'schedule'}
+                    size={12}
+                    color={isBankVerified ? colors.safetyGreen : colors.warningAmber}
+                  />
+                  <Text style={[styles.verifiedText, !isBankVerified && { color: colors.warningAmber }]}>
+                    {isBankVerified ? ` ${t('settings.verified')} ` : ' Pending Verification '}
+                  </Text>
                 </View>
               )}
             </View>
@@ -272,7 +333,8 @@ export function BankDetailsScreen(): React.JSX.Element {
               <Text style={styles.formTitle}> {t('settings.link_a_new_bank_account')} </Text>
             </View>
             <Text style={styles.formSubtitle}>
-               {t('settings.linking_a_new_account_will_replace_the_current_one_after_otp_verification')} </Text>
+              Your updated payout bank account will be saved as pending until verification is confirmed.
+            </Text>
 
             <LabelledInput
               label={t('settings.account_holder_name')}
@@ -291,16 +353,16 @@ export function BankDetailsScreen(): React.JSX.Element {
             <LabelledInput
               label={t('settings.account_number')}
               value={accountNo}
-              onChangeText={(t) => setAccountNo(t.replace(/\D/g, ''))}
+              onChangeText={(t) => setAccountNo(t.replace(/[^A-Za-z0-9]/g, '').slice(0, 40))}
               placeholder={t('settings.enter_your_account_number')}
-              keyboardType="numeric"
-              maxLength={18}
-              autoCapitalize="none" />
+              keyboardType="default"
+              maxLength={40}
+              autoCapitalize="characters" />
             
             <LabelledInput
               label={t('settings.ifsc_code')}
               value={ifscCode}
-              onChangeText={(t) => setIfscCode(t.toUpperCase().replace(/\s/g, ''))}
+              onChangeText={(t) => setIfscCode(t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 11))}
               placeholder={t('settings.e_g_hdfc0001234')}
               autoCapitalize="characters"
               maxLength={11} />
@@ -313,10 +375,8 @@ export function BankDetailsScreen(): React.JSX.Element {
           <View style={styles.infoStrip}>
             <Icon name="lock-outline" size={15} color={colors.gold} style={{ flexShrink: 0, marginTop: 1 }} />
             <Text style={styles.infoStripText}>
-               {t('settings.for_your_security_adding_a_new_bank_account_requires')} {' '}
-              <Text style={styles.infoStripBold}> {t('settings.otp_verification')} </Text> {t('settings.withdrawals_will_be_paused_for')} {' '}
-              <Text style={styles.infoStripBold}> {t('settings.24_hours')} </Text>
-              {' '} {t('settings.after_a_change')} </Text>
+              Full account numbers are never stored on CoBuddy. Only the masked last 4 digits and IFSC are kept for payout display.
+            </Text>
           </View>
 
           <View style={{ height: 120 }} />

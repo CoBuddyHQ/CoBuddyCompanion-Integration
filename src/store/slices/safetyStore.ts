@@ -33,6 +33,7 @@ interface SafetyState {
   // SOS
   sosStatus: SOSStatus;
   sosTriggeredAt: string | null;
+  activeSosId: string | null;
 
   // Safety Timer
   timer: SafetyTimerState;
@@ -108,6 +109,7 @@ const INITIAL_TIMER: SafetyTimerState = {
 export const useSafetyStore = create<SafetyState>((set, get) => ({
   sosStatus: 'idle',
   sosTriggeredAt: null,
+  activeSosId: null,
   timer: INITIAL_TIMER,
   trustedContacts: [],
   incidentReports: [],
@@ -210,33 +212,59 @@ export const useSafetyStore = create<SafetyState>((set, get) => ({
 
   triggerSOS: async () => {
     const now = new Date().toISOString();
-    const prev = { sosStatus: get().sosStatus, sosTriggeredAt: get().sosTriggeredAt };
+    const prev = {
+      sosStatus: get().sosStatus,
+      sosTriggeredAt: get().sosTriggeredAt,
+      activeSosId: get().activeSosId,
+    };
     set({ sosStatus: 'triggered', sosTriggeredAt: now, error: null });
     try {
-      await SafetyService.triggerSos({ sessionId: get().timer.sessionId || undefined });
+      const res: any = await SafetyService.triggerSos({ sessionId: get().timer.sessionId || undefined });
+      const sosId = typeof res?.sosId === 'string' && res.sosId.trim() ? res.sosId.trim() : null;
+      set({ activeSosId: sosId });
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Failed to trigger SOS on server';
-      set({ sosStatus: prev.sosStatus, sosTriggeredAt: prev.sosTriggeredAt, error: msg });
+      set({
+        sosStatus: prev.sosStatus,
+        sosTriggeredAt: prev.sosTriggeredAt,
+        activeSosId: prev.activeSosId,
+        error: msg,
+      });
       throw e;
     }
   },
 
   confirmSOS: () => set({ sosStatus: 'confirmed' }),
 
-  resolveSOS: async (resolution?: string) => {
-    const prev = { sosStatus: get().sosStatus, sosTriggeredAt: get().sosTriggeredAt };
+  resolveSOS: async (_resolution?: string) => {
+    const prev = {
+      sosStatus: get().sosStatus,
+      sosTriggeredAt: get().sosTriggeredAt,
+      activeSosId: get().activeSosId,
+    };
+    const sosId = get().activeSosId;
+    if (!sosId) {
+      const err = new Error('No active server SOS ID found to resolve.');
+      set({ error: err.message });
+      throw err;
+    }
     set({ error: null });
     try {
-      await SafetyService.resolveSos({ resolution });
-      set({ sosStatus: 'idle', sosTriggeredAt: null });
+      await SafetyService.resolveSos({ sosId });
+      set({ sosStatus: 'idle', sosTriggeredAt: null, activeSosId: null });
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Failed to resolve SOS';
-      set({ sosStatus: prev.sosStatus, sosTriggeredAt: prev.sosTriggeredAt, error: msg });
+      set({
+        sosStatus: prev.sosStatus,
+        sosTriggeredAt: prev.sosTriggeredAt,
+        activeSosId: prev.activeSosId,
+        error: msg,
+      });
       throw e;
     }
   },
 
-  resetSOS: () => set({ sosStatus: 'idle', sosTriggeredAt: null }),
+  resetSOS: () => set({ sosStatus: 'idle', sosTriggeredAt: null, activeSosId: null }),
 
   startTimer: async (durationMinutes, sessionId) => {
     const startedAt = new Date().toISOString();

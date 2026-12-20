@@ -149,7 +149,7 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
     if (verifyLockRef.current || loading) {return;}
     const validationError = validateOTP(otpValue);
     if (validationError) {
-      setError(t("content.auth_onboarding.OTPContent.ERROR_INVALID"));
+      setError(validationError);
       return;
     }
     verifyLockRef.current = true;
@@ -291,7 +291,7 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
             onChangeText={(v) => handleDigitChange(v, idx)}
             onKeyPress={(e) => handleKeyPress(e, idx)}
             keyboardType="number-pad"
-            maxLength={OTP_LENGTH}
+            maxLength={OTP_LENGTH * 2 + 2}
             autoComplete="sms-otp"
             textContentType="oneTimeCode"
             textAlign="center"
@@ -304,7 +304,7 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
 
         {/* Error */}
         {error &&
-        <View style={styles.errorRow}>
+        <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.errorRow}>
             <Icon name="error-outline" size={13} color={colors.softWarning} />
             <Text style={styles.errorText}>{error}</Text>
           </View>

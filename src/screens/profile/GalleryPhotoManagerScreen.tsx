@@ -15,7 +15,9 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { useProfileStore } from '../../store/slices/profileStore';
 import { KycService } from '../../services/api/services/kyc.service';
-import { pickMedia } from '../../utils/mediaPicker';
+import { pickMedia, pickMultipleMedia, PickedMedia } from '../../utils/mediaPicker';
+import { useNotificationBannerStore } from '../../services/notifications/notificationBannerStore';
+import { Routes } from '../../navigation/routes';
 import { resolveMediaUrl } from '../../utils/chatMedia';
 import { ENV } from '../../config/env';
 import { colors } from '../../theme/colors';
@@ -84,11 +86,11 @@ const PhotoTile: React.FC<PhotoTileProps> = ({ index, photoRef, matchStatus, onD
         </View>
       }
 
-      {/* Delete button */}
+      {/* Delete button (hitSlop brings touch target to 44×44) */}
       <TouchableOpacity accessibilityRole="button"
         style={styles.deleteBtn}
         onPress={onDelete}
-        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+        hitSlop={{ top: 11, bottom: 11, left: 11, right: 11 }}
         accessibilityLabel={t("accessibility.delete_photo_num", { num: index + 1 })}>
         <Icon name="close" size={13} color="#fff" />
       </TouchableOpacity>
@@ -147,105 +149,206 @@ export function GalleryPhotoManagerScreen(): React.JSX.Element {
 
   const [matchResult, setMatchResult] = useState<any>(null);
   const [checkingMatch, setCheckingMatch] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number; currentName?: string } | null>(null);
+  const [failedUploads, setFailedUploads] = useState<Array<{ media: PickedMedia; error: string }>>([]);
+  const [statusBanner, setStatusBanner] = useState<{ tone: 'success' | 'warning' | 'error'; text: string } | null>(null);
+  const isMountedRef = React.useRef(true);
+  const isFocusedRef = React.useRef(true);
+  const uploadLockRef = React.useRef(false);
+
+  React.useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const refreshPhotoMatch = React.useCallback(async () => {
-    setCheckingMatch(true);
+    if (isMountedRef.current) setCheckingMatch(true);
     try {
       const res = await KycService.evaluatePhotoMatch();
-      setMatchResult(res);
+      if (isMountedRef.current) setMatchResult(res);
     } catch {
       // Leave previous result untouched on transient failure
     } finally {
-      setCheckingMatch(false);
+      if (isMountedRef.current) setCheckingMatch(false);
     }
   }, []);
 
   useFocusEffect(
     React.useCallback(() => {
+      isFocusedRef.current = true;
       useProfileStore.getState().fetchProfile(false);
       void refreshPhotoMatch();
+      return () => {
+        isFocusedRef.current = false;
+      };
     }, [refreshPhotoMatch])
   );
 
-  // Seed local gallery state from store (or mock fallback)
+  // Seed local gallery state from store
   const photos = profile?.galleryPhotos || [];
   const [isProcessing, setIsProcessing] = useState(false);
 
+  const runUploadBatch = React.useCallback(
+    async (items: PickedMedia[]) => {
+      if (items.length === 0 || uploadLockRef.current || isProcessing) return;
+      uploadLockRef.current = true;
+      if (isMountedRef.current) {
+        setIsProcessing(true);
+        setStatusBanner(null);
+        setUploadProgress({ done: 0, total: items.length, currentName: items[0]?.name });
+      }
+      let successCount = 0;
+      const failures: Array<{ media: PickedMedia; error: string }> = [];
+
+      for (let i = 0; i < items.length; i += 1) {
+        const media = items[i];
+        const currentCount = useProfileStore.getState().profile?.galleryPhotos?.length ?? 0;
+        if (currentCount >= MAX_PHOTOS) {
+          failures.push({ media, error: `Gallery limit (${MAX_PHOTOS} photos) reached.` });
+          break;
+        }
+        if (isMountedRef.current) {
+          setUploadProgress({ done: i, total: items.length, currentName: media.name });
+        }
+        try {
+          await useProfileStore.getState().uploadGalleryPhoto({
+            uri: media.uri,
+            type: media.type || 'image/jpeg',
+            name: media.name || `gallery_${Date.now()}_${i}.jpg`,
+          });
+          successCount += 1;
+        } catch (e: any) {
+          failures.push({
+            media,
+            error: e?.message || 'Upload failed. Please retry.',
+          });
+        }
+      }
+
+      if (successCount > 0) {
+        void refreshPhotoMatch();
+      }
+
+      uploadLockRef.current = false;
+      if (isMountedRef.current) {
+        setUploadProgress(null);
+        setIsProcessing(false);
+        setFailedUploads(failures);
+      }
+
+      const summary =
+        failures.length === 0
+          ? `${successCount} ${successCount === 1 ? 'photo' : 'photos'} uploaded to your gallery.`
+          : successCount > 0
+            ? `${successCount} uploaded, ${failures.length} failed. Tap Retry Failed to upload the rest.`
+            : `${failures.length} ${failures.length === 1 ? 'photo' : 'photos'} failed to upload. Tap Retry Failed.`;
+
+      // Never fire a blocking Alert on an unrelated screen if user navigated away mid-upload.
+      if (isMountedRef.current && isFocusedRef.current) {
+        setStatusBanner({
+          tone: failures.length === 0 ? 'success' : successCount > 0 ? 'warning' : 'error',
+          text: summary,
+        });
+      } else {
+        useNotificationBannerStore.getState().showBanner({
+          id: `gallery-upload-${Date.now()}`,
+          title: failures.length === 0 ? 'Gallery Updated' : 'Gallery Upload Needs Retry',
+          body: summary,
+          category: 'profile',
+          data: { route: Routes.GALLERY_PHOTO_MANAGER },
+        });
+      }
+    },
+    [isProcessing, refreshPhotoMatch],
+  );
+
   // ── Handlers ─────────────────────────────────────────────────────────────
   const handleDelete = (idx: number) => {
-
     Alert.alert(
       idx === 0 ? t("content.profile.GalleryPhotoManagerScreen.delete_cover_photo") : t("content.profile.GalleryPhotoManagerScreen.delete_photo"),
       idx === 0 ? t("content.profile.GalleryPhotoManagerScreen.the_next_photo_will_become_your_new_cove") : t("content.profile.GalleryPhotoManagerScreen.this_photo_will_be_removed_from_your_gal"),
-
-
       [
-      { text: t("alerts.cancel"), style: 'cancel' },
-      {
-        text: t("alerts.delete"), style: 'destructive',
-        onPress: async () => {
-          setIsProcessing(true);
-          try {
-            const photoId = photos[idx];
-            await useProfileStore.getState().deleteGalleryPhoto(photoId);
-            void refreshPhotoMatch();
-            Alert.alert(t("alerts.success"), t("alerts.photo_deleted"));
-          } catch (e: any) {
-            Alert.alert(t("alerts.error"), e.message || 'Failed to delete photo');
-          } finally {
-            setIsProcessing(false);
-          }
-        }
-      }]
-
+        { text: t("alerts.cancel"), style: 'cancel' },
+        {
+          text: t("alerts.delete"), style: 'destructive',
+          onPress: async () => {
+            setIsProcessing(true);
+            try {
+              const photoId = photos[idx];
+              await useProfileStore.getState().deleteGalleryPhoto(photoId);
+              void refreshPhotoMatch();
+              if (isMountedRef.current && isFocusedRef.current) {
+                setStatusBanner({ tone: 'success', text: 'Photo removed from gallery.' });
+              }
+            } catch (e: any) {
+              if (isMountedRef.current && isFocusedRef.current) {
+                Alert.alert(t("alerts.error"), e?.message || 'Failed to delete photo');
+              }
+            } finally {
+              if (isMountedRef.current) setIsProcessing(false);
+            }
+          },
+        },
+      ],
     );
   };
 
   const handleUpload = () => {
+    if (isProcessing) return;
+    const remainingSlots = Math.max(0, MAX_PHOTOS - photos.length);
+    if (remainingSlots <= 0) {
+      Alert.alert(
+        t('validation.maximum_limit_reached', 'Gallery Full'),
+        `You already have ${MAX_PHOTOS}/${MAX_PHOTOS} photos. Remove one to add another.`,
+      );
+      return;
+    }
+
     Alert.alert(
       t("alerts.add_photo"),
-      t("alerts.choose_an_option"),
+      `Select up to ${remainingSlots} ${remainingSlots === 1 ? 'photo' : 'photos'} (${photos.length}/${MAX_PHOTOS} used).`,
       [
         {
           text: t("alerts.take_photo"),
           onPress: async () => {
             const media = await pickMedia('camera', { mediaType: 'photo' });
             if (!media?.uri) return;
-            setIsProcessing(true);
-            try {
-              await useProfileStore.getState().uploadGalleryPhoto({
-                uri: media.uri,
-                type: media.type || 'image/jpeg',
-                name: media.name || `gallery_${Date.now()}.jpg`,
-              });
-              void refreshPhotoMatch();
-              Alert.alert(t("alerts.success"), t("alerts.photo_uploaded"));
-            } catch (e: any) {
-              Alert.alert(t("alerts.error"), e.message || 'Failed to upload photo');
-            } finally {
-              setIsProcessing(false);
-            }
+            await runUploadBatch([media]);
           },
         },
         {
-          text: t("alerts.choose_from_gallery"),
+          text: remainingSlots > 1 ? `Choose from Gallery (up to ${remainingSlots})` : t("alerts.choose_from_gallery"),
           onPress: async () => {
-            const media = await pickMedia('gallery', { mediaType: 'photo' });
-            if (!media?.uri) return;
-            setIsProcessing(true);
-            try {
-              await useProfileStore.getState().uploadGalleryPhoto({
-                uri: media.uri,
-                type: media.type || 'image/jpeg',
-                name: media.name || `gallery_${Date.now()}.jpg`,
-              });
-              void refreshPhotoMatch();
-              Alert.alert(t("alerts.success"), t("alerts.photo_uploaded"));
-            } catch (e: any) {
-              Alert.alert(t("alerts.error"), e.message || 'Failed to upload photo');
-            } finally {
-              setIsProcessing(false);
+            const picked = await pickMultipleMedia({ selectionLimit: remainingSlots });
+            if (picked.error) {
+              if (isMountedRef.current && isFocusedRef.current) {
+                Alert.alert(t("alerts.error"), picked.error);
+              }
+              return;
             }
+            if (picked.cancelled) return;
+
+            const skippedNotes: string[] = [];
+            if (picked.skippedUnsupported > 0) skippedNotes.push(`${picked.skippedUnsupported} unsupported`);
+            if (picked.skippedOversized > 0) skippedNotes.push(`${picked.skippedOversized} over 10 MB`);
+            if (picked.skippedDuplicates > 0) skippedNotes.push(`${picked.skippedDuplicates} duplicate`);
+
+            if (picked.assets.length === 0) {
+              if (isMountedRef.current && isFocusedRef.current) {
+                Alert.alert('No Valid Photos', `Skipped ${skippedNotes.join(', ')}. Please pick JPG, PNG, or WebP photos under 10 MB.`);
+              }
+              return;
+            }
+
+            if (skippedNotes.length > 0 && isMountedRef.current) {
+              setStatusBanner({
+                tone: 'warning',
+                text: `Skipped ${skippedNotes.join(', ')}. Uploading ${picked.assets.length} valid ${picked.assets.length === 1 ? 'photo' : 'photos'}.`,
+              });
+            }
+            await runUploadBatch(picked.assets);
           },
         },
         { text: t("alerts.cancel"), style: 'cancel' },
@@ -281,10 +384,10 @@ export function GalleryPhotoManagerScreen(): React.JSX.Element {
         <View style={styles.infoBanner}>
           <Icon name="tips-and-updates" size={16} color={colors.gold} style={{ flexShrink: 0 }} />
           <Text style={styles.infoBannerText}>
-             {t('profile.you_can_add_up_to')} {' '}
-            <Text style={styles.infoBannerBold}> {t('profile.9_photos')} </Text>.
-            {' '} {t('profile.high_quality_images_get')} {' '}
-            <Text style={styles.infoBannerBold}> {t('profile.60_more_bookings')} </Text>
+            {t('profile.you_can_add_up_to')}{' '}
+            <Text style={styles.infoBannerBold}>{t('profile.9_photos')}</Text>.{' '}
+            {t('profile.high_quality_images_get')}{' '}
+            <Text style={styles.infoBannerBold}>{t('profile.60_more_bookings')}</Text>
           </Text>
         </View>
 
@@ -294,12 +397,104 @@ export function GalleryPhotoManagerScreen(): React.JSX.Element {
         <View style={styles.countRow}>
           <Text style={styles.countText}>
             <Text style={styles.countNum}>{photos.length}</Text>
-            <Text style={styles.countMuted}> / {MAX_PHOTOS}  {t('profile.photos')} </Text>
+            <Text style={styles.countMuted}> / {MAX_PHOTOS} {t('profile.photos')}</Text>
           </Text>
           <View style={styles.countBar}>
             <View style={[styles.countBarFill, { width: `${photos.length / MAX_PHOTOS * 100}%` }]} />
           </View>
         </View>
+
+        {/* ══════════════════════════════════════════
+                 UPLOAD PROGRESS / STATUS / RETRY
+              ══════════════════════════════════════════ */}
+        {uploadProgress ? (
+          <View style={styles.progressCard}>
+            <View style={styles.matchHeaderRow}>
+              <Icon name="cloud-upload" size={16} color={colors.gold} />
+              <Text style={styles.matchCardTitle}>
+                Uploading {Math.min(uploadProgress.done + 1, uploadProgress.total)} of {uploadProgress.total}…
+              </Text>
+            </View>
+            <View style={styles.countBar}>
+              <View
+                style={[
+                  styles.countBarFill,
+                  { width: `${Math.round(((uploadProgress.done + 0.35) / Math.max(1, uploadProgress.total)) * 100)}%` },
+                ]}
+              />
+            </View>
+            <Text style={styles.matchCardBody}>
+              You can keep browsing — uploads finish without blocking alerts.
+            </Text>
+          </View>
+        ) : null}
+
+        {statusBanner ? (
+          <View
+            accessibilityRole={statusBanner.tone === 'success' ? 'text' : 'alert'}
+            accessibilityLiveRegion="polite"
+            style={[
+              styles.statusCard,
+              statusBanner.tone === 'success'
+                ? styles.statusOk
+                : statusBanner.tone === 'error'
+                  ? styles.statusErr
+                  : styles.statusWarn,
+            ]}
+          >
+            <Icon
+              name={
+                statusBanner.tone === 'success'
+                  ? 'check-circle'
+                  : statusBanner.tone === 'error'
+                    ? 'error-outline'
+                    : 'warning-amber'
+              }
+              size={16}
+              color={
+                statusBanner.tone === 'success'
+                  ? colors.safetyGreen
+                  : statusBanner.tone === 'error'
+                    ? colors.errorRed
+                    : colors.warningAmber
+              }
+            />
+            <Text style={styles.statusCardText}>{statusBanner.text}</Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Dismiss upload status"
+              onPress={() => setStatusBanner(null)}
+            >
+              <Icon name="close" size={16} color={colors.textMuted} />
+            </TouchableOpacity>
+          </View>
+        ) : null}
+
+        {failedUploads.length > 0 && !isProcessing ? (
+          <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.retryCard}>
+            <Text style={styles.retryTitle}>
+              {failedUploads.length} {failedUploads.length === 1 ? 'photo' : 'photos'} failed to upload
+            </Text>
+            <Text style={styles.matchCardBody}>{failedUploads[0]?.error}</Text>
+            <View style={styles.retryActions}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={styles.retryBtn}
+                onPress={() => void runUploadBatch(failedUploads.map((f) => f.media))}
+              >
+                <Icon name="refresh" size={15} color={colors.rootBg} />
+                <Text style={styles.retryBtnText}>Retry Failed ({failedUploads.length})</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={styles.discardBtn}
+                onPress={() => setFailedUploads([])}
+              >
+                <Text style={styles.discardBtnText}>Dismiss</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        ) : null}
 
         {/* ══════════════════════════════════════════
                  PRIVATE SELFIE PHOTO MATCH STATUS
@@ -377,11 +572,12 @@ export function GalleryPhotoManagerScreen(): React.JSX.Element {
                  REORDER HINT
               ══════════════════════════════════════════ */}
         <View style={styles.reorderHint}>
-          <Icon name="drag-indicator" size={14} color={colors.textMuted} />
+          <Icon name="star-outline" size={14} color={colors.textMuted} />
           <Text style={styles.reorderHintText}>
-             {t('profile.long_press_and_drag_photos_to_reorder_the')} {' '}
-            <Text style={{ color: colors.gold }}> {t('profile.first_photo')} </Text>
-            {' '} {t('profile.will_be_your_cover_image')} </Text>
+            The{' '}
+            <Text style={{ color: colors.gold }}>{t('profile.first_photo')}</Text>{' '}
+            {t('profile.will_be_your_cover_image')} Drag-to-reorder is not available yet.
+          </Text>
         </View>
 
         {/* Cover photo tip */}
@@ -392,7 +588,8 @@ export function GalleryPhotoManagerScreen(): React.JSX.Element {
               <Text style={styles.coverBadgeTextLarge}> {t('profile.cover')} </Text>
             </View>
             <Text style={styles.coverTipText}>
-              "{photos[0].replace(/\.[^.]+$/, '')} {t('profile.is_currently_your_cover_photo')} </Text>
+              Photo 1 {t('profile.is_currently_your_cover_photo')}
+            </Text>
           </View>
         }
 
@@ -533,6 +730,48 @@ const styles = StyleSheet.create({
     lineHeight: 17,
     color: colors.textSecondary,
   },
+  progressCard: {
+    backgroundColor: colors.cardSurface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(214,168,79,0.28)',
+    padding: spacing.md,
+    gap: 8,
+    marginBottom: spacing.md,
+  },
+  statusCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 10,
+    marginBottom: spacing.md,
+  },
+  statusOk: { backgroundColor: 'rgba(109,214,165,0.10)', borderColor: 'rgba(109,214,165,0.35)' },
+  statusWarn: { backgroundColor: 'rgba(230,168,23,0.10)', borderColor: 'rgba(230,168,23,0.35)' },
+  statusErr: { backgroundColor: 'rgba(224,82,82,0.10)', borderColor: 'rgba(224,82,82,0.35)' },
+  statusCardText: { flex: 1, fontFamily: fontFamily.interMedium, fontSize: 12, color: colors.textPrimary, lineHeight: 17 },
+  retryCard: {
+    backgroundColor: 'rgba(224,82,82,0.08)',
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(224,82,82,0.35)',
+    padding: spacing.md,
+    gap: 8,
+    marginBottom: spacing.md,
+  },
+  retryTitle: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.errorRed },
+  retryActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 4 },
+  retryBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: colors.gold, borderRadius: radius.md,
+    paddingHorizontal: 12, paddingVertical: 8,
+  },
+  retryBtnText: { fontFamily: fontFamily.interBold, fontSize: 12, color: colors.rootBg },
+  discardBtn: { paddingHorizontal: 10, paddingVertical: 8 },
+  discardBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.textMuted },
 
   // Upload tile
   uploadTile: {

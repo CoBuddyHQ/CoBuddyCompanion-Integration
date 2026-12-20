@@ -3,7 +3,7 @@ import i18next from "i18next"; /**
 * 5-question quiz to earn Safety Certified badge.
 */
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StatusBar, ScrollView } from 'react-native';
+import { Alert, View, Text, TouchableOpacity, StyleSheet, StatusBar, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
@@ -77,11 +77,17 @@ export function SafetyQuizScreen(): React.JSX.Element {
       setSubmitting(true);
       try {
         await SafetyService.completeQuiz({ score });
-      } catch (e) {
-        console.warn('Quiz completion log failed', e);
+        setFinished(true);
+      } catch (e: any) {
+        const status = e?.response?.status ?? e?.statusCode;
+        Alert.alert(
+          'Certification Unavailable',
+          status === 404
+            ? 'Safety quiz certification is not active on the server yet. Your score was not recorded.'
+            : e?.message || 'Unable to save your quiz score. Please retry.',
+        );
       } finally {
         setSubmitting(false);
-        setFinished(true);
       }
     }
   };

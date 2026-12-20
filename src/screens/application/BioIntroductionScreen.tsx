@@ -59,7 +59,7 @@ const BioIntroductionScreen: React.FC<Props> = ({ navigation }) => {const { t } 
 
     setIsSubmitting(true);
     try {
-      await ProfileService.updateBio({ bio: professionalBio });
+      await ProfileService.updateBio({ bio: professionalBio.trim() });
     } catch {
       setBioError('Could not save your bio to the server. Please check your connection and try again.');
       setIsSubmitting(false);
@@ -137,10 +137,10 @@ const BioIntroductionScreen: React.FC<Props> = ({ navigation }) => {const { t } 
             {/* Char count */}
             <View style={styles.charRow}>
               {bioError ?
-              <Text style={styles.errorText}>{bioError}</Text> :
-              charCount < 150 ?
+              <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.errorText}>{bioError}</Text> :
+              charCount < 50 ?
               <Text style={styles.charHintWarn}>
-                  {`Minimum ${150} characters required`}
+                  {`Minimum 50 characters required (${charCount}/50)`}
                 </Text> :
 
               <Text style={styles.charHintOk}>{charHint}</Text>
@@ -177,7 +177,8 @@ const BioIntroductionScreen: React.FC<Props> = ({ navigation }) => {const { t } 
           label={t("content.application_kyc.BioIntroContent.CTA_PRIMARY")}
           onPress={handleContinue}
           variant="primary"
-          disabled={!canContinue}
+          disabled={!canContinue || isSubmitting}
+          loading={isSubmitting}
           rightIcon={t("application.arrow_forward")}
           accessibilityLabel={t("accessibility.save_bio_and_continue")} />
         

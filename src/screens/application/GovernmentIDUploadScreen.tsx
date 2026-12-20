@@ -66,12 +66,17 @@ export function GovernmentIDUploadScreen({ navigation, route }: Props): React.JS
   const routeParams = (route.params as {idType?: string; fromProfile?: boolean}) || {};
   const idType = routeParams.idType ?? 'Government ID';
   const fromProfile = Boolean(routeParams.fromProfile);
+  const normalizedLookupCode =
+    idType.toUpperCase() === 'DRIVING_LICENCE' ? 'DRIVING_LICENSE' : idType.toUpperCase();
   const matchedDocConfig = AdminConfig.kycDocumentTypes.find(
-    (x) => x.code.toUpperCase() === idType.toUpperCase() || x.label.toUpperCase() === idType.toUpperCase(),
+    (x) =>
+      x.code.toUpperCase() === normalizedLookupCode ||
+      x.label.toUpperCase() === idType.toUpperCase(),
   );
   const displayIdType = matchedDocConfig?.label || idType;
   const requiresBackDoc =
-    matchedDocConfig?.requiresBackDoc ?? !idType.toUpperCase().includes('PASSPORT');
+    matchedDocConfig?.requiresBackDoc ??
+    (!normalizedLookupCode.includes('PASSPORT') && normalizedLookupCode !== 'PAN');
 
   const {
     setIdSubmitted, setCurrentStage, setApplicationResumeTarget, setDraftSaved,

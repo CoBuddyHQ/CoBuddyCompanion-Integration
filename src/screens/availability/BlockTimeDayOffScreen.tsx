@@ -70,17 +70,17 @@ const dateStyles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
     backgroundColor: colors.elevatedSurface,
     borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border,
-    padding: spacing.md, flex: 1
+    paddingHorizontal: spacing.md, paddingVertical: 14, width: '100%'
   },
   iconWrap: {
-    width: 34, height: 34, borderRadius: 17,
+    width: 36, height: 36, borderRadius: 18,
     backgroundColor: colors.goldSubtle,
     borderWidth: 1, borderColor: 'rgba(214,168,79,0.25)',
     alignItems: 'center', justifyContent: 'center', flexShrink: 0
   },
-  mid: { flex: 1 },
-  label: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted },
-  value: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary, marginTop: 2 }
+  mid: { flex: 1, minWidth: 0 },
+  label: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted },
+  value: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textPrimary, marginTop: 2 }
 });
 
 const TimeButton: React.FC<{label: string;time: string;onPress: () => void;}> = ({
@@ -237,7 +237,7 @@ export function BlockTimeDayOffScreen(): React.JSX.Element {
           <View style={styles.dateRow}>
             <DateField label={t('availability.start_date')} value={startDate} onPress={() => openDatePicker('start')} />
             <View style={styles.dateArrow}>
-              <Icon name="arrow-forward" size={16} color={colors.textMuted} />
+              <Icon name="arrow-downward" size={16} color={colors.textMuted} />
             </View>
             <DateField label={t('availability.end_date')} value={endDate} onPress={() => openDatePicker('end')} />
           </View>
@@ -352,8 +352,8 @@ const styles = StyleSheet.create({
   reasonPillActive: { backgroundColor: 'rgba(214,168,79,0.10)', borderColor: 'rgba(214,168,79,0.45)' },
   reasonPillText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textMuted },
   reasonPillTextActive: { color: colors.gold },
-  dateRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  dateArrow: { paddingHorizontal: 4 },
+  dateRow: { flexDirection: 'column', gap: spacing.xs },
+  dateArrow: { alignSelf: 'center', paddingVertical: 2 },
   durationHint: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: spacing.md },
   durationHintText: {
     fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted,

@@ -58,9 +58,12 @@ type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.UPI_DETAI
 
 function maskUPI(upi: string): string {
   const atIdx = upi.lastIndexOf('@');
-  if (atIdx < 2) {return upi;}
+  if (atIdx < 1) {return upi;}
   const username = upi.slice(0, atIdx);
   const provider = upi.slice(atIdx);
+  if (username.length <= 2) {
+    return `${username.slice(0, 1)}••${provider}`;
+  }
   const prefix = username.slice(0, 2);
   const dots = '•'.repeat(Math.min(username.length - 2, 8));
   return `${prefix}${dots}${provider}`;
@@ -81,33 +84,39 @@ export function UPIDetailsScreen({ navigation }: Props): React.JSX.Element {cons
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleUPIChange = useCallback((text: string) => {
-    setUPIRaw(text.trim().toLowerCase());
+    setUPIRaw(text.toLowerCase());
     setUPIError(null);
     setConfirmError(null);
   }, []);
 
   const handleConfirmChange = useCallback((text: string) => {
-    setUPIConfirm(text.trim().toLowerCase());
+    setUPIConfirm(text.toLowerCase());
     setConfirmError(null);
   }, []);
 
+  const trimmedUpi = upiRaw.trim().toLowerCase();
+  const trimmedConfirm = upiConfirm.trim().toLowerCase();
   const canSubmit =
-  upiRaw.length > 5 &&
-  upiRaw === upiConfirm &&
-  confirmed &&
-  !upiError;
+    !validateUPI(trimmedUpi) &&
+    trimmedUpi === trimmedConfirm &&
+    confirmed &&
+    !upiError;
 
   const handleSubmit = useCallback(async () => {
-    const upiErr = validateUPI(upiRaw);
+    if (!confirmed) {
+      Alert.alert(t("alerts.confirmation_required"), 'Please confirm that your UPI ID belongs to you.');
+      return;
+    }
+    const upiErr = validateUPI(trimmedUpi);
     if (upiErr) {setUPIError(upiErr);return;}
-    if (upiRaw !== upiConfirm) {
+    if (trimmedUpi !== trimmedConfirm) {
       setConfirmError('UPI IDs do not match. Please re-enter.');
       return;
     }
-    
+
     setIsSubmitting(true);
     try {
-      const masked = maskUPI(upiRaw);
+      const masked = maskUPI(trimmedUpi);
 
       await KycService.saveUpi({
         maskedUpi: masked,
@@ -115,9 +124,10 @@ export function UPIDetailsScreen({ navigation }: Props): React.JSX.Element {cons
         isPrimary,
       });
 
-      // PRIVACY: mask before storing  raw UPI cleared after this
+      // PRIVACY: mask before storing — raw UPI cleared after this.
+      // NOTE: Saving format-checked UPI does NOT verify the VPA with a payment provider.
       setUPI(masked, isPrimary);
-      setUPIVerified(true);
+      setUPIVerified(false);
       setCurrentStage('upi_details');
 
       // Clear sensitive local state
@@ -135,7 +145,7 @@ export function UPIDetailsScreen({ navigation }: Props): React.JSX.Element {cons
     } finally {
       setIsSubmitting(false);
     }
-  }, [upiRaw, upiConfirm, isPrimary, payoutLabel, setUPI, setUPIVerified, setCurrentStage, navigation, t]);
+  }, [confirmed, trimmedUpi, trimmedConfirm, isPrimary, payoutLabel, setUPI, setUPIVerified, setCurrentStage, navigation, t]);
 
   const upiMatch = upiConfirm.length > 0 && upiRaw === upiConfirm && !upiError;
 

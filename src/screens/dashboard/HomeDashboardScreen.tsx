@@ -28,6 +28,9 @@ import { useNotificationStore } from '../../store/slices/notificationStore';
 import { useSafetyStore } from '../../store/slices/safetyStore';
 import { socketService } from '../../services/api/services/socket.service';
 import { ResumeSessionBanner } from '../../components/sessions/ResumeSessionBanner';
+import ProfileAvatar from '../../components/profile/ProfileAvatar';
+import { resolveMediaUrl } from '../../utils/chatMedia';
+import { ENV } from '../../config/env';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { Routes } from '../../navigation/routes';
@@ -205,6 +208,10 @@ export function HomeDashboardScreen(): React.JSX.Element {
   const displayName = profile?.displayName ?? 'Companion';
   const city = profile?.city ?? 'Your City';
   const initials = getInitials(displayName);
+  const resolvedAvatarUri = resolveMediaUrl(
+    profile?.photoUrl || profile?.galleryPhotos?.[0],
+    ENV.API_BASE_URL,
+  );
   const isPublished = profile?.verificationStatus === 'approved';
   const isSafetyActive = sosStatus === 'idle' && venueApproved;
   const pendingCount = pendingRequests?.length ?? 0;
@@ -257,10 +264,15 @@ export function HomeDashboardScreen(): React.JSX.Element {
           </TouchableOpacity>
           {/* Avatar */}
           <TouchableOpacity accessibilityRole="button"
-            style={styles.avatar}
+            style={styles.avatarBtn}
             onPress={() => navigation.navigate('GlobalProfileStack', { screen: Routes.COMPANION_PROFILE })}
             accessibilityLabel={i18next.t("accessibility.profile")}>
-            <Text style={styles.avatarText}>{initials}</Text>
+            <ProfileAvatar
+              uri={resolvedAvatarUri}
+              initials={initials}
+              size="sm"
+              verified={isPublished}
+            />
           </TouchableOpacity>
         </View>
       </View>
@@ -311,9 +323,12 @@ export function HomeDashboardScreen(): React.JSX.Element {
             <Chip icon="place" label={i18next.t('dashboard.public_venues_only')} color={colors.gold} bg={colors.goldSubtle} />
           </View>
           <View style={styles.heroIdentityRow}>
-            <View style={styles.heroAvatar}>
-              <Text style={styles.heroAvatarText}>{initials}</Text>
-            </View>
+            <ProfileAvatar
+              uri={resolvedAvatarUri}
+              initials={initials}
+              size="md"
+              verified={isPublished}
+            />
             <View style={{ marginLeft: 12, flex: 1 }}>
               <Text style={styles.heroName}>{displayName}</Text>
               <View style={styles.heroVerifiedRow}>
@@ -654,6 +669,9 @@ const styles = StyleSheet.create({
     width: 8, height: 8, borderRadius: 4,
     backgroundColor: colors.softWarning,
     borderWidth: 1.5, borderColor: colors.rootBg
+  },
+  avatarBtn: {
+    alignItems: 'center', justifyContent: 'center',
   },
   avatar: {
     width: 36, height: 36, borderRadius: 18,

@@ -34,7 +34,11 @@ export function EditServiceAreasScreen(): React.JSX.Element {
   const updateProfile = useProfileStore((s) => s.updateProfile);
   const admin = useAdminConfig();
 
-  const [selected, setSelected] = useState<string[]>(profile?.serviceAreas ?? []);
+  const [selected, setSelected] = useState<string[]>(() =>
+    Array.from(
+      new Set((profile?.serviceAreas ?? []).map((a) => String(a || '').trim()).filter(Boolean)),
+    ),
+  );
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -131,12 +135,14 @@ export function EditServiceAreasScreen(): React.JSX.Element {
       </View>
 
       {/* Count */}
-      {selected.length > 0 &&
       <View style={s.selectedBar}>
-          <Icon name="location-on" size={13} color={colors.gold} />
-          <Text style={s.selectedText}>{selected.length}  {t('profile.area')} {selected.length > 1 ? 's' : ''}  {t('profile.selected')} </Text>
-        </View>
-      }
+        <Icon name="location-on" size={14} color={colors.gold} />
+        <Text style={s.selectedText}>
+          {selected.length === 0
+            ? 'No areas selected yet (up to 8)'
+            : `${selected.length} ${selected.length === 1 ? 'area' : 'areas'} selected (max 8)`}
+        </Text>
+      </View>
 
       <FlatList data={filtered} keyExtractor={(i) => i} renderItem={renderItem}
       contentContainerStyle={s.list} ItemSeparatorComponent={ItemSeparator}
@@ -177,7 +183,7 @@ const s = StyleSheet.create({
     paddingHorizontal: spacing.lg, paddingVertical: spacing.sm,
     backgroundColor: 'rgba(214,168,79,0.07)',
     borderBottomWidth: 1, borderBottomColor: 'rgba(214,168,79,0.14)' },
-  selectedText: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.gold },
+  selectedText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.gold },
   list: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing.md },
   rowLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

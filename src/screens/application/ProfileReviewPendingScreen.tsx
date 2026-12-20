@@ -38,6 +38,13 @@ const STATUS_ICONS = {
   pending: 'radio-button-unchecked'
 };
 
+const normalizeReviewStepStatus = (raw: unknown): keyof typeof STATUS_COLORS => {
+  const s = String(raw || '').trim().toLowerCase();
+  if (s === 'completed' || s === 'done') return 'completed';
+  if (s === 'active' || s === 'in progress' || s === 'in_progress') return 'active';
+  return 'pending';
+};
+
 export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Element {
   const { t } = useTranslation();
   const { profileReviewStatus, setProfileReviewStatus, setVerificationStatus } = useApplicationStore();
@@ -201,21 +208,24 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
             <View style={styles.statusLabelIconWrap}>
               <Icon name="admin-panel-settings" size={20} color={colors.gold} />
             </View>
-            <View>
+            <View style={styles.statusLabelContent}>
               <Text style={styles.statusLabel}>{t("content.application_kyc.ProfileReviewPendingContent.STATUS_LABEL")}</Text>
               <Text style={styles.statusDesc}>{t("content.application_kyc.ProfileReviewPendingContent.STATUS_DESC")}</Text>
             </View>
           </View>
           <View style={styles.statusItemList}>
             {((Array.isArray(t("content.application_kyc.ProfileReviewPendingContent.STATUS_ITEMS", { returnObjects: true })) ? (t("content.application_kyc.ProfileReviewPendingContent.STATUS_ITEMS", { returnObjects: true }) as any[]) : [])).map((item, index) => {
-              const s = item.status as keyof typeof STATUS_COLORS;
+              const s = normalizeReviewStepStatus(item?.status);
+              const labelColor = s === 'pending' ? colors.textSecondary : STATUS_COLORS[s];
               return (
                 <View key={`ui-opt-${index}-${item.label}`} style={styles.statusItemRow}>
-                  <Icon name={STATUS_ICONS[s] as any} size={18} color={STATUS_COLORS[s]} />
-                  <Text style={[styles.statusItemLabel, { color: STATUS_COLORS[s] }]}>{item.label}</Text>
-                  {'detail' in item && item.detail ?
-                  <Text style={styles.statusItemDetail}>{item.detail}</Text> :
-                  null}
+                  <Icon name={STATUS_ICONS[s] as any} size={18} color={labelColor} style={styles.statusItemIcon} />
+                  <View style={styles.statusItemContent}>
+                    <Text style={[styles.statusItemLabel, { color: labelColor }]}>{item.label}</Text>
+                    {'detail' in item && item.detail ? (
+                      <Text style={styles.statusItemDetail}>{item.detail}</Text>
+                    ) : null}
+                  </View>
                 </View>);
 
             })}
@@ -301,16 +311,6 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
           variant="ghost"
           style={styles.supportBtn}
           accessibilityLabel={t("accessibility.contact_support")} />
-        
-        {/* ─── DEV BYPASS — development only ─── */}
-        {__DEV__ && (
-          <TouchableOpacity accessibilityRole="button"
-            style={styles.devBypass}
-            onPress={() => setAuthStatus('active')}
-            accessibilityLabel={t("accessibility.dev_bypass_force_approve")}>
-            <Text style={styles.devBypassText}>{t("application.dev_bypass_skip_to_main_app")}</Text>
-          </TouchableOpacity>
-        )}
       </View>
     </SafeAreaView>);
 
@@ -357,13 +357,16 @@ const styles = StyleSheet.create({
     width: 36, height: 36, borderRadius: 18, backgroundColor: colors.elevatedSurface,
     borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
   },
+  statusLabelContent: { flex: 1, minWidth: 0 },
   statusLabel: { ...textStyles.labelMd, color: colors.textPrimary, marginBottom: 2 },
   statusDesc: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 16 },
 
-  statusItemList: { gap: spacing.sm, marginTop: spacing.xs },
-  statusItemRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  statusItemLabel: { flex: 1, ...textStyles.labelMd },
-  statusItemDetail: { ...textStyles.labelSm, color: colors.textMuted },
+  statusItemList: { gap: spacing.md, marginTop: spacing.xs },
+  statusItemRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  statusItemIcon: { marginTop: 2, flexShrink: 0 },
+  statusItemContent: { flex: 1, minWidth: 0, gap: 2 },
+  statusItemLabel: { ...textStyles.labelMd },
+  statusItemDetail: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 17 },
 
   itemList: { gap: spacing.md },
   itemRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },

@@ -140,7 +140,31 @@ export const KycService = {
     return apiPost(Endpoints.KYC.SAVE_BANK, { ...data, maskedAccount });
   },
 
-  verifyBank: (data: any) => 
+  verifyBank: (data: {
+    bankId: string;
+    bankAccount?: string;
+    ifsc?: string;
+    name?: string;
+    phone?: string;
+  }): Promise<{
+    success: boolean;
+    provider?: string;
+    environment?: 'sandbox' | 'production';
+    isSandbox?: boolean;
+    bankVerified: boolean;
+    sandboxVerified?: boolean;
+    accountStatus?: string;
+    accountStatusCode?: string | null;
+    referenceId?: string | null;
+    nameAtBank?: string | null;
+    bankName?: string | null;
+    branch?: string | null;
+    city?: string | null;
+    nameMatchScore?: string | null;
+    nameMatchResult?: string | null;
+    message?: string;
+    onboardingStatus?: any;
+  }> =>
     apiPost(Endpoints.KYC.VERIFY_BANK, data),
 
   saveUpi: (data: any) => {

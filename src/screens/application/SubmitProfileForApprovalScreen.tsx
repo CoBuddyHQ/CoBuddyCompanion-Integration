@@ -248,10 +248,12 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
                 : lower.includes('selfie') || lower.includes('liveness')
                   ? Boolean(readiness.modules.identity.items.find((i) => i.key === 'selfie_liveness')?.done)
                   : lower.includes('address')
-                    ? Boolean(readiness.modules.identity.items.find((i) => i.key === 'address_details')?.done)
-                    : lower.includes('bank') || lower.includes('payout')
-                      ? readiness.modules.financial.allDone
-                      : readiness.ready;
+                    ? Boolean(readiness.modules.identity.items.find((i) => i.key === 'address_proof')?.done)
+                    : lower.includes('pricing') || lower.includes('rate')
+                      ? Boolean(readiness.modules.financial.items.find((i) => i.key === 'pricing')?.done)
+                      : lower.includes('bank') || lower.includes('payout')
+                        ? Boolean(readiness.modules.financial.items.find((i) => i.key === 'bank')?.done)
+                        : readiness.ready;
               return (
                 <View key={`ui-opt-${index}-${item}`} style={styles.checkRow}>
                   <Icon
