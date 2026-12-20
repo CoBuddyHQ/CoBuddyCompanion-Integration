@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
  * Phase 4C — Profile submitted for CoBuddy review by Trust & Safety team.
  */
 import React, { useCallback, useRef, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl } from 'react-native';
+import { AppState, View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl } from 'react-native';
 import { StackScreenProps } from '@react-navigation/stack';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -82,10 +82,9 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
         if (approved) {
           setProfileReviewStatus('approved');
           setVerificationStatus('approved');
+          // Transition straight to MainApp (Home Dashboard & Profile).
           setAuthStatus('active');
-          if (navigateOnChange) {
-            navigation.replace(Routes.PROFILE_APPROVED_PUBLISHED);
-          }
+          return;
         } else if (rejected) {
           setProfileReviewStatus('rejected');
           setVerificationStatus('rejected');
@@ -96,7 +95,7 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
           setProfileReviewStatus('pending');
         }
       } catch (e: any) {
-        setStatusError(e?.message || 'Unable to refresh verification status. Please try again.');
+        setStatusError('Unable to refresh verification status. Please pull down to retry.');
       } finally {
         fetchLockRef.current = false;
         setRefreshing(false);
@@ -108,12 +107,25 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
   useFocusEffect(
     useCallback(() => {
       void syncReviewStatusFromServer(true, false);
+      // Bounded foreground polling so Admin approval automatically opens Home Dashboard.
+      const intervalId = setInterval(() => {
+        void syncReviewStatusFromServer(true, false);
+      }, 15000);
+      const appStateSub = AppState.addEventListener('change', (nextState) => {
+        if (nextState === 'active') {
+          void syncReviewStatusFromServer(true, false);
+        }
+      });
+      return () => {
+        clearInterval(intervalId);
+        appStateSub.remove();
+      };
     }, [syncReviewStatusFromServer]),
   );
 
   const handleCheckStatus = () => {
     if (profileReviewStatus === 'approved' || kycApproved) {
-      navigation.replace(Routes.PROFILE_APPROVED_PUBLISHED);
+      setAuthStatus('active');
     } else if (profileReviewStatus === 'rejected') {
       navigation.replace(Routes.PROFILE_EDIT_REJECTED);
     } else {
@@ -123,7 +135,10 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <ScreenTopBar title={t("application.cobuddy_companion")} onBack={() => navigation.goBack()} />
+      <ScreenTopBar
+        title={t("application.cobuddy_companion")}
+        onBack={() => (navigation.canGoBack() ? navigation.goBack() : undefined)}
+      />
 
       <ScrollView
         style={styles.scroll}

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
  * Phase 4C � Final submission screen before profile goes to CoBuddy review.
  * Requires confirmation checkbox before CTA is active.
  */
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useRef } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { StackScreenProps } from '@react-navigation/stack';
@@ -57,11 +57,22 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
   const { setAuthStatus } = useAuthStore();
   const [confirmed, setConfirmed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitLockRef = useRef(false);
 
-  // ── Clear stale fix context when returning via Back from a fix screen ──
+  // ── Clear stale fix context & refresh latest backend readiness on focus ──
   useFocusEffect(
     useCallback(() => {
       clearMissingRequirementFix();
+      let active = true;
+      KycService.getKycStatus(true)
+        .then((res: any) => {
+          const statusObj = res?.onboardingStatus || res;
+          if (active && statusObj && typeof statusObj === 'object') {
+            useApplicationStore.getState().hydrateOnboardingStatus(statusObj);
+          }
+        })
+        .catch(() => {});
+      return () => { active = false; };
     }, [clearMissingRequirementFix])
   );
 
@@ -110,11 +121,12 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
   const canSubmit = confirmed && readiness.ready;
 
   const handleSubmit = useCallback(async () => {
-    if (isSubmitting) return;
+    if (submitLockRef.current || isSubmitting) return;
     if (!readiness.ready) {
       Alert.alert(t('common.error', 'Incomplete Application'), t('application.complete_all_required_items', 'Please complete all required sections before submitting.'));
       return;
     }
+    submitLockRef.current = true;
     setIsSubmitting(true);
     try {
       const appState = useApplicationStore.getState();
@@ -145,9 +157,12 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
       setAuthStatus('pending_verification');
     } catch (e: any) {
       console.warn('[SubmitProfileForApproval] Error:', e);
-      const errMsg = e?.response?.data?.message || e?.message || 'Submission failed. Please check your network and try again.';
-      Alert.alert(t('common.error', 'Submission Failed'), errMsg);
+      Alert.alert(
+        t('common.error', 'Submission Failed'),
+        'Could not submit your application right now. Please check your connection and try again.',
+      );
     } finally {
+      submitLockRef.current = false;
       setIsSubmitting(false);
     }
   }, [
