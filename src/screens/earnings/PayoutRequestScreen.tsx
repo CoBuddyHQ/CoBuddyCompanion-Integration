@@ -48,6 +48,7 @@ export function PayoutRequestScreen(): React.JSX.Element {
   const pendingClearance = useEarningsStore((s) => s.pendingClearance);
   const storeBankName = useApplicationStore((s) => s.bankName);
   const storeLast4 = useApplicationStore((s) => s.bankAccountLast4);
+  const bankVerified = useApplicationStore((s) => s.bankVerified);
   const [kycBank, setKycBank] = useState<{ bankName?: string; last4?: string } | null>(null);
 
   useFocusEffect(
@@ -63,7 +64,7 @@ export function PayoutRequestScreen(): React.JSX.Element {
           const bankName = b?.bankName || b?.steps?.bank?.bankName || 'Bank Account';
           const ifsc = b?.bankIfsc || b?.steps?.bank?.ifsc || '';
           if (rawMasked) {
-            const digits = String(rawMasked).replace(/\D/g, '').slice(-4);
+            const digits = String(rawMasked).replace(/[^A-Za-z0-9]/g, '').slice(-4);
             setKycBank({ bankName, last4: digits });
             if (digits) {
               useApplicationStore.getState().setBankAccount(digits, bankName, ifsc, 'savings');
@@ -244,9 +245,31 @@ export function PayoutRequestScreen(): React.JSX.Element {
               </View>
               <View style={styles.bankRightCol}>
                 {last4 ? (
-                  <View style={styles.verifiedBadge}>
-                    <Icon name="verified" size={11} color={colors.safetyGreen} />
-                    <Text style={styles.verifiedText}> {t('earnings.verified') || 'Verified'} </Text>
+                  <View
+                    style={[
+                      styles.verifiedBadge,
+                      !bankVerified && {
+                        backgroundColor: 'rgba(245, 158, 11, 0.14)',
+                        borderColor: 'rgba(245, 158, 11, 0.35)',
+                      },
+                    ]}
+                  >
+                    <Icon
+                      name={bankVerified ? 'verified' : 'schedule'}
+                      size={11}
+                      color={bankVerified ? colors.safetyGreen : colors.softWarning}
+                    />
+                    <Text
+                      style={[
+                        styles.verifiedText,
+                        !bankVerified && { color: colors.softWarning },
+                      ]}
+                    >
+                      {' '}
+                      {bankVerified
+                        ? t('earnings.verified') || 'Verified'
+                        : t('earnings.pending_verification', 'Pending')}{' '}
+                    </Text>
                   </View>
                 ) : null}
                 <View style={styles.editLinkPill}>

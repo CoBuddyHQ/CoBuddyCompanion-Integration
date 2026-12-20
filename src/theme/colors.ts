@@ -3,8 +3,9 @@
  * Source of truth: Stitch AI DESIGN.md + CoBuddy brand guidelines
  * DO NOT add random colors. All additions must come from the design system.
  */
+import { useUIStore } from '../store/slices/uiStore';
 
-export const colors = {
+export const darkColors = {
   // ─── Backgrounds ───────────────────────────────────────────────────────────
   rootBg: '#07111F',
   secondaryBg: '#0B1628',
@@ -51,4 +52,66 @@ export const colors = {
   transparent: 'transparent',
 } as const;
 
-export type ColorKey = keyof typeof colors;
+export const lightColors = {
+  // ─── Backgrounds ───────────────────────────────────────────────────────────
+  rootBg: '#F6F4EE',
+  secondaryBg: '#EFECE4',
+  cardSurface: '#FFFFFF',
+  elevatedSurface: '#FFFFFF',
+
+  // ─── Accent / Brand ────────────────────────────────────────────────────────
+  gold: '#B08520',
+  goldDim: 'rgba(176, 133, 32, 0.65)',
+  goldSubtle: 'rgba(176, 133, 32, 0.12)',
+  bronze: '#8F5B24',
+  bronzeDim: 'rgba(143, 91, 36, 0.65)',
+
+  // ─── Text ──────────────────────────────────────────────────────────────────
+  textPrimary: '#111827',
+  textSecondary: '#4B5563',
+  textMuted: '#6B7280',
+
+  // ─── Status ────────────────────────────────────────────────────────────────
+  safetyGreen: '#059669',
+  safetyGreenSubtle: 'rgba(5, 150, 105, 0.12)',
+  softWarning: '#DC2626',
+  softWarningSubtle: 'rgba(220, 38, 38, 0.10)',
+  warningAmber: '#D97706',
+  warningAmberSubtle: 'rgba(217, 119, 6, 0.12)',
+  errorRed: '#DC2626',
+  errorRedSubtle: 'rgba(220, 38, 38, 0.10)',
+  infoBlue: '#2563EB',
+  infoBlueSubtle: 'rgba(37, 99, 235, 0.10)',
+
+  // ─── Borders ───────────────────────────────────────────────────────────────
+  border: 'rgba(176, 133, 32, 0.30)',
+  borderSubtle: 'rgba(17, 24, 39, 0.08)',
+  borderSurface: 'rgba(17, 24, 39, 0.12)',
+
+  // ─── Overlays ──────────────────────────────────────────────────────────────
+  overlay: 'rgba(17, 24, 39, 0.60)',
+  overlayLight: 'rgba(17, 24, 39, 0.35)',
+  overlayMedium: 'rgba(17, 24, 39, 0.48)',
+
+  // ─── Absolute ──────────────────────────────────────────────────────────────
+  white: '#FFFFFF',
+  black: '#000000',
+  transparent: 'transparent',
+} as const;
+
+// Backwards-compatible default palette for legacy static StyleSheets.
+export const colors = darkColors;
+
+export type ColorKey = keyof typeof darkColors;
+
+export function getThemeColors(isDark: boolean) {
+  return isDark ? darkColors : lightColors;
+}
+
+export function useThemeColors() {
+  const isDark = useUIStore((s) => s.isDarkMode);
+  return {
+    isDark,
+    colors: getThemeColors(isDark),
+  };
+}

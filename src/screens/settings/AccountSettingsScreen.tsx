@@ -7,7 +7,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,
-  Switch, StyleSheet, StatusBar, Alert } from
+  Switch, StyleSheet, StatusBar, Alert, Linking } from
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -19,9 +19,10 @@ import { useAuthStore } from '../../store/slices/authStore';
 import { useProfileStore } from '../../store/slices/profileStore';
 import { useSettingsStore } from '../../store/slices/settingsStore';
 import { useUIStore } from '../../store/slices/uiStore';
+import { useAppLockStore, type AppLockTimeout } from '../../store/slices/appLockStore';
 import { resolveMediaUrl } from '../../utils/chatMedia';
 import { ENV } from '../../config/env';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -31,11 +32,15 @@ import { useTranslation } from "react-i18next";
 
 // ─── Section card ─────────────────────────────────────────────────────────────
 
-const SectionCard: React.FC<{title: string;children: React.ReactNode;}> = ({ title, children }) =>
-<View style={styles.sectionWrap}>
-    <Text style={styles.sectionLabel}>{title}</Text>
-    <View style={styles.sectionCard}>{children}</View>
-  </View>;
+const SectionCard: React.FC<{title: string;children: React.ReactNode;}> = ({ title, children }) => {
+  const { colors: tc } = useThemeColors();
+  return (
+    <View style={styles.sectionWrap}>
+      <Text style={[styles.sectionLabel, { color: tc.textMuted }]}>{title}</Text>
+      <View style={[styles.sectionCard, { backgroundColor: tc.cardSurface, borderColor: tc.borderSurface }]}>{children}</View>
+    </View>
+  );
+};
 
 
 // ─── Setting row variants ─────────────────────────────────────────────────────
@@ -49,23 +54,27 @@ interface RowProps {
   last?: boolean;
 }
 
-const SettingRow: React.FC<RowProps> = ({ icon, label, subtitle, onPress, danger, last }) =>
-<TouchableOpacity accessibilityRole="button"
-  style={[styles.row, last && styles.rowLast]}
-  onPress={onPress}
-  activeOpacity={0.7}
-  disabled={!onPress}>
-    <View style={[styles.rowIconWrap, danger && styles.rowIconWrapDanger]}>
-      <Icon name={icon as any} size={18} color={danger ? colors.softWarning : colors.gold} />
-    </View>
-    <View style={styles.rowMid}>
-      <Text style={[styles.rowLabel, danger && styles.rowLabelDanger]}>{label}</Text>
-      {subtitle ? <Text style={styles.rowSubtitle}>{subtitle}</Text> : null}
-    </View>
-    {onPress &&
-  <Icon name="chevron-right" size={18} color={danger ? colors.softWarning : colors.textMuted} />
-  }
-  </TouchableOpacity>;
+const SettingRow: React.FC<RowProps> = ({ icon, label, subtitle, onPress, danger, last }) => {
+  const { colors: tc } = useThemeColors();
+  return (
+    <TouchableOpacity accessibilityRole="button"
+      style={[styles.row, { borderBottomColor: tc.borderSurface }, last && styles.rowLast]}
+      onPress={onPress}
+      activeOpacity={0.7}
+      disabled={!onPress}>
+      <View style={[styles.rowIconWrap, { backgroundColor: danger ? tc.softWarningSubtle : tc.goldSubtle }]}>
+        <Icon name={icon as any} size={18} color={danger ? tc.softWarning : tc.gold} />
+      </View>
+      <View style={styles.rowMid}>
+        <Text style={[styles.rowLabel, { color: danger ? tc.softWarning : tc.textPrimary }]}>{label}</Text>
+        {subtitle ? <Text style={[styles.rowSubtitle, { color: tc.textMuted }]}>{subtitle}</Text> : null}
+      </View>
+      {onPress &&
+        <Icon name="chevron-right" size={18} color={danger ? tc.softWarning : tc.textMuted} />
+      }
+    </TouchableOpacity>
+  );
+};
 
 
 interface ToggleRowProps extends Omit<RowProps, 'onPress'> {
@@ -73,22 +82,25 @@ interface ToggleRowProps extends Omit<RowProps, 'onPress'> {
   onValueChange: (v: boolean) => void;
 }
 
-const ToggleRow: React.FC<ToggleRowProps> = ({ icon, label, subtitle, value, onValueChange, last }) =>
-<View style={[styles.row, last && styles.rowLast]}>
-    <View style={styles.rowIconWrap}>
-      <Icon name={icon as any} size={18} color={colors.gold} />
+const ToggleRow: React.FC<ToggleRowProps> = ({ icon, label, subtitle, value, onValueChange, last }) => {
+  const { colors: tc } = useThemeColors();
+  return (
+    <View style={[styles.row, { borderBottomColor: tc.borderSurface }, last && styles.rowLast]}>
+      <View style={[styles.rowIconWrap, { backgroundColor: tc.goldSubtle }]}>
+        <Icon name={icon as any} size={18} color={tc.gold} />
+      </View>
+      <View style={styles.rowMid}>
+        <Text style={[styles.rowLabel, { color: tc.textPrimary }]}>{label}</Text>
+        {subtitle ? <Text style={[styles.rowSubtitle, { color: tc.textMuted }]}>{subtitle}</Text> : null}
+      </View>
+      <Switch
+        value={value}
+        onValueChange={onValueChange}
+        trackColor={{ false: tc.borderSurface, true: 'rgba(214,168,79,0.45)' }}
+        thumbColor={value ? tc.gold : tc.textMuted} />
     </View>
-    <View style={styles.rowMid}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      {subtitle ? <Text style={styles.rowSubtitle}>{subtitle}</Text> : null}
-    </View>
-    <Switch
-    value={value}
-    onValueChange={onValueChange}
-    trackColor={{ false: colors.elevatedSurface, true: 'rgba(214,168,79,0.35)' }}
-    thumbColor={value ? colors.gold : colors.border} />
-  
-  </View>;
+  );
+};
 
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
@@ -103,7 +115,47 @@ export function AccountSettingsScreen(): React.JSX.Element {
 
   const isDarkMode = useUIStore((s) => s.isDarkMode);
   const setDarkMode = useUIStore((s) => s.setDarkMode);
+  const { colors: tc } = useThemeColors();
+  const {
+    enabled: appLockEnabled,
+    hideScreen,
+    timeout: lockTimeout,
+    enableWithBiometric,
+    disableLock,
+    setHideScreen,
+    setTimeoutOption,
+  } = useAppLockStore();
   const fetchSettings = useSettingsStore((s) => s.fetchSettings);
+
+  const handleToggleAppLock = async (next: boolean) => {
+    if (next) {
+      const res = await enableWithBiometric();
+      if (!res.success) {
+        if (res.notEnrolled) {
+          Alert.alert('Set Up Phone Lock First', res.error || 'Add a fingerprint or screen lock first.', [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Open Settings', onPress: () => void Linking.openSettings().catch(() => {}) },
+          ]);
+        } else if (res.error && res.error !== 'Cancelled.') {
+          Alert.alert('Biometric Lock Unavailable', res.error);
+        }
+      }
+    } else {
+      await disableLock();
+    }
+  };
+
+  const TIMEOUT_CYCLE: AppLockTimeout[] = ['immediate', '1min', '5min', '15min'];
+  const TIMEOUT_LABELS: Record<AppLockTimeout, string> = {
+    immediate: 'Immediately',
+    '1min': 'After 1 minute',
+    '5min': 'After 5 minutes',
+    '15min': 'After 15 minutes',
+  };
+  const cycleTimeout = () => {
+    const idx = TIMEOUT_CYCLE.indexOf(lockTimeout);
+    setTimeoutOption(TIMEOUT_CYCLE[(idx + 1) % TIMEOUT_CYCLE.length]);
+  };
 
   useEffect(() => {
     fetchSettings();
@@ -152,22 +204,22 @@ export function AccountSettingsScreen(): React.JSX.Element {
   };
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+    <SafeAreaView style={[styles.root, { backgroundColor: tc.rootBg }]} edges={['top', 'bottom']}>
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={tc.rootBg} />
       <AppHeader
         title={t('settings.settings')}
         showBack
         onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
       
 
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}
+      <ScrollView style={[styles.scroll, { backgroundColor: tc.rootBg }]} contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}>
 
         {/* ══════════════════════════════════════════
              PROFILE SUMMARY
           ══════════════════════════════════════════ */}
         <TouchableOpacity accessibilityRole="button"
-          style={styles.profileRow}
+          style={[styles.profileRow, { backgroundColor: tc.cardSurface, borderColor: tc.borderSurface }]}
           onPress={() => navigation.navigate(Routes.EDIT_BASIC_PROFILE)}
           activeOpacity={0.8}>
           <ProfileAvatar
@@ -177,12 +229,12 @@ export function AccountSettingsScreen(): React.JSX.Element {
             verified={profile?.verificationStatus === 'approved'}
           />
           <View style={styles.profileInfo}>
-            <Text style={styles.profileName}>{displayName}</Text>
-            <Text style={styles.profilePhone}>{phone}</Text>
+            <Text style={[styles.profileName, { color: tc.textPrimary }]}>{displayName}</Text>
+            <Text style={[styles.profilePhone, { color: tc.textSecondary }]}>{phone}</Text>
           </View>
-          <View style={styles.profileEditBadge}>
-            <Icon name="edit" size={14} color={colors.gold} />
-            <Text style={styles.profileEditText}> {t('settings.edit')} </Text>
+          <View style={[styles.profileEditBadge, { backgroundColor: tc.goldSubtle }]}>
+            <Icon name="edit" size={14} color={tc.gold} />
+            <Text style={[styles.profileEditText, { color: tc.gold }]}> {t('settings.edit')} </Text>
           </View>
         </TouchableOpacity>
 
@@ -207,6 +259,28 @@ export function AccountSettingsScreen(): React.JSX.Element {
             label={t('settings.change_pin_password')}
             subtitle={t('settings.update_your_app_lock_pin')}
             onPress={() => navigation.navigate(Routes.CHANGE_PIN)} />
+
+          <ToggleRow
+            icon="fingerprint"
+            label="Fingerprint / Device App Lock"
+            subtitle={appLockEnabled ? 'Locks app on launch and resume' : 'Protect workspace with phone lock'}
+            value={appLockEnabled}
+            onValueChange={(v) => void handleToggleAppLock(v)} />
+
+          {appLockEnabled && (
+            <SettingRow
+              icon="timer"
+              label="Auto-Lock Timeout"
+              subtitle={`Tap to change (${TIMEOUT_LABELS[lockTimeout]})`}
+              onPress={cycleTimeout} />
+          )}
+
+          <ToggleRow
+            icon="visibility-off"
+            label="Hide Screen in App Switcher"
+            subtitle="Blocks screenshots & recent-apps preview (FLAG_SECURE)"
+            value={hideScreen}
+            onValueChange={(v) => void setHideScreen(v)} />
           
           <SettingRow
             icon="security"
@@ -230,7 +304,7 @@ export function AccountSettingsScreen(): React.JSX.Element {
           <ToggleRow
             icon="dark-mode"
             label={t('settings.dark_mode')}
-            subtitle="Saved on this device only"
+            subtitle={isDarkMode ? 'Dark theme active' : 'Light theme active (nav, Settings & App Lock)'}
             value={isDarkMode}
             onValueChange={setDarkMode} />
           

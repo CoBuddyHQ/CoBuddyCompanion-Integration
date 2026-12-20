@@ -161,7 +161,7 @@ export function handleError(error: unknown, context?: string): CoBuddyError {
       const isExplicitServiceUnavailable =
         status === 503 &&
         serverCode !== 'SERVER_MAINTENANCE' &&
-        /sms otp|sms sender|sms verification|not integrated|allowlisted|otp service|unavailable|not configured|storage|upload provider|digilocker|govt-id/i.test(rawMsg);
+        /sms otp|sms sender|sms verification|not integrated|allowlisted|otp service|unavailable|not configured|ip whitelist|pending verification|storage|upload provider|digilocker|govt-id/i.test(rawMsg);
       const isThrottlerRaw =
         status === 429 || /ThrottlerException|Too Many Requests/i.test(rawMsg);
       const finalMessage = isThrottlerRaw

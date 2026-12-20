@@ -1,17 +1,19 @@
 import { GitHubUpdatePrompt } from './src/components/system/GitHubUpdatePrompt';
 import { NotificationBannerHost } from './src/components/notifications/NotificationBannerHost';
 import { ThemedAlertHost } from './src/components/feedback/ThemedAlertHost';
+import { AppLockGate } from './src/components/security/AppLockGate';
 import { registerNotificationNavigator } from './src/services/notifications/notificationRouter';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import './src/i18n';
 import { StatusBar, StyleSheet } from 'react-native';
-import { NavigationContainer, DefaultTheme, createNavigationContainerRef } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, DarkTheme, createNavigationContainerRef } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import RootNavigator from './src/navigation/RootNavigator';
 import { Routes } from './src/navigation/routes';
-import { colors } from './src/theme/colors';
+import { colors, useThemeColors } from './src/theme/colors';
 import { useAuthStore } from './src/store/slices/authStore';
+import { useAppLockStore } from './src/store/slices/appLockStore';
 import { useNotificationStore } from './src/store/slices/notificationStore';
 import { socketService } from './src/services/api/services/socket.service';
 import { companionCallManager } from './src/services/api/services/callManager';
@@ -22,27 +24,31 @@ import { initAppStateSync, queryClient } from './src/services/serverState';
 
 export const navigationRef = createNavigationContainerRef<any>();
 
-const CoBuddyTheme = {
-  ...DefaultTheme,
-  dark: true,
-  colors: {
-    ...DefaultTheme.colors,
-    primary: colors.gold,
-    background: colors.rootBg,
-    card: colors.secondaryBg,
-    text: colors.textPrimary,
-    border: colors.borderSurface,
-    notification: colors.softWarning,
-  },
-};
-
 const App: React.FC = () => {
   const restoreAuth = useAuthStore((s) => s.restoreAuth);
   const authStatus = useAuthStore((s) => s.authStatus);
   const addNotification = useNotificationStore((s) => s.addNotification);
+  const { colors: themeColors, isDark } = useThemeColors();
+  const navTheme = useMemo(
+    () => ({
+      ...(isDark ? DarkTheme : DefaultTheme),
+      dark: isDark,
+      colors: {
+        ...(isDark ? DarkTheme : DefaultTheme).colors,
+        primary: themeColors.gold,
+        background: themeColors.rootBg,
+        card: themeColors.secondaryBg,
+        text: themeColors.textPrimary,
+        border: themeColors.borderSurface,
+        notification: themeColors.softWarning,
+      },
+    }),
+    [isDark, themeColors],
+  );
 
   // ── Restore auth on mount & start AppState sync ───────────────────────────
   useEffect(() => {
+    void useAppLockStore.getState().hydrate();
     companionCallManager.registerNavigationHandler((screen, params) => {
       if (!navigationRef.isReady()) return;
       if (screen === 'incoming') {
@@ -92,16 +98,16 @@ const App: React.FC = () => {
   }, [authStatus]);
 
   return (
-    <GestureHandlerRootView style={styles.container}>
+    <GestureHandlerRootView style={[styles.container, { backgroundColor: themeColors.rootBg }]}>
       <SafeAreaProvider>
         <StatusBar
-          barStyle="light-content"
-          backgroundColor={colors.rootBg}
+          barStyle={isDark ? 'light-content' : 'dark-content'}
+          backgroundColor={themeColors.rootBg}
           translucent={false}
         />
         <NavigationContainer
           ref={navigationRef}
-          theme={CoBuddyTheme}
+          theme={navTheme}
           onStateChange={() => {
             if (navigationRef.isReady()) {
               const currentRoute = navigationRef.getCurrentRoute();
@@ -113,6 +119,7 @@ const App: React.FC = () => {
         >
           <RootNavigator />
         </NavigationContainer>
+        <AppLockGate />
         <NotificationBannerHost />
         <ThemedAlertHost />
         <GitHubUpdatePrompt />

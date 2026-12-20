@@ -165,20 +165,33 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       if (!photoUrl) {
         throw new Error('Upload succeeded but server did not return a photo URL');
       }
+      const serverGallery: string[] | null = Array.isArray(result?.galleryPhotos)
+        ? result.galleryPhotos
+        : Array.isArray(result?.data?.galleryPhotos)
+          ? result.data.galleryPhotos
+          : null;
       const state = get();
-      const currentGallery = state.profile?.galleryPhotos || [];
-      if (currentGallery.length >= 9) {
-        throw new Error('Gallery limit reached (maximum 9 photos).');
-      }
-      const updatedGallery = currentGallery.includes(photoUrl)
-        ? currentGallery
-        : [...currentGallery, photoUrl];
+      const updatedGallery = serverGallery
+        ? serverGallery
+        : (() => {
+            const currentGallery = state.profile?.galleryPhotos || [];
+            if (currentGallery.length >= 9) {
+              throw new Error('Gallery limit reached (maximum 9 photos).');
+            }
+            return currentGallery.includes(photoUrl)
+              ? currentGallery
+              : [...currentGallery, photoUrl];
+          })();
 
+      // Avoid overwriting server gallery rows with client-normalized (e.g. 10.0.2.2) URIs
+      // when POST /companion/uploads/gallery already persisted & returned the authoritative list.
       let serverProfile: any = null;
-      try {
-        serverProfile = await ProfileService.updatePhotos({ galleryPhotos: updatedGallery });
-      } catch (e) {
-        // Log API call
+      if (!serverGallery) {
+        try {
+          serverProfile = await ProfileService.updatePhotos({ galleryPhotos: updatedGallery });
+        } catch (e) {
+          // Log API call
+        }
       }
 
       const rawNext = serverProfile?.companionId

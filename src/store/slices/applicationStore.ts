@@ -843,8 +843,14 @@ export const useApplicationStore = create<ApplicationState>((set, get) => ({
         profilePhotoComplete: hasAuthoritativeModules ? photoDone : (photoDone || s.profilePhotoComplete),
         idSubmittedForReview: hasAuthoritativeModules ? idDone : (idDone || s.idSubmittedForReview),
         panConfirmed: hasAuthoritativeModules ? panDone : (panDone || s.panConfirmed),
-        bankVerified: hasAuthoritativeModules ? bankDone : (bankDone || s.bankVerified),
-        upiVerified: hasAuthoritativeModules ? upiDone : (upiDone || s.upiVerified),
+        bankVerified:
+          typeof (status as any)?.bankVerified === 'boolean'
+            ? (status as any).bankVerified
+            : s.bankVerified,
+        upiVerified:
+          typeof (status as any)?.upiVerified === 'boolean'
+            ? (status as any).upiVerified
+            : false,
         selfieCaptureComplete: hasAuthoritativeModules ? selfieDone : (selfieDone || s.selfieCaptureComplete),
         livenessComplete: hasAuthoritativeModules ? selfieDone : (selfieDone || s.livenessComplete),
         addressDetailsComplete: hasAuthoritativeModules ? addressDone : (addressDone || s.addressDetailsComplete),

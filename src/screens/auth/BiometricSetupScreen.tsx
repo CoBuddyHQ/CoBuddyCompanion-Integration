@@ -3,13 +3,15 @@
  * Keep PIN onboarding available without registering synthetic credentials.
  */
 
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
-  Animated
+  Animated,
+  Alert,
+  Linking,
 } from
 'react-native';
 import { StackScreenProps } from '@react-navigation/stack';
@@ -25,6 +27,11 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 
 import { useAuthStore } from '../../store/slices/authStore';
+import { useAppLockStore } from '../../store/slices/appLockStore';
+import {
+  checkBiometricAvailability,
+  type BiometricAvailability,
+} from '../../services/security/biometricService';
 import { useTranslation } from "react-i18next";
 
 type Props = StackScreenProps<AuthStackParamList, typeof Routes.BIOMETRIC_SETUP>;
@@ -33,6 +40,19 @@ const BiometricSetupScreen: React.FC<Props> = ({ navigation: _navigation }) => {
   const { t } = useTranslation();
   const pulseAnim = useRef(new Animated.Value(0.85)).current;
   const { setAuthStatus } = useAuthStore();
+  const enableWithBiometric = useAppLockStore((s) => s.enableWithBiometric);
+  const [availability, setAvailability] = useState<BiometricAvailability | null>(null);
+  const [enabling, setEnabling] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void checkBiometricAvailability().then((res) => {
+      if (active) setAvailability(res);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const animation = Animated.loop(
@@ -44,6 +64,26 @@ const BiometricSetupScreen: React.FC<Props> = ({ navigation: _navigation }) => {
     animation.start();
     return () => animation.stop();
   }, [pulseAnim]);
+
+  const handleEnable = async () => {
+    if (enabling) return;
+    setEnabling(true);
+    try {
+      const res = await enableWithBiometric();
+      if (res.success) {
+        setAuthStatus('onboarding');
+      } else if (res.notEnrolled) {
+        Alert.alert('Set Up Phone Lock First', res.error || 'Add a fingerprint or screen lock first.', [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Open Settings', onPress: () => void Linking.openSettings().catch(() => {}) },
+        ]);
+      } else if (res.error && res.error !== 'Cancelled.') {
+        Alert.alert('Biometric Lock', res.error);
+      }
+    } finally {
+      setEnabling(false);
+    }
+  };
 
   const handleSkip = () => {
     // Skip biometrics — still go to onboarding, not application
@@ -81,13 +121,30 @@ const BiometricSetupScreen: React.FC<Props> = ({ navigation: _navigation }) => {
         </View>
 
         {/* Heading */}
-        <Text style={styles.headline}>{t('auth.biometric_unavailable_title', 'Biometric sign-in unavailable')}</Text>
+        <Text style={styles.headline}>
+          {availability?.available
+            ? t('auth.biometric_ready_title', 'Enable Fingerprint Lock')
+            : t('auth.biometric_unavailable_title', 'Biometric sign-in unavailable')}
+        </Text>
         <Text style={styles.subheadline}>
-          {t('auth.biometric_unavailable_body', 'Biometric sign-in is not available in this app yet. You can continue with your PIN.')}
+          {availability?.available
+            ? t('auth.biometric_ready_body', 'Lock your Companion workspace with your fingerprint, face, or phone screen lock.')
+            : availability?.status === 'NONE_ENROLLED'
+              ? 'No fingerprint or screen lock is set up on this phone yet. Add one in Phone Settings or continue with PIN.'
+              : t('auth.biometric_unavailable_body', 'Biometric sign-in is not available in this app yet. You can continue with your PIN.')}
         </Text>
 
         {/* CTA */}
         <View style={styles.ctaArea}>
+          {availability?.available && (
+            <ActionButton
+              label={enabling ? 'Verifying...' : 'Enable Fingerprint Lock'}
+              onPress={() => void handleEnable()}
+              disabled={enabling}
+              style={styles.primaryBtn}
+              accessibilityLabel="Enable Fingerprint Lock"
+            />
+          )}
           <ActionButton
             label={t("content.auth_onboarding.BiometricContent.CTA_SKIP", 'Use PIN Only')}
             onPress={handleSkip}

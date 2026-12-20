@@ -183,13 +183,14 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
       }
     } catch (e: any) {
       const status = e?.response?.status ?? e?.statusCode;
+      const errCode = e?.code;
       const serverMsg = String(
         e?.response?.data?.message || e?.message || '',
       );
       const providerUnavailable =
         status === 503 ||
-        /not configured|provider is not|ip whitelist|unavailable/i.test(serverMsg);
-      if (status === 400) {
+        /not configured|provider is not|ip whitelist|pending verification|unavailable/i.test(serverMsg);
+      if (status === 400 || errCode === 'VALIDATION_ERROR') {
         setBankVerified(false);
         setInputError(serverMsg || 'Check your bank account number and IFSC code.');
       } else if (providerUnavailable) {
