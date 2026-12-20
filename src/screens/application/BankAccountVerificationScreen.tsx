@@ -77,14 +77,36 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
     submitLockRef.current = true;
     setIsSubmitting(true);
     try {
-      await KycService.verifyBank({ bankId: `bank-${bankAccountLast4}` });
-      setBankVerified(true);
+      const res: any = await KycService.verifyBank({ bankId: `bank-${bankAccountLast4}` });
+      const verified = res?.bankVerified === true;
+      setBankVerified(verified);
       setCurrentStage('bank_verification');
       navigateToNextApplicationStep(navigation, Routes.BANK_ACCOUNT_VERIFICATION, {
-        missingRequirementKey: 'bank',
+        missingRequirementKey: verified ? 'bank' : undefined,
       });
-    } catch {
-      Alert.alert(t("alerts.error"), 'Bank verification failed. Please try again.');
+    } catch (e: any) {
+      const status = e?.response?.status ?? e?.statusCode;
+      const msg = String(e?.message || e?.response?.data?.message || '');
+      const providerUnavailable = status === 503 || /not configured|provider is not|unavailable/i.test(msg);
+      if (providerUnavailable) {
+        // Keep bankVerified strictly false — allow onboarding to continue with pending status.
+        setBankVerified(false);
+        setCurrentStage('bank_verification');
+        Alert.alert(
+          'Bank Details Saved · Pending',
+          'Automated bank verification is not enabled yet. Your account stays pending manual verification, and you can continue submitting your application for Admin review.',
+          [
+            {
+              text: t('alerts.continue', 'Continue'),
+              onPress: () => {
+                navigateToNextApplicationStep(navigation, Routes.BANK_ACCOUNT_VERIFICATION);
+              },
+            },
+          ],
+        );
+      } else {
+        Alert.alert(t("alerts.error"), 'Bank verification failed. Please try again.');
+      }
     } finally {
       submitLockRef.current = false;
       setIsSubmitting(false);
