@@ -43,11 +43,12 @@ beforeEach(() => {
   useAuthStore.setState({ authStatus: 'applying' });
   useApplicationStore.getState().resetApplication();
   useApplicationStore.setState({
+    bankVerified: true,
     onboardingStatus: { completedModules: [
       'basic_details', 'bio', 'interests', 'categories', 'languages', 'photo',
       'declaration', 'work_preference', 'service_area', 'service_style', 'public_venue',
       'boundaries', 'government_id', 'selfie', 'address', 'pricing', 'pan', 'bank', 'upi',
-    ] } as any,
+    ], bankVerified: true } as any,
   });
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   jest.spyOn(KycService, 'submit').mockResolvedValue({ success: true });
@@ -59,6 +60,7 @@ beforeEach(() => {
         'declaration', 'work_preference', 'service_area', 'service_style', 'public_venue',
         'boundaries', 'government_id', 'selfie', 'address', 'pricing', 'pan', 'bank', 'upi',
       ],
+      bankVerified: true,
       verificationStatus: 'pending_review',
     },
   });
