@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
  * Phase 4C — Profile submitted for CoBuddy review by Trust & Safety team.
  */
 import React, { useCallback, useRef, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, RefreshControl } from 'react-native';
 import { StackScreenProps } from '@react-navigation/stack';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,10 +22,12 @@ import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import type { VerificationStackParamList } from '../../types/navigation.types';
+import { verificationEntryRoute } from '../../navigation/applicationFlowResolver';
 import { Routes } from '../../navigation/routes';
 
 type Props = StackScreenProps<VerificationStackParamList, typeof Routes.PROFILE_REVIEW_PENDING>;
 
+const REVIEW_STEPS = ['completed', 'active', 'pending'] as const;
 const STATUS_COLORS = {
   completed: colors.safetyGreen,
   active: colors.gold,
@@ -40,7 +42,7 @@ const STATUS_ICONS = {
 
 export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Element {
   const { t } = useTranslation();
-  const { profileReviewStatus, setProfileReviewStatus, setVerificationStatus } = useApplicationStore();
+  const { setProfileReviewStatus, setVerificationStatus } = useApplicationStore();
   const { setAuthStatus } = useAuthStore();
   const [refreshing, setRefreshing] = useState(false);
   const [statusError, setStatusError] = useState<string | null>(null);
@@ -51,12 +53,12 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
   const fetchLockRef = useRef(false);
 
   const syncReviewStatusFromServer = useCallback(
-    async (force = false, navigateOnChange = false) => {
+    async () => {
       if (fetchLockRef.current) return;
       fetchLockRef.current = true;
       setRefreshing(true);
       try {
-        const res: any = await KycService.getKycStatus(force);
+        const res: any = await KycService.getKycStatus(true);
         const statusObj = res?.onboardingStatus || res || {};
         const vStatus = String(statusObj.verificationStatus || '').toLowerCase();
         const appStatus = String(statusObj.applicationStatus || statusObj.draftStatus || '').toLowerCase();
@@ -79,19 +81,14 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
           typeof statusObj.pendingReviewReason === 'string' ? statusObj.pendingReviewReason : null,
         );
 
-        if (approved) {
+        if (rejected) {
+          if (vStatus === 'rejected') setVerificationStatus('rejected');
+          if (appStatus === 'rejected') setProfileReviewStatus('rejected');
+          navigation.replace(verificationEntryRoute(useApplicationStore.getState()));
+        } else if (approved) {
           setProfileReviewStatus('approved');
           setVerificationStatus('approved');
           setAuthStatus('active');
-          if (navigateOnChange) {
-            navigation.replace(Routes.PROFILE_APPROVED_PUBLISHED);
-          }
-        } else if (rejected) {
-          setProfileReviewStatus('rejected');
-          setVerificationStatus('rejected');
-          if (navigateOnChange) {
-            navigation.replace(Routes.PROFILE_EDIT_REJECTED);
-          }
         } else {
           setProfileReviewStatus('pending');
         }
@@ -107,23 +104,15 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
 
   useFocusEffect(
     useCallback(() => {
-      void syncReviewStatusFromServer(true, false);
+      void syncReviewStatusFromServer();
     }, [syncReviewStatusFromServer]),
   );
 
-  const handleCheckStatus = () => {
-    if (profileReviewStatus === 'approved' || kycApproved) {
-      navigation.replace(Routes.PROFILE_APPROVED_PUBLISHED);
-    } else if (profileReviewStatus === 'rejected') {
-      navigation.replace(Routes.PROFILE_EDIT_REJECTED);
-    } else {
-      void syncReviewStatusFromServer(true, true);
-    }
-  };
-
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <ScreenTopBar title={t("application.cobuddy_companion")} onBack={() => navigation.goBack()} />
+      {navigation.canGoBack() && (
+        <ScreenTopBar title={t("application.cobuddy_companion")} onBack={() => navigation.goBack()} />
+      )}
 
       <ScrollView
         style={styles.scroll}
@@ -132,7 +121,7 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            onRefresh={() => void syncReviewStatusFromServer(true, false)}
+            onRefresh={() => void syncReviewStatusFromServer()}
             tintColor={colors.gold}
           />
         }
@@ -193,7 +182,7 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
           </View>
           <View style={styles.statusItemList}>
             {((Array.isArray(t("content.application_kyc.ProfileReviewPendingContent.STATUS_ITEMS", { returnObjects: true })) ? (t("content.application_kyc.ProfileReviewPendingContent.STATUS_ITEMS", { returnObjects: true }) as any[]) : [])).map((item, index) => {
-              const s = item.status as keyof typeof STATUS_COLORS;
+              const s = REVIEW_STEPS[index] ?? 'pending';
               return (
                 <View key={`ui-opt-${index}-${item.label}`} style={styles.statusItemRow}>
                   <Icon name={STATUS_ICONS[s] as any} size={18} color={STATUS_COLORS[s]} />
@@ -262,22 +251,11 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
       {/* ── CTA Footer ── */}
       <View style={styles.ctaWrap}>
         <ActionButton
-          label={
-          profileReviewStatus === 'approved' ? t("content.application.ProfileReviewPendingScreen.view_approval") :
-
-          profileReviewStatus === 'rejected' ? t("content.application.ProfileReviewPendingScreen.view_feedback") :
-          t("content.application_kyc.ProfileReviewPendingContent.CTA_CHECK_STATUS")
-
-          }
-          onPress={handleCheckStatus}
+          label={t("content.application_kyc.ProfileReviewPendingContent.CTA_CHECK_STATUS")}
+          onPress={() => void syncReviewStatusFromServer()}
+          disabled={refreshing}
           variant="primary"
-          leftIcon={
-          profileReviewStatus === 'approved' ?
-          'verified' :
-          profileReviewStatus === 'rejected' ?
-          'edit-note' :
-          'refresh'
-          }
+          leftIcon="refresh"
           accessibilityLabel={t("accessibility.check_review_status")} />
         
         <ActionButton
@@ -286,16 +264,6 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
           variant="ghost"
           style={styles.supportBtn}
           accessibilityLabel={t("accessibility.contact_support")} />
-        
-        {/* ─── DEV BYPASS — development only ─── */}
-        {__DEV__ && (
-          <TouchableOpacity accessibilityRole="button"
-            style={styles.devBypass}
-            onPress={() => setAuthStatus('active')}
-            accessibilityLabel={t("accessibility.dev_bypass_force_approve")}>
-            <Text style={styles.devBypassText}>{t("application.dev_bypass_skip_to_main_app")}</Text>
-          </TouchableOpacity>
-        )}
       </View>
     </SafeAreaView>);
 
@@ -388,19 +356,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.xs
   },
   supportBtn: { marginTop: spacing.xs },
-  devBypass: {
-    marginTop: spacing.xs,
-    paddingVertical: 10,
-    alignItems: 'center',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(214,168,79,0.25)',
-    backgroundColor: 'rgba(214,168,79,0.06)'
-  },
-  devBypassText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 12,
-    color: colors.gold,
-    letterSpacing: 0.5
-  }
 });

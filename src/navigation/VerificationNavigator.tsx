@@ -10,6 +10,8 @@ import React from 'react';
 import {createStackNavigator} from '@react-navigation/stack';
 import {VerificationStackParamList} from '../types/navigation.types';
 import {Routes} from './routes';
+import {useApplicationStore} from '../store/slices/applicationStore';
+import {verificationEntryRoute} from './applicationFlowResolver';
 import {defaultStackScreenOptions} from './navigatorOptions';
 
 // ─── Phase 4C: Verification Pipeline (CPN-051 to CPN-056) ────────────────────
@@ -61,19 +63,11 @@ import {ApplicationProgressScreen}      from '../screens/application/Application
 
 const Stack = createStackNavigator<VerificationStackParamList>();
 
-
-
-
-
-const VerificationNavigator: React.FC = () => (
-  // Initial screen is VERIFICATION_HUB (CPN-051):
-  // Companion arrives here after submitting profile (CPN-049) via setAuthStatus('pending_verification').
-  // The hub shows the document verification checklist. After all documents are submitted:
-  //   CPN-051 → CPN-052 → CPN-053 → CPN-054 (approved) → CPN-057
-  //                               ↘ CPN-055 (rejected) → CPN-056 → CPN-052
-  // CPN-057 ProfileReviewPending is reached AFTER document verification is processed.
+const VerificationNavigator: React.FC = () => {
+  const initialRoute = useApplicationStore(verificationEntryRoute);
+  return (
   <Stack.Navigator
-    initialRouteName={Routes.VERIFICATION_HUB}
+    initialRouteName={initialRoute}
     screenOptions={defaultStackScreenOptions}>
 
     {/* ── CPN-051: Verification Hub ── */}
@@ -151,9 +145,7 @@ const VerificationNavigator: React.FC = () => (
     <Stack.Screen name={Routes.PROFILE_COMPLETION_CHECKLIST as any} component={ProfileCompletionChecklistScreen as any} />
     <Stack.Screen name={Routes.APPLICATION_PROGRESS as any} component={ApplicationProgressScreen as any} />
   </Stack.Navigator>
-);
-
-
-
+  );
+};
 
 export default VerificationNavigator;

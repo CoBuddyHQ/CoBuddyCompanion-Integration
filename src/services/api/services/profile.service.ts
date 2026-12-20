@@ -183,7 +183,7 @@ export const ProfileService = {
 
   /** POST /companion/profile/submit — submit for review */
   submitForReview: async () => {
-    const res = await apiPost(Endpoints.PROFILE.SUBMIT_FOR_REVIEW, {});
+    const res = await apiPost<{ success?: boolean; message?: string; profileStatus?: string; }>(Endpoints.PROFILE.SUBMIT_FOR_REVIEW, {});
     queryClient.invalidateQueries(['companion', 'profile']);
     queryClient.invalidateQueries(['companion', 'kyc_status']);
     return res;

@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
  * Phase 4C � Final submission screen before profile goes to CoBuddy review.
  * Requires confirmation checkbox before CTA is active.
  */
-import React, { useState, useCallback, useMemo } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
+import React, { useState, useCallback, useMemo, useRef } from 'react';
+import { CommonActions, useFocusEffect } from '@react-navigation/native';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { StackScreenProps } from '@react-navigation/stack';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -54,7 +54,8 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
       clearMissingRequirementFix: s.clearMissingRequirementFix
     }))
   );
-  const { setAuthStatus } = useAuthStore();
+  const { authStatus, setAuthStatus } = useAuthStore();
+  const submitLock = useRef(false);
   const [confirmed, setConfirmed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -110,11 +111,12 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
   const canSubmit = confirmed && readiness.ready;
 
   const handleSubmit = useCallback(async () => {
-    if (isSubmitting) return;
+    if (!confirmed || submitLock.current) return;
     if (!readiness.ready) {
       Alert.alert(t('common.error', 'Incomplete Application'), t('application.complete_all_required_items', 'Please complete all required sections before submitting.'));
       return;
     }
+    submitLock.current = true;
     setIsSubmitting(true);
     try {
       const appState = useApplicationStore.getState();
@@ -133,25 +135,39 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
         await ProfileService.updatePricing({ hourlyRate: appState.sessionRateINR });
       }
 
-      await KycService.submit({});
-      await ProfileService.submitForReview();
+      const kyc = await KycService.submit({});
+      if (!kyc?.success) throw new Error(kyc?.message || 'Application submission was not confirmed.');
+      const review = await ProfileService.submitForReview();
+      if (review?.success === false || review?.profileStatus !== 'submitted') {
+        throw new Error(review?.message || 'Profile submission was not confirmed.');
+      }
 
+      appState.setVerificationStatus('pending');
       setProfileSubmittedForApproval(true);
       setProfileReviewStatus('pending');
       setCurrentStage('submit_profile_for_approval');
       setProfileEditRejectionSections([]);
       clearProfileCorrection();
       setProfileChecklistMode('profile_setup');
-      setAuthStatus('pending_verification');
+      if (authStatus === 'pending_verification') {
+        // A correction can be submitted from the already mounted Verification stack.
+        navigation.dispatch(CommonActions.reset({
+          index: 0, routes: [{ name: Routes.PROFILE_REVIEW_PENDING }],
+        }));
+      } else {
+        setAuthStatus('pending_verification');
+      }
     } catch (e: any) {
-      console.warn('[SubmitProfileForApproval] Error:', e);
       const errMsg = e?.response?.data?.message || e?.message || 'Submission failed. Please check your network and try again.';
       Alert.alert(t('common.error', 'Submission Failed'), errMsg);
     } finally {
+      submitLock.current = false;
       setIsSubmitting(false);
     }
   }, [
-    isSubmitting,
+    confirmed,
+    authStatus,
+    navigation,
     readiness.ready,
     setProfileSubmittedForApproval,
     setProfileReviewStatus,
