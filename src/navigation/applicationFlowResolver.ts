@@ -19,6 +19,15 @@ import {
 } from './missingRequirementNavigation';
 import type { ProfileCorrectionSection } from '../store/slices/applicationStore';
 
+// The pending_verification stack also hosts rejected applications that need edits.
+export function verificationEntryRoute(
+  state: Pick<ReturnType<typeof useApplicationStore.getState>, 'verificationStatus' | 'profileReviewStatus'>,
+) {
+  if (state.verificationStatus === 'rejected') return Routes.VERIFICATION_REJECTED;
+  if (state.profileReviewStatus === 'rejected') return Routes.PROFILE_EDIT_REJECTED;
+  return Routes.PROFILE_REVIEW_PENDING;
+}
+
 export interface ApplicationFlowStep {
   route: string;
   moduleKey?: string;

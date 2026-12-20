@@ -18,7 +18,7 @@ export const KycService = {
     return res;
   },
   submit: async (data: any) => {
-    const res = await apiPost(Endpoints.KYC.SUBMIT, data);
+    const res = await apiPost<{ success?: boolean; message?: string; }>(Endpoints.KYC.SUBMIT, data);
     queryClient.invalidateQueries(['companion', 'kyc_status']);
     queryClient.invalidateQueries(['companion', 'profile']);
     return res;

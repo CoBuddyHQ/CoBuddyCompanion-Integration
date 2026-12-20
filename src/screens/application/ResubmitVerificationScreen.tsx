@@ -28,7 +28,7 @@ import { Routes } from '../../navigation/routes';
 type Props = StackScreenProps<VerificationStackParamList, typeof Routes.RESUBMIT_VERIFICATION>;
 
 export function ResubmitVerificationScreen({ navigation }: Props): React.JSX.Element {const { t } = useTranslation();
-  const { setVerificationResubmitted, setVerificationStatus, basicDetails } = useApplicationStore();
+  const { setVerificationResubmitted, setVerificationStatus, setProfileReviewStatus, basicDetails } = useApplicationStore();
 
   // Local state — no raw documents in Zustand. NEVER log these.
   const [frontPreviewUri, setFrontPreviewUri] = useState<string | null>(null);
@@ -121,20 +121,22 @@ export function ResubmitVerificationScreen({ navigation }: Props): React.JSX.Ele
     setIsSubmitting(true);
     try {
       const updatedDocuments = [frontUrl, backUrl].filter((u): u is string => Boolean(u));
-      await KycService.resubmit({ updatedDocuments });
+      const result = await KycService.resubmit({ updatedDocuments });
+      if (!result?.success) throw new Error('Resubmission was not confirmed.');
       // Clear local preview URIs after successful submission
       setFrontPreviewUri(null);
       setBackPreviewUri(null);
       setVerificationResubmitted(true);
       setVerificationStatus('pending');
-      navigation.replace(Routes.VERIFICATION_PENDING);
+      setProfileReviewStatus('pending');
+      navigation.reset({ index: 0, routes: [{ name: Routes.PROFILE_REVIEW_PENDING }] });
     } catch {
       Alert.alert(t('alerts.error', 'Error'), 'Unable to resubmit verification right now. Please try again.');
     } finally {
       submitLockRef.current = false;
       setIsSubmitting(false);
     }
-  }, [backUrl, confirmed, frontUrl, isSubmitting, navigation, setVerificationResubmitted, setVerificationStatus, t, uploadingSide]);
+  }, [backUrl, confirmed, frontUrl, isSubmitting, navigation, setVerificationResubmitted, setVerificationStatus, setProfileReviewStatus, t, uploadingSide]);
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>

@@ -10,8 +10,9 @@ import React from 'react';
 import {createStackNavigator} from '@react-navigation/stack';
 import {VerificationStackParamList} from '../types/navigation.types';
 import {Routes} from './routes';
-import {defaultStackScreenOptions} from './navigatorOptions';
 import {useApplicationStore} from '../store/slices/applicationStore';
+import {verificationEntryRoute} from './applicationFlowResolver';
+import {defaultStackScreenOptions} from './navigatorOptions';
 
 // ─── Phase 4C: Verification Pipeline (CPN-051 to CPN-056) ────────────────────
 import {VerificationHubScreen}        from '../screens/application/VerificationHubScreen';
@@ -62,32 +63,8 @@ import {ApplicationProgressScreen}      from '../screens/application/Application
 
 const Stack = createStackNavigator<VerificationStackParamList>();
 
-
-
-
-
 const VerificationNavigator: React.FC = () => {
-  const {
-    profileSubmittedForApproval,
-    profileReviewStatus,
-    onboardingStatus,
-  } = useApplicationStore();
-  const vStatus = String(onboardingStatus?.verificationStatus || '').toLowerCase();
-  const appStatus = String(onboardingStatus?.applicationStatus || '').toLowerCase();
-  const isRejected = vStatus === 'rejected' || appStatus === 'rejected';
-  const isSubmittedForReview =
-    profileSubmittedForApproval ||
-    profileReviewStatus === 'pending' ||
-    ['submitted', 'under_review', 'pending_review'].includes(vStatus) ||
-    ['submitted', 'under_review', 'pending_review'].includes(appStatus);
-  const initialRoute: keyof VerificationStackParamList = isRejected
-    ? Routes.RESUBMIT_VERIFICATION
-    : isSubmittedForReview
-      ? Routes.PROFILE_REVIEW_PENDING
-      : Routes.VERIFICATION_HUB;
-
-  // After submitting profile (CPN-049), land directly on PROFILE_REVIEW_PENDING (CPN-057),
-  // which auto-polls for Admin approval and transitions straight to MainApp (Dashboard/Profile).
+  const initialRoute = useApplicationStore(verificationEntryRoute);
   return (
   <Stack.Navigator
     initialRouteName={initialRoute}
@@ -170,8 +147,5 @@ const VerificationNavigator: React.FC = () => {
   </Stack.Navigator>
   );
 };
-
-
-
 
 export default VerificationNavigator;
