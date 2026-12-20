@@ -6,7 +6,7 @@ import i18next from "i18next";
 import React, { useEffect, useRef, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, ActivityIndicator,
-  StyleSheet, StatusBar, Animated } from
+  StyleSheet, StatusBar, Animated, Alert } from
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -80,6 +80,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
   const upsertSession = useSessionStore((s) => s.upsertSession);
   const [loadingRemote, setLoadingRemote] = useState(!session && Boolean(sessionId));
   const [copiedBookingRef, setCopiedBookingRef] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -481,15 +482,35 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
               <Text style={styles.btnGoldText}>Resume Live Session</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
-              style={styles.btnRed}
-              onPress={async () => {
-                try {
-                  await SessionsService.completeSession(resolvedSessionId);
-                  useSessionStore.getState().clearActiveSession();
-                  navigation.navigate(Routes.SESSION_COMPLETE, { sessionId: resolvedSessionId });
-                } catch (e: any) {
-                  console.warn(e);
-                }
+              style={[styles.btnRed, isSubmitting && { opacity: 0.6 }]}
+              disabled={isSubmitting}
+              onPress={() => {
+                if (!resolvedSessionId || isSubmitting) return;
+                Alert.alert(
+                  i18next.t('sessions.end_session', 'End Session'),
+                  'Are you sure you want to complete and end this live session?',
+                  [
+                    { text: i18next.t('common.cancel', 'Cancel'), style: 'cancel' },
+                    {
+                      text: i18next.t('sessions.end_session', 'End Session'),
+                      style: 'destructive',
+                      onPress: async () => {
+                        setIsSubmitting(true);
+                        try {
+                          await useSessionStore.getState().endSession(resolvedSessionId);
+                          navigation.navigate(Routes.SESSION_COMPLETE, { sessionId: resolvedSessionId });
+                        } catch {
+                          Alert.alert(
+                            i18next.t('alerts.error', 'Error'),
+                            'Could not end the session right now. Please retry.',
+                          );
+                        } finally {
+                          setIsSubmitting(false);
+                        }
+                      },
+                    },
+                  ],
+                );
               }}
               activeOpacity={0.85}
               accessibilityLabel={i18next.t("accessibility.end_session")}>

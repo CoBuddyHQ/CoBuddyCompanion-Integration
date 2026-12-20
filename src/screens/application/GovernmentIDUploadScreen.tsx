@@ -28,7 +28,8 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Alert } from
+  Alert,
+  Image } from
 'react-native';
 import { StackScreenProps } from '@react-navigation/stack';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -62,7 +63,9 @@ const;
 
 export function GovernmentIDUploadScreen({ navigation, route }: Props): React.JSX.Element {
   const { t } = useTranslation();
-  const idType = (route.params as {idType?: string;})?.idType ?? 'Government ID';
+  const routeParams = (route.params as {idType?: string; fromProfile?: boolean}) || {};
+  const idType = routeParams.idType ?? 'Government ID';
+  const fromProfile = Boolean(routeParams.fromProfile);
   const matchedDocConfig = AdminConfig.kycDocumentTypes.find(
     (x) => x.code.toUpperCase() === idType.toUpperCase() || x.label.toUpperCase() === idType.toUpperCase(),
   );
@@ -150,7 +153,7 @@ export function GovernmentIDUploadScreen({ navigation, route }: Props): React.JS
         }
       }
 
-      await KycService.submitGovernmentId({
+      const submitRes: any = await KycService.submitGovernmentId({
         documentType: idType || 'Aadhaar Card',
         frontUrl,
         ...(backUrl ? { backUrl } : {}),
@@ -160,6 +163,14 @@ export function GovernmentIDUploadScreen({ navigation, route }: Props): React.JS
       setBackFile(null);
       setIdSubmitted(true);
       setCurrentStage('government_id_upload');
+      if (fromProfile) {
+        Alert.alert(
+          'Submitted for Review',
+          submitRes?.message || 'Your Government ID photo was submitted to CoBuddy Admin for review.',
+          [{ text: 'OK', onPress: () => navigation.goBack() }],
+        );
+        return;
+      }
       navigateToNextApplicationStep(navigation, Routes.GOVERNMENT_ID_UPLOAD, {
         missingRequirementKey: 'id_submitted',
       });
@@ -168,7 +179,7 @@ export function GovernmentIDUploadScreen({ navigation, route }: Props): React.JS
     } finally {
       setIsSubmitting(false);
     }
-  }, [frontFile, backFile, requiresBackDoc, idType, missingRequirementFixContext, navigation, setCurrentStage, setIdSubmitted, completeMissingRequirementFix, t]);
+  }, [frontFile, backFile, requiresBackDoc, idType, fromProfile, missingRequirementFixContext, navigation, setCurrentStage, setIdSubmitted, completeMissingRequirementFix, t]);
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
@@ -233,13 +244,13 @@ export function GovernmentIDUploadScreen({ navigation, route }: Props): React.JS
             style={[styles.uploadSlot, frontUri && styles.uploadSlotFilled]}
             onPress={() => pickImage('front')}
             accessibilityLabel={t("accessibility.upload_front_side_of_id")}>
-            <View style={[styles.uploadIconWrap, frontUri && styles.uploadIconWrapFilled]}>
-              <Icon
-                name={frontUri ? 'check-circle' : 'add-photo-alternate'}
-                size={spacing.iconMd}
-                color={frontUri ? colors.safetyGreen : colors.gold} />
-              
-            </View>
+            {frontUri ? (
+              <Image source={{ uri: frontUri }} style={styles.uploadPreviewThumb} resizeMode="cover" />
+            ) : (
+              <View style={styles.uploadIconWrap}>
+                <Icon name="add-photo-alternate" size={spacing.iconMd} color={colors.gold} />
+              </View>
+            )}
             <View style={styles.uploadSlotInfo}>
               <Text style={styles.uploadSlotLabel}>{t("content.application_kyc.GovernmentIDUploadContent.FRONT_LABEL")}</Text>
               <Text style={styles.uploadSlotHint}>
@@ -262,13 +273,13 @@ export function GovernmentIDUploadScreen({ navigation, route }: Props): React.JS
                 style={[styles.uploadSlot, backUri && styles.uploadSlotFilled]}
                 onPress={() => pickImage('back')}
                 accessibilityLabel={t("accessibility.upload_back_side_of_id")}>
-                <View style={[styles.uploadIconWrap, backUri && styles.uploadIconWrapFilled]}>
-                  <Icon
-                    name={backUri ? 'check-circle' : 'add-photo-alternate'}
-                    size={spacing.iconMd}
-                    color={backUri ? colors.safetyGreen : colors.gold} />
-                  
-                </View>
+                {backUri ? (
+                  <Image source={{ uri: backUri }} style={styles.uploadPreviewThumb} resizeMode="cover" />
+                ) : (
+                  <View style={styles.uploadIconWrap}>
+                    <Icon name="add-photo-alternate" size={spacing.iconMd} color={colors.gold} />
+                  </View>
+                )}
                 <View style={styles.uploadSlotInfo}>
                   <Text style={styles.uploadSlotLabel}>{t("content.application_kyc.GovernmentIDUploadContent.BACK_LABEL")}</Text>
                   <Text style={styles.uploadSlotHint}>
@@ -439,6 +450,15 @@ const styles = StyleSheet.create({
   uploadIconWrapFilled: {
     backgroundColor: colors.safetyGreenSubtle,
     borderColor: `${colors.safetyGreen}30`
+  },
+  uploadPreviewThumb: {
+    width: 52,
+    height: 52,
+    borderRadius: radius.sm,
+    backgroundColor: colors.cardSurface,
+    borderWidth: 1,
+    borderColor: colors.gold,
+    flexShrink: 0,
   },
   uploadSlotInfo: { flex: 1 },
   uploadSlotLabel: { ...textStyles.labelMd, color: colors.textPrimary, marginBottom: 2 },

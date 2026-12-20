@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
  * Phase 4C — Allows companion to upload corrected ID images and confirm before resubmitting.
  * Privacy: no raw document data stored in Zustand. Only local URIs handled in memory.
  */
-import React, { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useState, useCallback, useRef } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Image, ActivityIndicator } from 'react-native';
 import { StackScreenProps } from '@react-navigation/stack';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,6 +14,9 @@ import ScreenTopBar from '../../components/layout/ScreenTopBar';
 import GlassCard from '../../components/cards/GlassCard';
 import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
+import { pickMedia } from '../../utils/mediaPicker';
+import { UploadsService } from '../../services/api/services/uploads.service';
+import { KycService } from '../../services/api/services/kyc.service';
 
 import { colors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
@@ -28,21 +31,110 @@ export function ResubmitVerificationScreen({ navigation }: Props): React.JSX.Ele
   const { setVerificationResubmitted, setVerificationStatus, basicDetails } = useApplicationStore();
 
   // Local state — no raw documents in Zustand. NEVER log these.
-  const [frontUploaded, setFrontUploaded] = useState(false);
-  const [backUploaded, setBackUploaded] = useState(false);
+  const [frontPreviewUri, setFrontPreviewUri] = useState<string | null>(null);
+  const [backPreviewUri, setBackPreviewUri] = useState<string | null>(null);
+  const [frontUrl, setFrontUrl] = useState<string | null>(null);
+  const [backUrl, setBackUrl] = useState<string | null>(null);
+  const [uploadingSide, setUploadingSide] = useState<'front' | 'back' | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
+  const submitLockRef = useRef(false);
 
-  const canResubmit = frontUploaded && confirmed;
+  const frontUploaded = Boolean(frontUrl);
+  const backUploaded = Boolean(backUrl);
+  const canResubmit = frontUploaded && confirmed && !isSubmitting && !uploadingSide;
 
-  const handleResubmit = useCallback(() => {
-    // PRIVACY: only mark resubmitted — do NOT store URIs in Zustand.
-    // Reset verificationStatus to 'pending' BEFORE replacing so CPN-052's
-    // useEffect sees 'pending' and stays — it will NOT loop back to CPN-055.
-    // Use replace() so back button cannot return to this rejected/resubmit screen.
-    setVerificationResubmitted(true);
-    setVerificationStatus('pending');
-    navigation.replace(Routes.VERIFICATION_PENDING);
-  }, [setVerificationResubmitted, setVerificationStatus, navigation]);
+  const handlePickAndUpload = useCallback((side: 'front' | 'back') => {
+    if (uploadingSide || isSubmitting) return;
+    Alert.alert(
+      side === 'front' ? 'Upload Front of ID' : 'Upload Back of ID',
+      'Choose a clear photo of your ID document.',
+      [
+        {
+          text: t('alerts.camera', 'Camera'),
+          onPress: async () => {
+            const picked = await pickMedia('camera', { mediaType: 'photo', quality: 0.8 });
+            if (!picked) return;
+            setUploadingSide(side);
+            try {
+              const res = await UploadsService.uploadKycIdentity({
+                uri: picked.uri,
+                type: picked.type || 'image/jpeg',
+                name: picked.name || `resubmit_${side}_${Date.now()}.jpg`,
+              });
+              const storedUrl = res?.url || res?.photoUrl;
+              if (!storedUrl) {
+                throw new Error('Server did not return a stored document URL. Please retry.');
+              }
+              if (side === 'front') {
+                setFrontPreviewUri(picked.uri);
+                setFrontUrl(storedUrl);
+              } else {
+                setBackPreviewUri(picked.uri);
+                setBackUrl(storedUrl);
+              }
+            } catch {
+              Alert.alert(t('alerts.error', 'Error'), 'Could not upload document image. Please try again.');
+            } finally {
+              setUploadingSide(null);
+            }
+          },
+        },
+        {
+          text: t('alerts.gallery', 'Gallery'),
+          onPress: async () => {
+            const picked = await pickMedia('gallery', { mediaType: 'photo', quality: 0.8 });
+            if (!picked) return;
+            setUploadingSide(side);
+            try {
+              const res = await UploadsService.uploadKycIdentity({
+                uri: picked.uri,
+                type: picked.type || 'image/jpeg',
+                name: picked.name || `resubmit_${side}_${Date.now()}.jpg`,
+              });
+              const storedUrl = res?.url || res?.photoUrl;
+              if (!storedUrl) {
+                throw new Error('Server did not return a stored document URL. Please retry.');
+              }
+              if (side === 'front') {
+                setFrontPreviewUri(picked.uri);
+                setFrontUrl(storedUrl);
+              } else {
+                setBackPreviewUri(picked.uri);
+                setBackUrl(storedUrl);
+              }
+            } catch {
+              Alert.alert(t('alerts.error', 'Error'), 'Could not upload document image. Please try again.');
+            } finally {
+              setUploadingSide(null);
+            }
+          },
+        },
+        { text: t('alerts.cancel', 'Cancel'), style: 'cancel' },
+      ],
+    );
+  }, [isSubmitting, t, uploadingSide]);
+
+  const handleResubmit = useCallback(async () => {
+    if (!frontUrl || !confirmed || submitLockRef.current || isSubmitting || uploadingSide) return;
+    submitLockRef.current = true;
+    setIsSubmitting(true);
+    try {
+      const updatedDocuments = [frontUrl, backUrl].filter((u): u is string => Boolean(u));
+      await KycService.resubmit({ updatedDocuments });
+      // Clear local preview URIs after successful submission
+      setFrontPreviewUri(null);
+      setBackPreviewUri(null);
+      setVerificationResubmitted(true);
+      setVerificationStatus('pending');
+      navigation.replace(Routes.VERIFICATION_PENDING);
+    } catch {
+      Alert.alert(t('alerts.error', 'Error'), 'Unable to resubmit verification right now. Please try again.');
+    } finally {
+      submitLockRef.current = false;
+      setIsSubmitting(false);
+    }
+  }, [backUrl, confirmed, frontUrl, isSubmitting, navigation, setVerificationResubmitted, setVerificationStatus, t, uploadingSide]);
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
@@ -103,27 +195,45 @@ export function ResubmitVerificationScreen({ navigation }: Props): React.JSX.Ele
           {/* Front */}
           <TouchableOpacity accessibilityRole="button"
             style={[styles.uploadArea, frontUploaded && styles.uploadAreaDone]}
-            onPress={() => setFrontUploaded(true)}
+            disabled={Boolean(uploadingSide) || isSubmitting}
+            onPress={() => handlePickAndUpload('front')}
             accessibilityLabel={t("accessibility.upload_updated_id_front")}>
             <View style={styles.uploadIconWrap}>
-              <Icon name={frontUploaded ? 'check-circle' : 'upload-file'} size={28} color={frontUploaded ? colors.safetyGreen : colors.gold} />
+              {uploadingSide === 'front' ? (
+                <ActivityIndicator size="small" color={colors.gold} />
+              ) : frontPreviewUri ? (
+                <Image source={{ uri: frontPreviewUri }} style={{ width: 44, height: 44, borderRadius: 6 }} />
+              ) : (
+                <Icon name={frontUploaded ? 'check-circle' : 'upload-file'} size={28} color={frontUploaded ? colors.safetyGreen : colors.gold} />
+              )}
             </View>
-            <View>
+            <View style={{ flex: 1 }}>
               <Text style={styles.uploadLabel}>{t("content.application_kyc.ResubmitVerificationContent.UPLOAD_FRONT")}</Text>
-              <Text style={styles.uploadHint}>{frontUploaded ? t("content.application.ResubmitVerificationScreen.image_selected") : t("content.application_kyc.ResubmitVerificationContent.UPLOAD_FRONT_HINT")}</Text>
+              <Text style={styles.uploadHint}>
+                {uploadingSide === 'front' ? 'Uploading...' : frontUploaded ? t("content.application.ResubmitVerificationScreen.image_selected", 'Uploaded') : t("content.application_kyc.ResubmitVerificationContent.UPLOAD_FRONT_HINT")}
+              </Text>
             </View>
           </TouchableOpacity>
           {/* Back */}
           <TouchableOpacity accessibilityRole="button"
             style={[styles.uploadArea, backUploaded && styles.uploadAreaDone]}
-            onPress={() => setBackUploaded(true)}
+            disabled={Boolean(uploadingSide) || isSubmitting}
+            onPress={() => handlePickAndUpload('back')}
             accessibilityLabel={t("accessibility.upload_updated_id_back")}>
             <View style={styles.uploadIconWrap}>
-              <Icon name={backUploaded ? 'check-circle' : 'upload-file'} size={28} color={backUploaded ? colors.safetyGreen : colors.gold} />
+              {uploadingSide === 'back' ? (
+                <ActivityIndicator size="small" color={colors.gold} />
+              ) : backPreviewUri ? (
+                <Image source={{ uri: backPreviewUri }} style={{ width: 44, height: 44, borderRadius: 6 }} />
+              ) : (
+                <Icon name={backUploaded ? 'check-circle' : 'upload-file'} size={28} color={backUploaded ? colors.safetyGreen : colors.gold} />
+              )}
             </View>
-            <View>
+            <View style={{ flex: 1 }}>
               <Text style={styles.uploadLabel}>{t("content.application_kyc.ResubmitVerificationContent.UPLOAD_BACK")}</Text>
-              <Text style={styles.uploadHint}>{backUploaded ? t("content.application.ResubmitVerificationScreen.image_selected") : t("content.application_kyc.ResubmitVerificationContent.UPLOAD_BACK_HINT")}</Text>
+              <Text style={styles.uploadHint}>
+                {uploadingSide === 'back' ? 'Uploading...' : backUploaded ? t("content.application.ResubmitVerificationScreen.image_selected", 'Uploaded') : t("content.application_kyc.ResubmitVerificationContent.UPLOAD_BACK_HINT")}
+              </Text>
             </View>
           </TouchableOpacity>
         </GlassCard>
@@ -174,6 +284,7 @@ export function ResubmitVerificationScreen({ navigation }: Props): React.JSX.Ele
           onPress={handleResubmit}
           variant="primary"
           rightIcon={t("application.send")}
+          loading={isSubmitting}
           disabled={!canResubmit}
           accessibilityLabel={t("accessibility.resubmit_for_review")} />
         

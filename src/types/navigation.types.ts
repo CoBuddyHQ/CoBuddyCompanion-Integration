@@ -331,6 +331,9 @@ export type ProfileStackParamList = {
   [Routes.DISPUTE_CENTER]: undefined;
   [Routes.DISPUTE_DETAIL]: {disputeId: string};
   [Routes.APPEAL_DECISION]: {disputeId: string};
+  // ── Identity Verification / KYC — reachable from Profile ──
+  [Routes.GOVERNMENT_ID_TYPE]: {fromProfile?: boolean} | undefined;
+  [Routes.GOVERNMENT_ID_UPLOAD]: {idType?: string; fromProfile?: boolean} | undefined;
 };
 
 // ─── Tab Navigator ────────────────────────────────────────────────────────────

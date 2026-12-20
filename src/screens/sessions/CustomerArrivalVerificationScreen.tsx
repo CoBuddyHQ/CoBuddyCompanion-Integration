@@ -151,7 +151,7 @@ export function CustomerArrivalVerificationScreen(): React.JSX.Element {
 
         {/* No-show link */}
         <TouchableOpacity accessibilityRole="button" style={s.noShowLink}
-        onPress={() => navigation.navigate(Routes.CUSTOMER_NO_SHOW)} activeOpacity={0.7}>
+        onPress={() => navigation.navigate(Routes.CUSTOMER_NO_SHOW, { sessionId })} activeOpacity={0.7}>
           <Icon name="person-off" size={14} color={colors.softWarning} />
           <Text style={s.noShowText}> {t('sessions.customer_hasn_t_arrived')} </Text>
         </TouchableOpacity>

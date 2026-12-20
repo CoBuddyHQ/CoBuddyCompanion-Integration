@@ -29,20 +29,20 @@ export function CustomerProfileSafetySummaryScreen({ route, navigation }: Props)
   // Find the session that has this customer
   const session = useSessionStore((s) =>
   [...s.upcomingSessions, ...(s.activeSession ? [s.activeSession] : []), ...s.sessionHistory].
-  find((ses) => ses.customer.customerId === customerId) ?? null
+  find((ses) => ses.customer?.customerId === customerId) ?? null
   );
 
   const customer = session?.customer ?? null;
 
-  const VERIFICATIONS = [{ icon: "badge", label: "content.sessions.CustomerProfileSafetySummaryScreen.verifications.0.label" }, { icon: "face", label: "content.sessions.CustomerProfileSafetySummaryScreen.verifications.1.label" }, { icon: "credit-card", label: "content.sessions.CustomerProfileSafetySummaryScreen.verifications.2.label" }, { icon: "shield", label: "content.sessions.CustomerProfileSafetySummaryScreen.verifications.3.label" }] as any[];
+  const VERIFICATIONS = [
+    { icon: "badge", label: "content.sessions.CustomerProfileSafetySummaryScreen.verifications.0.label", done: Boolean(customer?.isVerified) },
+    { icon: "face", label: "content.sessions.CustomerProfileSafetySummaryScreen.verifications.1.label", done: Boolean((customer as any)?.selfieVerified ?? customer?.isVerified) },
+    { icon: "credit-card", label: "content.sessions.CustomerProfileSafetySummaryScreen.verifications.2.label", done: Boolean((customer as any)?.paymentVerified ?? (session?.paymentStatus && ['paid', 'completed', 'authorized'].includes(String(session.paymentStatus).toLowerCase()))) },
+    { icon: "shield", label: "content.sessions.CustomerProfileSafetySummaryScreen.verifications.3.label", done: Boolean((customer as any)?.safetyConsent) },
+  ];
 
-
-
-
-
-
-  const showUpRate = customer ? '100%' : '—';
-  const incidents = 0;
+  const showUpRate = typeof (customer as any)?.showUpRate === 'number' ? `${(customer as any).showUpRate}%` : '—';
+  const incidents = typeof (customer as any)?.incidentsCount === 'number' ? String((customer as any).incidentsCount) : '—';
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
@@ -56,12 +56,17 @@ export function CustomerProfileSafetySummaryScreen({ route, navigation }: Props)
         {/* ── Safety header card ── */}
         <View style={styles.safetyHeader}>
           <View style={styles.safetyIconWrap}>
-            <Icon name="verified-user" size={32} color={colors.safetyGreen} />
+            <Icon name={customer?.isVerified ? 'verified-user' : 'shield'} size={32} color={customer?.isVerified ? colors.safetyGreen : colors.textMuted} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.safetyHeaderTitle}> {t('sessions.safety_profile_is_clean')} </Text>
+            <Text style={styles.safetyHeaderTitle}>
+              {customer ? (customer.isVerified ? t('sessions.safety_profile_is_clean') : 'Verification Incomplete') : 'Customer Record Unavailable'}
+            </Text>
             <Text style={styles.safetyHeaderSub}>
-               {t('sessions.no_incidents_or_complaints_on_record_for_this_customer')} </Text>
+              {customer
+                ? (customer.isVerified ? 'Identity status confirmed by server.' : 'This customer has not completed full verification yet.')
+                : 'Open this screen from an active or upcoming session.'}
+            </Text>
           </View>
         </View>
 

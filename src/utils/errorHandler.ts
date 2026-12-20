@@ -162,8 +162,11 @@ export function handleError(error: unknown, context?: string): CoBuddyError {
         status === 503 &&
         serverCode !== 'SERVER_MAINTENANCE' &&
         /sms otp|sms sender|sms verification|not integrated|allowlisted|otp service|unavailable|not configured|storage|upload provider|digilocker|govt-id/i.test(rawMsg);
-      const finalMessage =
-        (status < 500 || isExplicitServiceUnavailable) && rawMsg.length > 0
+      const isThrottlerRaw =
+        status === 429 || /ThrottlerException|Too Many Requests/i.test(rawMsg);
+      const finalMessage = isThrottlerRaw
+        ? 'Too many attempts. Please wait a minute and try again.'
+        : (status < 500 || isExplicitServiceUnavailable) && rawMsg.length > 0
           ? rawMsg
           : isOtpEndpoint && status === 503
             ? 'SMS OTP verification is currently unavailable. Please contact CoBuddy Support.'

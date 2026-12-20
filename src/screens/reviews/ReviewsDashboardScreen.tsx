@@ -71,7 +71,10 @@ const TagPill: React.FC<{label: string;}> = ({ label }) =>
 // ─── Review Card ─────────────────────────────────────────────────────────────
 
 const ReviewCard: React.FC<{item: Review;onPress: () => void;}> = ({ item, onPress }) => {
-  const initials = item.customerName.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+  const safeName = item.customerName || 'Customer';
+  const initials = safeName.split(' ').filter(Boolean).map((n) => n[0]).join('').slice(0, 2).toUpperCase() || 'C';
+  const safeRating = Number.isFinite(Number(item.rating)) ? Number(item.rating) : 0;
+  const safeTags = Array.isArray(item.tags) ? item.tags : [];
   return (
     <TouchableOpacity accessibilityRole="button" style={styles.reviewCard} onPress={onPress} activeOpacity={0.8}>
       {/* Top row */}
@@ -80,27 +83,27 @@ const ReviewCard: React.FC<{item: Review;onPress: () => void;}> = ({ item, onPre
           <Text style={styles.reviewAvatarText}>{initials}</Text>
         </View>
         <View style={styles.reviewMeta}>
-          <Text style={styles.reviewerName}>{item.customerName}</Text>
+          <Text style={styles.reviewerName}>{safeName}</Text>
           <Text style={styles.reviewDate}>{item.date}</Text>
         </View>
         <View style={styles.reviewRatingBadge}>
           <Icon name="star" size={12} color={colors.gold} />
-          <Text style={styles.reviewRatingText}>{item.rating.toFixed(1)}</Text>
+          <Text style={styles.reviewRatingText}>{safeRating.toFixed(1)}</Text>
         </View>
       </View>
 
       {/* Star row */}
       <View style={{ marginBottom: spacing.sm }}>
-        <StarRow rating={item.rating} size={13} />
+        <StarRow rating={safeRating} size={13} />
       </View>
 
       {/* Comment */}
       <Text style={styles.reviewComment}>{item.comment}</Text>
 
       {/* Tags */}
-      {item.tags.length > 0 &&
+      {safeTags.length > 0 &&
       <View style={styles.tagRow}>
-          {item.tags.map((tag) => <TagPill key={tag} label={tag} />)}
+          {safeTags.map((tag) => <TagPill key={tag} label={tag} />)}
         </View>
       }
     </TouchableOpacity>);
@@ -220,6 +223,11 @@ export function ReviewsDashboardScreen(): React.JSX.Element {
   // Review list data — reviewsStore owns the individual review objects and bar chart breakdown
   const breakdown = useReviewsStore((s) => s.ratingBreakdown);
   const reviews = useReviewsStore((s) => s.reviews);
+  const fetchReviews = useReviewsStore((s) => s.fetchReviews);
+
+  React.useEffect(() => {
+    fetchReviews?.().catch?.(() => {});
+  }, [fetchReviews]);
 
   const header = useMemo(() =>
   <ListHeader

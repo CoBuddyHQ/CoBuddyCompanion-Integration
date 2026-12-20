@@ -39,6 +39,7 @@ export function SafetyTimerScreen(): React.JSX.Element {
   const startTimer = useSafetyStore((s) => s.startTimer);
   const cancelTimer = useSafetyStore((s) => s.cancelTimer);
   const expireTimer = useSafetyStore((s) => s.expireTimer);
+  const triggerSOS = useSafetyStore((s) => s.triggerSOS);
   const timer = useSafetyStore((s) => s.timer);
 
   const running = timer.status === 'active';
@@ -70,7 +71,14 @@ export function SafetyTimerScreen(): React.JSX.Element {
         if (diff <= 0) {
           clearInterval(intervalRef.current!);
           expireTimer();
-          navigation.navigate(Routes.SOS_CONFIRMATION);
+          triggerSOS()
+            .then(() => navigation.navigate(Routes.SOS_CONFIRMATION))
+            .catch(() => {
+              Alert.alert(
+                'Safety Timer Expired',
+                'Could not reach the CoBuddy server to send the SOS alert. Please call 112 immediately if you need help.',
+              );
+            });
         } else {
           setRemaining(diff);
         }

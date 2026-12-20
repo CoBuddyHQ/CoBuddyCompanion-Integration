@@ -56,8 +56,8 @@ const WorkPreferenceScreen: React.FC<Props> = ({ navigation }) => {const { t } =
   React.useEffect(() => {
     if (workPreference.durations.length === 0 || workPreference.days.length === 0 || workPreference.timeRanges.length === 0) {
       updateWorkPreference({
-        durations: workPreference.durations.length > 0 ? workPreference.durations : ['2_hours'],
-        days: workPreference.days.length > 0 ? workPreference.days : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+        durations: workPreference.durations.length > 0 ? workPreference.durations : ['2h'],
+        days: workPreference.days.length > 0 ? workPreference.days : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
         timeRanges: workPreference.timeRanges.length > 0 ? workPreference.timeRanges : ['afternoon'],
       });
     }

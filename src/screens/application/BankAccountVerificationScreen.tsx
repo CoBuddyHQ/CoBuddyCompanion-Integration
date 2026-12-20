@@ -70,8 +70,11 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
   } = useApplicationStore();
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const submitLockRef = React.useRef(false);
 
   const handleContinue = useCallback(async () => {
+    if (submitLockRef.current || isSubmitting) return;
+    submitLockRef.current = true;
     setIsSubmitting(true);
     try {
       await KycService.verifyBank({ bankId: `bank-${bankAccountLast4}` });
@@ -80,12 +83,13 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
       navigateToNextApplicationStep(navigation, Routes.BANK_ACCOUNT_VERIFICATION, {
         missingRequirementKey: 'bank',
       });
-    } catch (e: any) {
-      Alert.alert(t("alerts.error"), e.message || 'Verification failed');
+    } catch {
+      Alert.alert(t("alerts.error"), 'Bank verification failed. Please try again.');
     } finally {
+      submitLockRef.current = false;
       setIsSubmitting(false);
     }
-  }, [setBankVerified, setCurrentStage, navigation, bankAccountLast4, t]);
+  }, [isSubmitting, setBankVerified, setCurrentStage, navigation, bankAccountLast4, t]);
 
   const maskedAccount = bankAccountLast4 ?
   `•••• •••• ${bankAccountLast4}` :
@@ -103,7 +107,7 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <ScreenTopBar
         title={t("application.cobuddy_companion")}
-        onBack={() => navigation.navigate(Routes.ADD_BANK_ACCOUNT)} />
+        onBack={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate(Routes.ADD_BANK_ACCOUNT)} />
 
       <ScrollView
         style={styles.scroll}

@@ -210,24 +210,29 @@ export const useSafetyStore = create<SafetyState>((set, get) => ({
 
   triggerSOS: async () => {
     const now = new Date().toISOString();
+    const prev = { sosStatus: get().sosStatus, sosTriggeredAt: get().sosTriggeredAt };
     set({ sosStatus: 'triggered', sosTriggeredAt: now, error: null });
     try {
-      // Typically fires WebSockets & push notifications via backend
       await SafetyService.triggerSos({ sessionId: get().timer.sessionId || undefined });
     } catch (e: unknown) {
-      set({ error: e instanceof Error ? e.message : 'Failed to trigger SOS on server' });
+      const msg = e instanceof Error ? e.message : 'Failed to trigger SOS on server';
+      set({ sosStatus: prev.sosStatus, sosTriggeredAt: prev.sosTriggeredAt, error: msg });
+      throw e;
     }
   },
 
   confirmSOS: () => set({ sosStatus: 'confirmed' }),
 
   resolveSOS: async (resolution?: string) => {
-    set({ sosStatus: 'resolved', error: null });
+    const prev = { sosStatus: get().sosStatus, sosTriggeredAt: get().sosTriggeredAt };
+    set({ error: null });
     try {
       await SafetyService.resolveSos({ resolution });
       set({ sosStatus: 'idle', sosTriggeredAt: null });
     } catch (e: unknown) {
-      set({ error: e instanceof Error ? e.message : 'Failed to resolve SOS' });
+      const msg = e instanceof Error ? e.message : 'Failed to resolve SOS';
+      set({ sosStatus: prev.sosStatus, sosTriggeredAt: prev.sosTriggeredAt, error: msg });
+      throw e;
     }
   },
 
@@ -252,11 +257,14 @@ export const useSafetyStore = create<SafetyState>((set, get) => ({
   },
 
   cancelTimer: async () => {
-    set({ timer: { ...INITIAL_TIMER, status: 'cancelled' }, error: null });
+    const prevTimer = get().timer;
+    set({ error: null });
     try {
       await SafetyService.cancelTimer();
+      set({ timer: { ...INITIAL_TIMER, status: 'cancelled' } });
     } catch (e: unknown) {
-      set({ error: e instanceof Error ? e.message : 'Failed to cancel timer' });
+      set({ timer: prevTimer, error: e instanceof Error ? e.message : 'Failed to cancel timer' });
+      throw e;
     }
   },
 

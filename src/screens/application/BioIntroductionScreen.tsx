@@ -48,22 +48,28 @@ const BioIntroductionScreen: React.FC<Props> = ({ navigation }) => {const { t } 
   const [focused, setFocused] = useState(false);
 
   const charCount = professionalBio.trim().length;
-  const canContinue = charCount >= 150 && charCount <= 1000 && !bioError;
+  const canContinue = charCount >= 50 && charCount <= 500 && !bioError;
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleContinue = async () => {
+    if (isSubmitting) return;
     const err = validateBio(professionalBio);
     setBioError(err);
     if (err) {return;}
-    
+
+    setIsSubmitting(true);
     try {
       await ProfileService.updateBio({ bio: professionalBio });
-    } catch (e) {
-      // ApiClient logs request & response
+    } catch {
+      setBioError('Could not save your bio to the server. Please check your connection and try again.');
+      setIsSubmitting(false);
+      return;
     }
 
     useApplicationStore.getState().saveDraftToBackend();
 
     setCurrentStage('bio_intro');
+    setIsSubmitting(false);
     navigateToNextApplicationStep(navigation, Routes.BIO_INTRODUCTION, {
       correctionSection: 'bio',
       missingRequirementKey: 'bio',
@@ -72,7 +78,7 @@ const BioIntroductionScreen: React.FC<Props> = ({ navigation }) => {const { t } 
 
   const charHint = t("content.application_kyc.BioIntroContent.CHAR_HINT").
   replace('{current}', String(charCount)).
-  replace('{max}', String(1000));
+  replace('{max}', String(500));
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
@@ -122,7 +128,7 @@ const BioIntroductionScreen: React.FC<Props> = ({ navigation }) => {const { t } 
                 placeholder={t("content.application_kyc.BioIntroContent.BIO_PLACEHOLDER")}
                 placeholderTextColor={colors.textMuted}
                 multiline
-                maxLength={1000}
+                maxLength={500}
                 returnKeyType="default"
                 textAlignVertical="top"
                 accessibilityLabel={t("accessibility.professional_bio")} />

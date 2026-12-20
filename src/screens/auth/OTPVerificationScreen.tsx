@@ -210,13 +210,16 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
     setLoading(true);
     try {
       await useAuthStore.getState().sendOtp(phoneNumber, true);
+      digitsRef.current = Array(OTP_LENGTH).fill('');
       setDigits(Array(OTP_LENGTH).fill(''));
       setError(null);
       setResendSecs(30);
       setCanResend(false);
       inputRefs.current[0]?.focus();
     } catch (e: any) {
-      setError('Unable to resend verification code. Please try again later.');
+      if (mountedRef.current) {
+        setError('Unable to resend verification code. Please try again later.');
+      }
     } finally {
       verifyLockRef.current = false;
       if (mountedRef.current) {setLoading(false);}

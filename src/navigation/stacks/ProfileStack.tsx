@@ -68,6 +68,8 @@ import {ReportCustomerScreen} from '../../screens/safety/ReportCustomerScreen';
 import {IncidentReportScreen} from '../../screens/safety/IncidentReportScreen';
 import {IncidentEvidenceUploadScreen} from '../../screens/safety/IncidentEvidenceUploadScreen';
 import {IncidentSubmittedScreen} from '../../screens/safety/IncidentSubmittedScreen';
+import {GovernmentIDTypeScreen} from '../../screens/application/GovernmentIDTypeScreen';
+import {GovernmentIDUploadScreen} from '../../screens/application/GovernmentIDUploadScreen';
 
 const Stack = createStackNavigator<ProfileStackParamList>();
 
@@ -145,6 +147,10 @@ const ProfileStack: React.FC = () => (
     <Stack.Screen name={Routes.DISPUTE_CENTER} component={DisputeCenterScreen} options={{headerShown: false}} />
     <Stack.Screen name={Routes.DISPUTE_DETAIL} component={DisputeDetailScreen} options={{headerShown: false}} />
     <Stack.Screen name={Routes.APPEAL_DECISION} component={AppealDecisionScreen} options={{headerShown: false}} />
+
+    {/* ── Identity Verification / KYC — reachable from Profile ── */}
+    <Stack.Screen name={Routes.GOVERNMENT_ID_TYPE} component={GovernmentIDTypeScreen as any} options={{headerShown: false}} />
+    <Stack.Screen name={Routes.GOVERNMENT_ID_UPLOAD} component={GovernmentIDUploadScreen as any} options={{headerShown: false}} />
   </Stack.Navigator>
 );
 

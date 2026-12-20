@@ -369,14 +369,15 @@ export function CompanionProfileScreen(): React.JSX.Element {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}> {t('profile.more')} </Text>
             {[
+            { icon: 'verified-user', label: 'Identity Verification (KYC)', route: Routes.GOVERNMENT_ID_TYPE, params: { fromProfile: true } },
             { icon: 'calendar-today', label: t("content.profile.CompanionProfileScreen.my_availability"), route: Routes.AVAILABILITY_CALENDAR },
             { icon: 'school', label: t("content.profile.CompanionProfileScreen.training_development"), route: Routes.TRAINING_HUB },
             { icon: 'shield', label: t("content.profile.CompanionProfileScreen.safety_hub"), route: Routes.COMPANION_SAFETY_HUB },
             { icon: 'help-center', label: t("content.profile.CompanionProfileScreen.help_support"), route: Routes.SUPPORT_CENTER },
             { icon: 'policy', label: t("content.profile.CompanionProfileScreen.policy_center"), route: Routes.POLICY_CENTER }].
-            map((item) =>
+            map((item: any) =>
             <TouchableOpacity accessibilityRole="button" key={item.label} style={styles.menuRow}
-            onPress={() => (navigation as any).navigate(item.route  )} activeOpacity={0.7}>
+            onPress={() => (navigation as any).navigate(item.route, item.params)} activeOpacity={0.7}>
                 <View style={styles.menuIconWrap}>
                   <Icon name={item.icon as any} size={18} color={colors.gold} />
                 </View>

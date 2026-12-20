@@ -120,13 +120,15 @@ function maskPreviewId(docType: GovtIdOptionCode, rawId: string): string {
   return `****${clean.slice(-4)}`;
 }
 
-export function GovernmentIDTypeScreen({ navigation }: Props): React.JSX.Element {
+export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.Element {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const fromProfile = Boolean((route?.params as { fromProfile?: boolean } | undefined)?.fromProfile);
   const { setSelectedIdType, setIdSubmitted, missingRequirementFixContext, clearMissingRequirementFix } = useApplicationStore();
 
   const [selectedType, setSelectedType] = useState<GovtIdOptionCode>('AADHAAR');
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [verifyMode, setVerifyMode] = useState<'digilocker' | 'upload'>('digilocker');
   const [idNumber, setIdNumber] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [consentAccepted, setConsentAccepted] = useState(false);
@@ -430,9 +432,66 @@ export function GovernmentIDTypeScreen({ navigation }: Props): React.JSX.Element
             <Icon name="keyboard-arrow-down" size={22} color={colors.gold} />
           </TouchableOpacity>
           <Text style={styles.helperText}>{activeOption.helper}</Text>
+          <View style={styles.modeSwitch} accessibilityRole="tablist">
+            <TouchableOpacity
+              accessibilityRole="tab"
+              accessibilityState={{ selected: verifyMode === 'digilocker' }}
+              style={[styles.modeTab, verifyMode === 'digilocker' && styles.modeTabActive]}
+              onPress={() => {
+                setVerifyMode('digilocker');
+                setErrorMessage(null);
+              }}
+              activeOpacity={0.85}
+            >
+              <Icon
+                name="verified-user"
+                size={16}
+                color={verifyMode === 'digilocker' ? colors.rootBg : colors.textSecondary}
+              />
+              <Text style={[styles.modeTabText, verifyMode === 'digilocker' && styles.modeTabTextActive]}>
+                DigiLocker
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              accessibilityRole="tab"
+              accessibilityState={{ selected: verifyMode === 'upload' }}
+              style={[styles.modeTab, verifyMode === 'upload' && styles.modeTabActive]}
+              onPress={() => {
+                setVerifyMode('upload');
+                setErrorMessage(null);
+              }}
+              activeOpacity={0.85}
+            >
+              <Icon
+                name="photo-camera"
+                size={16}
+                color={verifyMode === 'upload' ? colors.rootBg : colors.textSecondary}
+              />
+              <Text style={[styles.modeTabText, verifyMode === 'upload' && styles.modeTabTextActive]}>
+                Upload Photo
+              </Text>
+            </TouchableOpacity>
+          </View>
         </GlassCard>
 
-        {/* ── Dynamic ID-Specific DigiLocker Flow (Aadhaar / PAN / Driving Licence) ── */}
+        {verifyMode === 'upload' ? (
+          <GlassCard style={styles.card}>
+            <Text style={styles.fieldLabel}>MANUAL ID PHOTO UPLOAD</Text>
+            <Text style={styles.statusTitle}>Upload {activeOption.label} Photo</Text>
+            <Text style={styles.helperText}>
+              {activeOption.code === 'PAN'
+                ? 'Take or choose a clear photo of your PAN Card. Submitted directly to CoBuddy Admin for manual review.'
+                : `Take or choose clear front and back photos of your ${activeOption.label}. Submitted directly to CoBuddy Admin for manual review.`}
+            </Text>
+            <View style={styles.infoBanner}>
+              <Icon name="lock" size={16} color={colors.gold} />
+              <Text style={styles.infoText}>
+                Uploaded ID photos are encrypted and reviewed only by authorized CoBuddy Admin reviewers.
+              </Text>
+            </View>
+          </GlassCard>
+        ) : (
+        /* ── Dynamic ID-Specific DigiLocker Flow (Aadhaar / PAN / Driving Licence) ── */
         <GlassCard style={styles.card}>
           <Text style={styles.fieldLabel}>DIGILOCKER VERIFICATION</Text>
           {isCurrentDlVerified ? (
@@ -446,7 +505,11 @@ export function GovernmentIDTypeScreen({ navigation }: Props): React.JSX.Element
                   />
                 </View>
                 <View style={styles.statusHeaderText}>
-                  <Text style={styles.statusTitle}>{activeOption.label} Verified</Text>
+                  <Text style={styles.statusTitle}>
+                    {currentDlStatus === 'VERIFIED'
+                      ? `${activeOption.label} Verified`
+                      : `${activeOption.label} · Test Mode Only`}
+                  </Text>
                   <Text style={[styles.statusBadgeText, { color: currentDlStatus === 'VERIFIED' ? colors.safetyGreen : colors.gold }]}>
                     {currentDlStatus === 'VERIFIED' ? 'DIGILOCKER VERIFIED' : 'TEST MODE · SANDBOX'}
                   </Text>
@@ -561,13 +624,28 @@ export function GovernmentIDTypeScreen({ navigation }: Props): React.JSX.Element
             </View>
           ) : null}
         </GlassCard>
+        )}
 
         <View style={{ height: 32 }} />
       </ScrollView>
 
       {/* ── Footer CTAs ── */}
       <View style={styles.ctaWrap}>
-        {submitting || dlChecking ? (
+        {verifyMode === 'upload' ? (
+          <ActionButton
+            label={`Upload ${activeOption.label} Photo`}
+            onPress={() => {
+              setSelectedIdType(activeOption.code);
+              (navigation as any).navigate(Routes.GOVERNMENT_ID_UPLOAD, {
+                idType: activeOption.code,
+                fromProfile,
+              });
+            }}
+            variant="primary"
+            rightIcon="arrow-forward"
+            accessibilityLabel={`Upload ${activeOption.label} Photo for Admin review`}
+          />
+        ) : submitting || dlChecking ? (
           <View style={styles.loadingBtn}>
             <ActivityIndicator size="small" color={colors.rootBg} />
             <Text style={styles.loadingBtnText}>
@@ -591,6 +669,10 @@ export function GovernmentIDTypeScreen({ navigation }: Props): React.JSX.Element
                   missingRequirementFixContext.returnRoute,
                   clearMissingRequirementFix,
                 );
+                return;
+              }
+              if (fromProfile) {
+                navigation.goBack();
                 return;
               }
               navigateToNextApplicationStep(navigation, Routes.GOVERNMENT_ID_TYPE, {
@@ -936,4 +1018,34 @@ const styles = StyleSheet.create({
   },
   modalOptionLabel: { fontSize: 15, fontWeight: '700', color: colors.textPrimary },
   modalOptionSub: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
+  modeSwitch: {
+    flexDirection: 'row',
+    backgroundColor: colors.rootBg,
+    borderRadius: radius.lg,
+    padding: 4,
+    marginTop: spacing.md,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+    gap: 4,
+  },
+  modeTab: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: radius.md,
+  },
+  modeTabActive: {
+    backgroundColor: colors.gold,
+  },
+  modeTabText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.textSecondary,
+  },
+  modeTabTextActive: {
+    color: colors.rootBg,
+  },
 });

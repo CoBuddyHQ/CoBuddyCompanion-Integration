@@ -150,7 +150,10 @@ export function AddressVerificationScreen({ navigation }: Props): React.JSX.Elem
                 name: result.name || `address_proof_${Date.now()}.jpg`,
               };
               const uploadRes = await UploadsService.uploadKycAddress(file);
-              const uploadedUrl = uploadRes.url || uploadRes.photoUrl || result.uri;
+              const uploadedUrl = uploadRes?.url || uploadRes?.photoUrl;
+              if (!uploadedUrl) {
+                throw new Error('Server did not return a stored URL for your address proof. Please retry.');
+              }
               setProofUrl(uploadedUrl);
               setProofAdded(true);
             } catch (e: any) {
@@ -173,7 +176,10 @@ export function AddressVerificationScreen({ navigation }: Props): React.JSX.Elem
                 name: result.name || `address_proof_${Date.now()}.jpg`,
               };
               const uploadRes = await UploadsService.uploadKycAddress(file);
-              const uploadedUrl = uploadRes.url || uploadRes.photoUrl || result.uri;
+              const uploadedUrl = uploadRes?.url || uploadRes?.photoUrl;
+              if (!uploadedUrl) {
+                throw new Error('Server did not return a stored URL for your address proof. Please retry.');
+              }
               setProofUrl(uploadedUrl);
               setProofAdded(true);
             } catch (e: any) {

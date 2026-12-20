@@ -48,11 +48,12 @@ const PIN_LENGTH = 4;
 
 const ConfirmPINScreen: React.FC<Props> = ({ navigation, route }) => {
   const { t } = useTranslation();
-  const { pin: originalPin } = route.params;
+  const originalPin = route.params?.pin ?? '';
 
   const [confirmPin, setConfirmPin] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const submitLockRef = useRef(false);
   const hiddenInputRef = useRef<TextInput>(null);
 
   useEffect(() => {
@@ -67,7 +68,12 @@ const ConfirmPINScreen: React.FC<Props> = ({ navigation, route }) => {
   };
 
   const handleConfirm = async () => {
-    if (confirmPin.length < PIN_LENGTH) {return;}
+    if (submitLockRef.current || loading || confirmPin.length < PIN_LENGTH) {return;}
+    if (!originalPin) {
+      setError('Please create your PIN again.');
+      navigation.goBack();
+      return;
+    }
     if (confirmPin !== originalPin) {
       setError(t("content.auth_onboarding.ConfirmPINContent.ERROR_MISMATCH"));
       setConfirmPin('');
@@ -75,16 +81,18 @@ const ConfirmPINScreen: React.FC<Props> = ({ navigation, route }) => {
       return;
     }
     
+    submitLockRef.current = true;
     setLoading(true);
     try {
       await useAuthStore.getState().setPin(originalPin, confirmPin);
       // PIN confirmed & saved — navigate to biometrics
       navigation.navigate(Routes.BIOMETRIC_SETUP);
-    } catch (e: any) {
-      setError(e.message || 'Failed to set PIN');
+    } catch {
+      setError('Failed to save PIN. Please try again.');
       setConfirmPin('');
       hiddenInputRef.current?.focus();
     } finally {
+      submitLockRef.current = false;
       setLoading(false);
     }
   };
@@ -194,7 +202,8 @@ const ConfirmPINScreen: React.FC<Props> = ({ navigation, route }) => {
           <ActionButton
             label={t("content.auth_onboarding.ConfirmPINContent.CTA_PRIMARY")}
             onPress={handleConfirm}
-            disabled={confirmPin.length < PIN_LENGTH}
+            loading={loading}
+            disabled={confirmPin.length < PIN_LENGTH || loading}
             style={styles.primaryBtn}
             accessibilityLabel={t("accessibility.confirm_pin")} />
           

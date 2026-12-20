@@ -85,6 +85,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
 
   const [phone, setPhone] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [errorKind, setErrorKind] = useState<'validation' | 'server' | null>(null);
   const [loading, setLoading] = useState(false);
   const [focused, setFocused] = useState(false);
   const [country, setCountry] = useState<Country>(COUNTRIES[0]); // India default
@@ -123,7 +124,10 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
       digits = digits.slice(1);
     }
     setPhone(digits.slice(0, 10));
-    if (error) {setError(null);}
+    if (error) {
+      setError(null);
+      setErrorKind(null);
+    }
   };
 
   const handleContinue = useCallback(async () => {
@@ -132,6 +136,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
     const validationError = validatePhone(phone);
     if (validationError) {
       setError(validationError);
+      setErrorKind('validation');
       shake();
       return;
     }
@@ -151,16 +156,16 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
     } catch (e: any) {
       const errorMessage = e?.message || 'OTP service is temporarily unavailable. Please try again later.';
       setError(errorMessage);
+      setErrorKind('server');
       shake();
-      setTimeout(() => scrollRef.current?.scrollTo({ y: 90, animated: true }), 120);
     } finally {
       submitLockRef.current = false;
       setLoading(false);
     }
   }, [phone, country, loading, navigation, setMaskedPhone, shake, sendOtp]);
 
-  const supportEmail = MasterDataService.getCached()?.supportEmail || 'support@cobuddy.club';
-  const supportPhone = MasterDataService.getCached()?.supportPhone || '+91 80000 12345';
+  const supportEmail = MasterDataService.getCached()?.supportEmail?.trim() || 'support@cobuddy.club';
+  const supportPhone = MasterDataService.getCached()?.supportPhone?.trim() || '';
 
   const handleOpenSupportEmail = useCallback(() => {
     const subject = encodeURIComponent('CoBuddy Companion Sign-In Help');
@@ -193,11 +198,12 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
   `${phone.slice(0, 5)}${phone.length > 5 ? ' ' + phone.slice(5) : ''}` :
   '';
 
-  const inputBorderColor = error ?
-  colors.softWarning :
-  focused ?
-  colors.gold :
-  'rgba(214, 168, 79, 0.30)';
+  const inputBorderColor =
+    errorKind === 'validation' ?
+      colors.softWarning :
+      focused ?
+        colors.gold :
+        'rgba(214, 168, 79, 0.30)';
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -228,7 +234,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
         {/* Phone input glass card */}
         <Animated.View style={{ transform: [{ translateX: shakeAnim }] }}>
           <GlassCard
-            borderStrength={focused ? 'strong' : error ? 'strong' : 'normal'}
+            borderStrength={focused ? 'strong' : errorKind === 'validation' ? 'strong' : 'normal'}
             style={styles.phoneCard}>
             {/* Label */}
             <Text style={styles.inputLabel}>{t("content.auth_onboarding.PhoneLoginContent.PHONE_LABEL")}</Text>
@@ -377,17 +383,19 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
                 <Icon name="email" size={18} color={colors.gold} />
                 <Text style={styles.helpActionText}>{t('auth.email_support', 'Email Support')}</Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                accessibilityRole="button"
-                style={styles.helpActionBtn}
-                onPress={handleOpenSupportCall}>
-                <Icon name="call" size={18} color={colors.safetyGreen} />
-                <Text style={[styles.helpActionText, { color: colors.safetyGreen }]}>{t('auth.call_helpline', 'Call Helpline')}</Text>
-              </TouchableOpacity>
+              {supportPhone ? (
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  style={styles.helpActionBtn}
+                  onPress={handleOpenSupportCall}>
+                  <Icon name="call" size={18} color={colors.safetyGreen} />
+                  <Text style={[styles.helpActionText, { color: colors.safetyGreen }]}>{t('auth.call_helpline', 'Call Helpline')}</Text>
+                </TouchableOpacity>
+              ) : null}
             </View>
 
             <Text style={styles.helpMetaText}>
-              {supportEmail} {'\u2022'} {supportPhone}
+              {supportPhone ? `${supportEmail} \u2022 ${supportPhone}` : supportEmail}
             </Text>
 
             <TouchableOpacity
@@ -509,8 +517,8 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xxxl
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xl
   },
   badgePill: {
     flexDirection: 'row',
@@ -521,9 +529,9 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSubtle,
     borderRadius: spacing.huge,
     paddingHorizontal: spacing.md,
-    paddingVertical: 6,
+    paddingVertical: 5,
     alignSelf: 'flex-start',
-    marginBottom: spacing.md
+    marginBottom: spacing.sm
   },
   badgePillText: {
     ...textStyles.labelSm,
@@ -532,14 +540,14 @@ const styles = StyleSheet.create({
   headline: {
     ...textStyles.displayMd,
     color: colors.textPrimary,
-    marginBottom: spacing.sm,
-    lineHeight: 38
+    marginBottom: spacing.xs,
+    lineHeight: 34
   },
   subBody: {
     ...textStyles.bodyMd,
     color: colors.textSecondary,
-    marginBottom: spacing.md,
-    lineHeight: 22
+    marginBottom: spacing.sm,
+    lineHeight: 20
   },
   phoneCard: {
     marginBottom: spacing.xs

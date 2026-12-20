@@ -349,34 +349,49 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
       {/* ══════════════════════════════════════════
             BOTTOM STICKY ACTION BAR
          ══════════════════════════════════════════ */}
-      <View style={styles.footer}>
-        <TouchableOpacity accessibilityRole="button"
-          style={styles.btnAccept}
-          onPress={() => navigation.navigate(Routes.BOOKING_ACCEPT_CONFIRMATION, { requestId })}
-          activeOpacity={0.8}
-          accessibilityLabel={t("application.accessibility_accept_request")}>
-          <Icon name="check" size={18} color={colors.rootBg} style={{ marginRight: 6 }} />
-          <Text style={styles.btnAcceptText}>{t("application.accept")}</Text>
-        </TouchableOpacity>
-
-        <View style={styles.footerSecondaryRow}>
+      {['pending', 'new'].includes(String((request as any).status || '').toLowerCase()) ? (
+        <View style={styles.footer}>
           <TouchableOpacity accessibilityRole="button"
-            style={styles.btnDecline}
-            onPress={() => navigation.navigate(Routes.BOOKING_REJECT_REASON, { requestId })}
-            activeOpacity={0.75}
-            accessibilityLabel={t("application.accessibility_decline_request")}>
-            <Text style={styles.btnDeclineText}>{t("application.decline")}</Text>
+            style={styles.btnAccept}
+            onPress={() => navigation.navigate(Routes.BOOKING_ACCEPT_CONFIRMATION, { requestId })}
+            activeOpacity={0.8}
+            accessibilityLabel={t("application.accessibility_accept_request")}>
+            <Icon name="check" size={18} color={colors.rootBg} style={{ marginRight: 6 }} />
+            <Text style={styles.btnAcceptText}>{t("application.accept")}</Text>
           </TouchableOpacity>
-          <TouchableOpacity accessibilityRole="button"
-            style={styles.btnSuggest}
-            onPress={() => navigation.navigate(Routes.SUGGEST_DIFFERENT_TIME, { requestId })}
-            activeOpacity={0.75}
-            accessibilityLabel={t("application.accessibility_suggest_time")}>
-            <Icon name="schedule" size={15} color={colors.gold} style={{ marginRight: 4 }} />
-            <Text style={styles.btnSuggestText}>{t("application.suggest_time")}</Text>
+
+          <View style={styles.footerSecondaryRow}>
+            <TouchableOpacity accessibilityRole="button"
+              style={styles.btnDecline}
+              onPress={() => navigation.navigate(Routes.BOOKING_REJECT_REASON, { requestId })}
+              activeOpacity={0.75}
+              accessibilityLabel={t("application.accessibility_decline_request")}>
+              <Text style={styles.btnDeclineText}>{t("application.decline")}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button"
+              style={styles.btnSuggest}
+              onPress={() => navigation.navigate(Routes.SUGGEST_DIFFERENT_TIME, { requestId })}
+              activeOpacity={0.75}
+              accessibilityLabel={t("application.accessibility_suggest_time")}>
+              <Icon name="schedule" size={15} color={colors.gold} style={{ marginRight: 4 }} />
+              <Text style={styles.btnSuggestText}>{t("application.suggest_time")}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ) : (
+        <View style={styles.footer}>
+          <Text style={{ color: colors.textMuted, fontSize: 13, textAlign: 'center', marginBottom: 8 }}>
+            Status: {String((request as any).status || 'closed').replace(/_/g, ' ').toUpperCase()}
+          </Text>
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={styles.btnDecline}
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.75}>
+            <Text style={styles.btnDeclineText}>Back to Inbox</Text>
           </TouchableOpacity>
         </View>
-      </View>
+      )}
     </SafeAreaView>);
 
 }

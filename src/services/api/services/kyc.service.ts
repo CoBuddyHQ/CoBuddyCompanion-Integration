@@ -154,4 +154,7 @@ export const KycService = {
 
   acceptTerms: (): Promise<any> =>
     apiPost(Endpoints.KYC.ACCEPT_TERMS, {}),
+
+  resubmit: (data: { updatedDocuments: string[] }): Promise<any> =>
+    apiPost(Endpoints.KYC.RESUBMIT, data),
 };

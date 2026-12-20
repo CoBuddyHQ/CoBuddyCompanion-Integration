@@ -184,18 +184,27 @@ async function syncProgressWithBackend(fallback?: ProgressFallback): Promise<Aut
       verificationStatus === 'approved' ||
       applicationStatus === 'approved' ||
       applicationStatus === 'published' ||
-      applicationStatus === 'active' ||
-      verificationStatus === 'pending_review' ||
-      applicationStatus === 'submitted' ||
-      applicationStatus === 'under_review'
+      applicationStatus === 'active'
     ) {
       return 'active';
     }
 
-    // 3. Rejected Application → Resubmit Verification Flow
+    // 2b. Submitted / pending review → VerificationNavigator (never MainApp before approval)
+    if (
+      verificationStatus === 'pending_review' ||
+      verificationStatus === 'submitted' ||
+      verificationStatus === 'under_review' ||
+      applicationStatus === 'submitted' ||
+      applicationStatus === 'under_review' ||
+      applicationStatus === 'pending_review'
+    ) {
+      return 'pending_verification';
+    }
+
+    // 3. Rejected Application → VerificationNavigator (hosts RESUBMIT_VERIFICATION)
     if (verificationStatus === 'rejected' || applicationStatus === 'rejected') {
       appStore.setApplicationEntryRoute(Routes.RESUBMIT_VERIFICATION as any);
-      return 'applying';
+      return 'pending_verification';
     }
 
     // 5. Still applying — use backend resume route or default to JOURNEY_INTRO
@@ -386,7 +395,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         !res.isNewCompanion &&
         res.hasPIN &&
         res.termsAccepted === true &&
-        ['approved', 'published', 'active', 'pending_review', 'submitted', 'under_review'].includes(immediateVerification);
+        ['approved', 'published', 'active'].includes(immediateVerification);
 
       // Only update authStatus to trigger RootNavigator switch if user is an existing companion with PIN set.
       // For new companions or missing PIN, keep in AuthNavigator until PIN & onboarding finish without blocking navigation.

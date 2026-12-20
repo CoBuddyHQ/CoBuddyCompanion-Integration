@@ -57,9 +57,9 @@ export const useEarningsStore = create<EarningsState>((set, get) => ({
         availableBalance: summary.availableBalance ?? 0,
         pendingClearance: summary.pendingBalance ?? 0,
         safetyHoldAmount: summary.safetyHoldAmount ?? 0,
-        todayEarnings: summary.todayEarnings ?? ((summary.availableBalance ?? 0) + (summary.pendingBalance ?? 0)),
+        todayEarnings: summary.todayEarnings ?? 0,
         lifetimeEarnings: summary.totalEarnedAllTime ?? 0,
-        totalSessions: (summary as any).totalSessions ?? summary.totalSessionsThisMonth ?? 0,
+        totalSessions: (summary as any).totalSessions ?? 0,
       });
     } catch (e: unknown) {
       set({ error: e instanceof Error ? e.message : 'Failed to fetch earnings summary' });
@@ -76,9 +76,12 @@ export const useEarningsStore = create<EarningsState>((set, get) => ({
       // Depending on backend response shape
       const txs = Array.isArray(res) ? res : (res as any).transactions ?? [];
       
-      set(state => ({
-        recentTransactions: page === 1 ? txs : [...state.recentTransactions, ...txs]
-      }));
+      set(state => {
+        if (page === 1) return { recentTransactions: txs };
+        const seen = new Set(state.recentTransactions.map((t: any) => t?.id));
+        const unique = txs.filter((t: any) => !t?.id || !seen.has(t.id));
+        return { recentTransactions: [...state.recentTransactions, ...unique] };
+      });
     } catch (e: unknown) {
       set({ error: e instanceof Error ? e.message : 'Failed to fetch transactions' });
     } finally {

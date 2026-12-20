@@ -49,8 +49,10 @@ export function TrustScoreImprovementTasksScreen(): React.JSX.Element {
       completed: isLinkedInDone,
       onPress: () => {
         if (isLinkedInDone) {return;}
-        completeTask('task_linkedin', 5);
-        Alert.alert(t('alerts.linkedInLinked.title'), t('alerts.linkedInLinked.message'));
+        Alert.alert(
+          'LinkedIn Verification Unavailable',
+          'LinkedIn OAuth verification is not enabled in this build yet. No points were awarded.',
+        );
       },
     },
     {
@@ -62,7 +64,6 @@ export function TrustScoreImprovementTasksScreen(): React.JSX.Element {
       completed: isQuizDone,
       onPress: () => {
         if (isQuizDone) {return;}
-        completeTask('task_quiz', 5);
         navigation.navigate(Routes.SAFETY_QUIZ);
       },
     },

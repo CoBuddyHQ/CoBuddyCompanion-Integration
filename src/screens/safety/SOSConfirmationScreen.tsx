@@ -45,9 +45,16 @@ export function SOSConfirmationScreen(): React.JSX.Element {
     [
     { text: t("alerts.stay_on_alert"), style: 'cancel' },
     { text: t("alerts.yes_i_m_safe"), style: 'default',
-      onPress: () => {
-        resolveSOS();
-        (navigation as any).reset({ index: 0, routes: [{ name: 'MainApp' }] });
+      onPress: async () => {
+        try {
+          await resolveSOS();
+          (navigation as any).reset({ index: 0, routes: [{ name: 'MainApp' }] });
+        } catch {
+          Alert.alert(
+            t('alerts.error', 'Error'),
+            'Could not cancel the SOS alert on the server. Please check your connection and retry.',
+          );
+        }
       } }]
 
     );

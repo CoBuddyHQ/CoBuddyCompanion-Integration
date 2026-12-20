@@ -24,27 +24,48 @@ export function CustomerNoShowScreen(): React.JSX.Element {
   const route = useRoute<any>();
   const sessionId: string = route.params?.sessionId ?? '';
   const markNoShow = useSessionStore((s) => s.markNoShow);
+  const session = useSessionStore((s) =>
+    [...s.upcomingSessions, ...(s.activeSession ? [s.activeSession] : []), ...s.sessionHistory]
+      .find((ses) => ses.sessionId === sessionId) ?? null,
+  );
+  const [submitting, setSubmitting] = React.useState(false);
+
+  const scheduledDate = session?.scheduledStart ? new Date(session.scheduledStart) : null;
+  const hasValidSchedule = Boolean(scheduledDate && Number.isFinite(scheduledDate.getTime()));
+  const scheduledLabel = hasValidSchedule
+    ? scheduledDate!.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : '—';
+  const nowDate = new Date();
+  const currentLabel = nowDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const waitedMins = hasValidSchedule
+    ? Math.max(0, Math.floor((nowDate.getTime() - scheduledDate!.getTime()) / 60000))
+    : null;
+  const waitLabel = waitedMins !== null ? `${waitedMins} min` : '—';
 
   const handleReportNoShow = () => {
+    if (!sessionId || submitting) {
+      if (!sessionId) {
+        Alert.alert(t('alerts.error', 'Error'), 'Session ID is missing. Please go back and reopen the session.');
+      }
+      return;
+    }
     Alert.alert(t("alerts.confirm_no_show"), t("alerts.you_will_receive_full_session_payment_as"),
-
-
     [
     { text: t("alerts.cancel"), style: 'cancel' },
     {
       text: t("alerts.report_no_show"), style: 'destructive',
       onPress: async () => {
-        if (sessionId) {
-          try {
-            await markNoShow(sessionId);
-            navigation.replace(Routes.SESSION_COMPLETE, { sessionId });
-          } catch (e) {
-            console.warn(e);
-          }
+        setSubmitting(true);
+        try {
+          await markNoShow(sessionId);
+          navigation.replace(Routes.SESSION_COMPLETE, { sessionId });
+        } catch {
+          Alert.alert(t('alerts.error', 'Error'), 'Could not report no-show right now. Please try again.');
+        } finally {
+          setSubmitting(false);
         }
       }
     }]
-
     );
   };
 
@@ -67,17 +88,17 @@ export function CustomerNoShowScreen(): React.JSX.Element {
           <View style={s.statusInfoGrid}>
             <View style={s.statusInfoItem}>
               <Text style={s.statusInfoLabel}> {t('sessions.scheduled_start')} </Text>
-              <Text style={s.statusInfoValue}> {t('sessions.2_30_pm')} </Text>
+              <Text style={s.statusInfoValue}> {scheduledLabel} </Text>
             </View>
             <View style={s.statusInfoDivider} />
             <View style={s.statusInfoItem}>
               <Text style={s.statusInfoLabel}> {t('sessions.current_time')} </Text>
-              <Text style={s.statusInfoValue}> {t('sessions.3_00_pm')} </Text>
+              <Text style={s.statusInfoValue}> {currentLabel} </Text>
             </View>
             <View style={s.statusInfoDivider} />
             <View style={s.statusInfoItem}>
               <Text style={s.statusInfoLabel}> {t('sessions.waiting_time')} </Text>
-              <Text style={[s.statusInfoValue, { color: colors.softWarning }]}> {t('sessions.30_minutes')} </Text>
+              <Text style={[s.statusInfoValue, { color: colors.softWarning }]}> {waitLabel} </Text>
             </View>
           </View>
         </View>
@@ -113,10 +134,13 @@ export function CustomerNoShowScreen(): React.JSX.Element {
 
       {/* Sticky red CTA */}
       <View style={s.bar}>
-        <TouchableOpacity accessibilityRole="button" style={s.btnNoShow} onPress={handleReportNoShow}
-        activeOpacity={0.85} accessibilityLabel={t("accessibility.report_no_show")}>
+        <TouchableOpacity accessibilityRole="button"
+          style={[s.btnNoShow, (!sessionId || submitting) && { opacity: 0.6 }]}
+          disabled={!sessionId || submitting}
+          onPress={handleReportNoShow}
+          activeOpacity={0.85} accessibilityLabel={t("accessibility.report_no_show")}>
           <Icon name="person-off" size={18} color="#fff" style={{ marginRight: 8 }} />
-          <Text style={s.btnNoShowText}> {t('sessions.report_no_show')} </Text>
+          <Text style={s.btnNoShowText}> {submitting ? 'Reporting...' : t('sessions.report_no_show')} </Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>);

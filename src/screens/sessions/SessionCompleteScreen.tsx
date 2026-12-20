@@ -2,7 +2,7 @@
  * CPN-119 — Session Complete Screen
  * Full-screen celebration state after a session ends.
  */
-import React, { useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useRef, useCallback, useState } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
   StatusBar, Animated, ScrollView, BackHandler } from
@@ -13,6 +13,7 @@ import { useNavigation } from '@react-navigation/native';
 import { StackScreenProps } from '@react-navigation/stack';
 
 import { useSessionStore } from '../../store/slices/sessionStore';
+import { SessionsService } from '../../services/api/services/sessions.service';
 import { colors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -36,16 +37,50 @@ export function SessionCompleteScreen({ route }: Props): React.JSX.Element {
   const sessionId: string = route.params?.sessionId ?? '';
 
   // Session may now be in history after updateSessionStatus('completed')
-  const session = useSessionStore((s) =>
+  const storeSession = useSessionStore((s) =>
   [...s.sessionHistory, ...(s.activeSession ? [s.activeSession] : [])].
   find((ses) => ses.sessionId === sessionId) ?? null
   );
+  const [remoteSession, setRemoteSession] = useState<any>(null);
+  const session = storeSession ?? remoteSession;
+
+  useEffect(() => {
+    let active = true;
+    if (!storeSession && sessionId) {
+      SessionsService.getDetail(sessionId)
+        .then((res) => {
+          if (active && res) setRemoteSession(res);
+        })
+        .catch(() => {});
+    }
+    return () => { active = false; };
+  }, [sessionId, storeSession]);
+
+  const rawStatus = String(session?.status || 'completed').toLowerCase();
+  const isNormalCompletion = rawStatus === 'completed';
+  const heroTitleText =
+    rawStatus === 'no_show'
+      ? 'Customer Marked No-Show'
+      : rawStatus === 'cancelled'
+        ? 'Session Cancelled'
+        : rawStatus === 'ended_early'
+          ? 'Session Ended Early'
+          : t('sessions.session_completed');
+  const heroSubtitleText =
+    rawStatus === 'no_show'
+      ? 'This session was closed as a customer no-show.'
+      : rawStatus === 'cancelled'
+        ? 'This session has been cancelled.'
+        : rawStatus === 'ended_early'
+          ? 'This session ended before its scheduled end time.'
+          : `${t('sessions.great_job_you_ve_successfully_finished_your_session')}${session?.customer ? ` with ${session.customer.displayInitials}` : ''}.`;
 
   const customer = session?.customer;
-  const baseEarning = session?.baseEarning ?? 0;
+  const baseEarning = typeof session?.baseEarning === 'number' ? session.baseEarning : null;
   const bonusEarning = session?.bonusEarning ?? 0;
-  const total = session?.estimatedTotal ?? 0;
-  const confirmedEarn = session?.confirmedEarning ?? null;
+  const total = typeof session?.estimatedTotal === 'number' ? session.estimatedTotal : null;
+  const confirmedEarn = typeof session?.confirmedEarning === 'number' ? session.confirmedEarning : null;
+  const displayTotal = confirmedEarn ?? total;
 
   const handleBackToDashboard = useCallback(() => {
     try {
@@ -91,17 +126,17 @@ export function SessionCompleteScreen({ route }: Props): React.JSX.Element {
 
         {/* ── Hero ── */}
         <Animated.View style={[styles.heroWrap, { transform: [{ scale: scaleAnim }], opacity: opacityAnim }]}>
-          <View style={styles.heroCircle}>
-            <Icon name="star" size={52} color={colors.rootBg} />
+          <View style={[styles.heroCircle, !isNormalCompletion && { backgroundColor: colors.softWarning }]}>
+            <Icon name={isNormalCompletion ? 'star' : 'info-outline'} size={52} color={colors.rootBg} />
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="check" size={14} color={colors.safetyGreen} />
+            <Icon name={isNormalCompletion ? 'check' : 'schedule'} size={14} color={isNormalCompletion ? colors.safetyGreen : colors.softWarning} />
           </View>
         </Animated.View>
 
-        <Text style={styles.heroTitle}> {t('sessions.session_completed')} </Text>
+        <Text style={styles.heroTitle}> {heroTitleText} </Text>
         <Text style={styles.heroSubtitle}>
-           {t('sessions.great_job_you_ve_successfully_finished_your_session')} {customer ? ` with ${customer.displayInitials}` : ''}.
+          {heroSubtitleText}
         </Text>
 
         {/* ── Earnings card ── */}
@@ -110,23 +145,27 @@ export function SessionCompleteScreen({ route }: Props): React.JSX.Element {
 
           <View style={styles.earningsRow}>
             <Text style={styles.earningsLabel}> {t('sessions.base_pay')} </Text>
-            <Text style={styles.earningsValue}>{t("content.sessions.SessionCompleteScreen.text")}{baseEarning.toLocaleString('en-IN')}</Text>
+            <Text style={styles.earningsValue}>
+              {baseEarning !== null ? `₹${baseEarning.toLocaleString('en-IN')}` : '—'}
+            </Text>
           </View>
 
           {bonusEarning > 0 &&
           <View style={styles.earningsRow}>
               <Text style={styles.earningsLabel}> {t('sessions.safety_bonus')} </Text>
-              <Text style={[styles.earningsValue, { color: colors.safetyGreen }]}>{t("content.sessions.SessionCompleteScreen.text_1")}
-              {bonusEarning.toLocaleString('en-IN')}
+              <Text style={[styles.earningsValue, { color: colors.safetyGreen }]}>
+                +₹{bonusEarning.toLocaleString('en-IN')}
               </Text>
             </View>
           }
 
-          {/* Platform fee deduction */}
+          {/* Platform fee note */}
           <View style={styles.earningsRow}>
             <Text style={styles.earningsLabel}> {t('sessions.platform_fee')} ({admin.commission.platformFeePercentage}%) </Text>
-            <Text style={[styles.earningsValue, { color: 'rgba(255,100,100,0.80)' }]}>{t("content.sessions.SessionCompleteScreen.text_2")}
-              {Math.round((session?.estimatedTotal ?? 0) * (admin.commission.platformFeePercentage / 100)).toLocaleString('en-IN')}
+            <Text style={[styles.earningsValue, { color: 'rgba(255,100,100,0.80)' }]}>
+              {displayTotal !== null && baseEarning !== null && confirmedEarn !== null
+                ? `-₹${Math.max(0, Math.round(baseEarning + bonusEarning - confirmedEarn)).toLocaleString('en-IN')}`
+                : 'Per payout policy'}
             </Text>
           </View>
 
@@ -139,8 +178,8 @@ export function SessionCompleteScreen({ route }: Props): React.JSX.Element {
 
           <View style={styles.earningsRow}>
             <Text style={styles.earningsTotalLabel}> {t('sessions.total_earned')} </Text>
-            <Text style={styles.earningsTotalValue}>{t("content.sessions.SessionCompleteScreen.text")}
-              {(confirmedEarn ?? total).toLocaleString('en-IN')}
+            <Text style={styles.earningsTotalValue}>
+              {displayTotal !== null ? `₹${displayTotal.toLocaleString('en-IN')}` : '—'}
             </Text>
           </View>
 

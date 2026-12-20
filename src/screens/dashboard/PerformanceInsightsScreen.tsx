@@ -1,8 +1,5 @@
-import i18next from "i18next"; /**
-* PerformanceInsightsScreen (CPN-064)
-*/
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet, StatusBar } from 'react-native';
+import React, { useState, useEffect, useCallback } from 'react';
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet, StatusBar, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
@@ -12,58 +9,58 @@ import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useTranslation } from "react-i18next";
+import { apiGet } from '../../services/api/client';
 
 type Period = 'week' | 'month';
-
-const DATA: Record<Period, {views: number;delta: number;rows: {label: string;value: string;icon: string;}[];}> = {
-  week: {
-    views: 145,
-    delta: 12,
-    rows: [
-    { label: i18next.t("content.dashboard.PerformanceInsightsScreen.booking_conversion_rate"), value: '15%', icon: 'trending-up' },
-    { label: i18next.t("content.dashboard.PerformanceInsightsScreen.avg_response_time"), value: '5 min', icon: 'timer' },
-    { label: i18next.t("content.dashboard.PerformanceInsightsScreen.profile_click_through"), value: '8%', icon: 'ads-click' }]
-
-  },
-  month: {
-    views: 540,
-    delta: 24,
-    rows: [
-    { label: i18next.t("content.dashboard.PerformanceInsightsScreen.booking_conversion_rate"), value: '18%', icon: 'trending-up' },
-    { label: i18next.t("content.dashboard.PerformanceInsightsScreen.avg_response_time"), value: '4 min', icon: 'timer' },
-    { label: i18next.t("content.dashboard.PerformanceInsightsScreen.profile_click_through"), value: '11%', icon: 'ads-click' }]
-
-  }
-};
-
-import { useEffect } from 'react';
-import { apiGet } from '../../services/api/client';
 
 export function PerformanceInsightsScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const [period, setPeriod] = useState<Period>('week');
   const [liveMetrics, setLiveMetrics] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [refreshTick, setRefreshTick] = useState(0);
+
+  const handleRetry = useCallback(() => {
+    setRefreshTick((n) => n + 1);
+  }, []);
 
   useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setLoadError(null);
+    setLiveMetrics(null);
     apiGet(`/companion/dashboard/performance?period=${period}`)
       .then((res: any) => {
-        if (res) {
-          setLiveMetrics(res);
+        if (active) {
+          setLiveMetrics(res ?? null);
         }
       })
-      .catch(() => {});
-  }, [period]);
+      .catch(() => {
+        if (active) {
+          setLiveMetrics(null);
+          setLoadError('Unable to load performance metrics right now.');
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [period, refreshTick]);
 
-  const d = DATA[period];
-  const views = liveMetrics?.views ?? d.views;
-  const delta = liveMetrics?.delta ?? d.delta;
-  const conversionRate = liveMetrics?.conversionRate ?? '15%';
+  const views = typeof liveMetrics?.views === 'number' ? liveMetrics.views : null;
+  const delta = typeof liveMetrics?.delta === 'number' ? liveMetrics.delta : null;
+  const conversionRate = liveMetrics?.conversionRate ?? '—';
+  const avgResponseTime = liveMetrics?.avgResponseTime ?? '—';
+  const profileClickThrough = liveMetrics?.profileClickThrough ?? '—';
 
   const rows = [
-    { label: i18next.t("content.dashboard.PerformanceInsightsScreen.booking_conversion_rate"), value: conversionRate, icon: 'trending-up' },
-    { label: i18next.t("content.dashboard.PerformanceInsightsScreen.avg_response_time"), value: liveMetrics?.avgResponseTime || '5 min', icon: 'timer' },
-    { label: i18next.t("content.dashboard.PerformanceInsightsScreen.profile_click_through"), value: liveMetrics?.profileClickThrough || '8%', icon: 'ads-click' },
+    { label: t("content.dashboard.PerformanceInsightsScreen.booking_conversion_rate"), value: String(conversionRate), icon: 'trending-up' },
+    { label: t("content.dashboard.PerformanceInsightsScreen.avg_response_time"), value: String(avgResponseTime), icon: 'timer' },
+    { label: t("content.dashboard.PerformanceInsightsScreen.profile_click_through"), value: String(profileClickThrough), icon: 'ads-click' },
   ];
 
   return (
@@ -86,37 +83,57 @@ export function PerformanceInsightsScreen(): React.JSX.Element {
           )}
         </View>
 
-        {/* Big metric */}
-        <View style={s.metricCard}>
-          <View style={s.metricIconWrap}>
-            <Icon name="visibility" size={22} color={colors.gold} />
+        {loading ? (
+          <View style={[s.metricCard, { justifyContent: 'center', paddingVertical: spacing.xl }]}>
+            <ActivityIndicator size="small" color={colors.gold} />
+            <Text style={s.metricLabel}>Loading insights...</Text>
           </View>
-          <View style={s.metricCenter}>
-            <Text style={s.metricLabel}> {t('dashboard.profile_views')} </Text>
-            <Text style={s.metricValue}>{views.toLocaleString()}</Text>
+        ) : loadError ? (
+          <View style={[s.metricCard, { flexDirection: 'column', alignItems: 'center', gap: spacing.sm }]}>
+            <Icon name="error-outline" size={24} color={colors.warningAmber} />
+            <Text style={[s.metricLabel, { textAlign: 'center', color: colors.textSecondary }]}>{loadError}</Text>
+            <TouchableOpacity accessibilityRole="button" onPress={handleRetry} style={s.deltaBadge}>
+              <Icon name="refresh" size={14} color={colors.gold} />
+              <Text style={[s.deltaText, { color: colors.gold }]}>Retry</Text>
+            </TouchableOpacity>
           </View>
-          <View style={s.deltaBadge}>
-            <Icon name="arrow-upward" size={12} color={colors.safetyGreen} />
-            <Text style={s.deltaText}>+{delta}{t("content.dashboard.PerformanceInsightsScreen.text")}</Text>
-          </View>
-        </View>
-
-        {/* Info rows */}
-        <Text style={s.sectionLabel}> {t('dashboard.key_metrics')} </Text>
-        <View style={s.card}>
-          {rows.map((row, i) =>
-          <View key={row.label}>
-              {i > 0 && <View style={s.sep} />}
-              <View style={s.infoRow}>
-                <View style={s.infoIconWrap}>
-                  <Icon name={row.icon as any} size={16} color={colors.gold} />
-                </View>
-                <Text style={s.infoLabel}>{row.label}</Text>
-                <Text style={s.infoValue}>{row.value}</Text>
+        ) : (
+          <>
+            {/* Big metric */}
+            <View style={s.metricCard}>
+              <View style={s.metricIconWrap}>
+                <Icon name="visibility" size={22} color={colors.gold} />
               </View>
+              <View style={s.metricCenter}>
+                <Text style={s.metricLabel}> {t('dashboard.profile_views')} </Text>
+                <Text style={s.metricValue}>{views !== null ? views.toLocaleString() : '—'}</Text>
+              </View>
+              {delta !== null ? (
+                <View style={s.deltaBadge}>
+                  <Icon name={delta >= 0 ? 'arrow-upward' : 'arrow-downward'} size={12} color={delta >= 0 ? colors.safetyGreen : colors.errorRed} />
+                  <Text style={[s.deltaText, delta < 0 && { color: colors.errorRed }]}>{delta >= 0 ? `+${delta}` : delta}%</Text>
+                </View>
+              ) : null}
             </View>
-          )}
-        </View>
+
+            {/* Info rows */}
+            <Text style={s.sectionLabel}> {t('dashboard.key_metrics')} </Text>
+            <View style={s.card}>
+              {rows.map((row, i) =>
+              <View key={row.label}>
+                  {i > 0 && <View style={s.sep} />}
+                  <View style={s.infoRow}>
+                    <View style={s.infoIconWrap}>
+                      <Icon name={row.icon as any} size={16} color={colors.gold} />
+                    </View>
+                    <Text style={s.infoLabel}>{row.label}</Text>
+                    <Text style={s.infoValue}>{row.value}</Text>
+                  </View>
+                </View>
+              )}
+            </View>
+          </>
+        )}
 
         {/* Footer note */}
         <View style={s.footerNote}>

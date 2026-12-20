@@ -290,7 +290,12 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       const active = selectPrioritizedActiveSession(sessions as Session[]);
 
       if (active) {
-        const startedAtStr = active.checkInTime || active.scheduledStart || active.createdAt;
+        const startedAtStr =
+          (active as any).actualStartTime ||
+          (active as any).startedAt ||
+          active.checkInTime ||
+          active.scheduledStart ||
+          active.createdAt;
         const parsedStart = startedAtStr ? new Date(startedAtStr).getTime() : NaN;
         const computedElapsed = isLiveSession(active.status) && Number.isFinite(parsedStart)
           ? Math.max(0, Math.floor((Date.now() - parsedStart) / 1000))
@@ -475,9 +480,15 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     set({ error: null });
     try {
       const res = await SessionsService.getChatHistory(sessionId);
-      if (res && Array.isArray(res)) {
-        const mapped = res.map((m: any) => ({
+      const rawList = Array.isArray(res)
+        ? res
+        : Array.isArray((res as any)?.messages)
+          ? (res as any).messages
+          : null;
+      if (rawList) {
+        const mapped = rawList.map((m: any) => ({
           id: m.id,
+          sessionId: m.sessionId || sessionId,
           clientMessageId: m.clientMessageId,
           senderId: m.senderId,
           senderType: m.senderType,
@@ -490,10 +501,11 @@ export const useSessionStore = create<SessionState>((set, get) => ({
           status: m.status || 'sent',
         }));
         const pendingOptimistic = get().chatMessages.filter(
-          (local) =>
+          (local: any) =>
             (local.status === 'sending' || local.status === 'failed') &&
+            (!local.sessionId || local.sessionId === sessionId) &&
             !mapped.some(
-              (srv) =>
+              (srv: any) =>
                 srv.id === local.id ||
                 (local.clientMessageId && srv.clientMessageId === local.clientMessageId),
             ),
@@ -515,6 +527,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
 
     get().addChatMessage({
       id: clientMessageId,
+      sessionId,
       clientMessageId,
       senderType: 'companion',
       sender: 'companion',
@@ -523,7 +536,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       attachmentType: payload.attachmentType || null,
       timestamp: new Date().toISOString(),
       status: 'sending',
-    });
+    } as any);
 
     try {
       const res = await SessionsService.sendChatMessage(sessionId, {
@@ -536,9 +549,12 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       const resObj = res && typeof res === 'object' ? (res as Record<string, any>) : { text: cleanText };
       get().addChatMessage({
         ...resObj,
+        sessionId: resObj.sessionId || sessionId,
+        sender: resObj.sender || 'companion',
+        senderType: resObj.senderType || 'companion',
         clientMessageId: resObj.clientMessageId || clientMessageId,
         status: 'sent',
-      });
+      } as any);
     } catch (e: unknown) {
       set(state => ({
         chatMessages: state.chatMessages.map(m =>
