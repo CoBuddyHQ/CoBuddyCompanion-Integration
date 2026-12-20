@@ -209,7 +209,15 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
     verifyLockRef.current = true;
     setLoading(true);
     try {
-      await useAuthStore.getState().sendOtp(phoneNumber, true);
+      const result = await useAuthStore.getState().sendOtp(phoneNumber, true);
+      if (result?.autoVerified) {
+        if (result.isNewCompanion) {
+          navigation.replace(Routes.LANGUAGE_SELECTION as any);
+        } else if (!result.hasPIN) {
+          navigation.replace(Routes.CREATE_PIN as any);
+        }
+        return;
+      }
       digitsRef.current = Array(OTP_LENGTH).fill('');
       setDigits(Array(OTP_LENGTH).fill(''));
       setError(null);

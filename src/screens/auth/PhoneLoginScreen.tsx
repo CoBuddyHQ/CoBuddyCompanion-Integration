@@ -144,11 +144,21 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
     }
 
     submitLockRef.current = true;
+    setError(null);
+    setErrorKind(null);
     setLoading(true);
     try {
       const fullPhone = `${country.code}${phone}`;
-      await sendOtp(fullPhone);
+      const result = await sendOtp(fullPhone);
       setMaskedPhone(maskPhone(phone, country.code));
+      if (result?.autoVerified) {
+        if (result.isNewCompanion) {
+          navigation.replace(Routes.LANGUAGE_SELECTION as any);
+        } else if (!result.hasPIN) {
+          navigation.replace(Routes.CREATE_PIN as any);
+        }
+        return;
+      }
       // Pass full E.164 number to OTP screen without pushing duplicate route instances
       const state = navigation.getState?.();
       const topRoute = state?.routes?.[state.index];

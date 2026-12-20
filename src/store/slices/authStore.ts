@@ -285,7 +285,12 @@ interface AuthState {
   error: string | null;
 
   // ── API Actions ────────────────────────────────────────────────────────────
-  sendOtp: (phone: string, resend?: boolean) => Promise<void>;
+  sendOtp: (phone: string, resend?: boolean) => Promise<{
+    autoVerified?: boolean;
+    isNewCompanion?: boolean;
+    profileStatus?: string;
+    hasPIN?: boolean;
+  } | void>;
   verifyOtp: (phone: string, otp: string, deviceId?: string) => Promise<{
     isNewCompanion: boolean;
     profileStatus: string;
@@ -310,6 +315,89 @@ interface AuthState {
   setError: (e: string | null) => void;
 }
 
+async function completeVerifiedAuth(
+  res: Awaited<ReturnType<typeof AuthService.verifyWidgetOtp>>,
+  set: (partial: Partial<AuthState>) => void,
+  get: () => AuthState,
+) {
+  const normalizedAccountStatus = (res.accountStatus || 'active').toLowerCase();
+  if (['deleted', 'suspended', 'deactivated'].includes(normalizedAccountStatus)) {
+    const inactiveMsg =
+      normalizedAccountStatus === 'suspended'
+        ? 'This companion account is temporarily suspended. Please contact support.'
+        : normalizedAccountStatus === 'deactivated'
+          ? 'This companion account is deactivated. Please contact support to reactivate.'
+          : 'This companion account has been deleted. Please contact support.';
+    throw new Error(inactiveMsg);
+  }
+
+  const prevCompanionId = get().companionId;
+  if (prevCompanionId !== res.companionId) {
+    resetCompanionAccountStores();
+  }
+
+  await Promise.all([
+    AsyncStorage.setItem(K.TOKEN, res.accessToken),
+    AsyncStorage.setItem(K.REFRESH, res.refreshToken),
+    AsyncStorage.setItem(K.COMPANION_ID, res.companionId),
+    AsyncStorage.setItem(K.AUTH_STATUS, res.profileStatus),
+  ]);
+
+  set({
+    token: res.accessToken,
+    refreshToken: res.refreshToken,
+    companionId: res.companionId,
+    maskedPhone: res.phone ? maskPhone(res.phone) : null,
+    pinSet: res.hasPIN,
+  });
+
+  _wireApiClient(get);
+
+  MasterDataService.fetchMasterData(false).catch(() => null);
+
+  const fallbackProgress: ProgressFallback = {
+    termsAccepted: res.termsAccepted,
+    verificationStatus: res.verificationStatus,
+    profileStatus: res.profileStatus,
+  };
+  const immediateVerification = (res.verificationStatus || res.profileStatus || '').toLowerCase();
+  const canEnterImmediately =
+    !res.isNewCompanion &&
+    res.hasPIN &&
+    res.termsAccepted === true &&
+    ['approved', 'published', 'active'].includes(immediateVerification);
+
+  if (!res.isNewCompanion && res.hasPIN) {
+    if (canEnterImmediately) {
+      set({ authStatus: 'active' });
+      AsyncStorage.setItem(K.AUTH_STATUS, 'active').catch(() => {});
+      syncProgressWithBackend(fallbackProgress)
+        .then((calculatedStatus) => {
+          if (!get().token) return;
+          if (get().authStatus !== calculatedStatus) {
+            set({ authStatus: calculatedStatus });
+            AsyncStorage.setItem(K.AUTH_STATUS, calculatedStatus).catch(() => {});
+          }
+        })
+        .catch(() => null);
+    } else {
+      const calculatedStatus = await syncProgressWithBackend(fallbackProgress);
+      if (!get().token) {
+        throw new Error('Your companion account could not be verified. Please contact support or try again.');
+      }
+      set({ authStatus: calculatedStatus });
+    }
+  } else {
+    syncProgressWithBackend(fallbackProgress).catch(() => null);
+  }
+
+  return {
+    isNewCompanion: res.isNewCompanion,
+    profileStatus: res.profileStatus,
+    hasPIN: res.hasPIN,
+  };
+}
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   authStatus: 'unauthenticated',
   companionId: null,
@@ -327,9 +415,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       if (usesMsg91Widget()) {
-        await (resend ? resendWidgetOtp(phone) : sendWidgetOtp(phone));
+        const outcome = await (resend ? resendWidgetOtp(phone) : sendWidgetOtp(phone));
+        if (outcome.status === 'verified') {
+          const res = await AuthService.verifyWidgetOtp({ phone, accessToken: outcome.accessToken });
+          const authSummary = await completeVerifiedAuth(res, set, get);
+          return { autoVerified: true, ...authSummary };
+        }
+        return { autoVerified: false };
       } else {
         await AuthService.sendOtp({ phone });
+        return { autoVerified: false };
       }
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Failed to send OTP';
@@ -347,89 +442,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const res = usesMsg91Widget()
         ? await AuthService.verifyWidgetOtp({ phone, deviceId, accessToken: await verifyWidgetOtp(phone, otp) })
         : await AuthService.verifyOtp({ phone, otp, deviceId });
-      const normalizedAccountStatus = (res.accountStatus || 'active').toLowerCase();
-      if (['deleted', 'suspended', 'deactivated'].includes(normalizedAccountStatus)) {
-        const inactiveMsg =
-          normalizedAccountStatus === 'suspended'
-            ? 'This companion account is temporarily suspended. Please contact support.'
-            : normalizedAccountStatus === 'deactivated'
-              ? 'This companion account is deactivated. Please contact support to reactivate.'
-              : 'This companion account has been deleted. Please contact support.';
-        throw new Error(inactiveMsg);
-      }
-
-      const prevCompanionId = get().companionId;
-      if (prevCompanionId !== res.companionId) {
-        resetCompanionAccountStores();
-      }
-
-      // Persist tokens concurrently instead of waiting sequentially
-      await Promise.all([
-        AsyncStorage.setItem(K.TOKEN, res.accessToken),
-        AsyncStorage.setItem(K.REFRESH, res.refreshToken),
-        AsyncStorage.setItem(K.COMPANION_ID, res.companionId),
-        AsyncStorage.setItem(K.AUTH_STATUS, res.profileStatus),
-      ]);
-
-      // Set tokens in memory first so API client can use them for syncProgressWithBackend
-      set({
-        token: res.accessToken,
-        refreshToken: res.refreshToken,
-        companionId: res.companionId,
-        maskedPhone: res.phone ? maskPhone(res.phone) : null,
-        pinSet: res.hasPIN,
-      });
-
-      // Wire API client with live token providers
-      _wireApiClient(get);
-
-      MasterDataService.fetchMasterData(false).catch(() => null);
-
-      const fallbackProgress: ProgressFallback = {
-        termsAccepted: res.termsAccepted,
-        verificationStatus: res.verificationStatus,
-        profileStatus: res.profileStatus,
-      };
-      const immediateVerification = (res.verificationStatus || res.profileStatus || '').toLowerCase();
-      const canEnterImmediately =
-        !res.isNewCompanion &&
-        res.hasPIN &&
-        res.termsAccepted === true &&
-        ['approved', 'published', 'active'].includes(immediateVerification);
-
-      // Only update authStatus to trigger RootNavigator switch if user is an existing companion with PIN set.
-      // For new companions or missing PIN, keep in AuthNavigator until PIN & onboarding finish without blocking navigation.
-      if (!res.isNewCompanion && res.hasPIN) {
-        if (canEnterImmediately) {
-          set({ authStatus: 'active' });
-          AsyncStorage.setItem(K.AUTH_STATUS, 'active').catch(() => {});
-          syncProgressWithBackend(fallbackProgress)
-            .then((calculatedStatus) => {
-              if (!get().token) return;
-              if (get().authStatus !== calculatedStatus) {
-                set({ authStatus: calculatedStatus });
-                AsyncStorage.setItem(K.AUTH_STATUS, calculatedStatus).catch(() => {});
-              }
-            })
-            .catch(() => null);
-        } else {
-          const calculatedStatus = await syncProgressWithBackend(fallbackProgress);
-          if (!get().token) {
-            throw new Error('Your companion account could not be verified. Please contact support or try again.');
-          }
-          set({
-            authStatus: calculatedStatus,
-          });
-        }
-      } else {
-        syncProgressWithBackend(fallbackProgress).catch(() => null);
-      }
-
-      return {
-        isNewCompanion: res.isNewCompanion,
-        profileStatus: res.profileStatus,
-        hasPIN: res.hasPIN,
-      };
+      return await completeVerifiedAuth(res, set, get);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'OTP verification failed';
       set({ error: msg });

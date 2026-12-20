@@ -1,6 +1,18 @@
 import {ENV} from '../../../config/env';
 
-type WidgetResult = { type?: string; message?: string; invisibleVerified?: boolean; };
+type WidgetResult = {
+  type?: string;
+  message?: string;
+  error?: string;
+  invisibleVerified?: boolean;
+  accessToken?: string;
+  'access-token'?: string;
+};
+
+export type WidgetSendOutcome =
+  | {status: 'sent'; requestId: string}
+  | {status: 'verified'; accessToken: string};
+
 // The package ships raw TS; keep the typed boundary to the methods we use.
 export interface OtpWidgetSdk {
   initializeWidget(widgetId: string, tokenAuth: string): Promise<void>;
@@ -38,30 +50,69 @@ function expired(result: WidgetResult | undefined) {
   return /expired|request id.*invalid|invalid.*request id/i.test(result?.message ?? '');
 }
 
-export async function sendWidgetOtp(phone: string) {
+function extractSafeSdkError(err: unknown): string {
+  if (err instanceof Error && err.message.trim()) return err.message.trim();
+  if (typeof err === 'string' && err.trim()) return err.trim();
+  if (err && typeof err === 'object' && 'message' in err) {
+    const msg = (err as {message?: unknown}).message;
+    if (typeof msg === 'string' && msg.trim()) return msg.trim();
+  }
+  return '';
+}
+
+function formatSafeProviderError(raw: string): string {
+  const cleaned = raw.trim();
+  if (!cleaned) return 'Unable to send a verification SMS. Please try again.';
+  if (/captcha/i.test(cleaned)) {
+    return 'SMS provider requested a verification check. Please try again later or contact support.';
+  }
+  if (/token|authkey|widgetid|http|https:\/\//i.test(cleaned)) {
+    return 'Unable to send a verification SMS. Please try again.';
+  }
+  return cleaned.slice(0, 140);
+}
+
+export async function sendWidgetOtp(phone: string): Promise<WidgetSendOutcome> {
   const sdk = await getWidget();
   active = undefined;
   let sdkError = '';
   const result: WidgetResult | undefined = await sdk.sendOTP({
     identifier: phone.replace(/^\+/, ''),
   }).catch((err: unknown) => {
-    sdkError = err instanceof Error ? err.message.trim() : '';
+    sdkError = extractSafeSdkError(err);
     return undefined;
   });
-  // This flow requires a visible SMS code. Do not accept a silent verification result.
-  if (result?.type !== 'success' || result.invisibleVerified || !result.message) {
-    const safeProviderMsg =
-      !result?.invisibleVerified && typeof result?.message === 'string' && result.message.trim()
-        ? result.message.trim()
-        : !result?.invisibleVerified && sdkError
-          ? sdkError
-          : 'Unable to send a verification SMS. Please try again.';
-    throw new Error(safeProviderMsg);
+
+  if (result?.type === 'success') {
+    const directToken =
+      typeof result['access-token'] === 'string' && result['access-token'].trim()
+        ? result['access-token'].trim()
+        : typeof result.accessToken === 'string' && result.accessToken.trim()
+          ? result.accessToken.trim()
+          : '';
+    // Only forward MSG91's signed widget token to our backend /otp/widget/verify endpoint.
+    if (result.invisibleVerified === true || directToken) {
+      const token = directToken || (typeof result.message === 'string' ? result.message.trim() : '');
+      if (!token) {
+        throw new Error('Unable to complete SMS verification. Please try again.');
+      }
+      return {status: 'verified', accessToken: token};
+    }
+    const requestId = typeof result.message === 'string' ? result.message.trim() : '';
+    if (requestId) {
+      active = {phone, requestId};
+      return {status: 'sent', requestId};
+    }
   }
-  active = {phone, requestId: result.message};
+
+  const rawMsg =
+    (typeof result?.message === 'string' && result.message.trim()) ||
+    (typeof result?.error === 'string' && result.error.trim()) ||
+    sdkError;
+  throw new Error(formatSafeProviderError(rawMsg));
 }
 
-export async function resendWidgetOtp(phone: string) {
+export async function resendWidgetOtp(phone: string): Promise<WidgetSendOutcome> {
   const challenge = active;
   if (!challenge || challenge.phone !== phone) {
     return sendWidgetOtp(phone);
@@ -81,6 +132,7 @@ export async function resendWidgetOtp(phone: string) {
   if (result.message && /^[a-f0-9]{24,}$/i.test(result.message)) {
     active = {phone, requestId: result.message};
   }
+  return {status: 'sent', requestId: active?.requestId ?? challenge.requestId};
 }
 
 export async function verifyWidgetOtp(phone: string, otp: string): Promise<string> {
