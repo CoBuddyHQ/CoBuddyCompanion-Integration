@@ -8,7 +8,19 @@
 
 The **CoBuddy Companion Mobile App** is the dedicated supply-side mobile application empowering verified companions on the CoBuddy platform. Built with **React Native** and **TypeScript**, the app provides end-to-end tooling for managing companion applications, profile rates and portfolios, accepting or counter-offering customer booking requests, tracking in-person sessions with meeting check-ins, monitoring net earnings, and requesting automated bank payouts.
 
-> **Latest Signed Android Beta:** [**CoBuddy-Companion-v1.0.99.apk**](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.99/CoBuddy-Companion-v1.0.99.apk) (`135.3 MB`, `2026-12-21`) · [Release notes](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.99) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.99/CoBuddy-Companion-v1.0.99.apk.sha256) · Paired Customer: [**v1.0.44**](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.44)
+### Signed Android beta [v1.0.101](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.101)
+
+[**Download Companion for ARM64**](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.101/CoBuddy-Companion_v1.0.101-arm64-v8a.apk) (47.35 MB) · [All releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases) · Customer [v1.0.48](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.48)
+
+For a 64-bit ARM phone, choose **arm64-v8a**. Choose **x86_64** for an x86_64 emulator. Use **Universal** for 32-bit devices or if you are unsure. Install one APK per app.
+
+| Android device | Download and checksum |
+|:--|:--|
+| 64-bit ARM phone (`arm64-v8a`) | [Download 47.35 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.101/CoBuddy-Companion_v1.0.101-arm64-v8a.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.101/CoBuddy-Companion_v1.0.101-arm64-v8a.apk.sha256) |
+| x86_64 emulator | [Download 51.69 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.101/CoBuddy-Companion_v1.0.101-x86_64.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.101/CoBuddy-Companion_v1.0.101-x86_64.apk.sha256) |
+| Universal | [Download 135.27 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.101/CoBuddy-Companion-v1.0.101.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.101/CoBuddy-Companion-v1.0.101.apk.sha256) |
+
+After submitting your application, look for **Profile Under Review**. Use **Check Review Status** to refresh the decision.
 
 ---
 
@@ -74,7 +86,10 @@ flowchart TD
 ```mermaid
 flowchart LR
     subgraph Flow1["1. Auth & Verification"]
-        PhoneLogin --> OTPVerify --> ApplicationForm --> DocumentKYC --> InterviewScheduled --> VerifiedActive
+        PhoneLogin --> OTPVerify --> ApplicationForm --> DocumentKYC --> Submit
+        Submit -->|Confirmed| Review["Profile Under Review"]
+        Review -->|Approved| VerifiedActive
+        Review -->|Changes requested| Corrections --> Submit
     end
 
     subgraph Flow2["2. Booking Fulfillment"]
@@ -236,17 +251,17 @@ npm test
 # Run TypeScript type check
 npx tsc --noEmit
 ```
-* **Current Status**: **33 / 33 Jest suites (182 / 182 tests) passing**, **0 TypeScript errors**.
+* TypeScript passed. All 212 tests in 40 Jest suites passed for [v1.0.101](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.101).
 
 ---
 
 ## 9. Android Beta Releases, CI/CD & Auto-Updates
 
-* **Download Companion Android Beta APKs**: [GitHub Releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases) · Latest: [CoBuddy-Companion-v1.0.99.apk](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.99/CoBuddy-Companion-v1.0.99.apk) (`135.3 MB`, published 2026-12-21) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.99/CoBuddy-Companion-v1.0.99.apk.sha256)
+* [**Download Companion for ARM64**](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.101/CoBuddy-Companion_v1.0.101-arm64-v8a.apk) · [Other builds and checksums](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.101)
 * **Automated CI/CD Workflows**:
   * [CoBuddy Companion Android Beta Release](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/actions/workflows/android-beta-release.yml) — validates TypeScript + Jest, restores the signing keystore from `COBUDDY_RELEASE_*` secrets, compiles & signs the release APK, saves the APK as a workflow artifact, and publishes versioned pre-releases (`v1.0.<run_number>`).
   * [CoBuddy Companion Mobile CI](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/actions/workflows/mobile-ci.yml) — fast PR/push TypeScript & Jest verification.
-* **In-App Update Checker**: On Android startup/foreground, [`GitHubUpdatePrompt`](src/components/system/GitHubUpdatePrompt.tsx) queries GitHub Releases via [`releaseUpdates.ts`](src/services/releaseUpdates.ts) against [`CURRENT_RELEASE_VERSION`](src/config/releaseBuild.ts) and prompts testers to download newer signed APKs (Android confirms installation).
+* [GitHubUpdatePrompt](src/components/system/GitHubUpdatePrompt.tsx) checks the [release feed](src/services/releaseUpdates.ts) at launch and on return to the foreground. It selects the matching APK when available, falling back to Universal. Older builds offer Universal on the first update. Android asks for installation confirmation.
 * **Signing & Release Setup Guide**: See [docs/ANDROID_AUTO_UPDATE.md](docs/ANDROID_AUTO_UPDATE.md).
 * **Customer App & Organization**: [CoBuddy Customer Repository](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration) · [Customer Releases](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases) · [CoBuddyHQ Overview](https://github.com/CoBuddyHQ)
 
@@ -269,7 +284,7 @@ npx tsc --noEmit
 * **Mobile Push & Heads-Up Notification UX**: Added native Android `CoBuddyNotificationsModule` (7 `IMPORTANCE_HIGH` channels + local system-tray alerts + tap intent forwarding), top-level `registerCompanionBackgroundMessageHandler()` in `index.js`, dark-and-gold `NotificationBannerHost`, Socket.IO live alert triggers, OS permission prompt card in `NotificationCenterScreen`, and `notificationStore` rollback + Retry banner on failed `markAsRead`/`markAllAsRead`. *(Place `android/app/google-services.json` and configure `FIREBASE_*` backend vars for closed-app FCM delivery.)*
 * **Honest KYC & Safety States**: `LivenessDetectionScreen` now reads backend `livenessCheck` (`Selfie Received · Under Review`, `Liveness Verified`, `Retake Required`) instead of faking completion; `VerificationPendingScreen` shows Pending Step & Next Action; `GalleryPhotoManagerScreen` shows per-photo match/pending status badges; `LiveLocationSharingScreen` clearly marks emergency-contact GPS dispatch as not configured yet instead of showing a misleading ON toggle.
 * **Uploads, Earnings & Accessibility**: Android 13+ System Photo Picker, compression & `60s` upload timeouts, double-tap guard on `ProfilePhotoUploadScreen`, image preview in `IncidentEvidenceUploadScreen`, transparent Gross/Pending/Hold/Net card on `EarningsDashboardScreen`, and preview-only disclosure + visual preview on `AccessibilitySettingsScreen`.
-* **Signed Android Beta Releases**: Triggered automatically on pushes to `main` via [android-beta-release.yml](.github/workflows/android-beta-release.yml) and published under [GitHub Releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases) (latest: [v1.0.99](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.99)).
+* See [Android beta releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases) for versioned APKs and checksums.
 * **Verification**: `tsc --noEmit` exit `0`, Jest **33/33 suites (182/182 tests) PASS**.
 
 ---
