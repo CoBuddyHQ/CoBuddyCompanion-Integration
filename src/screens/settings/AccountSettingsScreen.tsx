@@ -275,6 +275,18 @@ export function AccountSettingsScreen(): React.JSX.Element {
             onPress={() => navigation.navigate(Routes.CHANGE_PIN)} />
 
           <SettingRow
+            icon="devices"
+            label="Active Sessions & Devices"
+            subtitle="See signed-in devices and log out others"
+            onPress={() => navigation.navigate(Routes.ACTIVE_SESSIONS)} />
+
+          <SettingRow
+            icon="admin-panel-settings"
+            label="App Permissions"
+            subtitle="Allow Notifications, Camera, Mic, Location & Bluetooth"
+            onPress={() => navigation.navigate(Routes.APP_PERMISSIONS)} />
+
+          <SettingRow
             icon="security"
             label={t('settings.privacy_controls')}
             subtitle={t('settings.manage_who_can_see_your_profile')}

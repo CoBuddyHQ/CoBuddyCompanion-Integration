@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
  * Companions can Review or Decline each request from this screen.
  */
 import React, { useMemo, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, StatusBar, RefreshControl } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, StatusBar, RefreshControl, AppState } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
@@ -219,8 +219,10 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
     React.useCallback(() => {
       useRequestStore.getState().fetchRequests();
       const interval = setInterval(() => {
-        useRequestStore.getState().fetchRequests(false, { silent: true });
-      }, 10000);
+        if (AppState.currentState === 'active' && !require('../../services/api/services/socket.service').socketService?.isAppConnected?.()) {
+          useRequestStore.getState().fetchRequests(false, { silent: true });
+        }
+      }, 20000);
       return () => clearInterval(interval);
     }, [])
   );

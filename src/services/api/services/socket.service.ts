@@ -58,9 +58,26 @@ class SocketService {
 
   // Callbacks
   private onSessionMessage: ((msg: ChatMessage) => void) | null = null;
+  private onSessionDelivered: ((payload: any) => void) | null = null;
+  private onSessionRead: ((payload: any) => void) | null = null;
+  private onSessionEdited: ((payload: any) => void) | null = null;
+  private onSessionDeleted: ((payload: any) => void) | null = null;
+  private onSessionRevoked: ((payload: any) => void) | null = null;
   private onTypingIndicator: ((data: { isTyping: boolean; userId: string }) => void) | null = null;
   private onLocationUpdate: ((data: { lat: number; lng: number }) => void) | null = null;
   private onSupportMessage: ((msg: ChatMessage) => void) | null = null;
+
+  setSessionRevokedHandler(handler: ((payload: any) => void) | null): void {
+    this.onSessionRevoked = handler;
+  }
+
+  isAppConnected(): boolean {
+    return Boolean(this.appSocket?.connected);
+  }
+
+  isSessionConnected(): boolean {
+    return Boolean(this.sessionSocket?.connected);
+  }
 
   // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -73,7 +90,7 @@ class SocketService {
       auth: (cb: (data: { token: string | null }) => void) => {
         cb({ token: this.getToken() });
       },
-      transports: ['polling', 'websocket'] as any,
+      transports: ['websocket', 'polling'] as any,
       reconnection: true,
       reconnectionAttempts: 10,
       reconnectionDelay: 1000,
@@ -175,14 +192,24 @@ class SocketService {
       queryClient.invalidateQueries(['requests']);
       queryClient.invalidateQueries(['sessions']);
       useRequestStore.getState().fetchRequests().catch(() => {});
-      useSessionStore.getState().fetchUpcomingSessions().catch(() => {});
       this.refreshSessionState();
     });
 
     this.appSocket.on('session_updated', () => {
       queryClient.invalidateQueries(['sessions']);
-      useSessionStore.getState().fetchUpcomingSessions().catch(() => {});
       this.refreshSessionState();
+    });
+
+    this.appSocket.on('session_revoked', (payload: any) => {
+      this.onSessionRevoked?.(payload);
+    });
+
+    this.appSocket.on('new_message', (msg: any) => {
+      // Auto-ack delivery when a customer message reaches this device
+      if (msg?.senderType === 'customer' && msg?.sessionId && msg?.id) {
+        const { SessionsService } = require('./sessions.service');
+        void SessionsService.markChatDelivered?.(msg.sessionId, [msg.id]).catch(() => {});
+      }
     });
 
     this.appSocket.on('call_signal', (signal: any) => {
@@ -218,6 +245,10 @@ class SocketService {
     sessionId: string,
     callbacks?: {
       onMessage?: (msg: ChatMessage) => void;
+      onDelivered?: (payload: any) => void;
+      onRead?: (payload: any) => void;
+      onEdited?: (payload: any) => void;
+      onDeleted?: (payload: any) => void;
       onTyping?: (data: { isTyping: boolean; userId: string }) => void;
       onLocation?: (data: { lat: number; lng: number }) => void;
     }
@@ -225,6 +256,10 @@ class SocketService {
     if (this.sessionSocket?.connected && this.currentSessionId === sessionId) return;
 
     this.onSessionMessage = callbacks?.onMessage ?? null;
+    this.onSessionDelivered = callbacks?.onDelivered ?? null;
+    this.onSessionRead = callbacks?.onRead ?? null;
+    this.onSessionEdited = callbacks?.onEdited ?? null;
+    this.onSessionDeleted = callbacks?.onDeleted ?? null;
     this.onTypingIndicator = callbacks?.onTyping ?? null;
     this.onLocationUpdate = callbacks?.onLocation ?? null;
     this.currentSessionId = sessionId;
@@ -266,6 +301,26 @@ class SocketService {
       this.onSessionMessage?.(msg);
     });
 
+    this.sessionSocket.on('message_delivered', (payload: any) => {
+      this.onSessionDelivered?.(payload);
+    });
+
+    this.sessionSocket.on('messages_read', (payload: any) => {
+      this.onSessionRead?.(payload);
+    });
+
+    this.sessionSocket.on('message_edited', (payload: any) => {
+      this.onSessionEdited?.(payload);
+    });
+
+    this.sessionSocket.on('message_deleted', (payload: any) => {
+      this.onSessionDeleted?.(payload);
+    });
+
+    this.sessionSocket.on('session_revoked', (payload: any) => {
+      this.onSessionRevoked?.(payload);
+    });
+
     this.sessionSocket.on('call_signal', (signal: any) => {
       void companionCallManager.handleInboundSignal(signal);
     });
@@ -289,6 +344,10 @@ class SocketService {
     this.currentSessionId = null;
     this.sessionStatus = 'disconnected';
     this.onSessionMessage = null;
+    this.onSessionDelivered = null;
+    this.onSessionRead = null;
+    this.onSessionEdited = null;
+    this.onSessionDeleted = null;
     this.onTypingIndicator = null;
     this.onLocationUpdate = null;
   }

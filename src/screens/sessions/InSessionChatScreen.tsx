@@ -5,7 +5,7 @@ import i18next from "i18next";
  */
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  View, Text, FlatList, TextInput, TouchableOpacity, Image, Modal,
+  View, Text, FlatList, TextInput, TouchableOpacity, Image, Modal, AppState,
   StyleSheet, StatusBar, KeyboardAvoidingView, Platform, Alert, ActivityIndicator } from
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,6 +20,7 @@ import { ENV } from '../../config/env';
 import { useTranslation } from "react-i18next";
 
 import { socketService } from '../../services/api/services/socket.service';
+import { SessionsService } from '../../services/api/services/sessions.service';
 import { UploadsService } from '../../services/api/services/uploads.service';
 import { useSessionStore, ChatMessage } from '../../store/slices/sessionStore';
 import { pickMedia } from '../../utils/mediaPicker';
@@ -48,13 +49,14 @@ const Bubble: React.FC<{
   msg: Message;
   onPressImage?: (url: string) => void;
   onRetryFailed?: (msg: Message) => void;
-}> = ({ msg, onPressImage, onRetryFailed }) => {
+  onLongPressOwn?: (msg: Message) => void;
+}> = React.memo(({ msg, onPressImage, onRetryFailed, onLongPressOwn }) => {
     const { colors: _tc, isDark: _isDark } = useThemeColors();
     const s = useThemedStyles(_create_s);
   const isMe = msg.sender === 'companion' || msg.senderType === 'companion';
   const displayTime = msg.time || (msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Now');
   const { imageUrl, displayText } = resolveChatMedia(msg);
-  const showImage = Boolean(imageUrl) && msg.attachmentType !== 'video';
+  const showImage = Boolean(imageUrl) && msg.attachmentType !== 'video' && !msg.isDeleted;
   const [imgLoading, setImgLoading] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [retrySeed, setRetrySeed] = useState(0);
@@ -62,7 +64,21 @@ const Bubble: React.FC<{
   return (
     <View style={[s.bubbleWrap, isMe && s.bubbleWrapRight]}>
       {!isMe && <View style={s.customerDot} />}
-      <View style={[s.bubble, isMe ? s.bubbleMe : s.bubbleThem, msg.status === 'failed' && { opacity: 0.8 }]}>
+      <TouchableOpacity
+        activeOpacity={0.92}
+        delayLongPress={280}
+        onLongPress={
+          isMe && !msg.isDeleted && msg.status !== 'sending' && msg.status !== 'failed'
+            ? () => onLongPressOwn?.(msg)
+            : undefined
+        }
+        style={[s.bubble, isMe ? s.bubbleMe : s.bubbleThem, msg.status === 'failed' && { opacity: 0.8 }]}>
+        {msg.isDeleted ? (
+          <Text style={[s.bubbleText, isMe && s.bubbleTextMe, { fontStyle: 'italic', opacity: 0.72 }]}>
+            This message was unsent
+          </Text>
+        ) : (
+          <>
         {showImage && imageUrl ? (
           imgError ? (
             <TouchableOpacity
@@ -108,24 +124,35 @@ const Bubble: React.FC<{
           )
         ) : null}
         {displayText ? <Text style={[s.bubbleText, isMe && s.bubbleTextMe]}>{displayText}</Text> : null}
+          </>
+        )}
         <View style={s.bubbleMeta}>
+          {msg.editedAt && !msg.isDeleted ? (
+            <Text style={[s.bubbleTime, isMe && s.bubbleTimeMe, { fontStyle: 'italic', marginRight: 4 }]}>edited</Text>
+          ) : null}
           <Text style={[s.bubbleTime, isMe && s.bubbleTimeMe]}>{displayTime}</Text>
           {isMe && msg.status === 'failed' ? (
             <TouchableOpacity onPress={() => onRetryFailed?.(msg)} style={{ marginLeft: 6 }}>
               <Text style={{ fontSize: 10, color: '#7F1D1D', fontFamily: fontFamily.interBold }}>Retry</Text>
             </TouchableOpacity>
-          ) : isMe ? (
+          ) : isMe && !msg.isDeleted ? (
             <Icon
-              name={msg.status === 'read' ? 'done-all' : msg.status === 'sending' ? 'schedule' : 'done'}
-              size={12}
-              color={msg.status === 'read' ? _tc.safetyGreen : 'rgba(0,0,0,0.40)'}
+              name={
+                msg.status === 'read' || msg.status === 'delivered'
+                  ? 'done-all'
+                  : msg.status === 'sending'
+                    ? 'schedule'
+                    : 'done'
+              }
+              size={13}
+              color={msg.status === 'read' ? '#0284C7' : 'rgba(0,0,0,0.45)'}
               style={{ marginLeft: 3 }} />
           ) : null}
         </View>
-      </View>
+      </TouchableOpacity>
     </View>);
 
-};
+});
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
@@ -153,6 +180,9 @@ export function InSessionChatScreen(): React.JSX.Element {
   const [pendingUpload, setPendingUpload] = useState<PendingUpload | null>(null);
   const [attachSheetVisible, setAttachSheetVisible] = useState(false);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
+  const [selectedMsg, setSelectedMsg] = useState<Message | null>(null);
+  const [editingMsg, setEditingMsg] = useState<Message | null>(null);
+  const [editDraft, setEditDraft] = useState('');
   const listRef = useRef<FlatList>(null);
   const lastSendRef = useRef<{ text: string; at: number }>({ text: '', at: 0 });
 
@@ -162,16 +192,68 @@ export function InSessionChatScreen(): React.JSX.Element {
     if (sessionId) {
       useSessionStore.getState().setChatMessages([]);
       useSessionStore.getState().fetchChatMessages(sessionId);
+      void SessionsService.markChatRead(sessionId).catch(() => {});
       socketService.connectSession(sessionId, {
-        onMessage: (msg) => {
+        onMessage: (msg: any) => {
           useSessionStore.getState().addChatMessage(msg);
+          if (msg?.senderType === 'customer') {
+            void SessionsService.markChatRead(sessionId).catch(() => {});
+          }
+        },
+        onDelivered: (payload: any) => {
+          if (payload?.role === 'companion') return;
+          const prev = useSessionStore.getState().chatMessages;
+          useSessionStore.getState().setChatMessages(
+            prev.map((m) =>
+              (m.sender === 'companion' || m.senderType === 'companion') &&
+              !m.readAt &&
+              m.status !== 'read' &&
+              m.status !== 'sending' &&
+              m.status !== 'failed'
+                ? { ...m, deliveredAt: payload?.deliveredAt || new Date().toISOString(), status: 'delivered' as const }
+                : m,
+            ),
+          );
+        },
+        onRead: (payload: any) => {
+          if (payload?.role === 'companion') return;
+          const prev = useSessionStore.getState().chatMessages;
+          useSessionStore.getState().setChatMessages(
+            prev.map((m) =>
+              (m.sender === 'companion' || m.senderType === 'companion') &&
+              m.status !== 'sending' &&
+              m.status !== 'failed'
+                ? { ...m, readAt: payload?.readAt || new Date().toISOString(), status: 'read' as const }
+                : m,
+            ),
+          );
+        },
+        onEdited: (payload: any) => {
+          if (!payload?.message?.id) return;
+          useSessionStore.getState().addChatMessage({
+            ...payload.message,
+            sender: payload.message.senderType === 'companion' ? 'companion' : 'customer',
+          });
+        },
+        onDeleted: (payload: any) => {
+          const prev = useSessionStore.getState().chatMessages;
+          useSessionStore.getState().setChatMessages(
+            prev.map((m) =>
+              m.id === payload?.messageId ||
+              (payload?.clientMessageId && m.clientMessageId === payload.clientMessageId)
+                ? { ...m, isDeleted: true, status: 'deleted' as const, text: 'This message was unsent', attachmentUrl: null }
+                : m,
+            ),
+          );
         },
       });
 
-      // Periodic background polling fallback to ensure synchronization
+      // Fallback polling ONLY when socket is disconnected and app is foregrounded
       interval = setInterval(() => {
-        useSessionStore.getState().fetchChatMessages(sessionId);
-      }, 3000);
+        if (AppState.currentState === 'active' && !socketService.isSessionConnected()) {
+          useSessionStore.getState().fetchChatMessages(sessionId);
+        }
+      }, 10000);
     }
     return () => {
       if (interval) clearInterval(interval);
@@ -272,7 +354,7 @@ export function InSessionChatScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor="#0D1B2E" />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.secondaryBg} />
 
       {/* ── Custom Header ── */}
       <View style={s.header}>
@@ -294,10 +376,16 @@ export function InSessionChatScreen(): React.JSX.Element {
           <Text style={s.headerStatus}> {i18next.t('sessions.active_booking_chat', 'Active Booking Chat')} </Text>
         </View>
 
-        {/* Call shortcut */}
+        {/* Video + Voice Call shortcuts */}
+        <TouchableOpacity accessibilityRole="button"
+          style={[s.callBtn, { marginRight: 8 }]}
+          onPress={() => navigation.navigate(Routes.IN_SESSION_CALL, { sessionId, customerName, callType: 'video' })}
+          accessibilityLabel="Video call customer">
+          <Icon name="videocam" size={18} color={_tc.gold} />
+        </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button"
           style={s.callBtn}
-          onPress={() => navigation.navigate(Routes.IN_SESSION_CALL, { sessionId, customerName })}
+          onPress={() => navigation.navigate(Routes.IN_SESSION_CALL, { sessionId, customerName, callType: 'audio' })}
           accessibilityLabel={i18next.t("accessibility.call_customer")}>
           <Icon name="call" size={18} color={_tc.gold} />
         </TouchableOpacity>
@@ -320,7 +408,12 @@ export function InSessionChatScreen(): React.JSX.Element {
           data={messages}
           keyExtractor={(m, idx) => m.id || m.clientMessageId || String(idx)}
           renderItem={({ item }) => (
-            <Bubble msg={item} onPressImage={setPreviewImageUrl} onRetryFailed={handleRetryMessage} />
+            <Bubble
+              msg={item}
+              onPressImage={setPreviewImageUrl}
+              onRetryFailed={handleRetryMessage}
+              onLongPressOwn={setSelectedMsg}
+            />
           )}
           contentContainerStyle={s.listContent}
           initialNumToRender={12}
@@ -434,6 +527,120 @@ export function InSessionChatScreen(): React.JSX.Element {
       </Modal>
 
       <Modal
+        visible={Boolean(selectedMsg)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setSelectedMsg(null)}>
+        <TouchableOpacity
+          style={s.sheetOverlay}
+          activeOpacity={1}
+          onPress={() => setSelectedMsg(null)}>
+          <View style={s.attachSheet}>
+            <Text style={s.attachSheetTitle}>Message Actions</Text>
+            {selectedMsg && !selectedMsg.attachmentUrl ? (
+              <TouchableOpacity
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: _tc.borderSurface }}
+                onPress={() => {
+                  setEditDraft(selectedMsg.text || '');
+                  setEditingMsg(selectedMsg);
+                  setSelectedMsg(null);
+                }}>
+                <Icon name="edit" size={22} color={_tc.textPrimary} />
+                <Text style={{ fontFamily: fontFamily.interSemiBold, fontSize: 15, color: _tc.textPrimary }}>Edit Message</Text>
+              </TouchableOpacity>
+            ) : null}
+            <TouchableOpacity
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 }}
+              onPress={() => {
+                const target = selectedMsg;
+                setSelectedMsg(null);
+                if (!target?.id || !sessionId) return;
+                Alert.alert('Unsend Message?', 'This message will be removed for both of you.', [
+                  { text: 'Cancel', style: 'cancel' },
+                  {
+                    text: 'Unsend',
+                    style: 'destructive',
+                    onPress: () => {
+                      void SessionsService.deleteChatMessage(sessionId, target.id)
+                        .then(() => {
+                          const prev = useSessionStore.getState().chatMessages;
+                          useSessionStore.getState().setChatMessages(
+                            prev.map((m) =>
+                              m.id === target.id
+                                ? { ...m, isDeleted: true, status: 'deleted' as const, text: 'This message was unsent', attachmentUrl: null }
+                                : m,
+                            ),
+                          );
+                        })
+                        .catch((err: any) => Alert.alert('Cannot unsend', err?.message || 'Please retry.'));
+                    },
+                  },
+                ]);
+              }}>
+              <Icon name="undo" size={22} color="#C0392B" />
+              <Text style={{ fontFamily: fontFamily.interBold, fontSize: 15, color: '#C0392B' }}>Unsend for Everyone</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
+      <Modal
+        visible={Boolean(editingMsg)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setEditingMsg(null)}>
+        <View style={s.sheetOverlay}>
+          <View style={s.attachSheet}>
+            <Text style={s.attachSheetTitle}>Edit Message</Text>
+            <TextInput
+              value={editDraft}
+              onChangeText={setEditDraft}
+              multiline
+              autoFocus
+              style={{
+                borderWidth: 1,
+                borderColor: _tc.borderSurface,
+                borderRadius: 12,
+                padding: 12,
+                color: _tc.textPrimary,
+                minHeight: 72,
+                marginBottom: 16,
+              }}
+              placeholder="Update message..."
+              placeholderTextColor={_tc.textMuted}
+            />
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <TouchableOpacity
+                style={{ flex: 1, paddingVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: _tc.borderSurface, alignItems: 'center' }}
+                onPress={() => setEditingMsg(null)}>
+                <Text style={{ color: _tc.textPrimary, fontFamily: fontFamily.interSemiBold }}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{ flex: 1, paddingVertical: 12, borderRadius: 10, backgroundColor: _tc.gold, alignItems: 'center' }}
+                onPress={() => {
+                  const clean = editDraft.trim();
+                  const targetId = editingMsg?.id;
+                  if (!clean || !targetId || !sessionId) return;
+                  void SessionsService.editChatMessage(sessionId, targetId, clean)
+                    .then((updated: any) => {
+                      useSessionStore.getState().addChatMessage({
+                        ...updated,
+                        sender: 'companion',
+                        senderType: 'companion',
+                      });
+                      setEditingMsg(null);
+                      setEditDraft('');
+                    })
+                    .catch((err: any) => Alert.alert('Cannot edit', err?.message || 'Please retry.'));
+                }}>
+                <Text style={{ color: _tc.onGold, fontFamily: fontFamily.interBold }}>Save</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
         visible={Boolean(previewImageUrl)}
         transparent
         animationType="fade"
@@ -464,7 +671,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           // Header
           header: {
             flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-            backgroundColor: '#0D1B2E',
+            backgroundColor: _tc.secondaryBg,
             paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
             borderBottomWidth: 1, borderBottomColor: 'rgba(214,168,79,0.15)'
           },

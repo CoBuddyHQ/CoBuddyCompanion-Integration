@@ -214,21 +214,26 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
     try {
       const { UploadsService } = require('../../services/api/services/uploads.service');
       const { ProfileService } = require('../../services/api/services/profile.service');
-      try {
-        await UploadsService.deleteGalleryPhoto(photoId);
-      } catch (e) {
-        // Ignore deletion stub errors
+      const isUuidLike = /^[0-9a-zA-Z_-]{16,40}$/.test(photoId) && !photoId.includes('/') && !photoId.includes('.');
+      if (isUuidLike) {
+        try {
+          await UploadsService.deleteGalleryPhoto(photoId);
+          await get().fetchProfile(true);
+          return;
+        } catch {
+          // Fall through to profile photo list replacement
+        }
       }
       const state = get();
       const currentGallery = state.profile?.galleryPhotos || [];
-      const updatedGallery = currentGallery.filter(p => p !== photoId && !p.includes(photoId));
+      const updatedGallery = currentGallery.filter(
+        (p) => p !== photoId && !p.includes(photoId),
+      );
 
       let serverProfile: any = null;
       try {
         serverProfile = await ProfileService.updatePhotos({ galleryPhotos: updatedGallery });
-      } catch (e) {
-        // Log API call
-      }
+      } catch {}
 
       const rawNext = serverProfile?.companionId
         ? serverProfile

@@ -66,6 +66,7 @@ export function IncomingCallScreen(): React.JSX.Element {
   const route = useRoute<RouteType>();
   const customerName = route.params?.customerName ?? 'Customer';
   const sessionId = (route.params as any)?.sessionId ?? '';
+  const callType = (route.params as any)?.callType === 'video' ? 'video' : 'audio';
   const handledRef = useRef(false);
   const [accepting, setAccepting] = useState(false);
 
@@ -105,6 +106,7 @@ export function IncomingCallScreen(): React.JSX.Element {
           sessionId: sessionId || post.sessionId,
           customerName,
           callId: post.callId || (route.params as any)?.callId || undefined,
+          callType: post.callType || callType,
           isIncoming: true,
         });
       } else if (navigation.canGoBack()) {
@@ -127,13 +129,15 @@ export function IncomingCallScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor="#09111F" />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
 
       {/* Top section */}
       <View style={s.topSection}>
-        <Text style={s.callingLabel}> {t('sessions.incoming_call')} </Text>
+        <Text style={s.callingLabel}>
+          {callType === 'video' ? 'Incoming Video Call' : t('sessions.incoming_call', 'Incoming Voice Call')}
+        </Text>
         <Text style={s.customerName}>{customerName}</Text>
-        <Text style={s.subtitle}> {t('sessions.cobuddy_customer')} </Text>
+        <Text style={s.subtitle}>{t('sessions.cobuddy_customer', 'KoBuddy Customer')}</Text>
       </View>
 
       {/* Avatar + pulsing rings */}
@@ -152,25 +156,27 @@ export function IncomingCallScreen(): React.JSX.Element {
           {/* Decline */}
           <View style={s.actionWrap}>
             <TouchableOpacity accessibilityRole="button"
-              style={s.declineBtn}
+              style={[s.declineBtn, accepting && { opacity: 0.55 }]}
+              disabled={accepting}
               onPress={handleDecline}
               activeOpacity={0.8}
               accessibilityLabel={t("accessibility.decline_call")}>
               <Icon name="call-end" size={32} color={_tc.white} />
             </TouchableOpacity>
-            <Text style={s.actionLabel}> {t('sessions.decline')} </Text>
+            <Text style={s.actionLabel}>{t('sessions.decline', 'Decline')}</Text>
           </View>
 
           {/* Accept */}
           <View style={s.actionWrap}>
             <TouchableOpacity accessibilityRole="button"
-              style={s.acceptBtn}
+              style={[s.acceptBtn, accepting && { opacity: 0.55 }]}
+              disabled={accepting}
               onPress={() => void handleAccept()}
               activeOpacity={0.8}
               accessibilityLabel={t("accessibility.accept_call")}>
-              <Icon name="call" size={32} color={_tc.white} />
+              <Icon name={callType === 'video' ? 'videocam' : 'call'} size={32} color={_tc.white} />
             </TouchableOpacity>
-            <Text style={s.actionLabel}> {t('sessions.accept')} </Text>
+            <Text style={s.actionLabel}>{t('sessions.accept', 'Accept')}</Text>
           </View>
         </View>
       </View>
@@ -183,7 +189,7 @@ const AVATAR_SIZE = 110;
 const RING_SIZE = AVATAR_SIZE + 20;
 
 const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
-          root: { flex: 1, backgroundColor: '#09111F', alignItems: 'center' },
+          root: { flex: 1, backgroundColor: _tc.rootBg, alignItems: 'center' },
 
           // Top
           topSection: { alignItems: 'center', marginTop: spacing.xxxxl, paddingHorizontal: spacing.xl },

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { companionCallManager, type ActiveCallState } from '../../services/api/services/callManager';
@@ -15,21 +15,33 @@ export const ActiveCallBanner: React.FC = () => {
 
   useEffect(() => {
     const unsub = companionCallManager.subscribe(setCall);
-    const timer = setInterval(() => {
+    const updateRoute = () => {
       if (navigationRef.isReady()) {
         setRouteName(navigationRef.getCurrentRoute()?.name || '');
       }
-    }, 500);
+    };
+    updateRoute();
+    const navUnsub = navigationRef.addListener?.('state', updateRoute);
     return () => {
       unsub();
-      clearInterval(timer);
+      if (typeof navUnsub === 'function') navUnsub();
     };
   }, []);
 
-  const active = call.callId && ['ringing_out', 'connecting', 'connected'].includes(call.status);
+  const active =
+    call.callId && ['ringing_in', 'ringing_out', 'connecting', 'connected'].includes(call.status);
   if (!active || routeName === Routes.IN_SESSION_CALL || routeName === Routes.INCOMING_CALL) {
     return null;
   }
+
+  const label =
+    call.status === 'ringing_in'
+      ? `Incoming ${call.callType === 'video' ? 'video' : 'voice'} call · ${call.peerName}`
+      : call.status === 'connected'
+        ? `Ongoing ${call.callType === 'video' ? 'video' : 'voice'} call · ${call.peerName}`
+        : call.direction === 'incoming'
+          ? `Connecting to ${call.peerName}...`
+          : `Calling ${call.peerName}...`;
 
   return (
     <TouchableOpacity
@@ -40,30 +52,33 @@ export const ActiveCallBanner: React.FC = () => {
       ]}
       onPress={() => {
         if (navigationRef.isReady()) {
-          (navigationRef.navigate as any)(Routes.IN_SESSION_CALL, {
+          const target =
+            call.status === 'ringing_in' ? Routes.INCOMING_CALL : Routes.IN_SESSION_CALL;
+          (navigationRef.navigate as any)(target, {
             sessionId: call.sessionId,
             customerName: call.peerName,
             callId: call.callId,
+            callType: call.callType,
             isIncoming: call.direction === 'incoming',
           });
         }
       }}
       accessibilityRole="button"
-      accessibilityLabel="Return to active voice call"
+      accessibilityLabel="Return to active call"
     >
-      <Icon name="phone-in-talk" size={16} color="#07111F" />
+      <Icon name={call.callType === 'video' ? 'videocam' : 'phone-in-talk'} size={18} color="#07111F" />
       <Text style={styles.text} numberOfLines={1}>
-        {call.status === 'connected' ? `Ongoing call · ${call.peerName}` : `Calling ${call.peerName}...`} — Tap to return
+        {label} — Tap to return
       </Text>
       <TouchableOpacity
         onPress={(e) => {
           e.stopPropagation();
           void companionCallManager.endCall('Call ended');
         }}
-        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         accessibilityLabel="End call"
       >
-        <Icon name="call-end" size={18} color="#07111F" />
+        <Icon name="call-end" size={20} color="#07111F" />
       </TouchableOpacity>
     </TouchableOpacity>
   );
@@ -74,14 +89,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 12,
     right: 12,
-    zIndex: 999,
+    zIndex: 10000,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
     paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 12,
-    elevation: 6,
+    paddingVertical: 12,
+    borderRadius: 14,
+    elevation: 16,
   },
   text: {
     flex: 1,

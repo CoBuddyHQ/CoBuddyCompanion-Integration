@@ -42,6 +42,8 @@ import {TrustScoreImprovementTasksScreen} from '../../screens/profile/TrustScore
 import {BadgesAchievementsScreen} from '../../screens/profile/BadgesAchievementsScreen';
 import {EditBasicProfileScreen} from '../../screens/profile/EditBasicProfileScreen';
 import {AccountSettingsScreen} from '../../screens/settings/AccountSettingsScreen';
+import {AppPermissionsScreen} from '../../screens/settings/AppPermissionsScreen';
+import {ActiveSessionsScreen} from '../../screens/settings/ActiveSessionsScreen';
 import {GalleryPhotoManagerScreen} from '../../screens/profile/GalleryPhotoManagerScreen';
 import {CompanionSafetyHubScreen} from '../../screens/safety/CompanionSafetyHubScreen';
 import {BankDetailsScreen} from '../../screens/settings/BankDetailsScreen';
@@ -98,6 +100,8 @@ const ProfileStack: React.FC = () => (
 
     {/* ── Settings (CPN-187–195) ── */}
     <Stack.Screen name={Routes.ACCOUNT_SETTINGS} component={AccountSettingsScreen} options={{headerShown: false}} />
+    <Stack.Screen name={Routes.APP_PERMISSIONS} component={AppPermissionsScreen} options={{headerShown: false}} />
+    <Stack.Screen name={Routes.ACTIVE_SESSIONS} component={ActiveSessionsScreen} options={{headerShown: false}} />
     <Stack.Screen name={Routes.NOTIFICATION_PREFERENCES} component={NotificationPreferencesScreen} options={{headerShown: false}} />
     <Stack.Screen name={Routes.PRIVACY_CONTROLS} component={PrivacyControlsScreen} options={{headerShown: false}} />
     <Stack.Screen name={Routes.LANGUAGE_SETTINGS} component={AppLanguageSettingsScreen} options={{headerShown: false}} />

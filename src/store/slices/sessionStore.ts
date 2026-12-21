@@ -104,7 +104,12 @@ export interface ChatMessage {
   attachmentType?: string | null;
   time?: string;
   timestamp?: string;
-  status?: 'sending' | 'sent' | 'read' | 'failed';
+  deliveredAt?: string | null;
+  readAt?: string | null;
+  editedAt?: string | null;
+  isDeleted?: boolean;
+  deletedAt?: string | null;
+  status?: 'sending' | 'sent' | 'delivered' | 'read' | 'deleted' | 'failed';
 }
 
 interface SessionState {
@@ -498,7 +503,18 @@ export const useSessionStore = create<SessionState>((set, get) => ({
           attachmentType: m.attachmentType || null,
           timestamp: m.timestamp || m.createdAt,
           time: m.time || new Date(m.timestamp || m.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          status: m.status || 'sent',
+          deliveredAt: m.deliveredAt || null,
+          readAt: m.readAt || null,
+          editedAt: m.editedAt || null,
+          isDeleted: Boolean(m.isDeleted),
+          deletedAt: m.deletedAt || null,
+          status: m.isDeleted
+            ? 'deleted'
+            : m.readAt || m.isRead || m.status === 'read'
+              ? 'read'
+              : m.deliveredAt || m.status === 'delivered'
+                ? 'delivered'
+                : m.status || 'sent',
         }));
         const pendingOptimistic = get().chatMessages.filter(
           (local: any) =>

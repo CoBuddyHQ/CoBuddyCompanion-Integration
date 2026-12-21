@@ -131,7 +131,9 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
     const sub = AppState.addEventListener('change', state => {
       if (state === 'active') void checkStatus();
     });
-    const pollId = setInterval(() => { void checkStatus(); }, 3000);
+    const pollId = setInterval(() => {
+      if (AppState.currentState === 'active') void checkStatus();
+    }, 8000);
     return () => { mounted = false; clearInterval(pollId); sub.remove(); };
   }, [sessionId, navigation, terminalTransitionGuard]);
 

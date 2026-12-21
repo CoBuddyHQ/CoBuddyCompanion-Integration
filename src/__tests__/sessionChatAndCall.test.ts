@@ -74,13 +74,14 @@ describe('sessionStore chat deduplication & call signaling', () => {
     expect(companionCallManager.getState().status).toBe('ringing_in');
     expect(navCalls[0]).toEqual({
       screen: 'incoming',
-      params: { callId: 'call-99', sessionId: 'sess-1', customerName: 'Avinash' },
+      params: { callId: 'call-99', sessionId: 'sess-1', customerName: 'Avinash', callType: 'audio' },
     });
 
     await companionCallManager.acceptIncomingCall();
     expect(SessionsService.sendCallSignal).toHaveBeenCalledWith('sess-1', {
       callId: 'call-99',
       event: 'call_accept',
+      callType: 'audio',
     });
 
     await companionCallManager.handleInboundSignal({
@@ -90,5 +91,6 @@ describe('sessionStore chat deduplication & call signaling', () => {
       sessionId: 'sess-1',
     });
     expect(companionCallManager.getState().status).toBe('ended');
+    companionCallManager.resetForLogout();
   });
 });

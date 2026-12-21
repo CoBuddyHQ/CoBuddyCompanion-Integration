@@ -523,12 +523,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   // ── logout ─────────────────────────────────────────────────────────────────
-  logout: async () => {
-    try {
-      await AuthService.logout();
-    } catch {
-      // Swallow — logout locally regardless
+  logout: async (skipServerRevoke = false) => {
+    if (!skipServerRevoke) {
+      try {
+        const deviceId = await AsyncStorage.getItem('@cb_device_id');
+        await AuthService.logout(deviceId ? { deviceId } : undefined);
+      } catch {
+        // Swallow — logout locally regardless
+      }
     }
+    try {
+      require('../../services/api/services/socket.service').socketService?.disconnectAll?.();
+    } catch {}
     await AsyncStorage.removeItem(K.TOKEN);
     await AsyncStorage.removeItem(K.REFRESH);
     await AsyncStorage.removeItem(K.COMPANION_ID);
@@ -625,8 +631,15 @@ function _wireApiClient(get: () => AuthState) {
   configureApiClient({
     getToken: () => get().token,
     getRefreshToken: () => get().refreshToken,
-    onUnauthorized: () => get().logout(),
+    // Clear only this device locally on failed refresh so we don't revoke other devices
+    onUnauthorized: () => (get().logout as any)(true),
     onTokenRefreshed: (newToken, newRefreshToken) => get().updateAccessToken(newToken, newRefreshToken),
     onOnboardingStatusReceived: (status) => useApplicationStore.getState().hydrateOnboardingStatus(status),
   });
+  try {
+    const { socketService } = require('../../services/api/services/socket.service');
+    socketService?.setSessionRevokedHandler?.(() => {
+      void (get().logout as any)(true);
+    });
+  } catch {}
 }

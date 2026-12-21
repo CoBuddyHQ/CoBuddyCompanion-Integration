@@ -195,6 +195,8 @@ export const Routes = {
 
   // ─── Settings (CPN-187 → CPN-195) ────────────────────────────────────────
   ACCOUNT_SETTINGS: 'CPN_187_AccountSettings',
+  APP_PERMISSIONS: 'CPN_APP_PERMISSIONS',
+  ACTIVE_SESSIONS: 'CPN_ACTIVE_SESSIONS',
   NOTIFICATION_PREFERENCES: 'CPN_188_NotificationPreferences',
   PRIVACY_CONTROLS: 'CPN_189_PrivacyControls',
   LANGUAGE_SETTINGS: 'CPN_190_LanguageSettings',

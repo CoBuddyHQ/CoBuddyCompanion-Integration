@@ -34,6 +34,19 @@ export function resolveCompanionTarget(
   }
 
   const route = typeof data.route === 'string' && data.route.trim() ? data.route.trim() : '';
+  if (route === Routes.IN_SESSION_CALL || route === Routes.INCOMING_CALL) {
+    return {
+      screen: route,
+      params: {
+        sessionId: data.sessionId,
+        customerName: data.customerName || data.peerName || 'Customer',
+        callId: data.callId,
+        callType: data.callType === 'video' ? 'video' : 'audio',
+        isIncoming: data.direction === 'incoming',
+        ...parsedParams,
+      },
+    };
+  }
   if (route) {
     return { screen: route, params: parsedParams };
   }

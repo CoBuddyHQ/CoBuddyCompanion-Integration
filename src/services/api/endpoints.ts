@@ -24,6 +24,7 @@ export const Endpoints = {
     VERIFY_OTP:       '/auth/companion/otp/verify',      // POST → {accessToken, refreshToken, companionId, authStatus}
     REFRESH_TOKEN:    '/auth/companion/token/refresh',   // POST → {accessToken}
     LOGOUT:           '/auth/companion/logout',          // POST
+    LOGOUT_ALL:       '/auth/companion/logout-all',      // POST
     SET_PIN:          '/auth/companion/pin/set',         // POST
     VERIFY_PIN:       '/auth/companion/pin/verify',      // POST
     BIOMETRIC_ENROLL: '/auth/companion/biometric/enroll',// POST
@@ -131,6 +132,10 @@ export const Endpoints = {
     RATE_CUSTOMER:        '/companion/sessions/:sessionId/rate-customer',     // POST
     CHAT_GET:             '/companion/sessions/:sessionId/chat',              // GET
     CHAT_SEND:            '/companion/sessions/:sessionId/chat',              // POST
+    CHAT_DELIVERED:       '/companion/sessions/:sessionId/chat/delivered',    // PATCH
+    CHAT_READ:            '/companion/sessions/:sessionId/chat/read',         // PATCH
+    CHAT_EDIT:            '/companion/sessions/:sessionId/chat/:messageId',   // PATCH
+    CHAT_DELETE:          '/companion/sessions/:sessionId/chat/:messageId',   // DELETE
     CALL_TOKEN:           '/companion/sessions/:sessionId/call/token',        // POST
     CALL_SIGNAL:          '/companion/sessions/:sessionId/call/signal',       // POST
     CALL_ICE_SERVERS:     '/companion/sessions/calls/ice-servers',            // GET
@@ -223,6 +228,7 @@ export const Endpoints = {
   // ═══════════════════════════════════════════════════════════════════
   ACCOUNT: {
     SETTINGS:           '/companion/account/settings',                      // GET
+    SESSIONS:           '/companion/account/sessions',                      // GET / DELETE /:id
     NOTIFICATION_PREFS: '/companion/account/notification-preferences',      // PUT
     PRIVACY_CONTROLS:   '/companion/account/privacy',                       // PUT
     LANGUAGE:           '/companion/account/language',                      // PUT

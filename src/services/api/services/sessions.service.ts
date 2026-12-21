@@ -4,7 +4,7 @@
  * DTOs verified against sessions.controller.ts
  */
 
-import { apiGet, apiPost, apiUpload } from '../client';
+import { apiGet, apiPost, apiPatch, apiDelete, apiUpload } from '../client';
 import { Endpoints, buildPath } from '../endpoints';
 import type { Session } from '../../../store/types/store.types';
 
@@ -132,6 +132,22 @@ export const SessionsService = {
   /** POST /companion/sessions/:sessionId/chat */
   sendChatMessage: (sessionId: string, dto: ChatMessageDto) =>
     apiPost(buildPath(Endpoints.SESSIONS.CHAT_SEND, { sessionId }), dto),
+
+  /** PATCH /companion/sessions/:sessionId/chat/delivered */
+  markChatDelivered: (sessionId: string, messageIds?: string[]) =>
+    apiPatch(buildPath(Endpoints.SESSIONS.CHAT_DELIVERED, { sessionId }), { messageIds }),
+
+  /** PATCH /companion/sessions/:sessionId/chat/read */
+  markChatRead: (sessionId: string) =>
+    apiPatch(buildPath(Endpoints.SESSIONS.CHAT_READ, { sessionId }), {}),
+
+  /** PATCH /companion/sessions/:sessionId/chat/:messageId */
+  editChatMessage: (sessionId: string, messageId: string, text: string) =>
+    apiPatch(buildPath(Endpoints.SESSIONS.CHAT_EDIT, { sessionId, messageId }), { text }),
+
+  /** DELETE /companion/sessions/:sessionId/chat/:messageId */
+  deleteChatMessage: (sessionId: string, messageId: string) =>
+    apiDelete(buildPath(Endpoints.SESSIONS.CHAT_DELETE, { sessionId, messageId })),
 
   /** POST /companion/sessions/:sessionId/call/token */
   getCallToken: (sessionId: string) =>

@@ -137,7 +137,7 @@ const RootNavigator: React.FC = () => {
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
-        void MasterDataService.fetchMasterData(true).catch(() => null);
+        void MasterDataService.fetchMasterData(false).catch(() => null);
         if (authStatus !== 'unauthenticated' || isHardBlocked) {
           void useAccountStatusStore.getState().refreshStatus();
         }
@@ -165,10 +165,10 @@ const RootNavigator: React.FC = () => {
       }
     });
     const timer = setInterval(() => {
-      if (appState === 'active') {
+      if (appState === 'active' && !require('../services/api/services/socket.service').socketService?.isAppConnected?.()) {
         void companionCallManager.checkPendingCall();
       }
-    }, 8000);
+    }, 20000);
     (timer as any)?.unref?.();
     return () => {
       sub.remove();
