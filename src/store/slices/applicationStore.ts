@@ -846,7 +846,9 @@ export const useApplicationStore = create<ApplicationState>((set, get) => ({
         bankVerified:
           typeof (status as any)?.bankVerified === 'boolean'
             ? (status as any).bankVerified
-            : s.bankVerified,
+            : hasAuthoritativeModules
+              ? false
+              : s.bankVerified,
         upiVerified:
           typeof (status as any)?.upiVerified === 'boolean'
             ? (status as any).upiVerified
