@@ -8,17 +8,17 @@
 
 The **CoBuddy Companion Mobile App** is the dedicated supply-side mobile application empowering verified companions on the CoBuddy platform. Built with **React Native** and **TypeScript**, the app provides end-to-end tooling for managing companion applications, profile rates and portfolios, accepting or counter-offering customer booking requests, tracking in-person sessions with meeting check-ins, monitoring net earnings, and requesting automated bank payouts.
 
-### Signed Android beta [v1.0.104](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.104)
+### Signed Android beta [v1.0.105](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.105)
 
-[**Download Companion for ARM64**](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.104/CoBuddy-Companion_v1.0.104-arm64-v8a.apk) (47.36 MB) · [All releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases) · Customer [v1.0.50](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.50)
+[**Download Companion for ARM64**](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.105/CoBuddy-Companion_v1.0.105-arm64-v8a.apk) (47.35 MB) · [All releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases) · Customer [v1.0.51](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.51)
 
 For a 64-bit ARM phone, choose **arm64-v8a**. Choose **x86_64** for an x86_64 emulator. Use **Universal** for 32-bit devices or if you are unsure. Install one APK per app.
 
 | Android device | Download and checksum |
 |:--|:--|
-| 64-bit ARM phone (`arm64-v8a`) | [Download 47.36 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.104/CoBuddy-Companion_v1.0.104-arm64-v8a.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.104/CoBuddy-Companion_v1.0.104-arm64-v8a.apk.sha256) |
-| x86_64 emulator | [Download 51.71 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.104/CoBuddy-Companion_v1.0.104-x86_64.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.104/CoBuddy-Companion_v1.0.104-x86_64.apk.sha256) |
-| Universal | [Download 135.29 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.104/CoBuddy-Companion-v1.0.104.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.104/CoBuddy-Companion-v1.0.104.apk.sha256) |
+| 64-bit ARM phone (`arm64-v8a`) | [Download 47.35 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.105/CoBuddy-Companion_v1.0.105-arm64-v8a.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.105/CoBuddy-Companion_v1.0.105-arm64-v8a.apk.sha256) |
+| x86_64 emulator | [Download 51.70 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.105/CoBuddy-Companion_v1.0.105-x86_64.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.105/CoBuddy-Companion_v1.0.105-x86_64.apk.sha256) |
+| Universal | [Download 135.27 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.105/CoBuddy-Companion-v1.0.105.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.105/CoBuddy-Companion-v1.0.105.apk.sha256) |
 
 After submitting your application, look for **Profile Under Review**. Use **Check Review Status** to refresh the decision.
 
@@ -251,13 +251,13 @@ npm test
 # Run TypeScript type check
 npx tsc --noEmit
 ```
-* TypeScript passed. All 213 tests in 40 Jest suites passed in CI for [v1.0.104](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.104).
+* TypeScript passed. All 213 tests in 40 Jest suites passed in CI for [v1.0.105](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.105).
 
 ---
 
 ## 9. Android Beta Releases, CI/CD & Auto-Updates
 
-* [**Download Companion for ARM64**](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.104/CoBuddy-Companion_v1.0.104-arm64-v8a.apk) · [Other builds and checksums](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.104)
+* [**Download Companion for ARM64**](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.105/CoBuddy-Companion_v1.0.105-arm64-v8a.apk) · [Other builds and checksums](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.105)
 * **Automated CI/CD Workflows**:
   * [CoBuddy Companion Android Beta Release](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/actions/workflows/android-beta-release.yml) — validates TypeScript + Jest, restores the signing keystore from `COBUDDY_RELEASE_*` secrets, compiles & signs the release APK, saves the APK as a workflow artifact, and publishes versioned pre-releases (`v1.0.<run_number>`).
   * [CoBuddy Companion Mobile CI](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/actions/workflows/mobile-ci.yml) — fast PR/push TypeScript & Jest verification.
@@ -336,3 +336,10 @@ npx tsc --noEmit
 * **Chat Ticks, Edit & Unsend (`InSessionChatScreen.tsx`, `sessionStore.ts`)**: Sent/delivered/double-blue (`#0284C7`) ticks, `markChatRead`, long-press **Edit** & **Unsend for Everyone** modals, `edited` label, unsent tombstone, themed header, `React.memo(Bubble)`, and Video Call button.
 * **Session Isolation, Gallery & Latency**: `logout(skipServerRevoke?)` with `@cb_device_id`, `session_revoked` Socket.IO handling, fixed `deleteGalleryPhoto` to refresh authoritative DB rows, `transports: ['websocket', 'polling']`, deduped `fetchUpcomingSessions()`, and socket-gated `AppState`-aware fallback polls.
 * **Verification**: `tsc --noEmit` exit `0`; CI Jest **40/40 suites (213/213 tests) PASS**, Mobile CI `50750786979` **success**. Published: [v1.0.104](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.104) (run `50750786933` **success**, `d9112dd`, ARM64 `47.36 MB` / x86_64 `51.71 MB` / Universal `135.29 MB`) · Paired Customer: [v1.0.50](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.50) (run `50750774625` **success**, `5db65f9`) · Azure deploys: Companion `50751186666`, Customer `50751176518` (**success**).
+
+---
+
+## 17. December 21, 2026 (Batch 4.1) — Video Calling Removed (Redesigned Voice Calling Kept)
+
+* **Removed Video Calling**: Removed `FOREGROUND_SERVICE_CAMERA` and `camera` FGS type from `AndroidManifest.xml`/`CallForegroundService.kt`, removed `<RTCView>` / camera toggle / flip / audio→video upgrade modal from `InSessionCallScreen.tsx` (retaining the redesigned Dark/Light voice UI), removed Video Call button from `InSessionChatScreen.tsx`, simplified `callManager.ts` + `ActiveCallBanner.tsx` + `IncomingCallScreen.tsx` + `navigation.types.ts` to audio-only, and updated `AppPermissionsScreen.tsx` copy (Camera kept solely for live selfie KYC & profile photos).
+* **Published**: [v1.0.105](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.105) (run `50755164094` **success**, `40b7d9d`, ARM64 `47.35 MB` / x86_64 `51.70 MB` / Universal `135.27 MB`) · Paired Customer: [v1.0.51](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.51) (run `50755154072` **success**, `0d4f8f5`) · Azure deploys: Companion `50755142639`, Customer `50755133894` (**success**).
