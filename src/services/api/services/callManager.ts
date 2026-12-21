@@ -10,11 +10,8 @@ export type CallStatus =
   | 'connected'
   | 'ended';
 
-export type CallType = 'audio' | 'video';
-
 export interface ActiveCallState {
   callId: string | null;
-  callType: CallType;
   sessionId: string;
   peerName: string;
   direction: 'outgoing' | 'incoming';
@@ -24,12 +21,6 @@ export interface ActiveCallState {
   startedAtMs: number | null;
   isMuted: boolean;
   isSpeaker: boolean;
-  isCameraEnabled: boolean;
-  isFrontCamera: boolean;
-  isRemoteCameraEnabled: boolean;
-  localStreamURL: string | null;
-  remoteStreamURL: string | null;
-  pendingVideoUpgradeFromPeer: boolean;
   hasAudioStream: boolean;
   endReason?: string;
 }
@@ -66,27 +57,9 @@ async function ensureAudioPermission(): Promise<boolean> {
   }
 }
 
-async function ensureCameraPermission(): Promise<boolean> {
-  if (Platform.OS !== 'android') return true;
-  try {
-    const already = await PermissionsAndroid.check?.(
-      PermissionsAndroid.PERMISSIONS.CAMERA,
-    );
-    if (already) return true;
-    const granted = await PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS.CAMERA,
-    );
-    if (granted === undefined) return true;
-    return granted === PermissionsAndroid.RESULTS.GRANTED;
-  } catch {
-    return false;
-  }
-}
-
 class CompanionCallManager {
   private state: ActiveCallState = {
     callId: null,
-    callType: 'audio',
     sessionId: '',
     peerName: 'Customer',
     direction: 'outgoing',
@@ -95,12 +68,6 @@ class CompanionCallManager {
     startedAtMs: null,
     isMuted: false,
     isSpeaker: false,
-    isCameraEnabled: false,
-    isFrontCamera: true,
-    isRemoteCameraEnabled: false,
-    localStreamURL: null,
-    remoteStreamURL: null,
-    pendingVideoUpgradeFromPeer: false,
     hasAudioStream: false,
   };
 
@@ -133,11 +100,10 @@ class CompanionCallManager {
     }
   }
 
-  private buildForegroundPayload(callType: CallType = this.state.callType) {
+  private buildForegroundPayload() {
     return {
       route: this.state.status === 'ringing_in' ? 'CPN_207_IncomingCall' : 'CPN_109_InSessionCall',
       callId: this.state.callId,
-      callType,
       sessionId: this.state.sessionId,
       customerName: this.state.peerName,
       direction: this.state.direction,
@@ -153,7 +119,6 @@ class CompanionCallManager {
     this.iceCachedAt = 0;
     this.emitState({
       callId: null,
-      callType: 'audio',
       sessionId: '',
       peerName: 'Customer',
       direction: 'outgoing',
@@ -163,12 +128,6 @@ class CompanionCallManager {
       startedAtMs: null,
       isMuted: false,
       isSpeaker: false,
-      isCameraEnabled: false,
-      isFrontCamera: true,
-      isRemoteCameraEnabled: false,
-      localStreamURL: null,
-      remoteStreamURL: null,
-      pendingVideoUpgradeFromPeer: false,
       hasAudioStream: false,
       endReason: undefined,
     });
@@ -224,15 +183,13 @@ class CompanionCallManager {
     const startedAtMs = this.state.startedAtMs ?? Date.now();
     if (!alreadyConnected) {
       this.hasStartedConnectedAudio = true;
-      callAudio.setProximityDisabled(this.state.callType === 'video');
       callAudio.startCallAudio(this.state.isSpeaker);
       callAudio.startForegroundCall(
-        `In ${this.state.callType === 'video' ? 'video ' : ''}call with ${this.state.peerName || 'Customer'}`,
+        `In call with ${this.state.peerName || 'Customer'}`,
         'Tap to return to call',
         {
-          callType: this.state.callType,
           startedAtMs,
-          payload: this.buildForegroundPayload(this.state.callType),
+          payload: this.buildForegroundPayload(),
         },
       );
     }
@@ -289,11 +246,7 @@ class CompanionCallManager {
     return DEFAULT_ICE_SERVERS;
   }
 
-  private async setupPeerConnection(
-    sessionId: string,
-    callId: string,
-    callType: CallType = this.state.callType,
-  ): Promise<any | null> {
+  private async setupPeerConnection(sessionId: string, callId: string): Promise<any | null> {
     const webrtc = loadWebRtc();
     if (!webrtc?.RTCPeerConnection || !webrtc?.mediaDevices) {
       return null;
@@ -306,22 +259,11 @@ class CompanionCallManager {
       return null;
     }
 
-    let enableVideo = callType === 'video';
-    if (enableVideo) {
-      const hasCam = await ensureCameraPermission();
-      if (this.state.callId !== callId) return null;
-      if (!hasCam) {
-        enableVideo = false;
-        this.emitState({ isCameraEnabled: false });
-      }
-    }
-
     await ensureBluetoothConnectPermission().catch(() => false);
     if (this.state.callId !== callId) return null;
 
     // Switch audio mode BEFORE WebRTC acquires AudioRecord
-    callAudio.setProximityDisabled(enableVideo);
-    callAudio.startCallAudio(enableVideo ? true : this.state.isSpeaker);
+    callAudio.startCallAudio(this.state.isSpeaker);
 
     const iceServers = await this.resolveIceServers();
     if (this.state.callId !== callId) return null;
@@ -332,9 +274,8 @@ class CompanionCallManager {
         SessionsService.sendCallSignal(sessionId, {
           callId,
           event: 'webrtc_ice',
-          callType: this.state.callType,
           data: event.candidate,
-        } as any).catch((err) => console.warn('[CompanionCall] ICE send failed', err));
+        }).catch((err) => console.warn('[CompanionCall] ICE send failed', err));
       }
     };
 
@@ -346,15 +287,6 @@ class CompanionCallManager {
       if (stream || event?.track) {
         if (stream) {
           this.remoteStream = stream;
-          const remoteURL = typeof stream.toURL === 'function' ? stream.toURL() : null;
-          const hasVideoTrack = Boolean(stream.getVideoTracks?.().length);
-          this.emitState({
-            ...(remoteURL ? { remoteStreamURL: remoteURL } : {}),
-            ...(hasVideoTrack ? { isRemoteCameraEnabled: true } : {}),
-          });
-        }
-        if (event?.track?.kind === 'video') {
-          this.emitState({ isRemoteCameraEnabled: true });
         }
         this.markConnected(true);
       }
@@ -391,28 +323,12 @@ class CompanionCallManager {
 
     let stream: any;
     try {
-      stream = await webrtc.mediaDevices.getUserMedia({
-        audio: true,
-        video: enableVideo
-          ? { facingMode: this.state.isFrontCamera ? 'user' : 'environment', width: 640, height: 480, frameRate: 24 }
-          : false,
-      });
+      stream = await webrtc.mediaDevices.getUserMedia({ audio: true, video: false });
     } catch (err) {
       console.warn('[CompanionCall] getUserMedia failed', err);
-      if (enableVideo) {
-        try {
-          stream = await webrtc.mediaDevices.getUserMedia({ audio: true, video: false });
-          enableVideo = false;
-        } catch {
-          try { pc.close?.(); } catch {}
-          this.emitState({ endReason: 'Microphone unavailable' });
-          return null;
-        }
-      } else {
-        try { pc.close?.(); } catch {}
-        this.emitState({ endReason: 'Microphone unavailable' });
-        return null;
-      }
+      try { pc.close?.(); } catch {}
+      this.emitState({ endReason: 'Microphone unavailable' });
+      return null;
     }
 
     if (this.state.callId !== callId) {
@@ -424,15 +340,7 @@ class CompanionCallManager {
     this.localStream = stream;
     stream.getTracks().forEach((track: any) => {
       if (track.kind === 'audio') track.enabled = !this.state.isMuted;
-      if (track.kind === 'video') track.enabled = enableVideo;
       pc.addTrack(track, stream);
-    });
-
-    const localURL = typeof stream.toURL === 'function' ? stream.toURL() : null;
-    this.emitState({
-      isCameraEnabled: enableVideo,
-      localStreamURL: enableVideo ? localURL : null,
-      ...(enableVideo ? { isSpeaker: true } : {}),
     });
 
     // Assign peerConnection ONLY AFTER local tracks are added (prevents recvonly SDP answer race)
@@ -454,15 +362,14 @@ class CompanionCallManager {
       const offer = await pc.createOffer({
         iceRestart: true,
         offerToReceiveAudio: true,
-        offerToReceiveVideo: this.state.callType === 'video',
+        offerToReceiveVideo: false,
       });
       await pc.setLocalDescription(offer);
       await SessionsService.sendCallSignal(sessionId, {
         callId,
         event: 'webrtc_offer',
-        callType: this.state.callType,
         data: offer,
-      } as any);
+      });
     } catch (err) {
       console.warn('[CompanionCall] ICE restart failed', err);
     }
@@ -492,12 +399,11 @@ class CompanionCallManager {
     await SessionsService.sendCallSignal(sessionId, {
       callId,
       event: 'webrtc_answer',
-      callType: this.state.callType,
       data: answer,
-    } as any).catch((err) => console.warn('[CompanionCall] webrtc_answer send failed', err));
+    }).catch((err) => console.warn('[CompanionCall] webrtc_answer send failed', err));
   }
 
-  async startOutgoingCall(sessionId: string, customerName = 'Customer', callType: CallType = 'audio') {
+  async startOutgoingCall(sessionId: string, customerName = 'Customer') {
     const peerName = customerName && customerName !== 'Unavailable' ? customerName : 'Customer';
     if (
       this.isStartingOutgoing ||
@@ -512,15 +418,11 @@ class CompanionCallManager {
         this.emitState({ status: 'ended', endReason: 'Microphone permission required' });
         return;
       }
-      if (callType === 'video') {
-        await ensureCameraPermission().catch(() => false);
-      }
 
       this.cleanupRtc();
       const callId = `call_comp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       this.emitState({
         callId,
-        callType,
         sessionId,
         peerName,
         direction: 'outgoing',
@@ -529,31 +431,21 @@ class CompanionCallManager {
         iceState: undefined,
         startedAtMs: null,
         isMuted: false,
-        isSpeaker: callType === 'video',
-        isCameraEnabled: callType === 'video',
-        isFrontCamera: true,
-        isRemoteCameraEnabled: callType === 'video',
-        localStreamURL: null,
-        remoteStreamURL: null,
-        pendingVideoUpgradeFromPeer: false,
+        isSpeaker: false,
         hasAudioStream: false,
         endReason: undefined,
       });
 
       callAudio.startForegroundCall(
         `Calling ${peerName}...`,
-        callType === 'video' ? 'Video call — tap to return' : 'Voice call — tap to return',
-        {
-          callType,
-          payload: this.buildForegroundPayload(callType),
-        },
+        'Voice call — tap to return',
+        { payload: this.buildForegroundPayload() },
       );
       try {
         const res = await SessionsService.sendCallSignal(sessionId, {
           callId,
           event: 'call_initiate',
-          callType,
-        } as any);
+        });
         if (this.state.callId !== callId) return;
         if (res && (res as any).relayed === false) {
           await this.endCall('Unable to reach customer');
@@ -577,14 +469,14 @@ class CompanionCallManager {
   }
 
   async acceptIncomingCall() {
-    const { callId, sessionId, callType } = this.state;
+    const { callId, sessionId } = this.state;
     if (!callId || !sessionId) return;
 
     this.clearTimeoutRef();
     callAudio.stopTones();
     this.emitState({ status: 'connecting', isPeerRinging: false, endReason: undefined });
 
-    const pc = await this.setupPeerConnection(sessionId, callId, callType);
+    const pc = await this.setupPeerConnection(sessionId, callId);
     if (this.state.callId !== callId) {
       this.cleanupRtc();
       return;
@@ -598,8 +490,7 @@ class CompanionCallManager {
       const res = await SessionsService.sendCallSignal(sessionId, {
         callId,
         event: 'call_accept',
-        callType,
-      } as any);
+      });
       if (this.state.callId !== callId) return;
       if (res && (res as any).relayed === false) {
         await this.endCall('Unable to connect call');
@@ -616,10 +507,7 @@ class CompanionCallManager {
       callAudio.startForegroundCall(
         `Connecting to ${this.state.peerName || 'Customer'}...`,
         'Tap to return to call',
-        {
-          callType,
-          payload: this.buildForegroundPayload(callType),
-        },
+        { payload: this.buildForegroundPayload() },
       );
       if (this.pendingOffer) {
         const offer = this.pendingOffer;
@@ -633,38 +521,34 @@ class CompanionCallManager {
   }
 
   async declineIncomingCall() {
-    const { callId, sessionId, callType } = this.state;
+    const { callId, sessionId } = this.state;
     if (callId) this.handledCallIds.add(callId);
     this.cleanupRtc();
     if (callId && sessionId) {
       await SessionsService.sendCallSignal(sessionId, {
         callId,
         event: 'call_decline',
-        callType,
-      } as any).catch(() => {});
+      }).catch(() => {});
     }
     this.emitState({
       status: 'ended',
       callId: null,
       isPeerRinging: false,
       iceState: undefined,
-      localStreamURL: null,
-      remoteStreamURL: null,
       endReason: 'Declined',
     });
   }
 
   async endCall(reason = 'Call ended') {
-    const { callId, sessionId, callType } = this.state;
+    const { callId, sessionId } = this.state;
     if (callId) this.handledCallIds.add(callId);
     this.cleanupRtc();
     if (callId && sessionId) {
       await SessionsService.sendCallSignal(sessionId, {
         callId,
         event: 'call_end',
-        callType,
         data: { reason },
-      } as any).catch(() => {});
+      }).catch(() => {});
     }
     this.emitState({
       status: 'ended',
@@ -672,11 +556,6 @@ class CompanionCallManager {
       isPeerRinging: false,
       iceState: undefined,
       startedAtMs: null,
-      localStreamURL: null,
-      remoteStreamURL: null,
-      isCameraEnabled: false,
-      isRemoteCameraEnabled: false,
-      pendingVideoUpgradeFromPeer: false,
       hasAudioStream: false,
       endReason: reason,
     });
@@ -698,114 +577,6 @@ class CompanionCallManager {
     callAudio.setSpeaker(nextSpeaker);
     this.emitState({ isSpeaker: nextSpeaker });
     return nextSpeaker;
-  }
-
-  async toggleCamera(): Promise<boolean> {
-    const { callId, sessionId } = this.state;
-    if (!callId || !sessionId) return false;
-    const existingVideoTracks = this.localStream?.getVideoTracks?.() || [];
-    if (existingVideoTracks.length > 0) {
-      const next = !this.state.isCameraEnabled;
-      existingVideoTracks.forEach((t: any) => {
-        t.enabled = next;
-      });
-      this.emitState({ isCameraEnabled: next, callType: next ? 'video' : this.state.callType });
-      callAudio.setProximityDisabled(next || this.state.isRemoteCameraEnabled);
-      void SessionsService.sendCallSignal(sessionId, {
-        callId,
-        event: 'call_video_toggle',
-        callType: this.state.callType,
-        data: { enabled: next },
-      } as any).catch(() => {});
-      return next;
-    }
-    await this.requestVideoUpgrade();
-    return this.state.isCameraEnabled;
-  }
-
-  switchCamera(): void {
-    try {
-      const tracks = this.localStream?.getVideoTracks?.() || [];
-      tracks.forEach((t: any) => t._switchCamera?.());
-      this.emitState({ isFrontCamera: !this.state.isFrontCamera });
-    } catch {}
-  }
-
-  async requestVideoUpgrade(): Promise<void> {
-    const { callId, sessionId } = this.state;
-    if (!callId || !sessionId) return;
-    const hasCam = await ensureCameraPermission();
-    if (!hasCam) return;
-    this.emitState({ callType: 'video' });
-    await SessionsService.sendCallSignal(sessionId, {
-      callId,
-      event: 'call_upgrade_request',
-      callType: 'video',
-    } as any).catch(() => {});
-  }
-
-  async respondVideoUpgrade(accept: boolean): Promise<void> {
-    const { callId, sessionId } = this.state;
-    this.emitState({ pendingVideoUpgradeFromPeer: false });
-    if (!callId || !sessionId) return;
-    if (!accept) {
-      await SessionsService.sendCallSignal(sessionId, {
-        callId,
-        event: 'call_upgrade_decline',
-        callType: 'audio',
-      } as any).catch(() => {});
-      return;
-    }
-    await this.enableLocalVideoTrackAndRenegotiate(sessionId, callId);
-    await SessionsService.sendCallSignal(sessionId, {
-      callId,
-      event: 'call_upgrade_accept',
-      callType: 'video',
-    } as any).catch(() => {});
-  }
-
-  private async enableLocalVideoTrackAndRenegotiate(sessionId: string, callId: string) {
-    const webrtc = loadWebRtc();
-    if (!webrtc || !this.peerConnection) return;
-    const hasCam = await ensureCameraPermission();
-    if (!hasCam || this.state.callId !== callId) return;
-    try {
-      const camStream = await webrtc.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: this.state.isFrontCamera ? 'user' : 'environment', width: 640, height: 480, frameRate: 24 },
-      });
-      const vTrack = camStream.getVideoTracks?.()[0];
-      if (!vTrack) return;
-      if (this.localStream) {
-        this.localStream.addTrack?.(vTrack);
-        this.peerConnection.addTrack(vTrack, this.localStream);
-      } else {
-        this.localStream = camStream;
-        this.peerConnection.addTrack(vTrack, camStream);
-      }
-      const localURL = typeof this.localStream?.toURL === 'function' ? this.localStream.toURL() : null;
-      this.emitState({
-        callType: 'video',
-        isCameraEnabled: true,
-        isSpeaker: true,
-        localStreamURL: localURL,
-      });
-      callAudio.setProximityDisabled(true);
-      callAudio.setSpeaker(true);
-      const offer = await this.peerConnection.createOffer({
-        offerToReceiveAudio: true,
-        offerToReceiveVideo: true,
-      });
-      await this.peerConnection.setLocalDescription(offer);
-      await SessionsService.sendCallSignal(sessionId, {
-        callId,
-        event: 'webrtc_offer',
-        callType: 'video',
-        data: offer,
-      } as any);
-    } catch (err) {
-      console.warn('[CompanionCall] enableLocalVideoTrackAndRenegotiate failed', err);
-    }
   }
 
   async checkPendingCall() {
@@ -832,11 +603,9 @@ class CompanionCallManager {
         ? JSON.stringify(signal.data)
         : signal.event === 'webrtc_offer' || signal.event === 'webrtc_answer'
           ? `${String(signal.data?.sdp || '').length}:${String(signal.data?.sdp || '').slice(0, 64)}:${String(signal.data?.sdp || '').slice(-48)}`
-          : signal.event === 'call_video_toggle'
-            ? String(Boolean(signal.data?.enabled))
-            : '';
+          : '';
     const dedupKey = `${signal.callId}:${signal.event}:${dedupSuffix}`;
-    if (signal.event !== 'call_video_toggle' && this.seenSignals.has(dedupKey)) return;
+    if (this.seenSignals.has(dedupKey)) return;
     this.seenSignals.add(dedupKey);
     if (this.seenSignals.size > 300) {
       const first = this.seenSignals.values().next().value;
@@ -865,15 +634,13 @@ class CompanionCallManager {
           SessionsService.sendCallSignal(sessionId, {
             callId: signal.callId,
             event: 'call_busy',
-          } as any).catch(() => {});
+          }).catch(() => {});
           return;
         }
 
-        const callType: CallType = signal.callType === 'video' ? 'video' : 'audio';
         this.cleanupRtc();
         this.emitState({
           callId: signal.callId,
-          callType,
           sessionId,
           peerName: signal.fromName || 'Customer',
           direction: 'incoming',
@@ -882,13 +649,7 @@ class CompanionCallManager {
           iceState: undefined,
           startedAtMs: null,
           isMuted: false,
-          isSpeaker: callType === 'video',
-          isCameraEnabled: callType === 'video',
-          isFrontCamera: true,
-          isRemoteCameraEnabled: callType === 'video',
-          localStreamURL: null,
-          remoteStreamURL: null,
-          pendingVideoUpgradeFromPeer: false,
+          isSpeaker: false,
           hasAudioStream: false,
           endReason: undefined,
         });
@@ -896,8 +657,7 @@ class CompanionCallManager {
         SessionsService.sendCallSignal(sessionId, {
           callId: signal.callId,
           event: 'call_ringing',
-          callType,
-        } as any).catch(() => {});
+        }).catch(() => {});
         this.ringTimeout = setTimeout(() => {
           if (this.state.callId === signal.callId && this.state.status === 'ringing_in') {
             this.handledCallIds.add(signal.callId);
@@ -905,8 +665,7 @@ class CompanionCallManager {
             SessionsService.sendCallSignal(sessionId, {
               callId: signal.callId,
               event: 'call_missed',
-              callType,
-            } as any).catch(() => {});
+            }).catch(() => {});
             this.emitState({
               status: 'ended',
               callId: null,
@@ -917,7 +676,6 @@ class CompanionCallManager {
         }, 45000);
         this.navHandler?.('incoming', {
           callId: signal.callId,
-          callType,
           sessionId,
           customerName: signal.fromName || 'Customer',
         });
@@ -938,20 +696,19 @@ class CompanionCallManager {
         this.clearTimeoutRef();
         callAudio.stopTones();
         this.emitState({ status: 'connecting', isPeerRinging: false, endReason: undefined });
-        const pc = await this.setupPeerConnection(sessionId, signal.callId, this.state.callType);
+        const pc = await this.setupPeerConnection(sessionId, signal.callId);
         if (pc) {
           try {
             const offer = await pc.createOffer({
               offerToReceiveAudio: true,
-              offerToReceiveVideo: this.state.callType === 'video',
+              offerToReceiveVideo: false,
             });
             await pc.setLocalDescription(offer);
             await SessionsService.sendCallSignal(sessionId, {
               callId: signal.callId,
               event: 'webrtc_offer',
-              callType: this.state.callType,
               data: offer,
-            } as any).catch((err) => console.warn('[CompanionCall] webrtc_offer send failed', err));
+            }).catch((err) => console.warn('[CompanionCall] webrtc_offer send failed', err));
           } catch (err) {
             console.warn('[CompanionCall] createOffer failed', err);
           }
@@ -998,30 +755,6 @@ class CompanionCallManager {
         break;
       }
 
-      case 'call_video_toggle': {
-        if (this.state.callId !== signal.callId) return;
-        this.emitState({ isRemoteCameraEnabled: Boolean(signal.data?.enabled) });
-        break;
-      }
-
-      case 'call_upgrade_request': {
-        if (this.state.callId !== signal.callId) return;
-        this.emitState({ pendingVideoUpgradeFromPeer: true });
-        break;
-      }
-
-      case 'call_upgrade_accept': {
-        if (this.state.callId !== signal.callId) return;
-        await this.enableLocalVideoTrackAndRenegotiate(sessionId, signal.callId);
-        break;
-      }
-
-      case 'call_upgrade_decline': {
-        if (this.state.callId !== signal.callId) return;
-        this.emitState({ callType: 'audio', pendingVideoUpgradeFromPeer: false });
-        break;
-      }
-
       case 'call_busy':
       case 'call_decline':
       case 'call_missed':
@@ -1045,11 +778,6 @@ class CompanionCallManager {
           isPeerRinging: false,
           iceState: undefined,
           startedAtMs: null,
-          localStreamURL: null,
-          remoteStreamURL: null,
-          isCameraEnabled: false,
-          isRemoteCameraEnabled: false,
-          pendingVideoUpgradeFromPeer: false,
           hasAudioStream: false,
           endReason: reason,
         });

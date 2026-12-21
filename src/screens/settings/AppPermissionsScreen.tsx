@@ -48,14 +48,14 @@ const ITEMS: PermissionItemDef[] = [
     key: 'microphone',
     icon: 'mic',
     title: 'Microphone',
-    description: 'Required for in-app voice and video calls with customers.',
+    description: 'Required for in-app voice calls with customers.',
     required: true,
   },
   {
     key: 'camera',
-    icon: 'videocam',
+    icon: 'camera-alt',
     title: 'Camera',
-    description: 'Required for live selfie KYC verification and video calls.',
+    description: 'Required for live selfie KYC verification and profile photos.',
     required: true,
   },
   {
@@ -75,7 +75,7 @@ const ITEMS: PermissionItemDef[] = [
     key: 'bluetooth',
     icon: 'bluetooth-audio',
     title: 'Bluetooth Audio',
-    description: 'Route voice & video calls to earbuds or Bluetooth headsets.',
+    description: 'Route voice calls to earbuds or Bluetooth headsets.',
   },
 ];
 

@@ -1,12 +1,12 @@
 /**
- * InSessionCallScreen (CPN-109) — Redesigned Voice + Video Calling UI
+ * InSessionCallScreen (CPN-109) — Redesigned Voice Calling UI
  * Clean dark/light theme support, centered avatar rings, clear audio/connection status,
- * distinct control styling, video PiP, and audio-to-video upgrade consent.
+ * and distinct control styling.
  */
 import React, { useEffect, useRef, useState } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  StatusBar, Animated, Modal,
+  StatusBar, Animated,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -18,14 +18,6 @@ import { radius } from '../../theme/radius';
 import { Routes } from '../../navigation/routes';
 import { useTranslation } from 'react-i18next';
 import { companionCallManager, type ActiveCallState } from '../../services/api/services/callManager';
-
-function getRTCView(): any | null {
-  try {
-    return require('react-native-webrtc')?.RTCView || null;
-  } catch {
-    return null;
-  }
-}
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const fmt = (s: number) => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
@@ -40,7 +32,6 @@ export function InSessionCallScreen(): React.JSX.Element {
   const sessionId: string = route.params?.sessionId ?? '';
   const customerName: string = route.params?.customerName ?? 'Customer';
   const isIncoming: boolean = Boolean(route.params?.isIncoming);
-  const initialCallType: 'audio' | 'video' = route.params?.callType === 'video' ? 'video' : 'audio';
   const initials = customerName
     .split(/\s+/)
     .filter(Boolean)
@@ -58,7 +49,6 @@ export function InSessionCallScreen(): React.JSX.Element {
   const endingRef = useRef(false);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sawActiveInMountRef = useRef(isIncoming && companionCallManager.getState().status !== 'ended');
-  const RTCViewComp = getRTCView();
 
   useEffect(() => {
     const loop1 = Animated.loop(
@@ -96,7 +86,7 @@ export function InSessionCallScreen(): React.JSX.Element {
       current.callId && ['ringing_out', 'connecting', 'connected'].includes(current.status),
     );
     if (sessionId && !isIncoming && !alreadyInThisCall) {
-      companionCallManager.startOutgoingCall(sessionId, customerName, initialCallType).catch(() => {});
+      companionCallManager.startOutgoingCall(sessionId, customerName).catch(() => {});
     }
     return () => {
       loop1.stop();
@@ -127,13 +117,6 @@ export function InSessionCallScreen(): React.JSX.Element {
     else navigation.navigate('MainApp');
   };
 
-  const isVideoActive = Boolean(
-    RTCViewComp && callState.remoteStreamURL && callState.isRemoteCameraEnabled,
-  );
-  const showLocalPip = Boolean(
-    RTCViewComp && callState.localStreamURL && callState.isCameraEnabled,
-  );
-
   const muted = callState.isMuted;
   const speaker = callState.isSpeaker;
   const isReconnecting = callState.status === 'connected' && callState.iceState === 'disconnected';
@@ -162,75 +145,46 @@ export function InSessionCallScreen(): React.JSX.Element {
               : 'Connecting...';
 
   return (
-    <SafeAreaView style={[s.root, isVideoActive && { backgroundColor: '#000' }]} edges={['top', 'bottom']}>
+    <SafeAreaView style={s.root} edges={['top', 'bottom']}>
       <StatusBar
-        barStyle={isVideoActive || _isDark ? 'light-content' : 'dark-content'}
-        backgroundColor={isVideoActive ? '#000' : _tc.rootBg}
+        barStyle={_isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={_tc.rootBg}
       />
-
-      {isVideoActive ? (
-        <RTCViewComp
-          streamURL={callState.remoteStreamURL}
-          objectFit="cover"
-          style={StyleSheet.absoluteFill}
-        />
-      ) : null}
-
-      {showLocalPip ? (
-        <View style={s.localPipWrap}>
-          <RTCViewComp
-            streamURL={callState.localStreamURL}
-            objectFit="cover"
-            mirror={callState.isFrontCamera}
-            zOrder={1}
-            style={s.localPipVideo}
-          />
-          <TouchableOpacity
-            style={s.flipBtn}
-            onPress={() => companionCallManager.switchCamera()}
-            accessibilityLabel="Switch camera"
-          >
-            <Icon name="flip-camera-android" size={18} color="#FFFFFF" />
-          </TouchableOpacity>
-        </View>
-      ) : null}
 
       {/* Top badge */}
       <View style={s.topRow}>
-        <View style={[s.securedPill, isVideoActive && { backgroundColor: 'rgba(0,0,0,0.48)', borderColor: 'rgba(214,168,79,0.55)' }]}>
+        <View style={s.securedPill}>
           <Icon name="lock" size={12} color={_tc.gold} />
-          <Text style={[s.securedText, isVideoActive && { color: '#FFFFFF' }]}>
-            {callState.callType === 'video' ? 'Secured Video Call' : t('sessions.cobuddy_secured_call', 'Secured Voice Call')}
+          <Text style={s.securedText}>
+            {t('sessions.cobuddy_secured_call', 'Secured Voice Call')}
           </Text>
         </View>
       </View>
 
       {/* Center block */}
-      <View style={[s.center, isVideoActive && s.centerVideo]}>
-        {!isVideoActive ? (
-          <View style={s.avatarStage}>
-            <Animated.View style={[s.ringOuter, { opacity: ring1 }]} />
-            <Animated.View style={[s.ringMid, { opacity: ring2 }]} />
-            <View style={s.avatarRing}>
-              <Text style={s.avatarText}>{initials}</Text>
-            </View>
+      <View style={s.center}>
+        <View style={s.avatarStage}>
+          <Animated.View style={[s.ringOuter, { opacity: ring1 }]} />
+          <Animated.View style={[s.ringMid, { opacity: ring2 }]} />
+          <View style={s.avatarRing}>
+            <Text style={s.avatarText}>{initials}</Text>
           </View>
-        ) : null}
+        </View>
 
-        <Text style={[s.customerName, isVideoActive && { color: '#FFFFFF' }]} numberOfLines={1}>
+        <Text style={s.customerName} numberOfLines={1}>
           {customerName}
         </Text>
 
         <View style={s.timerRow}>
           <View style={[s.statusDot, { backgroundColor: dotColor }]} />
-          <Text style={[s.timerText, { color: isVideoActive ? '#FFFFFF' : dotColor }]}>
+          <Text style={[s.timerText, { color: dotColor }]}>
             {primaryStatus}
           </Text>
         </View>
       </View>
 
       {/* Bottom control dock */}
-      <View style={[s.bottomDock, isVideoActive && { backgroundColor: 'rgba(7,17,31,0.58)', borderRadius: 24, marginHorizontal: 16, paddingBottom: 20 }]}>
+      <View style={s.bottomDock}>
         <View style={s.controls}>
           <View style={s.ctrlCol}>
             <TouchableOpacity
@@ -245,26 +199,8 @@ export function InSessionCallScreen(): React.JSX.Element {
                 color={muted ? _tc.rootBg : _tc.textPrimary}
               />
             </TouchableOpacity>
-            <Text style={[s.ctrlLabel, isVideoActive && { color: 'rgba(255,255,255,0.85)' }]}>
+            <Text style={s.ctrlLabel}>
               {muted ? t('content.sessions.InSessionCallScreen.unmute', 'Unmute') : t('content.sessions.InSessionCallScreen.mute', 'Mute')}
-            </Text>
-          </View>
-
-          <View style={s.ctrlCol}>
-            <TouchableOpacity
-              accessibilityRole="button"
-              style={[s.ctrlBtn, callState.isCameraEnabled && s.ctrlBtnGold]}
-              onPress={() => void companionCallManager.toggleCamera()}
-              accessibilityLabel="Toggle video camera"
-            >
-              <Icon
-                name={callState.isCameraEnabled ? 'videocam' : 'videocam-off'}
-                size={24}
-                color={callState.isCameraEnabled ? _tc.onGold : _tc.textPrimary}
-              />
-            </TouchableOpacity>
-            <Text style={[s.ctrlLabel, isVideoActive && { color: 'rgba(255,255,255,0.85)' }]}>
-              {callState.isCameraEnabled ? 'Video On' : 'Video'}
             </Text>
           </View>
 
@@ -281,7 +217,7 @@ export function InSessionCallScreen(): React.JSX.Element {
                 color={speaker ? _tc.onGold : _tc.textPrimary}
               />
             </TouchableOpacity>
-            <Text style={[s.ctrlLabel, isVideoActive && { color: 'rgba(255,255,255,0.85)' }]}>
+            <Text style={s.ctrlLabel}>
               {speaker ? t('content.sessions.InSessionCallScreen.speaker', 'Speaker') : t('content.sessions.InSessionCallScreen.earpiece', 'Earpiece')}
             </Text>
           </View>
@@ -311,30 +247,6 @@ export function InSessionCallScreen(): React.JSX.Element {
           <View style={s.chatLinkPlaceholder} />
         </View>
       </View>
-
-      <Modal visible={callState.pendingVideoUpgradeFromPeer} transparent animationType="fade">
-        <View style={s.upgradeOverlay}>
-          <View style={s.upgradeCard}>
-            <Icon name="videocam" size={32} color={_tc.gold} />
-            <Text style={s.upgradeTitle}>Switch to Video Call?</Text>
-            <Text style={s.upgradeSub}>{customerName} invited you to turn on video.</Text>
-            <View style={s.upgradeActions}>
-              <TouchableOpacity
-                style={[s.upgradeBtn, { backgroundColor: _tc.inputBg, borderWidth: 1, borderColor: _tc.borderSurface }]}
-                onPress={() => void companionCallManager.respondVideoUpgrade(false)}
-              >
-                <Text style={{ color: _tc.textPrimary, fontFamily: fontFamily.interSemiBold }}>Keep Audio</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[s.upgradeBtn, { backgroundColor: _tc.gold }]}
-                onPress={() => void companionCallManager.respondVideoUpgrade(true)}
-              >
-                <Text style={{ color: _tc.onGold, fontFamily: fontFamily.interBold }}>Turn On Video</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -353,7 +265,6 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) =>
     },
     securedText: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.gold },
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl, zIndex: 2 },
-    centerVideo: { justifyContent: 'flex-start', paddingTop: spacing.md },
     avatarStage: {
       width: 220, height: 220, alignItems: 'center', justifyContent: 'center',
       marginBottom: spacing.lg,
@@ -383,16 +294,6 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) =>
     timerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     statusDot: { width: 8, height: 8, borderRadius: 4 },
     timerText: { fontFamily: fontFamily.interSemiBold, fontSize: 17, fontVariant: ['tabular-nums'] },
-    localPipWrap: {
-      position: 'absolute', top: 68, right: 16, width: 110, height: 152,
-      borderRadius: 14, overflow: 'hidden', borderWidth: 2, borderColor: _tc.gold,
-      zIndex: 10, backgroundColor: '#111',
-    },
-    localPipVideo: { width: '100%', height: '100%' },
-    flipBtn: {
-      position: 'absolute', bottom: 6, right: 6, width: 32, height: 32, borderRadius: 16,
-      backgroundColor: 'rgba(0,0,0,0.58)', alignItems: 'center', justifyContent: 'center',
-    },
     bottomDock: { width: '100%', paddingTop: spacing.md, paddingBottom: spacing.xl, zIndex: 2 },
     controls: {
       flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'flex-start',
@@ -423,15 +324,4 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) =>
       shadowColor: '#C0392B', shadowOpacity: 0.45,
       shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 8,
     },
-    upgradeOverlay: {
-      flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center', padding: 24,
-    },
-    upgradeCard: {
-      width: '100%', maxWidth: 340, backgroundColor: _tc.cardSurface, borderRadius: 20,
-      padding: 24, alignItems: 'center', borderWidth: 1, borderColor: _tc.borderSurface,
-    },
-    upgradeTitle: { fontFamily: fontFamily.interBold, fontSize: 18, color: _tc.textPrimary, marginTop: 12 },
-    upgradeSub: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, textAlign: 'center', marginTop: 6, marginBottom: 20 },
-    upgradeActions: { flexDirection: 'row', gap: 12, width: '100%' },
-    upgradeBtn: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
   });

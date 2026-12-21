@@ -376,16 +376,10 @@ export function InSessionChatScreen(): React.JSX.Element {
           <Text style={s.headerStatus}> {i18next.t('sessions.active_booking_chat', 'Active Booking Chat')} </Text>
         </View>
 
-        {/* Video + Voice Call shortcuts */}
-        <TouchableOpacity accessibilityRole="button"
-          style={[s.callBtn, { marginRight: 8 }]}
-          onPress={() => navigation.navigate(Routes.IN_SESSION_CALL, { sessionId, customerName, callType: 'video' })}
-          accessibilityLabel="Video call customer">
-          <Icon name="videocam" size={18} color={_tc.gold} />
-        </TouchableOpacity>
+        {/* Voice Call shortcut */}
         <TouchableOpacity accessibilityRole="button"
           style={s.callBtn}
-          onPress={() => navigation.navigate(Routes.IN_SESSION_CALL, { sessionId, customerName, callType: 'audio' })}
+          onPress={() => navigation.navigate(Routes.IN_SESSION_CALL, { sessionId, customerName })}
           accessibilityLabel={i18next.t("accessibility.call_customer")}>
           <Icon name="call" size={18} color={_tc.gold} />
         </TouchableOpacity>

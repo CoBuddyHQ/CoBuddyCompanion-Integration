@@ -66,7 +66,6 @@ export function IncomingCallScreen(): React.JSX.Element {
   const route = useRoute<RouteType>();
   const customerName = route.params?.customerName ?? 'Customer';
   const sessionId = (route.params as any)?.sessionId ?? '';
-  const callType = (route.params as any)?.callType === 'video' ? 'video' : 'audio';
   const handledRef = useRef(false);
   const [accepting, setAccepting] = useState(false);
 
@@ -106,7 +105,6 @@ export function IncomingCallScreen(): React.JSX.Element {
           sessionId: sessionId || post.sessionId,
           customerName,
           callId: post.callId || (route.params as any)?.callId || undefined,
-          callType: post.callType || callType,
           isIncoming: true,
         });
       } else if (navigation.canGoBack()) {
@@ -134,7 +132,7 @@ export function IncomingCallScreen(): React.JSX.Element {
       {/* Top section */}
       <View style={s.topSection}>
         <Text style={s.callingLabel}>
-          {callType === 'video' ? 'Incoming Video Call' : t('sessions.incoming_call', 'Incoming Voice Call')}
+          {t('sessions.incoming_call', 'Incoming Voice Call')}
         </Text>
         <Text style={s.customerName}>{customerName}</Text>
         <Text style={s.subtitle}>{t('sessions.cobuddy_customer', 'KoBuddy Customer')}</Text>
@@ -174,7 +172,7 @@ export function IncomingCallScreen(): React.JSX.Element {
               onPress={() => void handleAccept()}
               activeOpacity={0.8}
               accessibilityLabel={t("accessibility.accept_call")}>
-              <Icon name={callType === 'video' ? 'videocam' : 'call'} size={32} color={_tc.white} />
+              <Icon name="call" size={32} color={_tc.white} />
             </TouchableOpacity>
             <Text style={s.actionLabel}>{t('sessions.accept', 'Accept')}</Text>
           </View>

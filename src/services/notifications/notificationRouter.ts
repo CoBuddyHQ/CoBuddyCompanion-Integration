@@ -41,7 +41,6 @@ export function resolveCompanionTarget(
         sessionId: data.sessionId,
         customerName: data.customerName || data.peerName || 'Customer',
         callId: data.callId,
-        callType: data.callType === 'video' ? 'video' : 'audio',
         isIncoming: data.direction === 'incoming',
         ...parsedParams,
       },
