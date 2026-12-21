@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -24,6 +24,8 @@ const getExportHistoryKey = (companionId?: string | null) =>
 type ExportRecord = { id: string; date: string; status: string; archiveText?: string };
 
 export function DataDownloadScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const companionId = useAuthStore((s) => s.companionId);
@@ -96,7 +98,7 @@ export function DataDownloadScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('settings.download_my_data')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -105,7 +107,7 @@ export function DataDownloadScreen(): React.JSX.Element {
         {/* Info card */}
         <View style={s.infoCard}>
           <View style={s.infoIconWrap}>
-            <Icon name="cloud-download" size={28} color={colors.gold} />
+            <Icon name="cloud-download" size={28} color={_tc.gold} />
           </View>
           <Text style={s.infoTitle}> {t('settings.your_data_archive')} </Text>
           <Text style={s.infoBody}>
@@ -124,7 +126,7 @@ export function DataDownloadScreen(): React.JSX.Element {
           <View key={item.label}>
               {i > 0 && <View style={s.sep} />}
               <View style={s.row}>
-                <Icon name={item.icon as any} size={18} color={colors.gold} />
+                <Icon name={item.icon as any} size={18} color={_tc.gold} />
                 <Text style={s.rowLabel}>{item.label}</Text>
               </View>
             </View>
@@ -133,7 +135,7 @@ export function DataDownloadScreen(): React.JSX.Element {
 
         {/* CTA */}
         <TouchableOpacity accessibilityRole="button" style={s.btn} onPress={handleRequest} activeOpacity={0.85}>
-          <Icon name="cloud-download" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="cloud-download" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
           <Text style={s.btnText}> {t('settings.request_data_archive')} </Text>
         </TouchableOpacity>
 
@@ -141,7 +143,7 @@ export function DataDownloadScreen(): React.JSX.Element {
         <Text style={s.sectionLabel}> {t('settings.recent_requests')} </Text>
         {requests.length === 0 ? (
           <View style={s.emptyCard}>
-            <Icon name="inbox" size={28} color={colors.textMuted} />
+            <Icon name="inbox" size={28} color={_tc.textMuted} />
             <Text style={s.emptyText}> {t('settings.no_recent_requests')} </Text>
           </View>
         ) : (
@@ -161,10 +163,10 @@ export function DataDownloadScreen(): React.JSX.Element {
                     }
                   }}
                   activeOpacity={req.archiveText ? 0.75 : 1}>
-                  <Icon name="cloud-done" size={20} color={colors.gold} />
+                  <Icon name="cloud-done" size={20} color={_tc.gold} />
                   <View style={{ flex: 1 }}>
                     <Text style={s.rowLabel}>Data Archive ({req.date})</Text>
-                    <Text style={{ fontSize: 12, color: colors.safetyGreen }}>{req.status}{req.archiveText ? ' • Tap to Share' : ''}</Text>
+                    <Text style={{ fontSize: 12, color: _tc.safetyGreen }}>{req.status}{req.archiveText ? ' • Tap to Share' : ''}</Text>
                   </View>
                 </TouchableOpacity>
               </View>
@@ -179,30 +181,30 @@ export function DataDownloadScreen(): React.JSX.Element {
 }
 export default DataDownloadScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  infoCard: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)', padding: spacing.lg,
-    alignItems: 'center', marginBottom: spacing.lg, gap: spacing.sm },
-  infoIconWrap: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(214,168,79,0.12)',
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.28)', alignItems: 'center', justifyContent: 'center' },
-  infoTitle: { fontFamily: fontFamily.interBold, fontSize: 16, color: colors.textPrimary },
-  infoBody: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary,
-    textAlign: 'center', lineHeight: 20 },
-  sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
-  card: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: spacing.md },
-  sep: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginHorizontal: spacing.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
-  rowLabel: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textSecondary },
-  btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold, marginBottom: spacing.lg },
-  btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg },
-  emptyCard: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', padding: spacing.xl,
-    alignItems: 'center', gap: spacing.sm },
-  emptyText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          infoCard: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)', padding: spacing.lg,
+            alignItems: 'center', marginBottom: spacing.lg, gap: spacing.sm },
+          infoIconWrap: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(214,168,79,0.12)',
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.28)', alignItems: 'center', justifyContent: 'center' },
+          infoTitle: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.textPrimary },
+          infoBody: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary,
+            textAlign: 'center', lineHeight: 20 },
+          sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
+          card: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, marginBottom: spacing.md },
+          sep: { height: 1, backgroundColor: _tc.subtleTint, marginHorizontal: spacing.md },
+          row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
+          rowLabel: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textSecondary },
+          btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.gold, marginBottom: spacing.lg },
+          btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg },
+          emptyCard: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, padding: spacing.xl,
+            alignItems: 'center', gap: spacing.sm },
+          emptyText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted }
+        });

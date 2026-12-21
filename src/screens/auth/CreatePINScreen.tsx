@@ -26,7 +26,7 @@ import ScreenTopBar from '../../components/layout/ScreenTopBar';
 import ActionButton from '../../components/actions/ActionButton';
 import { AuthStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -36,6 +36,8 @@ const PIN_LENGTH = 4;
 const CreatePINScreen: React.FC<Props> = ({
   navigation
 }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const {
     t
   } = useTranslation();
@@ -96,7 +98,7 @@ const CreatePINScreen: React.FC<Props> = ({
 
         {/* Lock pill badge */}
         <View style={styles.lockPill}>
-          <Icon name="lock" size={14} color={colors.gold} />
+          <Icon name="lock" size={14} color={_tc.gold} />
           <Text style={styles.lockPillText}>{t("content.auth_onboarding.CreatePINContent.PROTECTS")}</Text>
         </View>
 
@@ -124,7 +126,7 @@ const CreatePINScreen: React.FC<Props> = ({
 
         {/* Error */}
         {error && <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.errorRow}>
-            <Icon name="error-outline" size={13} color={colors.softWarning} />
+            <Icon name="error-outline" size={13} color={_tc.softWarning} />
             <Text style={styles.errorText}>{error}</Text>
           </View>}
 
@@ -132,7 +134,7 @@ const CreatePINScreen: React.FC<Props> = ({
         <View style={styles.guidanceList}>
           {GUIDANCE.map((g, idx) => <View key={idx} style={styles.guidanceCard}>
               <View style={styles.guidanceIconWrap}>
-                <Icon name={g.icon} size={22} color={colors.gold} />
+                <Icon name={g.icon} size={22} color={_tc.gold} />
               </View>
               <View style={styles.guidanceContent}>
                 <Text style={styles.guidanceTitle}>{g.title}</Text>
@@ -155,218 +157,218 @@ const CreatePINScreen: React.FC<Props> = ({
       </ScrollView>
     </SafeAreaView>;
 };
-const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.rootBg
-  },
-  // Glow blobs — matches ConfirmPINScreen exactly
-  glow: {
-    position: 'absolute',
-    borderRadius: 200,
-    backgroundColor: 'rgba(214, 168, 79, 0.07)',
-    zIndex: 0
-  },
-  glowTopLeft: {
-    width: 300,
-    height: 300,
-    top: -100,
-    left: -80
-  },
-  glowBottomRight: {
-    width: 400,
-    height: 400,
-    bottom: -100,
-    right: -120,
-    opacity: 0.5
-  },
-  scroll: {
-    flex: 1,
-    zIndex: 1
-  },
-  scrollContent: {
-    flexGrow: 1,
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xxl,
-    paddingBottom: spacing.xxxl,
-    width: '100%'
-  },
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    marginBottom: spacing.sm,
-    lineHeight: 36,
-    textAlign: 'center'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginBottom: spacing.lg,
-    lineHeight: 22,
-    maxWidth: 280
-  },
-  lockPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    backgroundColor: 'rgba(16, 27, 45, 0.60)',
-    borderWidth: 1,
-    borderColor: 'rgba(184, 192, 204, 0.15)',
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 6,
-    marginBottom: spacing.xxxl
-  },
-  lockPillText: {
-    ...textStyles.labelSm,
-    color: colors.gold
-  },
-  pinLabel: {
-    ...textStyles.capsSm,
-    color: colors.textMuted,
-    letterSpacing: 2,
-    marginBottom: spacing.md,
-    alignSelf: 'flex-start'
-  },
-  pinRow: {
-    flexDirection: 'row',
-    gap: spacing.lg,
-    justifyContent: 'center',
-    marginBottom: spacing.md,
-    width: '100%',
-    maxWidth: 280
-  },
-  pinBox: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.xl,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: 'rgba(184, 192, 204, 0.30)',
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  hiddenInput: {
-    position: 'absolute',
-    opacity: 0.01,
-    width: '100%',
-    height: '100%',
-    zIndex: 10,
-    color: 'transparent'
-  },
-  pinBoxFilled: {
-    borderColor: colors.gold,
-    borderWidth: 1.5,
-    shadowColor: colors.gold,
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    shadowOffset: {
-      width: 0,
-      height: 0
-    },
-    elevation: 4
-  },
-  pinBoxFocused: {
-    borderColor: colors.gold,
-    borderWidth: 1.5,
-    shadowColor: colors.gold,
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    shadowOffset: {
-      width: 0,
-      height: 0
-    },
-    elevation: 4
-  },
-  pinBoxError: {
-    borderColor: colors.softWarning
-  },
-  // Gold dot — exact match to ConfirmPINScreen: width:12 height:12 borderRadius:6
-  dot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: colors.gold
-  },
-  errorRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    marginBottom: spacing.md,
-    alignSelf: 'flex-start'
-  },
-  errorText: {
-    ...textStyles.labelXs,
-    color: colors.softWarning,
-    flex: 1
-  },
-  guidanceList: {
-    gap: spacing.md,
-    width: '100%',
-    marginBottom: spacing.xxxl,
-    marginTop: spacing.xxl
-  },
-  guidanceCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    backgroundColor: 'rgba(16, 27, 45, 0.50)',
-    borderWidth: 1,
-    borderColor: 'rgba(184, 192, 204, 0.12)',
-    borderRadius: radius.xl,
-    padding: spacing.lg
-  },
-  guidanceIconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.goldSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0
-  },
-  guidanceContent: {
-    flex: 1,
-    gap: spacing.xs
-  },
-  guidanceTitle: {
-    ...textStyles.labelMd,
-    color: colors.textPrimary
-  },
-  guidanceBody: {
-    ...textStyles.bodyXs,
-    color: colors.textSecondary,
-    lineHeight: 18
-  },
-  ctaArea: {
-    width: '100%',
-    alignItems: 'center',
-    gap: spacing.md
-  },
-  primaryBtn: {
-    width: '100%',
-    borderRadius: radius.full
-  },
-  backBtn: {
-    width: '100%',
-    alignItems: 'center',
-    paddingVertical: spacing.md,
-    borderWidth: 1,
-    borderColor: 'rgba(184, 192, 204, 0.25)',
-    borderRadius: radius.full
-  },
-  backBtnText: {
-    ...textStyles.labelMd,
-    color: colors.textSecondary
-  },
-  disclaimer: {
-    ...textStyles.labelXs,
-    color: 'rgba(126, 136, 150, 0.60)',
-    textAlign: 'center',
-    lineHeight: 18,
-    maxWidth: 280
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          safe: {
+            flex: 1,
+            backgroundColor: _tc.rootBg
+          },
+          // Glow blobs — matches ConfirmPINScreen exactly
+          glow: {
+            position: 'absolute',
+            borderRadius: 200,
+            backgroundColor: 'rgba(214, 168, 79, 0.07)',
+            zIndex: 0
+          },
+          glowTopLeft: {
+            width: 300,
+            height: 300,
+            top: -100,
+            left: -80
+          },
+          glowBottomRight: {
+            width: 400,
+            height: 400,
+            bottom: -100,
+            right: -120,
+            opacity: 0.5
+          },
+          scroll: {
+            flex: 1,
+            zIndex: 1
+          },
+          scrollContent: {
+            flexGrow: 1,
+            alignItems: 'center',
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.xxl,
+            paddingBottom: spacing.xxxl,
+            width: '100%'
+          },
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            marginBottom: spacing.sm,
+            lineHeight: 36,
+            textAlign: 'center'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center',
+            marginBottom: spacing.lg,
+            lineHeight: 22,
+            maxWidth: 280
+          },
+          lockPill: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            backgroundColor: _tc.glassBg,
+            borderWidth: 1,
+            borderColor: 'rgba(184, 192, 204, 0.15)',
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 6,
+            marginBottom: spacing.xxxl
+          },
+          lockPillText: {
+            ...textStyles.labelSm,
+            color: _tc.gold
+          },
+          pinLabel: {
+            ...textStyles.capsSm,
+            color: _tc.textMuted,
+            letterSpacing: 2,
+            marginBottom: spacing.md,
+            alignSelf: 'flex-start'
+          },
+          pinRow: {
+            flexDirection: 'row',
+            gap: spacing.lg,
+            justifyContent: 'center',
+            marginBottom: spacing.md,
+            width: '100%',
+            maxWidth: 280
+          },
+          pinBox: {
+            width: 64,
+            height: 64,
+            borderRadius: radius.xl,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: 'rgba(184, 192, 204, 0.30)',
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          hiddenInput: {
+            position: 'absolute',
+            opacity: 0.01,
+            width: '100%',
+            height: '100%',
+            zIndex: 10,
+            color: 'transparent'
+          },
+          pinBoxFilled: {
+            borderColor: _tc.gold,
+            borderWidth: 1.5,
+            shadowColor: _tc.gold,
+            shadowOpacity: 0.15,
+            shadowRadius: 8,
+            shadowOffset: {
+              width: 0,
+              height: 0
+            },
+            elevation: 4
+          },
+          pinBoxFocused: {
+            borderColor: _tc.gold,
+            borderWidth: 1.5,
+            shadowColor: _tc.gold,
+            shadowOpacity: 0.15,
+            shadowRadius: 8,
+            shadowOffset: {
+              width: 0,
+              height: 0
+            },
+            elevation: 4
+          },
+          pinBoxError: {
+            borderColor: _tc.softWarning
+          },
+          // Gold dot — exact match to ConfirmPINScreen: width:12 height:12 borderRadius:6
+          dot: {
+            width: 12,
+            height: 12,
+            borderRadius: 6,
+            backgroundColor: _tc.gold
+          },
+          errorRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            marginBottom: spacing.md,
+            alignSelf: 'flex-start'
+          },
+          errorText: {
+            ...textStyles.labelXs,
+            color: _tc.softWarning,
+            flex: 1
+          },
+          guidanceList: {
+            gap: spacing.md,
+            width: '100%',
+            marginBottom: spacing.xxxl,
+            marginTop: spacing.xxl
+          },
+          guidanceCard: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.md,
+            backgroundColor: _tc.glassBg,
+            borderWidth: 1,
+            borderColor: 'rgba(184, 192, 204, 0.12)',
+            borderRadius: radius.xl,
+            padding: spacing.lg
+          },
+          guidanceIconWrap: {
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            backgroundColor: _tc.goldSubtle,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0
+          },
+          guidanceContent: {
+            flex: 1,
+            gap: spacing.xs
+          },
+          guidanceTitle: {
+            ...textStyles.labelMd,
+            color: _tc.textPrimary
+          },
+          guidanceBody: {
+            ...textStyles.bodyXs,
+            color: _tc.textSecondary,
+            lineHeight: 18
+          },
+          ctaArea: {
+            width: '100%',
+            alignItems: 'center',
+            gap: spacing.md
+          },
+          primaryBtn: {
+            width: '100%',
+            borderRadius: radius.full
+          },
+          backBtn: {
+            width: '100%',
+            alignItems: 'center',
+            paddingVertical: spacing.md,
+            borderWidth: 1,
+            borderColor: 'rgba(184, 192, 204, 0.25)',
+            borderRadius: radius.full
+          },
+          backBtnText: {
+            ...textStyles.labelMd,
+            color: _tc.textSecondary
+          },
+          disclaimer: {
+            ...textStyles.labelXs,
+            color: 'rgba(126, 136, 150, 0.60)',
+            textAlign: 'center',
+            lineHeight: 18,
+            maxWidth: 280
+          }
+        });
 export default CreatePINScreen;

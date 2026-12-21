@@ -40,8 +40,10 @@ export function InSessionCallScreen(): React.JSX.Element {
   const ring1 = useRef(new Animated.Value(1)).current;
   const ring2 = useRef(new Animated.Value(1)).current;
   const ring3 = useRef(new Animated.Value(1)).current;
-  const getCallToken = useSessionStore((s) => s.getCallToken);
   const closedByRemoteRef = useRef(false);
+  const endingRef = useRef(false);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sawActiveInMountRef = useRef(isIncoming && companionCallManager.getState().status !== 'ended');
 
   const makeLoop = (val: Animated.Value, delay: number) =>
   Animated.loop(Animated.sequence([
@@ -51,28 +53,35 @@ export function InSessionCallScreen(): React.JSX.Element {
   ));
 
   useEffect(() => {
-    makeLoop(ring1, 0).start();
-    makeLoop(ring2, 300).start();
-    makeLoop(ring3, 600).start();
+    const l1 = makeLoop(ring1, 0);
+    const l2 = makeLoop(ring2, 300);
+    const l3 = makeLoop(ring3, 600);
+    l1.start();
+    l2.start();
+    l3.start();
 
     const unsub = companionCallManager.subscribe((next) => {
       setCallState(next);
-      if (next.status === 'ended' && !closedByRemoteRef.current) {
+      if (next.status !== 'ended' && next.status !== 'idle') {
+        sawActiveInMountRef.current = true;
+      }
+      if (next.status === 'ended' && sawActiveInMountRef.current && !closedByRemoteRef.current) {
         closedByRemoteRef.current = true;
-        setTimeout(() => {
+        closeTimerRef.current = setTimeout(() => {
           if (navigation.canGoBack()) navigation.goBack();
         }, 650);
       }
     });
 
-    if (sessionId) {
-      getCallToken(sessionId).catch(() => {});
-      if (!isIncoming) {
-        companionCallManager.startOutgoingCall(sessionId, customerName).catch(() => {});
-      }
+    if (sessionId && !isIncoming) {
+      companionCallManager.startOutgoingCall(sessionId, customerName).catch(() => {});
     }
     return () => {
+      l1.stop();
+      l2.stop();
+      l3.stop();
       unsub();
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -90,7 +99,10 @@ export function InSessionCallScreen(): React.JSX.Element {
   }, [callState.status, callState.startedAtMs]);
 
   const handleEndCall = () => {
+    if (endingRef.current) return;
+    endingRef.current = true;
     closedByRemoteRef.current = true;
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
     void companionCallManager.endCall('Call ended');
     if (navigation.canGoBack()) {
       navigation.goBack();

@@ -118,11 +118,9 @@ export function AccountSettingsScreen(): React.JSX.Element {
   const { colors: tc } = useThemeColors();
   const {
     enabled: appLockEnabled,
-    hideScreen,
     timeout: lockTimeout,
     enableWithBiometric,
     disableLock,
-    setHideScreen,
     setTimeoutOption,
   } = useAppLockStore();
   const fetchSettings = useSettingsStore((s) => s.fetchSettings);
@@ -239,27 +237,22 @@ export function AccountSettingsScreen(): React.JSX.Element {
         </TouchableOpacity>
 
         {/* ══════════════════════════════════════════
-             GROUP 1: ACCOUNT & SECURITY
+             GROUP 1: APPEARANCE
           ══════════════════════════════════════════ */}
-        <SectionCard title={t('settings.account_security')}>
-          <SettingRow
-            icon="person"
-            label={t('settings.personal_information')}
-            subtitle={t('settings.name_bio_and_public_details')}
-            onPress={() => navigation.navigate(Routes.EDIT_BASIC_PROFILE)} />
-          
-          <SettingRow
-            icon="account-balance"
-            label={t('settings.bank_payout_details')}
-            subtitle={t('settings.manage_your_withdrawal_account')}
-            onPress={() => navigation.navigate(Routes.BANK_DETAILS)} />
-          
-          <SettingRow
-            icon="lock"
-            label={t('settings.change_pin_password')}
-            subtitle={t('settings.update_your_app_lock_pin')}
-            onPress={() => navigation.navigate(Routes.CHANGE_PIN)} />
+        <SectionCard title="APPEARANCE">
+          <ToggleRow
+            icon="dark-mode"
+            label={t('settings.dark_mode')}
+            subtitle={isDarkMode ? 'Dark theme active across app' : 'Light theme active across app'}
+            value={isDarkMode}
+            onValueChange={setDarkMode}
+            last />
+        </SectionCard>
 
+        {/* ══════════════════════════════════════════
+             GROUP 2: SECURITY & PRIVACY (all security consolidated)
+          ══════════════════════════════════════════ */}
+        <SectionCard title="SECURITY & PRIVACY">
           <ToggleRow
             icon="fingerprint"
             label="Fingerprint / Device App Lock"
@@ -275,24 +268,40 @@ export function AccountSettingsScreen(): React.JSX.Element {
               onPress={cycleTimeout} />
           )}
 
-          <ToggleRow
-            icon="visibility-off"
-            label="Hide Screen in App Switcher"
-            subtitle="Blocks screenshots & recent-apps preview (FLAG_SECURE)"
-            value={hideScreen}
-            onValueChange={(v) => void setHideScreen(v)} />
-          
+          <SettingRow
+            icon="lock"
+            label="Change PIN"
+            subtitle="Update your 4-digit Companion PIN"
+            onPress={() => navigation.navigate(Routes.CHANGE_PIN)} />
+
           <SettingRow
             icon="security"
             label={t('settings.privacy_controls')}
             subtitle={t('settings.manage_who_can_see_your_profile')}
             onPress={() => navigation.navigate(Routes.PRIVACY_CONTROLS)}
             last />
-          
         </SectionCard>
 
         {/* ══════════════════════════════════════════
-             GROUP 2: PREFERENCES
+             GROUP 3: ACCOUNT
+          ══════════════════════════════════════════ */}
+        <SectionCard title="ACCOUNT">
+          <SettingRow
+            icon="person"
+            label={t('settings.personal_information')}
+            subtitle={t('settings.name_bio_and_public_details')}
+            onPress={() => navigation.navigate(Routes.EDIT_BASIC_PROFILE)} />
+
+          <SettingRow
+            icon="account-balance"
+            label={t('settings.bank_payout_details')}
+            subtitle={t('settings.manage_your_withdrawal_account')}
+            onPress={() => navigation.navigate(Routes.BANK_DETAILS)}
+            last />
+        </SectionCard>
+
+        {/* ══════════════════════════════════════════
+             GROUP 4: PREFERENCES
           ══════════════════════════════════════════ */}
         <SectionCard title={t('settings.preferences')}>
           <SettingRow
@@ -300,30 +309,22 @@ export function AccountSettingsScreen(): React.JSX.Element {
             label={t('settings.notification_preferences')}
             subtitle={t('settings.manage_push_email_and_safety_alerts')}
             onPress={() => navigation.navigate(Routes.NOTIFICATION_PREFERENCES)} />
-          
-          <ToggleRow
-            icon="dark-mode"
-            label={t('settings.dark_mode')}
-            subtitle={isDarkMode ? 'Dark theme active' : 'Light theme active (nav, Settings & App Lock)'}
-            value={isDarkMode}
-            onValueChange={setDarkMode} />
-          
+
           <SettingRow
             icon="language"
             label={t('settings.language_preferences')}
             subtitle={t('settings.app_display_language')}
             onPress={() => navigation.navigate(Routes.LANGUAGE_SETTINGS)} />
-          
+
           <SettingRow
             icon="accessibility"
             label={t('settings.text_size_accessibility')}
             onPress={() => navigation.navigate(Routes.ACCESSIBILITY_TEXT_SIZE)}
             last />
-          
         </SectionCard>
 
         {/* ══════════════════════════════════════════
-             GROUP 3: ABOUT & SUPPORT
+             GROUP 5: ABOUT & SUPPORT
           ══════════════════════════════════════════ */}
         <SectionCard title={t('settings.about_support')}>
           <SettingRow
@@ -331,30 +332,29 @@ export function AccountSettingsScreen(): React.JSX.Element {
             label={t('settings.help_center')}
             subtitle={t('settings.faqs_and_guides')}
             onPress={() => navigation.navigate(Routes.SUPPORT_CENTER)} />
-          
+
           <SettingRow
             icon="policy"
             label={t('settings.terms_privacy_policy')}
             onPress={() => navigation.navigate(Routes.POLICY_CENTER)} />
-          
+
           <SettingRow
             icon="gavel"
             label={t('settings.legal_agreements')}
             onPress={() => navigation.navigate(Routes.LEGAL_AGREEMENTS)} />
-          
+
           <SettingRow
             icon="download"
             label={t('settings.download_my_data')}
             subtitle={t('settings.request_a_copy_of_your_account_data')}
             onPress={() => navigation.navigate(Routes.DATA_DOWNLOAD)}
             last />
-          
         </SectionCard>
 
         {/* App version strip */}
         <View style={styles.versionStrip}>
-          <Icon name="info-outline" size={14} color={colors.textMuted} />
-          <Text style={styles.versionText}> {t('settings.cobuddy_companion_v1_0_0_build_42')} </Text>
+          <Icon name="info-outline" size={14} color={tc.textMuted} />
+          <Text style={[styles.versionText, { color: tc.textMuted }]}>KoBuddy Companion</Text>
         </View>
 
         {/* ══════════════════════════════════════════

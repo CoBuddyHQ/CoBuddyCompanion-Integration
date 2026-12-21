@@ -11,7 +11,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { StackScreenProps } from '@react-navigation/stack';
 
 import AppHeader from '../../components/layout/AppHeader';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -100,6 +100,8 @@ const CATEGORY_COLORS: Record<CheckItem['category'], string> = {
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function SessionPrepChecklistScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const [checked, setChecked] = useState<Record<string, boolean>>({});
 
@@ -110,7 +112,7 @@ export function SessionPrepChecklistScreen({ navigation }: Props): React.JSX.Ele
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('sessions.prep_checklist')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -119,7 +121,7 @@ export function SessionPrepChecklistScreen({ navigation }: Props): React.JSX.Ele
 
         {/* ── Motivational banner ── */}
         <View style={styles.banner}>
-          <Icon name="star" size={16} color={colors.gold} style={{ flexShrink: 0 }} />
+          <Icon name="star" size={16} color={_tc.gold} style={{ flexShrink: 0 }} />
           <Text style={styles.bannerText}>
              {t('sessions.companions_who_prepare_well_get')} <Text style={styles.bannerHighlight}> {t('sessions.higher_ratings')} </Text>  {t('sessions.and_more_tips')} </Text>
         </View>
@@ -135,7 +137,7 @@ export function SessionPrepChecklistScreen({ navigation }: Props): React.JSX.Ele
           </View>
           {allDone &&
           <View style={styles.allDoneRow}>
-              <Icon name="check-circle" size={14} color={colors.safetyGreen} />
+              <Icon name="check-circle" size={14} color={_tc.safetyGreen} />
               <Text style={styles.allDoneText}> {t('sessions.you_re_all_set_great_job')} </Text>
             </View>
           }
@@ -159,7 +161,7 @@ export function SessionPrepChecklistScreen({ navigation }: Props): React.JSX.Ele
               {/* Icon */}
               <View style={[styles.itemIconWrap, isChecked && styles.itemIconDone]}>
                 <Icon name={item.icon as any} size={18}
-                color={isChecked ? colors.safetyGreen : colors.gold} />
+                color={isChecked ? _tc.safetyGreen : _tc.gold} />
               </View>
 
               {/* Text */}
@@ -172,7 +174,7 @@ export function SessionPrepChecklistScreen({ navigation }: Props): React.JSX.Ele
 
               {/* Checkbox */}
               <View style={[styles.checkbox, isChecked && styles.checkboxDone]}>
-                {isChecked && <Icon name="check" size={13} color={colors.rootBg} />}
+                {isChecked && <Icon name="check" size={13} color={_tc.rootBg} />}
               </View>
             </TouchableOpacity>);
 
@@ -194,7 +196,7 @@ export function SessionPrepChecklistScreen({ navigation }: Props): React.JSX.Ele
           onPress={() => navigation.navigate(Routes.SAFETY_GUIDELINES)}
           activeOpacity={0.7}
           accessibilityLabel={t("accessibility.review_safety_guidelines")}>
-          <Icon name="menu-book" size={14} color={colors.gold} />
+          <Icon name="menu-book" size={14} color={_tc.gold} />
           <Text style={styles.guidelinesLinkText}> {t('sessions.review_safety_guidelines')} </Text>
         </TouchableOpacity>
 
@@ -209,7 +211,7 @@ export function SessionPrepChecklistScreen({ navigation }: Props): React.JSX.Ele
           activeOpacity={0.85}
           accessibilityLabel={t("accessibility.close_checklist")}>
           <Icon name={allDone ? 'check-circle' : 'arrow-back'}
-          size={18} color={allDone ? colors.rootBg : colors.gold}
+          size={18} color={allDone ? _tc.rootBg : _tc.gold}
           style={{ marginRight: 8 }} />
           <Text style={[styles.btnGotItText, allDone && styles.btnGotItTextDone]}>
             {allDone ? t("content.sessions.SessionPrepChecklistScreen.all_done_go_back") : t("content.sessions.SessionPrepChecklistScreen.got_it_go_back")}
@@ -224,107 +226,107 @@ export default SessionPrepChecklistScreen;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: 24 },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: 24 },
 
-  banner: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
-    backgroundColor: 'rgba(214,168,79,0.10)',
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.28)',
-    borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md
-  },
-  bannerText: {
-    fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.gold,
-    lineHeight: 19, flex: 1
-  },
-  bannerHighlight: { fontFamily: fontFamily.interBold, color: colors.gold },
+          banner: {
+            flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
+            backgroundColor: 'rgba(214,168,79,0.10)',
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.28)',
+            borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md
+          },
+          bannerText: {
+            fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.gold,
+            lineHeight: 19, flex: 1
+          },
+          bannerHighlight: { fontFamily: fontFamily.interBold, color: _tc.gold },
 
-  progressWrap: {
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.lg, padding: spacing.md,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    marginBottom: spacing.md
-  },
-  progressHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.sm },
-  progressLabel: { fontFamily: fontFamily.interMedium, fontSize: 13, color: colors.textSecondary },
-  progressPct: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.gold },
-  progressBarBg: {
-    height: 6, backgroundColor: colors.elevatedSurface,
-    borderRadius: radius.full, overflow: 'hidden'
-  },
-  progressBarFill: { height: 6, backgroundColor: colors.gold, borderRadius: radius.full },
-  allDoneRow: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.sm
-  },
-  allDoneText: { fontFamily: fontFamily.interMedium, fontSize: 12, color: colors.safetyGreen },
+          progressWrap: {
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.lg, padding: spacing.md,
+            borderWidth: 1, borderColor: _tc.hairline,
+            marginBottom: spacing.md
+          },
+          progressHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.sm },
+          progressLabel: { fontFamily: fontFamily.interMedium, fontSize: 13, color: _tc.textSecondary },
+          progressPct: { fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.gold },
+          progressBarBg: {
+            height: 6, backgroundColor: _tc.elevatedSurface,
+            borderRadius: radius.full, overflow: 'hidden'
+          },
+          progressBarFill: { height: 6, backgroundColor: _tc.gold, borderRadius: radius.full },
+          allDoneRow: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.sm
+          },
+          allDoneText: { fontFamily: fontFamily.interMedium, fontSize: 12, color: _tc.safetyGreen },
 
-  item: {
-    flexDirection: 'row', alignItems: 'flex-start',
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.lg, padding: spacing.md,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)',
-    marginBottom: spacing.sm, position: 'relative', overflow: 'hidden'
-  },
-  itemChecked: {
-    borderColor: 'rgba(109,214,165,0.25)',
-    backgroundColor: 'rgba(109,214,165,0.05)'
-  },
-  catDot: {
-    position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, borderRadius: 2
-  },
-  itemIconWrap: {
-    width: 38, height: 38, borderRadius: 19,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    marginRight: spacing.md, flexShrink: 0
-  },
-  itemIconDone: {
-    backgroundColor: 'rgba(109,214,165,0.12)',
-    borderColor: 'rgba(109,214,165,0.30)'
-  },
-  itemContent: { flex: 1, paddingRight: spacing.sm },
-  itemTitle: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary, marginBottom: 3 },
-  itemTitleDone: { color: colors.textMuted, textDecorationLine: 'line-through' },
-  itemDetail: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, lineHeight: 17 },
+          item: {
+            flexDirection: 'row', alignItems: 'flex-start',
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.lg, padding: spacing.md,
+            borderWidth: 1, borderColor: _tc.hairline,
+            marginBottom: spacing.sm, position: 'relative', overflow: 'hidden'
+          },
+          itemChecked: {
+            borderColor: 'rgba(109,214,165,0.25)',
+            backgroundColor: 'rgba(109,214,165,0.05)'
+          },
+          catDot: {
+            position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, borderRadius: 2
+          },
+          itemIconWrap: {
+            width: 38, height: 38, borderRadius: 19,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            marginRight: spacing.md, flexShrink: 0
+          },
+          itemIconDone: {
+            backgroundColor: 'rgba(109,214,165,0.12)',
+            borderColor: 'rgba(109,214,165,0.30)'
+          },
+          itemContent: { flex: 1, paddingRight: spacing.sm },
+          itemTitle: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary, marginBottom: 3 },
+          itemTitleDone: { color: _tc.textMuted, textDecorationLine: 'line-through' },
+          itemDetail: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, lineHeight: 17 },
 
-  checkbox: {
-    width: 22, height: 22, borderRadius: 11,
-    borderWidth: 1.5, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0, marginTop: 2
-  },
-  checkboxDone: { backgroundColor: colors.safetyGreen, borderColor: colors.safetyGreen },
+          checkbox: {
+            width: 22, height: 22, borderRadius: 11,
+            borderWidth: 1.5, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0, marginTop: 2
+          },
+          checkboxDone: { backgroundColor: _tc.safetyGreen, borderColor: _tc.safetyGreen },
 
-  legend: {
-    flexDirection: 'row', justifyContent: 'center',
-    gap: spacing.lg, marginTop: spacing.md
-  },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendLabel: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted },
+          legend: {
+            flexDirection: 'row', justifyContent: 'center',
+            gap: spacing.lg, marginTop: spacing.md
+          },
+          legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+          legendDot: { width: 8, height: 8, borderRadius: 4 },
+          legendLabel: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted },
 
-  footer: {
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)'
-  },
-  btnGotIt: {
-    height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md,
-    borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.40)',
-    backgroundColor: 'rgba(214,168,79,0.08)'
-  },
-  btnGotItDone: {
-    backgroundColor: colors.safetyGreen,
-    borderColor: colors.safetyGreen
-  },
-  btnGotItText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.gold },
-  btnGotItTextDone: { color: colors.rootBg },
+          footer: {
+            paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1, borderTopColor: _tc.hairline
+          },
+          btnGotIt: {
+            height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md,
+            borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.40)',
+            backgroundColor: 'rgba(214,168,79,0.08)'
+          },
+          btnGotItDone: {
+            backgroundColor: _tc.safetyGreen,
+            borderColor: _tc.safetyGreen
+          },
+          btnGotItText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.gold },
+          btnGotItTextDone: { color: _tc.rootBg },
 
-  guidelinesLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 6, paddingVertical: spacing.md, marginTop: spacing.sm },
-  guidelinesLinkText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.gold }
-});
+          guidelinesLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            gap: 6, paddingVertical: spacing.md, marginTop: spacing.sm },
+          guidelinesLinkText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.gold }
+        });

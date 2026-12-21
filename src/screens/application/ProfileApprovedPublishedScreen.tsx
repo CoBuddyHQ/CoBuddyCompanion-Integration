@@ -15,7 +15,7 @@ import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { useAuthStore } from '../../store/slices/authStore';
 
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -24,7 +24,9 @@ import { Routes } from '../../navigation/routes';
 
 type Props = StackScreenProps<VerificationStackParamList, typeof Routes.PROFILE_APPROVED_PUBLISHED>;
 
-export function ProfileApprovedPublishedScreen({ navigation }: Props): React.JSX.Element {const { t } = useTranslation();
+export function ProfileApprovedPublishedScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const { setProfileReviewStatus, basicDetails } = useApplicationStore();
   const { setAuthStatus } = useAuthStore();
   const displayName = basicDetails.displayName || 'You';
@@ -49,18 +51,18 @@ export function ProfileApprovedPublishedScreen({ navigation }: Props): React.JSX
         {/* ── Hero (double-starred premium glow) ── */}
         {/* Profile Live badge */}
         <View style={styles.publishedBadge}>
-          <Icon name="workspace-premium" size={12} color={colors.safetyGreen} />
+          <Icon name="workspace-premium" size={12} color={_tc.safetyGreen} />
           <Text style={styles.publishedBadgeText}>{t("content.application_kyc.ProfileApprovedPublishedContent.STATUS_BADGE")}</Text>
         </View>
         <Animated.View style={[styles.heroWrap, { opacity: opacityAnim, transform: [{ scale: scaleAnim }] }]}>
           <View style={styles.heroCircle}>
-            <Icon name="auto-awesome" size={48} color={colors.gold} />
+            <Icon name="auto-awesome" size={48} color={_tc.gold} />
           </View>
           <View style={styles.heroBadgeLeft}>
-            <Icon name="verified" size={14} color={colors.safetyGreen} />
+            <Icon name="verified" size={14} color={_tc.safetyGreen} />
           </View>
           <View style={styles.heroBadgeRight}>
-            <Icon name="verified" size={14} color={colors.safetyGreen} />
+            <Icon name="verified" size={14} color={_tc.safetyGreen} />
           </View>
         </Animated.View>
 
@@ -75,7 +77,7 @@ export function ProfileApprovedPublishedScreen({ navigation }: Props): React.JSX
             {((Array.isArray(t("content.application_kyc.ProfileApprovedPublishedContent.STATUS_ITEMS", { returnObjects: true })) ? (t("content.application_kyc.ProfileApprovedPublishedContent.STATUS_ITEMS", { returnObjects: true }) as any[]) : [])).map((item, index) =>
             <View key={`ui-opt-${index}-${item.label}`} style={styles.statusCell}>
                 <View style={styles.statusCellIconWrap}>
-                  <Icon name={item.icon as any} size={20} color={colors.safetyGreen} />
+                  <Icon name={item.icon as any} size={20} color={_tc.safetyGreen} />
                 </View>
                 <Text style={styles.statusCellLabel}>{item.label}</Text>
                 <Text style={styles.statusCellStatus}>{item.status}</Text>
@@ -91,13 +93,13 @@ export function ProfileApprovedPublishedScreen({ navigation }: Props): React.JSX
             {((Array.isArray(t("content.application_kyc.ProfileApprovedPublishedContent.NEXT_STEPS", { returnObjects: true })) ? (t("content.application_kyc.ProfileApprovedPublishedContent.NEXT_STEPS", { returnObjects: true }) as any[]) : [])).map((step, index) =>
             <View key={`ui-opt-${index}-${step.label}`} style={styles.nextRow}>
                 <View style={styles.nextIconWrap}>
-                  <Icon name={step.icon as any} size={22} color={colors.gold} />
+                  <Icon name={step.icon as any} size={22} color={_tc.gold} />
                 </View>
                 <View style={styles.nextContent}>
                   <Text style={styles.nextLabel}>{step.label}</Text>
                   <Text style={styles.nextDesc}>{step.description}</Text>
                 </View>
-                <Icon name="chevron-right" size={20} color={colors.textMuted} />
+                <Icon name="chevron-right" size={20} color={_tc.textMuted} />
               </View>
             )}
           </View>
@@ -108,21 +110,21 @@ export function ProfileApprovedPublishedScreen({ navigation }: Props): React.JSX
           <Text style={styles.previewTitle}>{t("application.public_profile_preview")}</Text>
           <View style={styles.previewContent}>
             <View style={styles.previewAvatar}>
-              <Icon name="person" size={28} color={colors.gold} />
+              <Icon name="person" size={28} color={_tc.gold} />
             </View>
             <View style={styles.previewInfo}>
               <View style={styles.previewNameRow}>
                 <Text style={styles.previewName}>{displayName}</Text>
-                <Icon name="verified" size={16} color={colors.safetyGreen} />
+                <Icon name="verified" size={16} color={_tc.safetyGreen} />
               </View>
               <Text style={styles.previewSub}>{t("application.premium_executive_companion")}</Text>
               <View style={styles.previewMetaRow}>
                 <View style={styles.previewMeta}>
-                  <Icon name="location-on" size={12} color={colors.textMuted} />
+                  <Icon name="location-on" size={12} color={_tc.textMuted} />
                   <Text style={styles.previewMetaText}>{t("application.india")}</Text>
                 </View>
                 <View style={styles.previewMeta}>
-                  <Icon name="star" size={12} color={colors.gold} />
+                  <Icon name="star" size={12} color={_tc.gold} />
                   <Text style={styles.previewMetaText}>{t("application.top_rated")}</Text>
                 </View>
               </View>
@@ -134,13 +136,13 @@ export function ProfileApprovedPublishedScreen({ navigation }: Props): React.JSX
         <GlassCard style={styles.safetyCard}>
           <View style={styles.safetyHeader}>
             <View style={styles.safetyIconWrap}>
-              <Icon name="lock" size={20} color={colors.gold} />
+              <Icon name="lock" size={20} color={_tc.gold} />
             </View>
             <Text style={styles.safetyTitle}>{t("content.application_kyc.ProfileApprovedPublishedContent.SAFETY_TITLE")}</Text>
           </View>
           {((Array.isArray(t("content.application_kyc.ProfileApprovedPublishedContent.SAFETY_RULES", { returnObjects: true })) ? (t("content.application_kyc.ProfileApprovedPublishedContent.SAFETY_RULES", { returnObjects: true }) as any[]) : [])).map((rule, index) =>
           <View key={`ui-opt-${index}-${rule}`} style={styles.safetyRow}>
-              <Icon name="check" size={14} color={colors.safetyGreen} />
+              <Icon name="check" size={14} color={_tc.safetyGreen} />
               <Text style={styles.safetyText}>{rule}</Text>
             </View>
           )}
@@ -171,100 +173,100 @@ export function ProfileApprovedPublishedScreen({ navigation }: Props): React.JSX
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
 
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88, height: 88, borderRadius: 44, backgroundColor: colors.cardSurface,
-    borderWidth: 2, borderColor: `${colors.gold}50`, alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.gold, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.35, shadowRadius: 28, elevation: 12
-  },
-  heroBadgeLeft: {
-    position: 'absolute', top: 4, left: -4, width: 22, height: 22, borderRadius: 11,
-    backgroundColor: colors.secondaryBg, borderWidth: 1, borderColor: `${colors.safetyGreen}40`,
-    alignItems: 'center', justifyContent: 'center'
-  },
-  heroBadgeRight: {
-    position: 'absolute', bottom: 4, right: -4, width: 22, height: 22, borderRadius: 11,
-    backgroundColor: colors.secondaryBg, borderWidth: 1, borderColor: `${colors.safetyGreen}40`,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88, height: 88, borderRadius: 44, backgroundColor: _tc.cardSurface,
+            borderWidth: 2, borderColor: `${_tc.gold}50`, alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.gold, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.35, shadowRadius: 28, elevation: 12
+          },
+          heroBadgeLeft: {
+            position: 'absolute', top: 4, left: -4, width: 22, height: 22, borderRadius: 11,
+            backgroundColor: _tc.secondaryBg, borderWidth: 1, borderColor: `${_tc.safetyGreen}40`,
+            alignItems: 'center', justifyContent: 'center'
+          },
+          heroBadgeRight: {
+            position: 'absolute', bottom: 4, right: -4, width: 22, height: 22, borderRadius: 11,
+            backgroundColor: _tc.secondaryBg, borderWidth: 1, borderColor: `${_tc.safetyGreen}40`,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  badgeRow: { flexDirection: 'row', gap: spacing.sm, alignSelf: 'center' },
-  stepBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: colors.elevatedSurface, borderRadius: radius.full,
-    borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.sm, paddingVertical: 5
-  },
-  stepBadgeText: { ...textStyles.labelSm, color: colors.gold },
-  publishedBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: `${colors.safetyGreen}18`, borderRadius: radius.full,
-    borderWidth: 1, borderColor: `${colors.safetyGreen}30`, paddingHorizontal: spacing.sm, paddingVertical: 5
-  },
-  publishedBadgeText: { ...textStyles.labelSm, color: colors.safetyGreen },
+          badgeRow: { flexDirection: 'row', gap: spacing.sm, alignSelf: 'center' },
+          stepBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: 4,
+            backgroundColor: _tc.elevatedSurface, borderRadius: radius.full,
+            borderWidth: 1, borderColor: _tc.border, paddingHorizontal: spacing.sm, paddingVertical: 5
+          },
+          stepBadgeText: { ...textStyles.labelSm, color: _tc.gold },
+          publishedBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: 4,
+            backgroundColor: `${_tc.safetyGreen}18`, borderRadius: radius.full,
+            borderWidth: 1, borderColor: `${_tc.safetyGreen}30`, paddingHorizontal: spacing.sm, paddingVertical: 5
+          },
+          publishedBadgeText: { ...textStyles.labelSm, color: _tc.safetyGreen },
 
-  headline: { ...textStyles.displayMd, color: colors.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
-  subheadline: { ...textStyles.bodyMd, color: colors.textSecondary, textAlign: 'center' },
+          headline: { ...textStyles.displayMd, color: _tc.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
+          subheadline: { ...textStyles.bodyMd, color: _tc.textSecondary, textAlign: 'center' },
 
-  card: { gap: spacing.md },
-  cardTitle: { ...textStyles.labelMd, color: colors.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
+          card: { gap: spacing.md },
+          cardTitle: { ...textStyles.labelMd, color: _tc.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
 
-  statusGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  statusCell: {
-    flex: 1, minWidth: '45%', backgroundColor: colors.elevatedSurface,
-    borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
-    padding: spacing.md, alignItems: 'flex-start', gap: 4
-  },
-  statusCellIconWrap: {
-    width: 32, height: 32, borderRadius: 16, backgroundColor: `${colors.safetyGreen}15`,
-    borderWidth: 1, borderColor: `${colors.safetyGreen}30`, alignItems: 'center', justifyContent: 'center'
-  },
-  statusCellLabel: { ...textStyles.labelSm, color: colors.textSecondary, marginTop: 4 },
-  statusCellStatus: { ...textStyles.labelMd, color: colors.safetyGreen },
+          statusGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+          statusCell: {
+            flex: 1, minWidth: '45%', backgroundColor: _tc.elevatedSurface,
+            borderRadius: radius.md, borderWidth: 1, borderColor: _tc.border,
+            padding: spacing.md, alignItems: 'flex-start', gap: 4
+          },
+          statusCellIconWrap: {
+            width: 32, height: 32, borderRadius: 16, backgroundColor: `${_tc.safetyGreen}15`,
+            borderWidth: 1, borderColor: `${_tc.safetyGreen}30`, alignItems: 'center', justifyContent: 'center'
+          },
+          statusCellLabel: { ...textStyles.labelSm, color: _tc.textSecondary, marginTop: 4 },
+          statusCellStatus: { ...textStyles.labelMd, color: _tc.safetyGreen },
 
-  nextList: { gap: spacing.md },
-  nextRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  nextIconWrap: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  nextContent: { flex: 1 },
-  nextLabel: { ...textStyles.labelMd, color: colors.textPrimary, marginBottom: 2 },
-  nextDesc: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 16 },
+          nextList: { gap: spacing.md },
+          nextRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+          nextIconWrap: {
+            width: 36, height: 36, borderRadius: 18, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          nextContent: { flex: 1 },
+          nextLabel: { ...textStyles.labelMd, color: _tc.textPrimary, marginBottom: 2 },
+          nextDesc: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 16 },
 
-  previewCard: { gap: spacing.md },
-  previewTitle: { ...textStyles.labelMd, color: colors.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
-  previewContent: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  previewAvatar: {
-    width: 56, height: 56, borderRadius: 28, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1.5, borderColor: colors.gold, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  previewInfo: { flex: 1 },
-  previewNameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginBottom: 4 },
-  previewName: { fontSize: 16, fontFamily: 'Inter-SemiBold', color: colors.textPrimary },
-  previewSub: { ...textStyles.labelSm, color: colors.textSecondary, marginBottom: 6 },
-  previewMetaRow: { flexDirection: 'row', gap: spacing.md },
-  previewMeta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  previewMetaText: { ...textStyles.labelSm, color: colors.textMuted },
+          previewCard: { gap: spacing.md },
+          previewTitle: { ...textStyles.labelMd, color: _tc.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
+          previewContent: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+          previewAvatar: {
+            width: 56, height: 56, borderRadius: 28, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1.5, borderColor: _tc.gold, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          previewInfo: { flex: 1 },
+          previewNameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginBottom: 4 },
+          previewName: { fontSize: 16, fontFamily: 'Inter-SemiBold', color: _tc.textPrimary },
+          previewSub: { ...textStyles.labelSm, color: _tc.textSecondary, marginBottom: 6 },
+          previewMetaRow: { flexDirection: 'row', gap: spacing.md },
+          previewMeta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+          previewMetaText: { ...textStyles.labelSm, color: _tc.textMuted },
 
-  safetyCard: { borderColor: `${colors.safetyGreen}25`, gap: spacing.sm },
-  safetyHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  safetyIconWrap: {
-    width: 32, height: 32, borderRadius: 16, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center'
-  },
-  safetyTitle: { ...textStyles.labelLg, color: colors.textPrimary },
-  safetyRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  safetyText: { flex: 1, ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          safetyCard: { borderColor: `${_tc.safetyGreen}25`, gap: spacing.sm },
+          safetyHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+          safetyIconWrap: {
+            width: 32, height: 32, borderRadius: 16, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center'
+          },
+          safetyTitle: { ...textStyles.labelLg, color: _tc.textPrimary },
+          safetyRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+          safetyText: { flex: 1, ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  bottomPad: { height: spacing.xl },
-  ctaWrap: {
-    paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.xs
-  },
-  previewBtn: { marginTop: spacing.xs }
-});
+          bottomPad: { height: spacing.xl },
+          ctaWrap: {
+            paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.border, gap: spacing.xs
+          },
+          previewBtn: { marginTop: spacing.xs }
+        });

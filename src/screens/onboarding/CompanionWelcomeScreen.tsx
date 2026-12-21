@@ -33,7 +33,7 @@ import GlassCard from '../../components/cards/GlassCard';
 import ActionButton from '../../components/actions/ActionButton';
 import { OnboardingStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -62,6 +62,8 @@ const VALUE_CARDS = [
 
 
 const CompanionWelcomeScreen: React.FC<Props> = ({ navigation }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const { authStatus } = useAuthStore();
 
@@ -86,7 +88,7 @@ const CompanionWelcomeScreen: React.FC<Props> = ({ navigation }) => {
         {/* Brand header */}
         <View style={styles.brandHeader}>
           <View style={styles.brandIconCircle}>
-            <Icon name="diamond" size={22} color={colors.gold} />
+            <Icon name="diamond" size={22} color={_tc.gold} />
           </View>
           <Text style={styles.brandLabel}> {t('onboarding.cobuddy_companion')} </Text>
         </View>
@@ -101,7 +103,7 @@ const CompanionWelcomeScreen: React.FC<Props> = ({ navigation }) => {
           <GlassCard key={idx} borderStrength="subtle" style={styles.valueCard}>
               <View style={styles.valueCardInner}>
                 <View style={styles.cardIconCircle}>
-                  <Icon name={card.icon} size={22} color={colors.gold} />
+                  <Icon name={card.icon} size={22} color={_tc.gold} />
                 </View>
                 <View style={styles.cardContent}>
                   <Text style={styles.cardTitle}>{card.title}</Text>
@@ -143,164 +145,164 @@ const CompanionWelcomeScreen: React.FC<Props> = ({ navigation }) => {
 
 };
 
-const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.rootBg
-  },
-  radialGlow: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: '35%',
-    backgroundColor: 'rgba(214, 168, 79, 0.04)',
-    zIndex: 0,
-    borderBottomLeftRadius: 200,
-    borderBottomRightRadius: 200
-  },
-  scroll: { flex: 1, zIndex: 1 },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xl,
-    alignItems: 'center'
-  },
-  brandHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginBottom: spacing.sm
-  },
-  brandIconCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: 'rgba(16, 27, 45, 0.60)',
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  brandLabel: {
-    ...textStyles.labelSm,
-    color: colors.gold,
-    letterSpacing: 1.5,
-    textTransform: 'uppercase'
-  },
-  heroHeadline: {
-    ...textStyles.displayMd,
-    color: colors.gold,
-    textAlign: 'center',
-    marginBottom: spacing.xs,
-    lineHeight: 34
-  },
-  heroSubheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginBottom: spacing.lg,
-    lineHeight: 20,
-    maxWidth: 320
-  },
-  cardList: {
-    width: '100%',
-    gap: spacing.sm,
-    marginBottom: spacing.lg
-  },
-  valueCard: {
-    width: '100%'
-  },
-  valueCardInner: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md
-  },
-  cardIconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: 'rgba(214, 168, 79, 0.20)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0
-  },
-  cardContent: {
-    flex: 1,
-    gap: spacing.xs
-  },
-  cardTitle: {
-    ...textStyles.labelMd,
-    color: colors.gold
-  },
-  cardBody: {
-    ...textStyles.bodyXs,
-    color: colors.textSecondary,
-    lineHeight: 16
-  },
-  trustBanner: {
-    width: '100%',
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: 'rgba(214, 168, 79, 0.20)',
-    backgroundColor: 'rgba(11, 22, 40, 0.40)',
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.lg,
-    alignItems: 'center',
-    marginBottom: spacing.xxl,
-    gap: spacing.sm
-  },
-  trustBannerTitle: {
-    ...textStyles.headlineSm,
-    color: colors.gold,
-    textAlign: 'center'
-  },
-  trustBannerBody: {
-    ...textStyles.bodyXs,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 16,
-    maxWidth: 280
-  },
-  footer: {
-    width: '100%',
-    zIndex: 2,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
-    backgroundColor: colors.rootBg,
-    gap: spacing.sm,
-    alignItems: 'center',
-  },
-  primaryBtn: {
-    width: '100%',
-    borderRadius: radius.full
-  },
-  signInLink: {
-    flexDirection: 'row',
-    alignItems: 'center'
-  },
-  signInText: {
-    ...textStyles.labelMd,
-    color: colors.textMuted
-  },
-  signInCta: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textDecorationLine: 'underline'
-  },
-  disclaimer: {
-    ...textStyles.labelXs,
-    color: 'rgba(126, 136, 150, 0.55)',
-    textAlign: 'center',
-    lineHeight: 18,
-    maxWidth: 280
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          safe: {
+            flex: 1,
+            backgroundColor: _tc.rootBg
+          },
+          radialGlow: {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: '35%',
+            backgroundColor: 'rgba(214, 168, 79, 0.04)',
+            zIndex: 0,
+            borderBottomLeftRadius: 200,
+            borderBottomRightRadius: 200
+          },
+          scroll: { flex: 1, zIndex: 1 },
+          scrollContent: {
+            flexGrow: 1,
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.md,
+            paddingBottom: spacing.xl,
+            alignItems: 'center'
+          },
+          brandHeader: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.sm,
+            marginBottom: spacing.sm
+          },
+          brandIconCircle: {
+            width: 48,
+            height: 48,
+            borderRadius: 24,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            backgroundColor: _tc.glassBg,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          brandLabel: {
+            ...textStyles.labelSm,
+            color: _tc.gold,
+            letterSpacing: 1.5,
+            textTransform: 'uppercase'
+          },
+          heroHeadline: {
+            ...textStyles.displayMd,
+            color: _tc.gold,
+            textAlign: 'center',
+            marginBottom: spacing.xs,
+            lineHeight: 34
+          },
+          heroSubheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center',
+            marginBottom: spacing.lg,
+            lineHeight: 20,
+            maxWidth: 320
+          },
+          cardList: {
+            width: '100%',
+            gap: spacing.sm,
+            marginBottom: spacing.lg
+          },
+          valueCard: {
+            width: '100%'
+          },
+          valueCardInner: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.md
+          },
+          cardIconCircle: {
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: 'rgba(214, 168, 79, 0.20)',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0
+          },
+          cardContent: {
+            flex: 1,
+            gap: spacing.xs
+          },
+          cardTitle: {
+            ...textStyles.labelMd,
+            color: _tc.gold
+          },
+          cardBody: {
+            ...textStyles.bodyXs,
+            color: _tc.textSecondary,
+            lineHeight: 16
+          },
+          trustBanner: {
+            width: '100%',
+            borderTopWidth: 1,
+            borderBottomWidth: 1,
+            borderColor: 'rgba(214, 168, 79, 0.20)',
+            backgroundColor: 'rgba(11, 22, 40, 0.40)',
+            paddingVertical: spacing.lg,
+            paddingHorizontal: spacing.lg,
+            alignItems: 'center',
+            marginBottom: spacing.xxl,
+            gap: spacing.sm
+          },
+          trustBannerTitle: {
+            ...textStyles.headlineSm,
+            color: _tc.gold,
+            textAlign: 'center'
+          },
+          trustBannerBody: {
+            ...textStyles.bodyXs,
+            color: _tc.textSecondary,
+            textAlign: 'center',
+            lineHeight: 16,
+            maxWidth: 280
+          },
+          footer: {
+            width: '100%',
+            zIndex: 2,
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.md,
+            paddingBottom: spacing.md,
+            borderTopWidth: 1,
+            borderTopColor: _tc.hairline,
+            backgroundColor: _tc.rootBg,
+            gap: spacing.sm,
+            alignItems: 'center',
+          },
+          primaryBtn: {
+            width: '100%',
+            borderRadius: radius.full
+          },
+          signInLink: {
+            flexDirection: 'row',
+            alignItems: 'center'
+          },
+          signInText: {
+            ...textStyles.labelMd,
+            color: _tc.textMuted
+          },
+          signInCta: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textDecorationLine: 'underline'
+          },
+          disclaimer: {
+            ...textStyles.labelXs,
+            color: 'rgba(126, 136, 150, 0.55)',
+            textAlign: 'center',
+            lineHeight: 18,
+            maxWidth: 280
+          }
+        });
 
 export default CompanionWelcomeScreen;

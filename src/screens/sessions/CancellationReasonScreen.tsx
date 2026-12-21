@@ -9,7 +9,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { useSessionStore } from '../../store/slices/sessionStore';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -23,6 +23,8 @@ const NEXT_STEPS = [
 
 
 export function CancellationReasonScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -52,7 +54,7 @@ export function CancellationReasonScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('sessions.cancellation_details')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
       <ScrollView style={s.scroll} contentContainerStyle={s.content}
@@ -71,10 +73,10 @@ export function CancellationReasonScreen(): React.JSX.Element {
           value={details}
           onChangeText={setDetails}
           placeholder={t('sessions.please_add_any_additional_details_that_may_help_our_team')}
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={_tc.textMuted}
           multiline
           maxLength={500}
-          selectionColor={colors.gold}
+          selectionColor={_tc.gold}
           textAlignVertical="top" />
         
 
@@ -84,7 +86,7 @@ export function CancellationReasonScreen(): React.JSX.Element {
           {NEXT_STEPS.map((step, i) =>
           <View key={step.key} style={[s.nextRow, i === NEXT_STEPS.length - 1 && s.nextRowLast]}>
               <View style={s.nextIcon}>
-                <Icon name={step.icon as any} size={15} color={colors.softWarning} />
+                <Icon name={step.icon as any} size={15} color={_tc.softWarning} />
               </View>
               <Text style={s.nextText}>{t(`sessions.${step.key}`)}</Text>
             </View>
@@ -107,33 +109,33 @@ export function CancellationReasonScreen(): React.JSX.Element {
 }
 export default CancellationReasonScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  reasonCard: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    padding: spacing.lg, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: spacing.lg },
-  reasonCardLabel: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.7 },
-  reasonCardValue: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textPrimary, marginTop: 4 },
-  sectionTitle: { fontFamily: fontFamily.interBold, fontSize: 12, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
-  detailsInput: { backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.09)',
-    padding: spacing.md, minHeight: 120,
-    fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textPrimary },
-  nextCard: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    padding: spacing.lg, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  nextRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
-  nextRowLast: { borderBottomWidth: 0 },
-  nextIcon: { width: 32, height: 32, borderRadius: 16,
-    backgroundColor: 'rgba(255,171,64,0.10)',
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  nextText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, flex: 1, lineHeight: 19 },
-  bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' },
-  btnRed: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.softWarning },
-  btnDisabled: { opacity: 0.65 },
-  btnRedText: { fontFamily: fontFamily.interBold, fontSize: 15, color: '#fff' }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          reasonCard: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            padding: spacing.lg, borderWidth: 1, borderColor: _tc.hairline, marginBottom: spacing.lg },
+          reasonCardLabel: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, textTransform: 'uppercase', letterSpacing: 0.7 },
+          reasonCardValue: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textPrimary, marginTop: 4 },
+          sectionTitle: { fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
+          detailsInput: { backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1.5, borderColor: _tc.hairline,
+            padding: spacing.md, minHeight: 120,
+            fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textPrimary },
+          nextCard: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            padding: spacing.lg, borderWidth: 1, borderColor: _tc.hairline },
+          nextRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: _tc.hairline },
+          nextRowLast: { borderBottomWidth: 0 },
+          nextIcon: { width: 32, height: 32, borderRadius: 16,
+            backgroundColor: 'rgba(255,171,64,0.10)',
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+          nextText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, flex: 1, lineHeight: 19 },
+          bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.hairline },
+          btnRed: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.softWarning },
+          btnDisabled: { opacity: 0.65 },
+          btnRedText: { fontFamily: fontFamily.interBold, fontSize: 15, color: '#fff' }
+        });

@@ -11,7 +11,7 @@ import { useAuthStore } from '../../store/slices/authStore';
 import { useProfileStore } from '../../store/slices/profileStore';
 import { SettingsService } from '../../services/api/services/settings.service';
 
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -25,6 +25,8 @@ const CONSEQUENCES = ["Your profile will be permanently deleted", "All upcoming 
 
 
 export function DeleteAccountScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const logout = useAuthStore((s) => s.logout);
@@ -81,7 +83,7 @@ export function DeleteAccountScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('settings.delete_account')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -117,7 +119,7 @@ export function DeleteAccountScreen(): React.JSX.Element {
           <Text style={s.inputHint}> {t('settings.type')} <Text style={s.inputHintBold}> {t('settings.delete')} </Text>  {t('settings.in_the_box_below_to_confirm')} </Text>
           <View style={[s.inputWrap, canDelete && s.inputWrapReady]}>
             <TextInput style={s.input} value={input} onChangeText={setInput}
-            placeholder={t('settings.type_delete_here')} placeholderTextColor={colors.textMuted}
+            placeholder={t('settings.type_delete_here')} placeholderTextColor={_tc.textMuted}
             autoCapitalize="characters" selectionColor="#E74C3C" />
           </View>
 
@@ -125,7 +127,7 @@ export function DeleteAccountScreen(): React.JSX.Element {
           <TouchableOpacity accessibilityRole="button"
             style={[s.deleteBtn, (!canDelete || deleting) && s.deleteBtnDisabled]}
             onPress={handleDelete} disabled={!canDelete || deleting} activeOpacity={0.85}>
-            <Icon name="delete-forever" size={20} color={(canDelete && !deleting) ? '#fff' : colors.textMuted}
+            <Icon name="delete-forever" size={20} color={(canDelete && !deleting) ? '#fff' : _tc.textMuted}
             style={{ marginRight: 8 }} />
             <Text style={[s.deleteBtnText, !canDelete && s.deleteBtnTextDisabled]}>
                {t('settings.delete_my_account')} </Text>
@@ -139,34 +141,34 @@ export function DeleteAccountScreen(): React.JSX.Element {
 }
 export default DeleteAccountScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  warningBanner: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
-    backgroundColor: 'rgba(231,76,60,0.10)', borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(231,76,60,0.30)', padding: spacing.md, marginBottom: spacing.lg },
-  warningText: { fontFamily: fontFamily.interBold, fontSize: 14, color: '#E74C3C', flex: 1, lineHeight: 20 },
-  sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
-  card: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: spacing.lg },
-  sep: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginHorizontal: spacing.md },
-  consequenceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
-  xIconWrap: { width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(231,76,60,0.12)',
-    borderWidth: 1, borderColor: 'rgba(231,76,60,0.28)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  consequenceText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textSecondary, flex: 1 },
-  inputHint: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary,
-    marginBottom: spacing.sm, lineHeight: 19 },
-  inputHintBold: { fontFamily: fontFamily.interBold, color: '#E74C3C' },
-  inputWrap: { backgroundColor: '#0D1525', borderRadius: radius.md,
-    borderWidth: 2, borderColor: 'rgba(231,76,60,0.30)', marginBottom: spacing.lg },
-  inputWrapReady: { borderColor: '#E74C3C' },
-  input: { fontFamily: fontFamily.interSemiBold, fontSize: 16, color: '#E74C3C',
-    paddingHorizontal: spacing.md, paddingVertical: 14, letterSpacing: 3 },
-  deleteBtn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: '#E74C3C' },
-  deleteBtnDisabled: { backgroundColor: colors.cardSurface, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-  deleteBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: '#fff' },
-  deleteBtnTextDisabled: { color: colors.textMuted }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          warningBanner: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
+            backgroundColor: 'rgba(231,76,60,0.10)', borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(231,76,60,0.30)', padding: spacing.md, marginBottom: spacing.lg },
+          warningText: { fontFamily: fontFamily.interBold, fontSize: 14, color: '#E74C3C', flex: 1, lineHeight: 20 },
+          sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
+          card: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, marginBottom: spacing.lg },
+          sep: { height: 1, backgroundColor: _tc.subtleTint, marginHorizontal: spacing.md },
+          consequenceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
+          xIconWrap: { width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(231,76,60,0.12)',
+            borderWidth: 1, borderColor: 'rgba(231,76,60,0.28)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+          consequenceText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textSecondary, flex: 1 },
+          inputHint: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary,
+            marginBottom: spacing.sm, lineHeight: 19 },
+          inputHintBold: { fontFamily: fontFamily.interBold, color: '#E74C3C' },
+          inputWrap: { backgroundColor: _tc.secondaryBg, borderRadius: radius.md,
+            borderWidth: 2, borderColor: 'rgba(231,76,60,0.30)', marginBottom: spacing.lg },
+          inputWrapReady: { borderColor: '#E74C3C' },
+          input: { fontFamily: fontFamily.interSemiBold, fontSize: 16, color: '#E74C3C',
+            paddingHorizontal: spacing.md, paddingVertical: 14, letterSpacing: 3 },
+          deleteBtn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: '#E74C3C' },
+          deleteBtnDisabled: { backgroundColor: _tc.cardSurface, borderWidth: 1, borderColor: _tc.hairline },
+          deleteBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: '#fff' },
+          deleteBtnTextDisabled: { color: _tc.textMuted }
+        });

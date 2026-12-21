@@ -12,7 +12,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { useSessionStore } from '../../store/slices/sessionStore';
 import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -23,6 +23,8 @@ const MOODS = ["\uD83D\uDE0A", "\uD83D\uDE10", "\uD83D\uDE14", "\uD83D\uDE24", "
 const TAGS = ["Great customer", "Repeat likely", "Handle with care", "Safety concern"] as any[];
 
 export function PostSessionNotesScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -86,7 +88,7 @@ export function PostSessionNotesScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('sessions.session_notes')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -124,10 +126,10 @@ export function PostSessionNotesScreen(): React.JSX.Element {
           value={notes}
           onChangeText={(t) => setNotes(t.slice(0, MAX_CHARS))}
           placeholder={t('sessions.how_did_the_session_go_any_memorable_moments_or_things_to_remember')}
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={_tc.textMuted}
           multiline
           maxLength={MAX_CHARS}
-          selectionColor={colors.gold}
+          selectionColor={_tc.gold}
           textAlignVertical="top" />
         
         <Text style={s.charCount}>{notes.length}/{MAX_CHARS}</Text>
@@ -178,59 +180,59 @@ export function PostSessionNotesScreen(): React.JSX.Element {
 }
 export default PostSessionNotesScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
 
-  privacyBanner: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.md,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.18)',
-    paddingHorizontal: spacing.md, paddingVertical: 8, marginBottom: spacing.md
-  },
-  privacyText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted },
+          privacyBanner: {
+            flexDirection: 'row', alignItems: 'center',
+            backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.md,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.18)',
+            paddingHorizontal: spacing.md, paddingVertical: 8, marginBottom: spacing.md
+          },
+          privacyText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted },
 
-  summaryCard: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    padding: spacing.lg, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: spacing.lg },
-  summaryTitle: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.gold,
-    textTransform: 'uppercase', letterSpacing: 0.7, marginBottom: spacing.md },
-  summaryGrid: {},
-  summaryRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.04)' },
-  summaryLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted },
-  summaryValue: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary },
+          summaryCard: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            padding: spacing.lg, borderWidth: 1, borderColor: _tc.hairline, marginBottom: spacing.lg },
+          summaryTitle: { fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.gold,
+            textTransform: 'uppercase', letterSpacing: 0.7, marginBottom: spacing.md },
+          summaryGrid: {},
+          summaryRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5,
+            borderBottomWidth: 1, borderBottomColor: _tc.hairline },
+          summaryLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted },
+          summaryValue: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textPrimary },
 
-  sectionTitle: { fontFamily: fontFamily.interBold, fontSize: 12, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
+          sectionTitle: { fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
 
-  notesInput: { backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.09)',
-    padding: spacing.md, minHeight: 150,
-    fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textPrimary, lineHeight: 22 },
-  charCount: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted,
-    textAlign: 'right', marginTop: 4, marginBottom: spacing.lg },
+          notesInput: { backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1.5, borderColor: _tc.hairline,
+            padding: spacing.md, minHeight: 150,
+            fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textPrimary, lineHeight: 22 },
+          charCount: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted,
+            textAlign: 'right', marginTop: 4, marginBottom: spacing.lg },
 
-  moodRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.lg },
-  moodBtn: { flex: 1, alignItems: 'center', paddingVertical: 10,
-    borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border,
-    backgroundColor: colors.cardSurface },
-  moodBtnActive: { borderColor: colors.gold, backgroundColor: 'rgba(214,168,79,0.10)' },
-  moodEmoji: { fontSize: 22 },
+          moodRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.lg },
+          moodBtn: { flex: 1, alignItems: 'center', paddingVertical: 10,
+            borderRadius: radius.lg, borderWidth: 1.5, borderColor: _tc.border,
+            backgroundColor: _tc.cardSurface },
+          moodBtnActive: { borderColor: _tc.gold, backgroundColor: 'rgba(214,168,79,0.10)' },
+          moodEmoji: { fontSize: 22 },
 
-  tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.lg },
-  tag: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.full,
-    borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.cardSurface },
-  tagActive: { borderColor: colors.gold, backgroundColor: 'rgba(214,168,79,0.10)' },
-  tagText: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.textMuted },
-  tagTextActive: { color: colors.gold },
+          tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.lg },
+          tag: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.full,
+            borderWidth: 1.5, borderColor: _tc.border, backgroundColor: _tc.cardSurface },
+          tagActive: { borderColor: _tc.gold, backgroundColor: 'rgba(214,168,79,0.10)' },
+          tagText: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.textMuted },
+          tagTextActive: { color: _tc.gold },
 
-  bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)', gap: spacing.xs },
-  btnSave: { height: 52, alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold },
-  btnDisabled: { opacity: 0.6 },
-  btnSaveText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg },
-  skipBtn: { alignItems: 'center', paddingVertical: spacing.sm },
-  skipText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted }
-});
+          bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            borderTopWidth: 1, borderTopColor: _tc.hairline, gap: spacing.xs },
+          btnSave: { height: 52, alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.gold },
+          btnDisabled: { opacity: 0.6 },
+          btnSaveText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg },
+          skipBtn: { alignItems: 'center', paddingVertical: spacing.sm },
+          skipText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted }
+        });

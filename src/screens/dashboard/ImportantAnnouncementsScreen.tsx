@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -39,6 +39,8 @@ import { useState, useEffect } from 'react';
 import { apiGet } from '../../services/api/client';
 
 export function ImportantAnnouncementsScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const [items, setItems] = useState<Announcement[]>([]);
@@ -77,7 +79,7 @@ export function ImportantAnnouncementsScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('dashboard.announcements')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -96,10 +98,10 @@ export function ImportantAnnouncementsScreen(): React.JSX.Element {
           <View key={item.id} style={s.card}>
             <View style={s.cardTop}>
               <View style={[s.iconWrap, { backgroundColor: 'rgba(214,168,79,0.15)' }]}>
-                <Icon name="campaign" size={22} color={colors.gold} />
+                <Icon name="campaign" size={22} color={_tc.gold} />
               </View>
-              <View style={[s.tagPill, { borderColor: colors.gold + '50' }]}>
-                <Text style={[s.tagText, { color: colors.gold }]}>
+              <View style={[s.tagPill, { borderColor: _tc.gold + '50' }]}>
+                <Text style={[s.tagText, { color: _tc.gold }]}>
                   {t(item.category, { defaultValue: item.category })}
                 </Text>
               </View>
@@ -117,7 +119,7 @@ export function ImportantAnnouncementsScreen(): React.JSX.Element {
                 activeOpacity={0.75}
               >
                 <Text style={s.readMoreText}> {t('dashboard.read_more')} </Text>
-                <Icon name="arrow-forward" size={14} color={colors.gold} />
+                <Icon name="arrow-forward" size={14} color={_tc.gold} />
               </TouchableOpacity>
             )}
           </View>
@@ -129,28 +131,28 @@ export function ImportantAnnouncementsScreen(): React.JSX.Element {
 }
 export default ImportantAnnouncementsScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  subtitle: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted,
-    marginBottom: spacing.lg },
-  empty: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textMuted,
-    paddingVertical: spacing.xl, textAlign: 'center' },
-  card: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    padding: spacing.lg, marginBottom: spacing.md },
-  cardTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
-  iconWrap: { width: 40, height: 40, borderRadius: 20,
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  tagPill: { borderRadius: radius.full, borderWidth: 1,
-    paddingHorizontal: 10, paddingVertical: 3 },
-  tagText: { fontFamily: fontFamily.interBold, fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.5 },
-  dateText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginLeft: 'auto' },
-  cardTitle: { fontFamily: fontFamily.interBold, fontSize: 16, color: colors.textPrimary,
-    lineHeight: 22, marginBottom: spacing.sm },
-  cardBody: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary,
-    lineHeight: 20, marginBottom: spacing.md },
-  readMore: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  readMoreText: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.gold }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
+          subtitle: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted,
+            marginBottom: spacing.lg },
+          empty: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textMuted,
+            paddingVertical: spacing.xl, textAlign: 'center' },
+          card: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline,
+            padding: spacing.lg, marginBottom: spacing.md },
+          cardTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
+          iconWrap: { width: 40, height: 40, borderRadius: 20,
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+          tagPill: { borderRadius: radius.full, borderWidth: 1,
+            paddingHorizontal: 10, paddingVertical: 3 },
+          tagText: { fontFamily: fontFamily.interBold, fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.5 },
+          dateText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginLeft: 'auto' },
+          cardTitle: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.textPrimary,
+            lineHeight: 22, marginBottom: spacing.sm },
+          cardBody: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary,
+            lineHeight: 20, marginBottom: spacing.md },
+          readMore: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+          readMoreText: { fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.gold }
+        });

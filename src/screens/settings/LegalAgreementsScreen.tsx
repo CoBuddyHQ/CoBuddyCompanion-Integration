@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -22,6 +22,8 @@ const DOCS: {icon: string;label: string;sub: string;url: string;}[] = [{ icon: "
 
 
 export function LegalAgreementsScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
 
@@ -58,13 +60,13 @@ export function LegalAgreementsScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('settings.legal_agreements')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
       <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
         <View style={s.noticeCard}>
-          <Icon name="menu-book" size={16} color={colors.gold} style={{ marginTop: 1 }} />
+          <Icon name="menu-book" size={16} color={_tc.gold} style={{ marginTop: 1 }} />
           <Text style={s.noticeText}>
             Tap any document below to view the published policy in-app. External cobuddy.app web pages are currently unreachable.
           </Text>
@@ -76,13 +78,13 @@ export function LegalAgreementsScreen(): React.JSX.Element {
               {i > 0 && <View style={s.sep} />}
               <TouchableOpacity accessibilityRole="button" style={s.row} onPress={() => openDoc(doc.label, doc.url)} activeOpacity={0.75}>
                 <View style={s.iconWrap}>
-                  <Icon name={doc.icon as any} size={20} color={colors.gold} />
+                  <Icon name={doc.icon as any} size={20} color={_tc.gold} />
                 </View>
                 <View style={s.rowText}>
                   <Text style={s.rowLabel}>{t(doc.label)}</Text>
                   <Text style={s.rowSub}>{t(doc.sub)}</Text>
                 </View>
-                <Icon name="chevron-right" size={20} color={colors.textMuted} />
+                <Icon name="chevron-right" size={20} color={_tc.textMuted} />
               </TouchableOpacity>
             </View>
           )}
@@ -98,28 +100,28 @@ export function LegalAgreementsScreen(): React.JSX.Element {
 }
 export default LegalAgreementsScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, flexGrow: 1 },
-  card: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  noticeCard: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
-    backgroundColor: 'rgba(214,168,79,0.08)', borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)',
-    padding: spacing.md, marginBottom: spacing.md,
-  },
-  noticeText: {
-    flex: 1, fontFamily: fontFamily.interRegular, fontSize: 12,
-    lineHeight: 18, color: colors.textSecondary,
-  },
-  sep: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginHorizontal: spacing.md },
-  row: { flexDirection: 'row', alignItems: 'center', padding: spacing.md, gap: spacing.md },
-  iconWrap: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(214,168,79,0.10)',
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  rowText: { flex: 1 },
-  rowLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary, marginBottom: 2 },
-  rowSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted },
-  version: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, textAlign: 'center' }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, flexGrow: 1 },
+          card: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline },
+          noticeCard: {
+            flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
+            backgroundColor: 'rgba(214,168,79,0.08)', borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)',
+            padding: spacing.md, marginBottom: spacing.md,
+          },
+          noticeText: {
+            flex: 1, fontFamily: fontFamily.interRegular, fontSize: 12,
+            lineHeight: 18, color: _tc.textSecondary,
+          },
+          sep: { height: 1, backgroundColor: _tc.subtleTint, marginHorizontal: spacing.md },
+          row: { flexDirection: 'row', alignItems: 'center', padding: spacing.md, gap: spacing.md },
+          iconWrap: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(214,168,79,0.10)',
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+          rowText: { flex: 1 },
+          rowLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary, marginBottom: 2 },
+          rowSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted },
+          version: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, textAlign: 'center' }
+        });

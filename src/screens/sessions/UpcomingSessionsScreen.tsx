@@ -21,7 +21,7 @@ import type { Session, SessionStatus } from '../../store/types/store.types';
 import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
 import { formatPublicBookingId } from '../../utils/bookingRef';
 import { ResumeSessionBanner } from '../../components/sessions/ResumeSessionBanner';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -71,6 +71,8 @@ interface SessionCardProps {
 }
 
 const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetails, onReminder }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const isCompleted = session.status === 'completed';
   const isCancelled = session.status === 'cancelled' || session.status === 'no_show' || session.status === 'disputed';
@@ -87,7 +89,7 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
         </Text>
         {isCompleted ? (
           <View style={styles.chipGreen}>
-            <Icon name="check-circle" size={12} color={colors.safetyGreen} />
+            <Icon name="check-circle" size={12} color={_tc.safetyGreen} />
             <Text style={styles.chipGreenText}>Completed</Text>
           </View>
         ) : isCancelled ? (
@@ -116,7 +118,7 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
             onPress={onReminder}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityLabel={i18next.t("accessibility.set_session_reminder")}>
-            <Icon name="notifications-none" size={18} color={colors.textMuted} />
+            <Icon name="notifications-none" size={18} color={_tc.textMuted} />
           </TouchableOpacity>
         )}
       </View>
@@ -126,7 +128,7 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
       {(() => {
         const publicBookingId = formatPublicBookingId(session.bookingRef);
         return publicBookingId ? (
-          <Text style={{ fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.gold, marginBottom: 6 }} selectable>
+          <Text style={{ fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.gold, marginBottom: 6 }} selectable>
             Booking ID: {publicBookingId}
           </Text>
         ) : null;
@@ -139,13 +141,13 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
         </View>
         <Text style={styles.customerInitials}>{session.customer.displayInitials}</Text>
         {session.customer.isVerified &&
-        <Icon name="verified" size={14} color={colors.safetyGreen} style={{ marginLeft: 4 }} />
+        <Icon name="verified" size={14} color={_tc.safetyGreen} style={{ marginLeft: 4 }} />
         }
       </View>
 
       {/* ── Location row ── */}
       <View style={styles.detailRow}>
-        <Icon name="place" size={14} color={colors.textMuted} />
+        <Icon name="place" size={14} color={_tc.textMuted} />
         <Text style={styles.detailText}>{session.venue.name}</Text>
       </View>
 
@@ -153,7 +155,7 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
       {Boolean(session.venue.meetingPoint?.trim()) &&
         session.venue.meetingPoint.trim().toLowerCase() !== session.venue.name.trim().toLowerCase() && (
         <View style={styles.detailRow}>
-          <Icon name="meeting-room" size={14} color={colors.textMuted} />
+          <Icon name="meeting-room" size={14} color={_tc.textMuted} />
           <Text style={styles.detailText}>{session.venue.meetingPoint}</Text>
         </View>
       )}
@@ -161,7 +163,7 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
       {/* ── Pass code ── */}
       {session.sessionPassCode && !isTerminal ?
       <View style={styles.passCodeRow}>
-          <Icon name="vpn-key" size={13} color={colors.gold} />
+          <Icon name="vpn-key" size={13} color={_tc.gold} />
           <Text style={styles.passCodeText}>
             {i18next.t("content.sessions.UpcomingSessionsScreen.pass").trim()} {session.sessionPassCode}
           </Text>
@@ -170,7 +172,7 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
 
       {/* ── Earnings ── */}
       <View style={styles.earningsRow}>
-        <Icon name="account-balance-wallet" size={14} color={colors.textMuted} />
+        <Icon name="account-balance-wallet" size={14} color={_tc.textMuted} />
         <Text style={styles.earningsText}>
           {i18next.t("content.sessions.UpcomingSessionsScreen.estimated").trim()}{' '}
           <Text style={styles.earningsValue}>{i18next.t("content.sessions.UpcomingSessionsScreen.text")}{session.estimatedTotal.toLocaleString('en-IN')}</Text>
@@ -187,7 +189,7 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
             onPress={onViewPass}
             activeOpacity={0.75}
             accessibilityLabel={i18next.t("accessibility.view_digital_session_pass")}>
-            <Icon name="confirmation-number" size={15} color={colors.gold} style={{ marginRight: 5 }} />
+            <Icon name="confirmation-number" size={15} color={_tc.gold} style={{ marginRight: 5 }} />
             <Text style={styles.btnPassText}>{i18next.t("content.sessions.UpcomingSessionsScreen.digital_pass")}</Text>
           </TouchableOpacity>
         )}
@@ -199,7 +201,7 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
           <Text style={styles.btnDetailsText}>
             {isTerminal ? 'View Summary' : i18next.t("content.sessions.UpcomingSessionsScreen.session_details")}
           </Text>
-          <Icon name="arrow-forward" size={15} color={colors.rootBg} style={{ marginLeft: 5 }} />
+          <Icon name="arrow-forward" size={15} color={_tc.rootBg} style={{ marginLeft: 5 }} />
         </TouchableOpacity>
       </View>
     </View>);
@@ -209,6 +211,8 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
 // ─── Empty State ──────────────────────────────────────────────────────────────
 
 const EmptyState: React.FC<{tab: TabKey;onViewRequests: () => void;}> = ({ tab, onViewRequests }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const msgs: Record<TabKey, {icon: string;title: string;sub: string;}> = {
     upcoming: { icon: 'event', title: i18next.t("content.sessions.UpcomingSessionsScreen.no_upcoming_sessions"), sub: 'When you accept booking requests, they will appear here.' },
@@ -220,13 +224,13 @@ const EmptyState: React.FC<{tab: TabKey;onViewRequests: () => void;}> = ({ tab, 
   return (
     <View style={styles.emptyWrap}>
       <View style={styles.emptyIconCircle}>
-        <Icon name={icon as any} size={40} color={colors.textMuted} />
+        <Icon name={icon as any} size={40} color={_tc.textMuted} />
       </View>
       <Text style={styles.emptyTitle}>{title}</Text>
       <Text style={styles.emptySubtitle}>{sub}</Text>
       {tab === 'upcoming' &&
       <TouchableOpacity accessibilityRole="button" style={styles.emptyBtn} onPress={onViewRequests} activeOpacity={0.75}>
-          <Icon name="inbox" size={16} color={colors.gold} />
+          <Icon name="inbox" size={16} color={_tc.gold} />
           <Text style={styles.emptyBtnText}>{i18next.t("content.sessions.UpcomingSessionsScreen.view_booking_requests")}</Text>
         </TouchableOpacity>
       }
@@ -237,6 +241,8 @@ const EmptyState: React.FC<{tab: TabKey;onViewRequests: () => void;}> = ({ tab, 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function UpcomingSessionsScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   useAdminConfig();
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
@@ -290,7 +296,7 @@ export function UpcomingSessionsScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={styles.root} edges={isTabRoot ? ['top'] : ['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader
         tabScreen
         title={i18next.t("content.sessions.UpcomingSessionsScreen.sessions")}
@@ -354,189 +360,189 @@ export default UpcomingSessionsScreen;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
 
-  // Tabs
-  tabBar: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.07)',
-    backgroundColor: colors.rootBg
-  },
-  tabItem: {
-    flex: 1, alignItems: 'center', paddingVertical: 12, position: 'relative'
-  },
-  tabText: {
-    fontFamily: fontFamily.interMedium, fontSize: 14, color: colors.textMuted
-  },
-  tabTextActive: {
-    fontFamily: fontFamily.interBold, color: colors.gold
-  },
-  tabUnderline: {
-    position: 'absolute', bottom: 0, left: '20%', right: '20%',
-    height: 2, backgroundColor: colors.gold, borderRadius: 1
-  },
+          // Tabs
+          tabBar: {
+            flexDirection: 'row',
+            borderBottomWidth: 1,
+            borderBottomColor: _tc.hairline,
+            backgroundColor: _tc.rootBg
+          },
+          tabItem: {
+            flex: 1, alignItems: 'center', paddingVertical: 12, position: 'relative'
+          },
+          tabText: {
+            fontFamily: fontFamily.interMedium, fontSize: 14, color: _tc.textMuted
+          },
+          tabTextActive: {
+            fontFamily: fontFamily.interBold, color: _tc.gold
+          },
+          tabUnderline: {
+            position: 'absolute', bottom: 0, left: '20%', right: '20%',
+            height: 2, backgroundColor: _tc.gold, borderRadius: 1
+          },
 
-  // List
-  listContent: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: 100
-  },
-  listContentEmpty: { flex: 1, justifyContent: 'center' },
+          // List
+          listContent: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.md,
+            paddingBottom: 100
+          },
+          listContentEmpty: { flex: 1, justifyContent: 'center' },
 
-  // Card
-  card: {
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    marginBottom: spacing.lg,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.05)'
-  },
-  cardTopRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    marginBottom: spacing.sm
-  },
-  cardDateTime: {
-    fontFamily: fontFamily.interMedium, fontSize: 12, color: colors.textMuted, flex: 1
-  },
+          // Card
+          card: {
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xl,
+            padding: spacing.lg,
+            marginBottom: spacing.lg,
+            borderWidth: 1,
+            borderColor: _tc.hairline
+          },
+          cardTopRow: {
+            flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+            marginBottom: spacing.sm
+          },
+          cardDateTime: {
+            fontFamily: fontFamily.interMedium, fontSize: 12, color: _tc.textMuted, flex: 1
+          },
 
-  // Status chips
-  chipGold: {
-    backgroundColor: 'rgba(214,168,79,0.10)',
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.35)',
-    borderRadius: radius.full,
-    paddingHorizontal: 10, paddingVertical: 3
-  },
-  chipGoldText: {
-    fontFamily: fontFamily.interSemiBold, fontSize: 11, color: colors.gold
-  },
-  chipGreen: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: 'rgba(109,214,165,0.10)',
-    borderWidth: 1, borderColor: 'rgba(109,214,165,0.30)',
-    borderRadius: radius.full,
-    paddingHorizontal: 10, paddingVertical: 3, gap: 5
-  },
-  chipGreenText: {
-    fontFamily: fontFamily.interSemiBold, fontSize: 11, color: colors.safetyGreen
-  },
-  chipRed: {
-    backgroundColor: 'rgba(217,108,108,0.12)',
-    borderWidth: 1, borderColor: 'rgba(217,108,108,0.35)',
-    borderRadius: radius.full,
-    paddingHorizontal: 10, paddingVertical: 3
-  },
-  chipRedText: {
-    fontFamily: fontFamily.interSemiBold, fontSize: 11, color: colors.softWarning
-  },
-  pulseDot: {
-    width: 7, height: 7, borderRadius: 4, backgroundColor: colors.safetyGreen
-  },
+          // Status chips
+          chipGold: {
+            backgroundColor: 'rgba(214,168,79,0.10)',
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.35)',
+            borderRadius: radius.full,
+            paddingHorizontal: 10, paddingVertical: 3
+          },
+          chipGoldText: {
+            fontFamily: fontFamily.interSemiBold, fontSize: 11, color: _tc.gold
+          },
+          chipGreen: {
+            flexDirection: 'row', alignItems: 'center',
+            backgroundColor: 'rgba(109,214,165,0.10)',
+            borderWidth: 1, borderColor: 'rgba(109,214,165,0.30)',
+            borderRadius: radius.full,
+            paddingHorizontal: 10, paddingVertical: 3, gap: 5
+          },
+          chipGreenText: {
+            fontFamily: fontFamily.interSemiBold, fontSize: 11, color: _tc.safetyGreen
+          },
+          chipRed: {
+            backgroundColor: 'rgba(217,108,108,0.12)',
+            borderWidth: 1, borderColor: 'rgba(217,108,108,0.35)',
+            borderRadius: radius.full,
+            paddingHorizontal: 10, paddingVertical: 3
+          },
+          chipRedText: {
+            fontFamily: fontFamily.interSemiBold, fontSize: 11, color: _tc.softWarning
+          },
+          pulseDot: {
+            width: 7, height: 7, borderRadius: 4, backgroundColor: _tc.safetyGreen
+          },
 
-  // Activity
-  activityTitle: {
-    fontFamily: fontFamily.interBold, fontSize: 17, color: colors.textPrimary,
-    marginBottom: spacing.sm
-  },
+          // Activity
+          activityTitle: {
+            fontFamily: fontFamily.interBold, fontSize: 17, color: _tc.textPrimary,
+            marginBottom: spacing.sm
+          },
 
-  // Customer
-  customerRow: {
-    flexDirection: 'row', alignItems: 'center', marginBottom: spacing.xs
-  },
-  customerAvatar: {
-    width: 28, height: 28, borderRadius: 14,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center', marginRight: spacing.sm
-  },
-  customerAvatarText: {
-    fontFamily: fontFamily.interBold, fontSize: 10, color: colors.gold
-  },
-  customerInitials: {
-    fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary
-  },
+          // Customer
+          customerRow: {
+            flexDirection: 'row', alignItems: 'center', marginBottom: spacing.xs
+          },
+          customerAvatar: {
+            width: 28, height: 28, borderRadius: 14,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center', marginRight: spacing.sm
+          },
+          customerAvatarText: {
+            fontFamily: fontFamily.interBold, fontSize: 10, color: _tc.gold
+          },
+          customerInitials: {
+            fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary
+          },
 
-  // Detail rows
-  detailRow: {
-    flexDirection: 'row', alignItems: 'center', marginBottom: 4
-  },
-  detailText: {
-    fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary,
-    marginLeft: 6, flex: 1
-  },
-  passCodeRow: {
-    flexDirection: 'row', alignItems: 'center', marginTop: spacing.xs
-  },
-  passCodeText: {
-    fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.gold, marginLeft: 5
-  },
-  earningsRow: {
-    flexDirection: 'row', alignItems: 'center', marginTop: spacing.xs
-  },
-  earningsText: {
-    fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted, marginLeft: 6
-  },
-  earningsValue: {
-    fontFamily: fontFamily.interBold, color: colors.gold
-  },
+          // Detail rows
+          detailRow: {
+            flexDirection: 'row', alignItems: 'center', marginBottom: 4
+          },
+          detailText: {
+            fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary,
+            marginLeft: 6, flex: 1
+          },
+          passCodeRow: {
+            flexDirection: 'row', alignItems: 'center', marginTop: spacing.xs
+          },
+          passCodeText: {
+            fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.gold, marginLeft: 5
+          },
+          earningsRow: {
+            flexDirection: 'row', alignItems: 'center', marginTop: spacing.xs
+          },
+          earningsText: {
+            fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted, marginLeft: 6
+          },
+          earningsValue: {
+            fontFamily: fontFamily.interBold, color: _tc.gold
+          },
 
-  divider: {
-    height: 1, backgroundColor: 'rgba(255,255,255,0.07)', marginVertical: spacing.md
-  },
+          divider: {
+            height: 1, backgroundColor: _tc.subtleTint, marginVertical: spacing.md
+          },
 
-  // Action buttons
-  actionRow: { flexDirection: 'row' },
-  reminderBtn: {
-    width: 32, height: 32, borderRadius: 16,
-    alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    marginLeft: spacing.xs
-  },
-  btnPass: {
-    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    paddingVertical: 11, borderRadius: radius.md,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.35)',
-    marginRight: spacing.sm
-  },
-  btnPassText: {
-    fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.gold
-  },
-  btnDetails: {
-    flex: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    paddingVertical: 11, borderRadius: radius.md,
-    backgroundColor: colors.gold
-  },
-  btnDetailsText: {
-    fontFamily: fontFamily.interBold, fontSize: 14, color: colors.rootBg
-  },
+          // Action buttons
+          actionRow: { flexDirection: 'row' },
+          reminderBtn: {
+            width: 32, height: 32, borderRadius: 16,
+            alignItems: 'center', justifyContent: 'center',
+            backgroundColor: _tc.subtleTint,
+            marginLeft: spacing.xs
+          },
+          btnPass: {
+            flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            paddingVertical: 11, borderRadius: radius.md,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.35)',
+            marginRight: spacing.sm
+          },
+          btnPassText: {
+            fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.gold
+          },
+          btnDetails: {
+            flex: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            paddingVertical: 11, borderRadius: radius.md,
+            backgroundColor: _tc.gold
+          },
+          btnDetailsText: {
+            fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.rootBg
+          },
 
-  // Empty state
-  emptyWrap: { alignItems: 'center', paddingHorizontal: spacing.xl, paddingVertical: spacing.xxxxl },
-  emptyIconCircle: {
-    width: 80, height: 80, borderRadius: 40,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: colors.borderSurface,
-    alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg
-  },
-  emptyTitle: {
-    fontFamily: fontFamily.interBold, fontSize: 18, color: colors.textPrimary,
-    textAlign: 'center', marginBottom: spacing.sm
-  },
-  emptySubtitle: {
-    fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textMuted,
-    textAlign: 'center', lineHeight: 21, marginBottom: spacing.xl
-  },
-  emptyBtn: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.sm,
-    borderRadius: radius.full,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.30)',
-    backgroundColor: 'rgba(214,168,79,0.08)'
-  },
-  emptyBtnText: {
-    fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.gold, marginLeft: spacing.xs
-  }
-});
+          // Empty state
+          emptyWrap: { alignItems: 'center', paddingHorizontal: spacing.xl, paddingVertical: spacing.xxxxl },
+          emptyIconCircle: {
+            width: 80, height: 80, borderRadius: 40,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1, borderColor: _tc.borderSurface,
+            alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg
+          },
+          emptyTitle: {
+            fontFamily: fontFamily.interBold, fontSize: 18, color: _tc.textPrimary,
+            textAlign: 'center', marginBottom: spacing.sm
+          },
+          emptySubtitle: {
+            fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textMuted,
+            textAlign: 'center', lineHeight: 21, marginBottom: spacing.xl
+          },
+          emptyBtn: {
+            flexDirection: 'row', alignItems: 'center',
+            paddingHorizontal: spacing.lg, paddingVertical: spacing.sm,
+            borderRadius: radius.full,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.30)',
+            backgroundColor: 'rgba(214,168,79,0.08)'
+          },
+          emptyBtnText: {
+            fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.gold, marginLeft: spacing.xs
+          }
+        });

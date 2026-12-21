@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { radius } from '../../theme/radius';
 import { useNotificationBannerStore } from '../../services/notifications/notificationBannerStore';
 import { routeNotificationTap } from '../../services/notifications/notificationRouter';
@@ -38,6 +38,8 @@ function getVisuals(category?: string): { icon: string; accent: string; label: s
 }
 
 export const NotificationBannerHost: React.FC = () => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const insets = useSafeAreaInsets();
   const current = useNotificationBannerStore((s) => s.current);
   const dismissBanner = useNotificationBannerStore((s) => s.dismissBanner);
@@ -139,7 +141,7 @@ export const NotificationBannerHost: React.FC = () => {
             accessibilityRole="button"
             accessibilityLabel="Dismiss notification"
           >
-            <Icon name="close" size={18} color={colors.textMuted} />
+            <Icon name="close" size={18} color={_tc.textMuted} />
           </TouchableOpacity>
           <View style={[styles.viewPill, { borderColor: `${visual.accent}66` }]}>
             <Text style={[styles.viewText, { color: visual.accent }]}>View</Text>
@@ -150,52 +152,52 @@ export const NotificationBannerHost: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  wrap: {
-    position: 'absolute',
-    left: 12,
-    right: 12,
-    zIndex: 9999,
-    elevation: 20,
-  },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    backgroundColor: '#121B2E',
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: 'rgba(214, 168, 79, 0.30)',
-    borderLeftWidth: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.45,
-    shadowRadius: 16,
-    elevation: 16,
-  },
-  iconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  content: { flex: 1 },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 },
-  badge: { fontSize: 10, fontWeight: '800', letterSpacing: 0.8 },
-  time: { fontSize: 10, color: colors.textMuted },
-  title: { fontSize: 14, fontWeight: '700', color: colors.textPrimary },
-  body: { fontSize: 12, color: colors.textSecondary, marginTop: 2, lineHeight: 16 },
-  actions: { alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 },
-  viewPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 999,
-    borderWidth: 1,
-    backgroundColor: 'rgba(214,168,79,0.08)',
-  },
-  viewText: { fontSize: 11, fontWeight: '700' },
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          wrap: {
+            position: 'absolute',
+            left: 12,
+            right: 12,
+            zIndex: 9999,
+            elevation: 20,
+          },
+          card: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+            paddingHorizontal: 14,
+            paddingVertical: 12,
+            backgroundColor: '#121B2E',
+            borderRadius: radius.lg,
+            borderWidth: 1,
+            borderColor: 'rgba(214, 168, 79, 0.30)',
+            borderLeftWidth: 4,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.45,
+            shadowRadius: 16,
+            elevation: 16,
+          },
+          iconBox: {
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            borderWidth: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          content: { flex: 1 },
+          metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 },
+          badge: { fontSize: 10, fontWeight: '800', letterSpacing: 0.8 },
+          time: { fontSize: 10, color: _tc.textMuted },
+          title: { fontSize: 14, fontWeight: '700', color: _tc.textPrimary },
+          body: { fontSize: 12, color: _tc.textSecondary, marginTop: 2, lineHeight: 16 },
+          actions: { alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 },
+          viewPill: {
+            paddingHorizontal: 10,
+            paddingVertical: 3,
+            borderRadius: 999,
+            borderWidth: 1,
+            backgroundColor: 'rgba(214,168,79,0.08)',
+          },
+          viewText: { fontSize: 11, fontWeight: '700' },
+        });

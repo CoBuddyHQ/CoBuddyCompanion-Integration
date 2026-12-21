@@ -7,7 +7,7 @@ import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Alert, Animated } 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -15,6 +15,8 @@ import { ENV } from '../../config/env';
 import { useTranslation } from "react-i18next";
 
 export function NetworkErrorScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
 
@@ -69,12 +71,12 @@ export function NetworkErrorScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <View style={s.body}>
 
         {/* Hero */}
         <View style={s.heroCircle}>
-          <Icon name="wifi-off" size={64} color={colors.softWarning} />
+          <Icon name="wifi-off" size={64} color={_tc.softWarning} />
         </View>
         <Text style={s.title}> {t('system.connection_lost')} </Text>
         <Text style={s.message}>
@@ -87,7 +89,7 @@ export function NetworkErrorScreen(): React.JSX.Element {
           { icon: 'signal-wifi-off', label: t("content.system.NetworkErrorScreen.no_internet") }].
           map((chip) =>
           <View key={chip.label} style={s.chip}>
-              <Icon name={chip.icon as any} size={14} color={colors.softWarning} />
+              <Icon name={chip.icon as any} size={14} color={_tc.softWarning} />
               <Text style={s.chipText}>{chip.label}</Text>
             </View>
           )}
@@ -95,7 +97,7 @@ export function NetworkErrorScreen(): React.JSX.Element {
 
         {/* Tip */}
         <View style={s.tipCard}>
-          <Icon name="tips-and-updates" size={14} color={colors.gold} style={{ flexShrink: 0 }} />
+          <Icon name="tips-and-updates" size={14} color={_tc.gold} style={{ flexShrink: 0 }} />
           <Text style={s.tipText}>
              {t('system.try_toggling_airplane_mode_switching_between_wi_fi_and_mobile_data_or_restarting_the_app')} </Text>
         </View>
@@ -105,10 +107,10 @@ export function NetworkErrorScreen(): React.JSX.Element {
         onPress={handleRetry} disabled={retrying} activeOpacity={0.85}>
           {retrying ?
           <Animated.View style={{ transform: [{ rotate }], marginRight: 8 }}>
-              <Icon name="refresh" size={18} color={colors.rootBg} />
+              <Icon name="refresh" size={18} color={_tc.rootBg} />
             </Animated.View> :
 
-          <Icon name="refresh" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="refresh" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
           }
           <Text style={s.retryBtnText}>{retrying ? t("content.system.NetworkErrorScreen.checking") : t("content.system.NetworkErrorScreen.retry_connection")}</Text>
         </TouchableOpacity>
@@ -120,19 +122,19 @@ export function NetworkErrorScreen(): React.JSX.Element {
 }
 export default NetworkErrorScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  body: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.lg },
-  heroCircle: { width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(245,166,35,0.10)', borderWidth: 1.5, borderColor: 'rgba(245,166,35,0.30)', alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
-  title: { fontFamily: fontFamily.playfairBold, fontSize: 28, color: colors.textPrimary, textAlign: 'center', marginBottom: spacing.sm },
-  message: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textMuted, textAlign: 'center', lineHeight: 22, marginBottom: spacing.xl },
-  chipsRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md, flexWrap: 'wrap', justifyContent: 'center' },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(245,166,35,0.08)', borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(245,166,35,0.22)', paddingHorizontal: 12, paddingVertical: 6 },
-  chipText: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.softWarning },
-  tipCard: { width: '100%', flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)', padding: spacing.md, marginBottom: spacing.xl },
-  tipText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, flex: 1, lineHeight: 19 },
-  retryBtn: { width: '100%', height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.gold, borderRadius: radius.md, marginBottom: spacing.md },
-  retryBtnLoading: { opacity: 0.75 },
-  retryBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg },
-  footerNote: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, textAlign: 'center' }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          body: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.lg },
+          heroCircle: { width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(245,166,35,0.10)', borderWidth: 1.5, borderColor: 'rgba(245,166,35,0.30)', alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
+          title: { fontFamily: fontFamily.playfairBold, fontSize: 28, color: _tc.textPrimary, textAlign: 'center', marginBottom: spacing.sm },
+          message: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textMuted, textAlign: 'center', lineHeight: 22, marginBottom: spacing.xl },
+          chipsRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md, flexWrap: 'wrap', justifyContent: 'center' },
+          chip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(245,166,35,0.08)', borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(245,166,35,0.22)', paddingHorizontal: 12, paddingVertical: 6 },
+          chipText: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.softWarning },
+          tipCard: { width: '100%', flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)', padding: spacing.md, marginBottom: spacing.xl },
+          tipText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, flex: 1, lineHeight: 19 },
+          retryBtn: { width: '100%', height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: _tc.gold, borderRadius: radius.md, marginBottom: spacing.md },
+          retryBtnLoading: { opacity: 0.75 },
+          retryBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg },
+          footerNote: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, textAlign: 'center' }
+        });

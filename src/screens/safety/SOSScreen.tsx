@@ -8,7 +8,7 @@ import { AppState, View, Text, TouchableOpacity, StyleSheet, StatusBar, Animated
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { Routes } from '../../navigation/routes';
@@ -24,6 +24,8 @@ const INFO_ROWS = [
 
 
 export function SOSScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const admin = useAdminConfig();
   const HOLD_SECONDS = Math.max(1, Number(admin.safety?.sosHoldToTriggerSeconds ?? 3));
@@ -157,7 +159,7 @@ export function SOSScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor="#1A0505" />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor="#1A0505" />
 
       <Text style={s.topLabel}> {t('safety.emergency_sos')} </Text>
 
@@ -203,7 +205,7 @@ export function SOSScreen(): React.JSX.Element {
         style={{ paddingHorizontal: 14, paddingVertical: 8, marginBottom: spacing.md }}
         accessibilityLabel="Accessible confirmation alternative to trigger emergency SOS"
       >
-        <Text style={{ fontFamily: fontFamily.interMedium, fontSize: 12, color: colors.gold, textDecorationLine: 'underline' }}>
+        <Text style={{ fontFamily: fontFamily.interMedium, fontSize: 12, color: _tc.gold, textDecorationLine: 'underline' }}>
           Accessible alternative: Tap to confirm SOS
         </Text>
       </TouchableOpacity>
@@ -222,7 +224,7 @@ export function SOSScreen(): React.JSX.Element {
       <TouchableOpacity accessibilityRole="button" style={s.safeLink}
       onPress={() => navigation.canGoBack() ? navigation.goBack() : undefined}
       activeOpacity={0.7} accessibilityLabel={t("accessibility.i_am_safe_go_back")}>
-        <Icon name="check-circle-outline" size={16} color={colors.gold} />
+        <Icon name="check-circle-outline" size={16} color={_tc.gold} />
         <Text style={s.safeLinkText}> {t('safety.i_m_safe_go_back')} </Text>
       </TouchableOpacity>
     </SafeAreaView>);
@@ -230,35 +232,35 @@ export function SOSScreen(): React.JSX.Element {
 }
 export default SOSScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1A0505', alignItems: 'center' },
-  topLabel: { fontFamily: fontFamily.interBold, fontSize: 16, color: '#fff',
-    letterSpacing: 3, marginTop: 48, textAlign: 'center' },
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: '#1A0505', alignItems: 'center' },
+          topLabel: { fontFamily: fontFamily.interBold, fontSize: 16, color: '#fff',
+            letterSpacing: 3, marginTop: 48, textAlign: 'center' },
 
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', position: 'relative' },
+          center: { flex: 1, alignItems: 'center', justifyContent: 'center', position: 'relative' },
 
-  ring: { position: 'absolute', borderRadius: 999,
-    borderWidth: 1.5, borderColor: 'rgba(192,57,43,0.50)' },
-  ring1: { width: 230, height: 230, backgroundColor: 'rgba(192,57,43,0.06)' },
-  ring2: { width: 185, height: 185, backgroundColor: 'rgba(192,57,43,0.10)' },
-  ring3: { width: 145, height: 145, backgroundColor: 'rgba(192,57,43,0.15)' },
+          ring: { position: 'absolute', borderRadius: 999,
+            borderWidth: 1.5, borderColor: 'rgba(192,57,43,0.50)' },
+          ring1: { width: 230, height: 230, backgroundColor: 'rgba(192,57,43,0.06)' },
+          ring2: { width: 185, height: 185, backgroundColor: 'rgba(192,57,43,0.10)' },
+          ring3: { width: 145, height: 145, backgroundColor: 'rgba(192,57,43,0.15)' },
 
-  sosBtn: { width: 140, height: 140, borderRadius: 70,
-    backgroundColor: '#C0392B', alignItems: 'center', justifyContent: 'center', zIndex: 1,
-    shadowColor: '#C0392B', shadowOpacity: 0.7, shadowRadius: 30, shadowOffset: { width: 0, height: 0 }, elevation: 16 },
-  sosBtnText: { fontFamily: fontFamily.playfairBold, fontSize: 36, color: '#fff' },
-  sosBtnCount: { fontFamily: fontFamily.playfairBold, fontSize: 44, color: '#fff' },
+          sosBtn: { width: 140, height: 140, borderRadius: 70,
+            backgroundColor: '#C0392B', alignItems: 'center', justifyContent: 'center', zIndex: 1,
+            shadowColor: '#C0392B', shadowOpacity: 0.7, shadowRadius: 30, shadowOffset: { width: 0, height: 0 }, elevation: 16 },
+          sosBtnText: { fontFamily: fontFamily.playfairBold, fontSize: 36, color: '#fff' },
+          sosBtnCount: { fontFamily: fontFamily.playfairBold, fontSize: 44, color: '#fff' },
 
-  holdHint: { fontFamily: fontFamily.interRegular, fontSize: 13, color: 'rgba(255,255,255,0.45)',
-    marginBottom: spacing.xl, textAlign: 'center', paddingHorizontal: spacing.xl },
+          holdHint: { fontFamily: fontFamily.interRegular, fontSize: 13, color: 'rgba(255,255,255,0.45)',
+            marginBottom: spacing.xl, textAlign: 'center', paddingHorizontal: spacing.xl },
 
-  infoSection: { width: '100%', paddingHorizontal: spacing.xl, marginBottom: spacing.xl, gap: spacing.sm },
-  infoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 10,
-    paddingHorizontal: spacing.md, paddingVertical: 11 },
-  infoEmoji: { fontSize: 18 },
-  infoText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: 'rgba(255,255,255,0.75)' },
+          infoSection: { width: '100%', paddingHorizontal: spacing.xl, marginBottom: spacing.xl, gap: spacing.sm },
+          infoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            backgroundColor: _tc.subtleTint, borderRadius: 10,
+            paddingHorizontal: spacing.md, paddingVertical: 11 },
+          infoEmoji: { fontSize: 18 },
+          infoText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: 'rgba(255,255,255,0.75)' },
 
-  safeLink: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingBottom: spacing.xl },
-  safeLinkText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.gold }
-});
+          safeLink: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingBottom: spacing.xl },
+          safeLinkText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.gold }
+        });

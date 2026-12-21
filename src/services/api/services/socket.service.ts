@@ -70,7 +70,9 @@ class SocketService {
 
   private makeSocketOptions() {
     return {
-      auth: { token: this.getToken() },
+      auth: (cb: (data: { token: string | null }) => void) => {
+        cb({ token: this.getToken() });
+      },
       transports: ['polling', 'websocket'] as any,
       reconnection: true,
       reconnectionAttempts: 10,

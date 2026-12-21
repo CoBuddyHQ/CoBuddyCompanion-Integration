@@ -1,13 +1,13 @@
 /**
  * CoBuddy Companion App — StatusChip Component
  * Small status pills used for session status, request status, payout state, etc.
- * Only CoBuddy brand colors. No random colors.
+ * Only CoBuddy brand _tc. No random _tc.
  */
 
 import React from 'react';
 import {View, Text, StyleSheet, ViewStyle} from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import {colors} from '../../theme/colors';
+import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import {textStyles} from '../../theme/typography';
 import {spacing} from '../../theme/spacing';
 import {radius} from '../../theme/radius';
@@ -50,6 +50,8 @@ const StatusChip: React.FC<StatusChipProps> = ({
   size = 'sm',
   style,
 }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const c = VARIANT_COLORS[variant];
 
   return (
@@ -79,26 +81,26 @@ const StatusChip: React.FC<StatusChipProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: radius.full,
-  },
-  chipSm: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-    height: spacing.chipHeight - 4,
-  },
-  chipMd: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    height: spacing.chipHeight,
-  },
-  icon: {
-    marginRight: 3,
-  },
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          chip: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            borderWidth: 1,
+            borderRadius: radius.full,
+          },
+          chipSm: {
+            paddingHorizontal: spacing.sm,
+            paddingVertical: 3,
+            height: spacing.chipHeight - 4,
+          },
+          chipMd: {
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.xs,
+            height: spacing.chipHeight,
+          },
+          icon: {
+            marginRight: 3,
+          },
+        });
 
 export default StatusChip;

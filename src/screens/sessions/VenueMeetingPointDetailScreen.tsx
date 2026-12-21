@@ -15,13 +15,15 @@ import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/nativ
 import AppHeader from '../../components/layout/AppHeader';
 import { isTerminalSessionStatus, resolveSessionFromStore, useSessionStore } from '../../store/slices/sessionStore';
 import { SessionsService } from '../../services/api/services/sessions.service';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useTranslation } from "react-i18next";
 
 export function VenueMeetingPointDetailScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -76,7 +78,7 @@ export function VenueMeetingPointDetailScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader
         title={t('sessions.meeting_point')}
         showBack
@@ -89,7 +91,7 @@ export function VenueMeetingPointDetailScreen(): React.JSX.Element {
         {/* Venue name card */}
         <View style={styles.venueCard}>
           <View style={styles.venueIconWrap}>
-            <Icon name="store" size={22} color={colors.gold} />
+            <Icon name="store" size={22} color={_tc.gold} />
           </View>
           <View style={styles.venueMid}>
             <Text style={styles.venueName}>{venueName}</Text>
@@ -107,7 +109,7 @@ export function VenueMeetingPointDetailScreen(): React.JSX.Element {
           <View key={`v${i}`} style={[styles.gridLineV, { left: `${i * 25}%` as any }]} />
           )}
           <View style={styles.mapCenterContent}>
-            <Icon name="location-on" size={40} color={colors.softWarning} />
+            <Icon name="location-on" size={40} color={_tc.softWarning} />
             <Text style={styles.mapLabel}> {t('sessions.map_view')} </Text>
             <Text style={styles.mapSub}> {t('sessions.interactive_map_coming_soon')} </Text>
           </View>
@@ -116,7 +118,7 @@ export function VenueMeetingPointDetailScreen(): React.JSX.Element {
         {/* Meeting instructions */}
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <Icon name="info" size={16} color={colors.gold} />
+            <Icon name="info" size={16} color={_tc.gold} />
             <Text style={styles.cardTitle}> {t('sessions.meeting_instructions')} </Text>
           </View>
           <Text style={styles.instructionsText}>{instructions}</Text>
@@ -125,10 +127,10 @@ export function VenueMeetingPointDetailScreen(): React.JSX.Element {
         {/* Address */}
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <Icon name="place" size={16} color={colors.gold} />
+            <Icon name="place" size={16} color={_tc.gold} />
             <Text style={styles.cardTitle}> {t('sessions.full_address')} </Text>
             <TouchableOpacity accessibilityRole="button" onPress={handleCopyAddress} style={styles.copyBtn} disabled={copied}>
-              <Icon name={copied ? "check" : "content-copy"} size={15} color={colors.gold} />
+              <Icon name={copied ? "check" : "content-copy"} size={15} color={_tc.gold} />
               <Text style={styles.copyText}>{copied ? t("content.sessions.VenueMeetingPointDetailScreen.copied") : t("content.sessions.VenueMeetingPointDetailScreen.copy")}</Text>
             </TouchableOpacity>
           </View>
@@ -142,7 +144,7 @@ export function VenueMeetingPointDetailScreen(): React.JSX.Element {
       {!isTerminalSession && (
         <View style={styles.stickyBar}>
           <TouchableOpacity accessibilityRole="button" style={styles.directionsBtn} onPress={handleDirections} activeOpacity={0.85}>
-            <Icon name="navigation" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+            <Icon name="navigation" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
             <Text style={styles.directionsBtnText}> {t('sessions.get_directions')} </Text>
           </TouchableOpacity>
         </View>
@@ -153,62 +155,62 @@ export function VenueMeetingPointDetailScreen(): React.JSX.Element {
 
 export default VenueMeetingPointDetailScreen;
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
 
-  venueCard: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)',
-    marginBottom: spacing.md
-  },
-  venueIconWrap: {
-    width: 46, height: 46, borderRadius: 23,
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.28)',
-    alignItems: 'center', justifyContent: 'center'
-  },
-  venueMid: { flex: 1 },
-  venueName: { fontFamily: fontFamily.interBold, fontSize: 16, color: colors.textPrimary },
-  venueArea: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted, marginTop: 2 },
+          venueCard: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xl, padding: spacing.lg,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)',
+            marginBottom: spacing.md
+          },
+          venueIconWrap: {
+            width: 46, height: 46, borderRadius: 23,
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.28)',
+            alignItems: 'center', justifyContent: 'center'
+          },
+          venueMid: { flex: 1 },
+          venueName: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.textPrimary },
+          venueArea: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted, marginTop: 2 },
 
-  mapPlaceholder: {
-    height: 200, borderRadius: radius.xl, overflow: 'hidden',
-    backgroundColor: '#0D1B2E',
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)',
-    marginBottom: spacing.md, position: 'relative',
-    alignItems: 'center', justifyContent: 'center'
-  },
-  gridLineH: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.05)' },
-  gridLineV: { position: 'absolute', top: 0, bottom: 0, width: 1, backgroundColor: 'rgba(255,255,255,0.05)' },
-  mapCenterContent: { alignItems: 'center', zIndex: 1 },
-  mapLabel: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textSecondary, marginTop: 4 },
-  mapSub: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, marginTop: 2 },
+          mapPlaceholder: {
+            height: 200, borderRadius: radius.xl, overflow: 'hidden',
+            backgroundColor: '#0D1B2E',
+            borderWidth: 1, borderColor: _tc.hairline,
+            marginBottom: spacing.md, position: 'relative',
+            alignItems: 'center', justifyContent: 'center'
+          },
+          gridLineH: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: _tc.subtleTint },
+          gridLineV: { position: 'absolute', top: 0, bottom: 0, width: 1, backgroundColor: _tc.subtleTint },
+          mapCenterContent: { alignItems: 'center', zIndex: 1 },
+          mapLabel: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textSecondary, marginTop: 4 },
+          mapSub: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, marginTop: 2 },
 
-  card: {
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    marginBottom: spacing.md
-  },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
-  cardTitle: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary, flex: 1 },
-  copyBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  copyText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.gold },
-  instructionsText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textSecondary, lineHeight: 22 },
-  addressText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textSecondary, lineHeight: 22 },
+          card: {
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xl, padding: spacing.lg,
+            borderWidth: 1, borderColor: _tc.hairline,
+            marginBottom: spacing.md
+          },
+          cardHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
+          cardTitle: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary, flex: 1 },
+          copyBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+          copyText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.gold },
+          instructionsText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textSecondary, lineHeight: 22 },
+          addressText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textSecondary, lineHeight: 22 },
 
-  stickyBar: {
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)'
-  },
-  directionsBtn: {
-    height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold
-  },
-  directionsBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg }
-});
+          stickyBar: {
+            paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1, borderTopColor: _tc.hairline
+          },
+          directionsBtn: {
+            height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.gold
+          },
+          directionsBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+        });

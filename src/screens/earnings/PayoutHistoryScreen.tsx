@@ -14,7 +14,7 @@ import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { useEarningsStore } from '../../store/slices/earningsStore';
 import type { Transaction } from '../../store/types/store.types';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -63,6 +63,8 @@ function fmtAmount(tx: Transaction): string {
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 const TransactionRow: React.FC<{tx: Transaction;last: boolean;}> = ({ tx, last }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const iconType = getIconType(tx);
   return (
@@ -92,6 +94,8 @@ const TransactionRow: React.FC<{tx: Transaction;last: boolean;}> = ({ tx, last }
 };
 
 const EmptyState: React.FC<{filter: FilterKey;}> = ({ filter }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const labels: Record<FilterKey, string> = {
     all: 'No transactions yet.',
@@ -101,7 +105,7 @@ const EmptyState: React.FC<{filter: FilterKey;}> = ({ filter }) => {
   };
   return (
     <View style={styles.emptyWrap}>
-      <Icon name="receipt-long" size={44} color={colors.textMuted} />
+      <Icon name="receipt-long" size={44} color={_tc.textMuted} />
       <Text style={styles.emptyTitle}>{labels[filter]}</Text>
       <Text style={styles.emptySubtitle}>
          {t('earnings.transactions_will_appear_here_after_your_sessions_are_completed')} </Text>
@@ -116,6 +120,8 @@ const ListHeader: React.FC<{
   onFilter: (k: FilterKey) => void;
   totalCount: number;
 }> = ({ activeFilter, onFilter, totalCount }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   return (
     <View>
@@ -148,6 +154,8 @@ const ListHeader: React.FC<{
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function PayoutHistoryScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
 
 
@@ -195,7 +203,7 @@ export function PayoutHistoryScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader
         title={t('earnings.transaction_history')}
         showBack
@@ -205,16 +213,16 @@ export function PayoutHistoryScreen(): React.JSX.Element {
       {/* Summary pills row */}
       <View style={styles.summaryRow}>
         <View style={styles.summaryPill}>
-          <Icon name="arrow-downward" size={13} color={colors.safetyGreen} />
+          <Icon name="arrow-downward" size={13} color={_tc.safetyGreen} />
           <Text style={styles.summaryPillLabel}> {t('earnings.earned')} </Text>
-          <Text style={[styles.summaryPillValue, { color: colors.safetyGreen }]}>{t("content.earnings.PayoutHistoryScreen.text")}
+          <Text style={[styles.summaryPillValue, { color: _tc.safetyGreen }]}>{t("content.earnings.PayoutHistoryScreen.text")}
             {totalEarned.toLocaleString('en-IN')}
           </Text>
         </View>
         <View style={[styles.summaryPill, { borderColor: 'rgba(217,108,108,0.22)' }]}>
-          <Icon name="arrow-upward" size={13} color={colors.softWarning} />
+          <Icon name="arrow-upward" size={13} color={_tc.softWarning} />
           <Text style={styles.summaryPillLabel}> {t('earnings.withdrawn')} </Text>
-          <Text style={[styles.summaryPillValue, { color: colors.softWarning }]}>{t("content.earnings.PayoutHistoryScreen.text")}
+          <Text style={[styles.summaryPillValue, { color: _tc.softWarning }]}>{t("content.earnings.PayoutHistoryScreen.text")}
             {totalWithdrawn.toLocaleString('en-IN')}
           </Text>
         </View>
@@ -240,7 +248,7 @@ export function PayoutHistoryScreen(): React.JSX.Element {
               {recentTransactions.some((t) => t.status === 'pending_review') &&
           activeFilter !== 'debit' && activeFilter !== 'credit' &&
           <View style={styles.pendingNote}>
-                  <Icon name="info-outline" size={12} color={colors.textMuted} />
+                  <Icon name="info-outline" size={12} color={_tc.textMuted} />
                   <Text style={styles.pendingNoteText}>
                      {t('earnings.pending_earnings_clear_within_24h_of_session_completion')} </Text>
                 </View>
@@ -263,7 +271,7 @@ export function PayoutHistoryScreen(): React.JSX.Element {
           onPress={handleDownload}
           activeOpacity={0.85}
           accessibilityLabel={t("accessibility.download_statement")}>
-          <Icon name="file-download" size={18} color={colors.gold} style={{ marginRight: 8 }} />
+          <Icon name="file-download" size={18} color={_tc.gold} style={{ marginRight: 8 }} />
           <Text style={styles.fabBtnText}> {t('earnings.download_statement')} </Text>
         </TouchableOpacity>
       </View>
@@ -275,107 +283,107 @@ export default PayoutHistoryScreen;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  listContent: { paddingHorizontal: spacing.lg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          listContent: { paddingHorizontal: spacing.lg },
 
-  // Summary row
-  summaryRow: {
-    flexDirection: 'row', gap: spacing.sm,
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.sm,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)'
-  },
-  summaryPill: {
-    flex: 1, flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(109,214,165,0.18)',
-    paddingHorizontal: spacing.md, paddingVertical: 8
-  },
-  summaryPillLabel: {
-    fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, flex: 1
-  },
-  summaryPillValue: { fontFamily: fontFamily.interBold, fontSize: 13 },
+          // Summary row
+          summaryRow: {
+            flexDirection: 'row', gap: spacing.sm,
+            paddingHorizontal: spacing.lg, paddingVertical: spacing.sm,
+            borderBottomWidth: 1, borderBottomColor: _tc.hairline
+          },
+          summaryPill: {
+            flex: 1, flexDirection: 'row', alignItems: 'center', gap: 5,
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(109,214,165,0.18)',
+            paddingHorizontal: spacing.md, paddingVertical: 8
+          },
+          summaryPillLabel: {
+            fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, flex: 1
+          },
+          summaryPillValue: { fontFamily: fontFamily.interBold, fontSize: 13 },
 
-  // Filter row — sticky
-  filterRow: {
-    flexDirection: 'row', gap: spacing.sm,
-    backgroundColor: colors.rootBg,
-    paddingVertical: spacing.sm
-  },
-  filterPill: {
-    flex: 1, alignItems: 'center', paddingVertical: 8,
-    borderRadius: radius.full, borderWidth: 1.5, borderColor: colors.border,
-    backgroundColor: colors.cardSurface
-  },
-  filterPillActive: {
-    backgroundColor: colors.goldSubtle,
-    borderColor: 'rgba(214,168,79,0.45)'
-  },
-  filterPillText: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.textMuted },
-  filterPillTextActive: { color: colors.gold },
+          // Filter row — sticky
+          filterRow: {
+            flexDirection: 'row', gap: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            paddingVertical: spacing.sm
+          },
+          filterPill: {
+            flex: 1, alignItems: 'center', paddingVertical: 8,
+            borderRadius: radius.full, borderWidth: 1.5, borderColor: _tc.border,
+            backgroundColor: _tc.cardSurface
+          },
+          filterPillActive: {
+            backgroundColor: _tc.goldSubtle,
+            borderColor: 'rgba(214,168,79,0.45)'
+          },
+          filterPillText: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.textMuted },
+          filterPillTextActive: { color: _tc.gold },
 
-  // Count strip
-  countStrip: {
-    fontFamily: fontFamily.interRegular, fontSize: 11,
-    color: colors.textMuted, marginBottom: spacing.xs
-  },
+          // Count strip
+          countStrip: {
+            fontFamily: fontFamily.interRegular, fontSize: 11,
+            color: _tc.textMuted, marginBottom: spacing.xs
+          },
 
-  // Transaction rows — inside a card wrapper look
-  txRow: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: colors.cardSurface,
-    paddingHorizontal: spacing.md, paddingVertical: 13,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)',
-    borderLeftWidth: 1, borderRightWidth: 1, borderColor: 'rgba(255,255,255,0.06)'
-  },
-  txRowLast: {
-    borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl,
-    borderBottomWidth: 1
-  },
-  txIconWrap: {
-    width: 40, height: 40, borderRadius: 20,
-    alignItems: 'center', justifyContent: 'center',
-    marginRight: spacing.md, flexShrink: 0
-  },
-  txMid: { flex: 1 },
-  txTitle: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary },
-  txDate: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, marginTop: 2 },
-  txRight: { alignItems: 'flex-end', marginLeft: spacing.sm },
-  txAmount: { fontFamily: fontFamily.interBold, fontSize: 14 },
-  txAmountCredit: { color: colors.safetyGreen },
-  txAmountDebit: { color: colors.softWarning },
-  txAmountPending: { color: colors.gold },
-  txPendingTag: {
-    fontFamily: fontFamily.interRegular, fontSize: 10, color: colors.gold, marginTop: 2
-  },
+          // Transaction rows — inside a card wrapper look
+          txRow: {
+            flexDirection: 'row', alignItems: 'center',
+            backgroundColor: _tc.cardSurface,
+            paddingHorizontal: spacing.md, paddingVertical: 13,
+            borderBottomWidth: 1, borderBottomColor: _tc.hairline,
+            borderLeftWidth: 1, borderRightWidth: 1, borderColor: _tc.hairline
+          },
+          txRowLast: {
+            borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl,
+            borderBottomWidth: 1
+          },
+          txIconWrap: {
+            width: 40, height: 40, borderRadius: 20,
+            alignItems: 'center', justifyContent: 'center',
+            marginRight: spacing.md, flexShrink: 0
+          },
+          txMid: { flex: 1 },
+          txTitle: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textPrimary },
+          txDate: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, marginTop: 2 },
+          txRight: { alignItems: 'flex-end', marginLeft: spacing.sm },
+          txAmount: { fontFamily: fontFamily.interBold, fontSize: 14 },
+          txAmountCredit: { color: _tc.safetyGreen },
+          txAmountDebit: { color: _tc.softWarning },
+          txAmountPending: { color: _tc.gold },
+          txPendingTag: {
+            fontFamily: fontFamily.interRegular, fontSize: 10, color: _tc.gold, marginTop: 2
+          },
 
-  // Empty state
-  emptyWrap: {
-    alignItems: 'center', paddingVertical: spacing.xl * 2
-  },
-  emptyTitle: { fontFamily: fontFamily.interBold, fontSize: 16, color: colors.textSecondary, marginTop: 14, marginBottom: 8 },
-  emptySubtitle: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted, textAlign: 'center', maxWidth: 260, lineHeight: 20 },
+          // Empty state
+          emptyWrap: {
+            alignItems: 'center', paddingVertical: spacing.xl * 2
+          },
+          emptyTitle: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.textSecondary, marginTop: 14, marginBottom: 8 },
+          emptySubtitle: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted, textAlign: 'center', maxWidth: 260, lineHeight: 20 },
 
-  // Pending note
-  pendingNote: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    paddingTop: spacing.md
-  },
-  pendingNoteText: {
-    fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, fontStyle: 'italic', flex: 1
-  },
+          // Pending note
+          pendingNote: {
+            flexDirection: 'row', alignItems: 'center', gap: 6,
+            paddingTop: spacing.md
+          },
+          pendingNoteText: {
+            fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, fontStyle: 'italic', flex: 1
+          },
 
-  // FAB
-  fab: {
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-    paddingBottom: spacing.xl,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)'
-  },
-  fabBtn: {
-    height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.35)',
-    backgroundColor: 'rgba(214,168,79,0.07)'
-  },
-  fabBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.gold }
-});
+          // FAB
+          fab: {
+            paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
+            paddingBottom: spacing.xl,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1, borderTopColor: _tc.hairline
+          },
+          fabBtn: {
+            height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.35)',
+            backgroundColor: 'rgba(214,168,79,0.07)'
+          },
+          fabBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.gold }
+        });

@@ -19,7 +19,7 @@ import { useAuthStore } from '../../store/slices/authStore';
 import { KycService } from '../../services/api/services/kyc.service';
 
 
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -30,7 +30,9 @@ import type { MandatoryRequirementKey } from '../../navigation/missingRequiremen
 
 type Props = StackScreenProps<VerificationStackParamList, typeof Routes.VERIFICATION_HUB>;
 
-export function VerificationHubScreen({ navigation }: Props): React.JSX.Element {const { t } = useTranslation();
+export function VerificationHubScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const { setAuthStatus } = useAuthStore();
   const {
     setVerificationStarted, setCurrentStage, setDraftSaved,
@@ -86,16 +88,16 @@ export function VerificationHubScreen({ navigation }: Props): React.JSX.Element 
         {/* ── Hero ── */}
         {/* Phase badge */}
         <View style={styles.phaseBadge}>
-          <Icon name="adjust" size={13} color={colors.gold} />
+          <Icon name="adjust" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t("content.application_kyc.VerificationHubContent.SECTION_BADGE")}</Text>
         </View>
 
         <View style={styles.heroWrap}>
           <View style={styles.heroCircle}>
-            <Icon name="verified-user" size={44} color={colors.gold} />
+            <Icon name="verified-user" size={44} color={_tc.gold} />
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="shield" size={16} color={colors.gold} />
+            <Icon name="shield" size={16} color={_tc.gold} />
           </View>
         </View>
 
@@ -140,7 +142,7 @@ export function VerificationHubScreen({ navigation }: Props): React.JSX.Element 
                     <Icon
                       name={done ? 'check-circle' : 'radio-button-unchecked'}
                       size={22}
-                      color={done ? colors.safetyGreen : colors.gold} />
+                      color={done ? _tc.safetyGreen : _tc.gold} />
                     
                   </View>
                   <View style={styles.stepContent}>
@@ -152,7 +154,7 @@ export function VerificationHubScreen({ navigation }: Props): React.JSX.Element 
                   <Icon
                     name={done ? 'check-circle' : 'chevron-right'}
                     size={20}
-                    color={done ? colors.safetyGreen : colors.textMuted} />
+                    color={done ? _tc.safetyGreen : _tc.textMuted} />
                   
                 </TouchableOpacity>);
 
@@ -164,7 +166,7 @@ export function VerificationHubScreen({ navigation }: Props): React.JSX.Element 
         <GlassCard style={styles.noteCard}>
           <View style={styles.noteRow}>
             <View style={styles.noteIconWrap}>
-              <Icon name="lock" size={spacing.iconMd} color={colors.gold} />
+              <Icon name="lock" size={spacing.iconMd} color={_tc.gold} />
             </View>
             <Text style={styles.noteText}>{t("content.application_kyc.VerificationHubContent.PRIVACY_NOTE")}</Text>
           </View>
@@ -200,95 +202,95 @@ export function VerificationHubScreen({ navigation }: Props): React.JSX.Element 
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
 
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88, height: 88, borderRadius: 44, backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.gold, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
-  },
-  heroBadge: {
-    position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
-    backgroundColor: colors.secondaryBg, borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88, height: 88, borderRadius: 44, backgroundColor: _tc.cardSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.gold, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
+          },
+          heroBadge: {
+            position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
+            backgroundColor: _tc.secondaryBg, borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  headline: { ...textStyles.displayMd, color: colors.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
-  subheadline: { ...textStyles.bodyMd, color: colors.textSecondary, textAlign: 'center' },
+          headline: { ...textStyles.displayMd, color: _tc.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
+          subheadline: { ...textStyles.bodyMd, color: _tc.textSecondary, textAlign: 'center' },
 
-  progressCard: { gap: spacing.sm },
-  progressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  progressLabel: { ...textStyles.labelMd, color: colors.textPrimary },
-  progressCount: { fontSize: 18, fontFamily: 'Inter-Bold', color: colors.gold },
-  progressBarBg: { height: 6, backgroundColor: colors.elevatedSurface, borderRadius: radius.full, overflow: 'hidden' },
-  progressBarFill: { height: 6, backgroundColor: colors.gold, borderRadius: radius.full },
-  startHint: { ...textStyles.labelSm, color: colors.textSecondary, fontStyle: 'italic' },
+          progressCard: { gap: spacing.sm },
+          progressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+          progressLabel: { ...textStyles.labelMd, color: _tc.textPrimary },
+          progressCount: { fontSize: 18, fontFamily: 'Inter-Bold', color: _tc.gold },
+          progressBarBg: { height: 6, backgroundColor: _tc.elevatedSurface, borderRadius: radius.full, overflow: 'hidden' },
+          progressBarFill: { height: 6, backgroundColor: _tc.gold, borderRadius: radius.full },
+          startHint: { ...textStyles.labelSm, color: _tc.textSecondary, fontStyle: 'italic' },
 
-  card: { gap: spacing.md },
-  cardTitle: { ...textStyles.labelMd, color: colors.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
+          card: { gap: spacing.md },
+          cardTitle: { ...textStyles.labelMd, color: _tc.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
 
-  stepList: { gap: spacing.md },
-  stepRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  stepIconWrap: {
-    width: 40, height: 40, borderRadius: 20, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  stepIconDone: { borderColor: `${colors.safetyGreen}40`, backgroundColor: `${colors.safetyGreen}12` },
-  stepContent: { flex: 1 },
-  stepLabel: { ...textStyles.labelMd, color: colors.textPrimary, marginBottom: 2 },
-  stepDesc: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 16 },
-  stepIncomplete: { ...textStyles.labelSm, color: colors.softWarning, marginTop: 2 },
+          stepList: { gap: spacing.md },
+          stepRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+          stepIconWrap: {
+            width: 40, height: 40, borderRadius: 20, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          stepIconDone: { borderColor: `${_tc.safetyGreen}40`, backgroundColor: `${_tc.safetyGreen}12` },
+          stepContent: { flex: 1 },
+          stepLabel: { ...textStyles.labelMd, color: _tc.textPrimary, marginBottom: 2 },
+          stepDesc: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 16 },
+          stepIncomplete: { ...textStyles.labelSm, color: _tc.softWarning, marginTop: 2 },
 
-  noteCard: { gap: 0 },
-  noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  noteIconWrap: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  noteText: { flex: 1, ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          noteCard: { gap: 0 },
+          noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          noteIconWrap: {
+            width: 36, height: 36, borderRadius: 18, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          noteText: { flex: 1, ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  bottomNote: { ...textStyles.labelSm, color: colors.textMuted, textAlign: 'center', fontStyle: 'italic' },
-  bottomPad: { height: spacing.xl },
+          bottomNote: { ...textStyles.labelSm, color: _tc.textMuted, textAlign: 'center', fontStyle: 'italic' },
+          bottomPad: { height: spacing.xl },
 
-  ctaWrap: {
-    paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.xs
-  },
-  saveBtn: { marginTop: spacing.xs },
-  devBypass: {
-    marginTop: spacing.xs,
-    paddingVertical: 10,
-    alignItems: 'center',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(214,168,79,0.25)',
-    backgroundColor: 'rgba(214,168,79,0.06)'
-  },
-  devBypassText: {
-    fontFamily: 'Inter-Bold',
-    fontSize: 12,
-    color: colors.gold,
-    letterSpacing: 0.5
-  },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-    marginBottom: spacing.xl
-  },
-  phaseBadgeText: {
-    ...textStyles.capsSm,
-    color: colors.gold,
-    letterSpacing: 1
-  } });
+          ctaWrap: {
+            paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.border, gap: spacing.xs
+          },
+          saveBtn: { marginTop: spacing.xs },
+          devBypass: {
+            marginTop: spacing.xs,
+            paddingVertical: 10,
+            alignItems: 'center',
+            borderRadius: 8,
+            borderWidth: 1,
+            borderColor: 'rgba(214,168,79,0.25)',
+            backgroundColor: 'rgba(214,168,79,0.06)'
+          },
+          devBypassText: {
+            fontFamily: 'Inter-Bold',
+            fontSize: 12,
+            color: _tc.gold,
+            letterSpacing: 0.5
+          },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 5,
+            marginBottom: spacing.xl
+          },
+          phaseBadgeText: {
+            ...textStyles.capsSm,
+            color: _tc.gold,
+            letterSpacing: 1
+          } });

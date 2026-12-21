@@ -2,6 +2,7 @@ import { GitHubUpdatePrompt } from './src/components/system/GitHubUpdatePrompt';
 import { NotificationBannerHost } from './src/components/notifications/NotificationBannerHost';
 import { ThemedAlertHost } from './src/components/feedback/ThemedAlertHost';
 import { AppLockGate } from './src/components/security/AppLockGate';
+import { ActiveCallBanner } from './src/components/call/ActiveCallBanner';
 import { registerNotificationNavigator } from './src/services/notifications/notificationRouter';
 import React, { useEffect, useMemo } from 'react';
 import './src/i18n';
@@ -14,6 +15,7 @@ import { Routes } from './src/navigation/routes';
 import { colors, useThemeColors } from './src/theme/colors';
 import { useAuthStore } from './src/store/slices/authStore';
 import { useAppLockStore } from './src/store/slices/appLockStore';
+import { useUIStore } from './src/store/slices/uiStore';
 import { useNotificationStore } from './src/store/slices/notificationStore';
 import { socketService } from './src/services/api/services/socket.service';
 import { companionCallManager } from './src/services/api/services/callManager';
@@ -48,6 +50,7 @@ const App: React.FC = () => {
 
   // ── Restore auth on mount & start AppState sync ───────────────────────────
   useEffect(() => {
+    void useUIStore.getState().hydrate();
     void useAppLockStore.getState().hydrate();
     companionCallManager.registerNavigationHandler((screen, params) => {
       if (!navigationRef.isReady()) return;
@@ -119,6 +122,7 @@ const App: React.FC = () => {
         >
           <RootNavigator />
         </NavigationContainer>
+        <ActiveCallBanner />
         <AppLockGate />
         <NotificationBannerHost />
         <ThemedAlertHost />

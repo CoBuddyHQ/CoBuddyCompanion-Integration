@@ -490,7 +490,7 @@ const RootNavigator: React.FC = () => {
       <Stack.Screen
         name={Routes.IN_SESSION_CALL}
         component={InSessionCallScreen as any}
-        options={{headerShown: false}}
+        options={{headerShown: false, gestureEnabled: false}}
       />
       <Stack.Screen
         name={Routes.LIVE_LOCATION_SHARING}

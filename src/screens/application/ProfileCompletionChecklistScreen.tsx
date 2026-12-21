@@ -27,7 +27,7 @@ import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import type { ProfileCorrectionSection } from '../../store/slices/applicationStore';
 
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -47,9 +47,11 @@ type ChecklistRowProps = {
 };
 
 function ChecklistRow({ icon, label, description, isComplete }: ChecklistRowProps) {
-  const iconColor = isComplete ? colors.safetyGreen : colors.gold;
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const checkRowStyles = useThemedStyles(_create_checkRowStyles);
+  const iconColor = isComplete ? _tc.safetyGreen : _tc.gold;
   const statusIcon = isComplete ? 'check-circle' : 'radio-button-unchecked';
-  const statusColor = isComplete ? colors.safetyGreen : colors.textMuted;
+  const statusColor = isComplete ? _tc.safetyGreen : _tc.textMuted;
 
   return (
     <View style={checkRowStyles.row}>
@@ -73,11 +75,13 @@ type CorrectionRowProps = {
   onEdit: () => void;
 };
 
-function CorrectionRow({ icon, label, description, status, onEdit }: CorrectionRowProps) {const { t } = useTranslation();
-  const statusColor = status === 'corrected' ? colors.safetyGreen : status === 'fix_required' ? colors.errorRed : colors.textMuted;
+function CorrectionRow({ icon, label, description, status, onEdit }: CorrectionRowProps) {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const corrRowStyles = useThemedStyles(_create_corrRowStyles);const { t } = useTranslation();
+  const statusColor = status === 'corrected' ? _tc.safetyGreen : status === 'fix_required' ? _tc.errorRed : _tc.textMuted;
   const statusIconName = status === 'corrected' ? 'check-circle' : status === 'fix_required' ? 'assignment-late' : 'radio-button-unchecked';
   const statusLabel = status === 'corrected' ? t("content.application.ProfileCompletionChecklistScreen.corrected") : status === 'fix_required' ? t("content.application.ProfileCompletionChecklistScreen.fix_required") : t("content.application.ProfileCompletionChecklistScreen.pending");
-  const badgeBg = status === 'corrected' ? `${colors.safetyGreen}15` : status === 'fix_required' ? colors.warningAmberSubtle : `${colors.textMuted}15`;
+  const badgeBg = status === 'corrected' ? `${_tc.safetyGreen}15` : status === 'fix_required' ? _tc.warningAmberSubtle : `${_tc.textMuted}15`;
 
   return (
     <View style={corrRowStyles.row}>
@@ -99,55 +103,55 @@ function CorrectionRow({ icon, label, description, status, onEdit }: CorrectionR
         style={corrRowStyles.editBtn}
         onPress={onEdit}
         accessibilityLabel={t("accessibility.edit_item", { label: label })}>
-          <Icon name="edit" size={16} color={colors.gold} />
+          <Icon name="edit" size={16} color={_tc.gold} />
           <Text style={corrRowStyles.editText}>{t("application.edit")}</Text>
         </TouchableOpacity>
       }
       {status === 'corrected' &&
-      <View style={[corrRowStyles.editBtn, { backgroundColor: `${colors.safetyGreen}10`, borderColor: `${colors.safetyGreen}30` }]}>
-          <Icon name="check" size={16} color={colors.safetyGreen} />
-          <Text style={[corrRowStyles.editText, { color: colors.safetyGreen }]}>{t("application.done")}</Text>
+      <View style={[corrRowStyles.editBtn, { backgroundColor: `${_tc.safetyGreen}10`, borderColor: `${_tc.safetyGreen}30` }]}>
+          <Icon name="check" size={16} color={_tc.safetyGreen} />
+          <Text style={[corrRowStyles.editText, { color: _tc.safetyGreen }]}>{t("application.done")}</Text>
         </View>
       }
     </View>);
 
 }
 
-const checkRowStyles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  iconWrap: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  content: { flex: 1 },
-  label: { ...textStyles.labelMd, color: colors.textPrimary },
-  desc: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 16, marginTop: 2 }
-});
+const _create_checkRowStyles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+          iconWrap: {
+            width: 36, height: 36, borderRadius: 18, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          content: { flex: 1 },
+          label: { ...textStyles.labelMd, color: _tc.textPrimary },
+          desc: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 16, marginTop: 2 }
+        });
 
-const corrRowStyles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  iconWrap: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: `${colors.errorRed}10`,
-    borderWidth: 1, borderColor: `${colors.errorRed}30`, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  content: { flex: 1 },
-  labelRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: 2, flexWrap: 'wrap' },
-  label: { ...textStyles.labelMd, color: colors.textPrimary },
-  desc: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 16 },
-  fixBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: colors.warningAmberSubtle, borderRadius: radius.xs,
-    paddingHorizontal: 6, paddingVertical: 2
-  },
-  fixBadgeText: { ...textStyles.labelSm, color: colors.warningAmber },
-  editBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    paddingHorizontal: spacing.sm, paddingVertical: spacing.xs,
-    backgroundColor: colors.elevatedSurface, borderRadius: radius.sm,
-    borderWidth: 1, borderColor: colors.border, flexShrink: 0
-  },
-  editText: { ...textStyles.labelSm, color: colors.gold }
-});
+const _create_corrRowStyles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          iconWrap: {
+            width: 36, height: 36, borderRadius: 18, backgroundColor: `${_tc.errorRed}10`,
+            borderWidth: 1, borderColor: `${_tc.errorRed}30`, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          content: { flex: 1 },
+          labelRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: 2, flexWrap: 'wrap' },
+          label: { ...textStyles.labelMd, color: _tc.textPrimary },
+          desc: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 16 },
+          fixBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: 4,
+            backgroundColor: _tc.warningAmberSubtle, borderRadius: radius.xs,
+            paddingHorizontal: 6, paddingVertical: 2
+          },
+          fixBadgeText: { ...textStyles.labelSm, color: _tc.warningAmber },
+          editBtn: {
+            flexDirection: 'row', alignItems: 'center', gap: 4,
+            paddingHorizontal: spacing.sm, paddingVertical: spacing.xs,
+            backgroundColor: _tc.elevatedSurface, borderRadius: radius.sm,
+            borderWidth: 1, borderColor: _tc.border, flexShrink: 0
+          },
+          editText: { ...textStyles.labelSm, color: _tc.gold }
+        });
 
 // ─── Profile setup items (Mode A only) ────────────────────────────────────────
 
@@ -247,7 +251,9 @@ startCorrection: (s: ProfileCorrectionSection) => void)
 
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
-export function ProfileCompletionChecklistScreen({ navigation, route }: Props): React.JSX.Element {const { t } = useTranslation();
+export function ProfileCompletionChecklistScreen({ navigation, route }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const {
     basicDetails, professionalBio, interestTags, experienceCategories,
     spokenLanguages, profilePhotoComplete, profileEditRejectionSections,
@@ -293,16 +299,16 @@ export function ProfileCompletionChecklistScreen({ navigation, route }: Props): 
           {/* ── Hero ── */}
           {/* Phase badge */}
         <View style={styles.phaseBadge}>
-          <Icon name="adjust" size={13} color={colors.gold} />
+          <Icon name="adjust" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t("content.application_kyc.ProfileCompletionChecklistContent.SECTION_BADGE")}</Text>
         </View>
 
         <View style={styles.heroWrap}>
             <View style={styles.heroCircle}>
-              <Icon name="checklist" size={44} color={colors.gold} />
+              <Icon name="checklist" size={44} color={_tc.gold} />
             </View>
             <View style={styles.heroBadge}>
-              <Icon name="shield" size={16} color={colors.gold} />
+              <Icon name="shield" size={16} color={_tc.gold} />
             </View>
           </View>
 
@@ -341,7 +347,7 @@ export function ProfileCompletionChecklistScreen({ navigation, route }: Props): 
           <GlassCard style={styles.noteCard}>
             <View style={styles.noteRow}>
               <View style={styles.noteIconWrap}>
-                <Icon name="lightbulb" size={spacing.iconMd} color={colors.gold} />
+                <Icon name="lightbulb" size={spacing.iconMd} color={_tc.gold} />
               </View>
               <View style={styles.noteContent}>
                 <Text style={styles.noteTitleText}>{t("content.application_kyc.CommonKycContent.NEXT_STEP")}</Text>
@@ -409,21 +415,21 @@ export function ProfileCompletionChecklistScreen({ navigation, route }: Props): 
         {/* ── Hero (error state) ── */}
         {/* Phase badge */}
         <View style={styles.phaseBadge}>
-          <Icon name="adjust" size={13} color={colors.gold} />
+          <Icon name="adjust" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t("content.application_kyc.ProfileCompletionChecklistContent.SECTION_BADGE")}</Text>
         </View>
         <View style={styles.heroWrap}>
           <View style={[styles.heroCircle, styles.heroCorrectionCircle]}>
-            <Icon name="assignment-late" size={44} color={colors.warningAmber} />
+            <Icon name="assignment-late" size={44} color={_tc.warningAmber} />
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="edit" size={16} color={colors.warningAmber} />
+            <Icon name="edit" size={16} color={_tc.warningAmber} />
           </View>
         </View>
 
         {/* ── Status badge ── */}
         <View style={styles.correctionBadge}>
-          <Icon name="assignment-late" size={14} color={colors.warningAmber} />
+          <Icon name="assignment-late" size={14} color={_tc.warningAmber} />
           <Text style={styles.correctionBadgeText}>{t("content.application_kyc.CommonKycContent.CORRECTIONS_REQUIRED")}</Text>
         </View>
 
@@ -455,7 +461,7 @@ export function ProfileCompletionChecklistScreen({ navigation, route }: Props): 
             ) :
 
             <View style={styles.emptyRow}>
-                <Icon name="info" size={18} color={colors.textMuted} />
+                <Icon name="info" size={18} color={_tc.textMuted} />
                 <Text style={styles.emptyText}>{t("application.no_specific_sections_flagged_contact_cob")}</Text>
               </View>
             }
@@ -466,7 +472,7 @@ export function ProfileCompletionChecklistScreen({ navigation, route }: Props): 
         <GlassCard style={styles.noteCard}>
           <View style={styles.noteRow}>
             <View style={styles.noteIconWrap}>
-              <Icon name="shield" size={spacing.iconMd} color={colors.gold} />
+              <Icon name="shield" size={spacing.iconMd} color={_tc.gold} />
             </View>
             <View style={styles.noteContent}>
               <Text style={styles.noteTitleText}>{t("application.your_existing_profile_is_still_active")}</Text>
@@ -503,89 +509,89 @@ export function ProfileCompletionChecklistScreen({ navigation, route }: Props): 
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
 
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88, height: 88, borderRadius: 44, backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.gold, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
-  },
-  heroCorrectionCircle: {
-    borderColor: `${colors.warningAmber}30`,
-    shadowColor: colors.warningAmber
-  },
-  heroBadge: {
-    position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
-    backgroundColor: colors.secondaryBg, borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88, height: 88, borderRadius: 44, backgroundColor: _tc.cardSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.gold, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
+          },
+          heroCorrectionCircle: {
+            borderColor: `${_tc.warningAmber}30`,
+            shadowColor: _tc.warningAmber
+          },
+          heroBadge: {
+            position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
+            backgroundColor: _tc.secondaryBg, borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  correctionBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
-    backgroundColor: colors.warningAmberSubtle, borderRadius: radius.full,
-    borderWidth: 1, borderColor: `${colors.warningAmber}30`,
-    paddingHorizontal: spacing.md, paddingVertical: 6
-  },
-  correctionBadgeText: { ...textStyles.labelMd, color: colors.warningAmber },
+          correctionBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
+            backgroundColor: _tc.warningAmberSubtle, borderRadius: radius.full,
+            borderWidth: 1, borderColor: `${_tc.warningAmber}30`,
+            paddingHorizontal: spacing.md, paddingVertical: 6
+          },
+          correctionBadgeText: { ...textStyles.labelMd, color: _tc.warningAmber },
 
-  headline: { ...textStyles.displayMd, color: colors.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
-  subheadline: { ...textStyles.bodyMd, color: colors.textSecondary, textAlign: 'center' },
+          headline: { ...textStyles.displayMd, color: _tc.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
+          subheadline: { ...textStyles.bodyMd, color: _tc.textSecondary, textAlign: 'center' },
 
-  progressCard: { gap: spacing.sm },
-  progressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  progressLabel: { ...textStyles.labelMd, color: colors.textPrimary },
-  progressPct: { fontSize: 20, fontFamily: 'Inter-Bold', color: colors.gold },
-  progressBarBg: { height: 6, backgroundColor: colors.elevatedSurface, borderRadius: radius.full, overflow: 'hidden' },
-  progressBarFill: { height: 6, backgroundColor: colors.gold, borderRadius: radius.full },
-  progressSubtext: { ...textStyles.labelSm, color: colors.textSecondary },
+          progressCard: { gap: spacing.sm },
+          progressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+          progressLabel: { ...textStyles.labelMd, color: _tc.textPrimary },
+          progressPct: { fontSize: 20, fontFamily: 'Inter-Bold', color: _tc.gold },
+          progressBarBg: { height: 6, backgroundColor: _tc.elevatedSurface, borderRadius: radius.full, overflow: 'hidden' },
+          progressBarFill: { height: 6, backgroundColor: _tc.gold, borderRadius: radius.full },
+          progressSubtext: { ...textStyles.labelSm, color: _tc.textSecondary },
 
-  card: { gap: spacing.md },
-  correctionCard: { gap: spacing.md, borderColor: `${colors.warningAmber}25` } as const,
-  cardTitle: { ...textStyles.labelMd, color: colors.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
-  cardSubtitle: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
-  itemList: { gap: spacing.md },
+          card: { gap: spacing.md },
+          correctionCard: { gap: spacing.md, borderColor: `${_tc.warningAmber}25` } as const,
+          cardTitle: { ...textStyles.labelMd, color: _tc.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
+          cardSubtitle: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
+          itemList: { gap: spacing.md },
 
-  emptyRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  emptyText: { flex: 1, ...textStyles.bodySm, color: colors.textMuted, lineHeight: 18 },
+          emptyRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+          emptyText: { flex: 1, ...textStyles.bodySm, color: _tc.textMuted, lineHeight: 18 },
 
-  noteCard: { gap: 0 },
-  noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  noteIconWrap: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  noteContent: { flex: 1 },
-  noteTitleText: { ...textStyles.labelMd, color: colors.textPrimary, marginBottom: 4 },
-  noteText: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          noteCard: { gap: 0 },
+          noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          noteIconWrap: {
+            width: 36, height: 36, borderRadius: 18, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          noteContent: { flex: 1 },
+          noteTitleText: { ...textStyles.labelMd, color: _tc.textPrimary, marginBottom: 4 },
+          noteText: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  bottomPad: { height: spacing.xl },
-  ctaWrap: {
-    paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.xs
-  },
-  dashBtn: { marginTop: spacing.xs },
-  correctionGateNote: {
-    ...textStyles.bodySm, color: colors.textMuted, textAlign: 'center', marginTop: spacing.xs
-  },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-    marginBottom: spacing.xl
-  },
-  phaseBadgeText: {
-    ...textStyles.capsSm,
-    color: colors.gold,
-    letterSpacing: 1
-  } });
+          bottomPad: { height: spacing.xl },
+          ctaWrap: {
+            paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.border, gap: spacing.xs
+          },
+          dashBtn: { marginTop: spacing.xs },
+          correctionGateNote: {
+            ...textStyles.bodySm, color: _tc.textMuted, textAlign: 'center', marginTop: spacing.xs
+          },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 5,
+            marginBottom: spacing.xl
+          },
+          phaseBadgeText: {
+            ...textStyles.capsSm,
+            color: _tc.gold,
+            letterSpacing: 1
+          } });

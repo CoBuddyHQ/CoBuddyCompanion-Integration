@@ -17,7 +17,7 @@ import { useApplicationStore, DEFAULT_RESUME_TARGET } from '../../store/slices/a
 import { getApplicationReadiness } from '../../store/selectors/applicationReadinessSelector';
 import { KycService } from '../../services/api/services/kyc.service';
 
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -45,7 +45,9 @@ target: ApplicationResumeTarget)
   navigation.navigate(target.route as any, (target as any).params as any);
 }
 
-export function ApplicationSavedDraftScreen({ navigation }: Props): React.JSX.Element {const { t } = useTranslation();
+export function ApplicationSavedDraftScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const store = useApplicationStore();
   const { setDraftSaved, setCurrentStage, applicationResumeTarget, setApplicationResumeTarget } = store;
 
@@ -87,22 +89,22 @@ export function ApplicationSavedDraftScreen({ navigation }: Props): React.JSX.El
         {/* ── Hero ── */}
         {/* Phase badge */}
         <View style={styles.phaseBadge}>
-          <Icon name="adjust" size={13} color={colors.gold} />
+          <Icon name="adjust" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t("content.application_kyc.ApplicationSavedDraftContent.SECTION_BADGE")}</Text>
         </View>
 
         <View style={styles.heroWrap}>
           <View style={styles.heroCircle}>
-            <Icon name="cloud-done" size={44} color={colors.safetyGreen} />
+            <Icon name="cloud-done" size={44} color={_tc.safetyGreen} />
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="save" size={16} color={colors.gold} />
+            <Icon name="save" size={16} color={_tc.gold} />
           </View>
         </View>
 
         {/* ── Save badge ── */}
         <View style={styles.saveBadge}>
-          <Icon name="cloud-done" size={14} color={colors.safetyGreen} />
+          <Icon name="cloud-done" size={14} color={_tc.safetyGreen} />
           <Text style={styles.saveBadgeText}>{t("content.application_kyc.ApplicationSavedDraftContent.SAVE_BADGE")}</Text>
         </View>
 
@@ -122,13 +124,13 @@ export function ApplicationSavedDraftScreen({ navigation }: Props): React.JSX.El
           <View style={styles.itemList}>
             {completedItems.map((item) =>
             <View key={item} style={styles.itemRow}>
-                <Icon name="check-circle" size={18} color={colors.safetyGreen} />
+                <Icon name="check-circle" size={18} color={_tc.safetyGreen} />
                 <Text style={styles.itemText}>{item}</Text>
               </View>
             )}
             {pendingItems.map((item) =>
             <View key={item} style={styles.itemRow}>
-                <Icon name="radio-button-unchecked" size={18} color={colors.textMuted} />
+                <Icon name="radio-button-unchecked" size={18} color={_tc.textMuted} />
                 <Text style={styles.itemTextMuted}>{item}</Text>
               </View>
             )}
@@ -139,7 +141,7 @@ export function ApplicationSavedDraftScreen({ navigation }: Props): React.JSX.El
         <GlassCard style={styles.noteCard}>
           <View style={styles.noteRow}>
             <View style={styles.noteIconWrap}>
-              <Icon name="info" size={spacing.iconMd} color={colors.gold} />
+              <Icon name="info" size={spacing.iconMd} color={_tc.gold} />
             </View>
             <View style={styles.noteContent}>
               <Text style={styles.noteTitleText}>{t("content.application_kyc.ApplicationSavedDraftContent.NEXT_STEP_TITLE")}</Text>
@@ -152,7 +154,7 @@ export function ApplicationSavedDraftScreen({ navigation }: Props): React.JSX.El
         <GlassCard style={styles.noteCard}>
           <View style={styles.noteRow}>
             <View style={styles.noteIconWrap}>
-              <Icon name="lock" size={spacing.iconMd} color={colors.gold} />
+              <Icon name="lock" size={spacing.iconMd} color={_tc.gold} />
             </View>
             <Text style={styles.noteText}>{t("content.application_kyc.ApplicationSavedDraftContent.SECURITY_NOTE")}</Text>
           </View>
@@ -163,7 +165,7 @@ export function ApplicationSavedDraftScreen({ navigation }: Props): React.JSX.El
         <GlassCard style={styles.noteCard}>
             <View style={styles.noteRow}>
               <View style={styles.noteIconWrap}>
-                <Icon name="security" size={spacing.iconMd} color={colors.warningAmber} />
+                <Icon name="security" size={spacing.iconMd} color={_tc.warningAmber} />
               </View>
               <Text style={styles.noteText}>{t("content.application_kyc.ApplicationSavedDraftContent.SENSITIVE_UPLOAD_NOTE")}</Text>
             </View>
@@ -209,82 +211,82 @@ export function ApplicationSavedDraftScreen({ navigation }: Props): React.JSX.El
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
 
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88, height: 88, borderRadius: 44, backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: `${colors.safetyGreen}40`, alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.safetyGreen, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
-  },
-  heroBadge: {
-    position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
-    backgroundColor: colors.secondaryBg, borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88, height: 88, borderRadius: 44, backgroundColor: _tc.cardSurface,
+            borderWidth: 1, borderColor: `${_tc.safetyGreen}40`, alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.safetyGreen, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
+          },
+          heroBadge: {
+            position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
+            backgroundColor: _tc.secondaryBg, borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  saveBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
-    backgroundColor: `${colors.safetyGreen}18`, borderRadius: radius.full,
-    borderWidth: 1, borderColor: `${colors.safetyGreen}30`,
-    paddingHorizontal: spacing.md, paddingVertical: 6
-  },
-  saveBadgeText: { ...textStyles.labelMd, color: colors.safetyGreen },
+          saveBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
+            backgroundColor: `${_tc.safetyGreen}18`, borderRadius: radius.full,
+            borderWidth: 1, borderColor: `${_tc.safetyGreen}30`,
+            paddingHorizontal: spacing.md, paddingVertical: 6
+          },
+          saveBadgeText: { ...textStyles.labelMd, color: _tc.safetyGreen },
 
-  headline: { ...textStyles.displayMd, color: colors.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
-  subheadline: { ...textStyles.bodyMd, color: colors.textSecondary, textAlign: 'center' },
+          headline: { ...textStyles.displayMd, color: _tc.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
+          subheadline: { ...textStyles.bodyMd, color: _tc.textSecondary, textAlign: 'center' },
 
-  card: { gap: spacing.md },
-  cardTitle: { ...textStyles.labelMd, color: colors.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
+          card: { gap: spacing.md },
+          cardTitle: { ...textStyles.labelMd, color: _tc.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
 
-  progressHeader: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
-  progressPct: { fontSize: 28, fontFamily: 'Inter-Bold', color: colors.gold },
-  progressLabel: { ...textStyles.bodyMd, color: colors.textSecondary },
-  progressBarBg: { height: 6, backgroundColor: colors.elevatedSurface, borderRadius: radius.full, overflow: 'hidden' },
-  progressBarFill: { height: 6, backgroundColor: colors.gold, borderRadius: radius.full },
+          progressHeader: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
+          progressPct: { fontSize: 28, fontFamily: 'Inter-Bold', color: _tc.gold },
+          progressLabel: { ...textStyles.bodyMd, color: _tc.textSecondary },
+          progressBarBg: { height: 6, backgroundColor: _tc.elevatedSurface, borderRadius: radius.full, overflow: 'hidden' },
+          progressBarFill: { height: 6, backgroundColor: _tc.gold, borderRadius: radius.full },
 
-  itemList: { gap: spacing.sm, marginTop: spacing.sm },
-  itemRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  itemText: { flex: 1, ...textStyles.bodySm, color: colors.textPrimary },
-  itemTextMuted: { flex: 1, ...textStyles.bodySm, color: colors.textMuted },
+          itemList: { gap: spacing.sm, marginTop: spacing.sm },
+          itemRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+          itemText: { flex: 1, ...textStyles.bodySm, color: _tc.textPrimary },
+          itemTextMuted: { flex: 1, ...textStyles.bodySm, color: _tc.textMuted },
 
-  noteCard: { gap: 0 },
-  noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  noteIconWrap: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  noteContent: { flex: 1 },
-  noteTitleText: { ...textStyles.labelMd, color: colors.textPrimary, marginBottom: 4 },
-  noteText: { flex: 1, ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          noteCard: { gap: 0 },
+          noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          noteIconWrap: {
+            width: 36, height: 36, borderRadius: 18, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          noteContent: { flex: 1 },
+          noteTitleText: { ...textStyles.labelMd, color: _tc.textPrimary, marginBottom: 4 },
+          noteText: { flex: 1, ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  closeNote: { ...textStyles.labelSm, color: colors.textMuted, textAlign: 'center', fontStyle: 'italic' },
+          closeNote: { ...textStyles.labelSm, color: _tc.textMuted, textAlign: 'center', fontStyle: 'italic' },
 
-  bottomPad: { height: spacing.xl },
-  ctaWrap: {
-    paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.xs
-  },
-  closeBtn: { marginTop: spacing.xs },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-    marginBottom: spacing.xl
-  },
-  phaseBadgeText: {
-    ...textStyles.capsSm,
-    color: colors.gold,
-    letterSpacing: 1
-  }
-});
+          bottomPad: { height: spacing.xl },
+          ctaWrap: {
+            paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.border, gap: spacing.xs
+          },
+          closeBtn: { marginTop: spacing.xs },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 5,
+            marginBottom: spacing.xl
+          },
+          phaseBadgeText: {
+            ...textStyles.capsSm,
+            color: _tc.gold,
+            letterSpacing: 1
+          }
+        });

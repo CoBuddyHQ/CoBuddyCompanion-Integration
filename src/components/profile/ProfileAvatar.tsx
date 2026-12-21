@@ -7,7 +7,7 @@
 import React from 'react';
 import {View, Image, Text, StyleSheet, ViewStyle} from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import {colors} from '../../theme/colors';
+import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import {textStyles} from '../../theme/typography';
 import {spacing} from '../../theme/spacing';
 
@@ -42,6 +42,8 @@ const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
   online = false,
   style,
 }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const dim = SIZES[size];
   const ringWidth = verified ? (size === 'sm' ? 1.5 : 2) : 0;
   const dotSize = Math.max(10, dim * 0.22);
@@ -62,7 +64,7 @@ const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
             height: dim + ringWidth * 2 + 2,
             borderRadius: (dim + ringWidth * 2 + 2) / 2,
             borderWidth: ringWidth,
-            borderColor: verified ? colors.gold : colors.borderSurface,
+            borderColor: verified ? _tc.gold : _tc.borderSurface,
           },
         ]}>
         {uri && !imgFailed ? (
@@ -80,7 +82,7 @@ const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
                 width: dim,
                 height: dim,
                 borderRadius: dim / 2,
-                backgroundColor: colors.elevatedSurface,
+                backgroundColor: _tc.elevatedSurface,
               },
             ]}>
             <Text
@@ -97,7 +99,7 @@ const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
       {/* Verified badge */}
       {verified && size !== 'sm' && (
         <View style={[styles.badge, {bottom: 0, right: 0}]}>
-          <Icon name="verified" size={size === 'md' ? 14 : 16} color={colors.gold} />
+          <Icon name="verified" size={size === 'md' ? 14 : 16} color={_tc.gold} />
         </View>
       )}
 
@@ -120,37 +122,37 @@ const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  wrapper: {
-    position: 'relative',
-    alignSelf: 'flex-start',
-  },
-  ring: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  image: {
-    backgroundColor: colors.cardSurface,
-  },
-  initials: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  initialsText: {
-    color: colors.gold,
-  },
-  badge: {
-    position: 'absolute',
-    backgroundColor: colors.cardSurface,
-    borderRadius: 10,
-    padding: 1,
-  },
-  onlineDot: {
-    position: 'absolute',
-    backgroundColor: colors.safetyGreen,
-    borderWidth: 2,
-    borderColor: colors.cardSurface,
-  },
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          wrapper: {
+            position: 'relative',
+            alignSelf: 'flex-start',
+          },
+          ring: {
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          image: {
+            backgroundColor: _tc.cardSurface,
+          },
+          initials: {
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          initialsText: {
+            color: _tc.gold,
+          },
+          badge: {
+            position: 'absolute',
+            backgroundColor: _tc.cardSurface,
+            borderRadius: 10,
+            padding: 1,
+          },
+          onlineDot: {
+            position: 'absolute',
+            backgroundColor: _tc.safetyGreen,
+            borderWidth: 2,
+            borderColor: _tc.cardSurface,
+          },
+        });
 
 export default ProfileAvatar;

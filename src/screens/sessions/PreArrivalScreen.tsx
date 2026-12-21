@@ -11,7 +11,7 @@ import AppHeader from '../../components/layout/AppHeader';
 import { isTerminalSessionStatus, resolveSessionFromStore, useSessionStore } from '../../store/slices/sessionStore';
 import { SessionsService } from '../../services/api/services/sessions.service';
 import { formatPublicBookingId } from '../../utils/bookingRef';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -26,6 +26,8 @@ const CHECKLIST = [{ label: "content.sessions.PreArrivalScreen.checklist.0.label
 
 
 export function PreArrivalScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -80,11 +82,11 @@ export function PreArrivalScreen(): React.JSX.Element {
   if (!session) {
     return (
       <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-        <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+        <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
         <AppHeader title={t('sessions.almost_there')} showBack
         onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
         <View style={s.emptyState}>
-          <Icon name="search-off" size={40} color={colors.textMuted} />
+          <Icon name="search-off" size={40} color={_tc.textMuted} />
           <Text style={s.emptyText}> {t('sessions.session_not_found')} </Text>
         </View>
       </SafeAreaView>);
@@ -96,7 +98,7 @@ export function PreArrivalScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('sessions.almost_there')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -105,7 +107,7 @@ export function PreArrivalScreen(): React.JSX.Element {
         {/* Customer waiting card */}
         <View style={s.waitingCard}>
           <View style={s.waitingGlow} />
-          <Icon name="person-pin-circle" size={28} color={colors.softWarning} />
+          <Icon name="person-pin-circle" size={28} color={_tc.softWarning} />
           <Text style={s.waitingTitle}>{session.checkInTime ? t('sessions.your_customer_is_waiting', 'Your customer is waiting!') : t('sessions.heading_to_venue', 'Head to the Venue')}</Text>
           <Text style={s.waitingSub}>{session.checkInTime ? t('sessions.customer_waiting_at_venue', 'Customer has arrived at the meetup spot. Confirm arrival when you reach.') : t('sessions.complete_checklist_before_arrival', 'Complete the checklist and confirm arrival when you reach the venue.')}</Text>
 
@@ -127,7 +129,7 @@ export function PreArrivalScreen(): React.JSX.Element {
           {CHECKLIST.map((item) =>
           <View key={t(item.label)} style={s.checkRow}>
               <View style={s.checkIcon}>
-                <Icon name="check-circle" size={20} color={colors.safetyGreen} />
+                <Icon name="check-circle" size={20} color={_tc.safetyGreen} />
               </View>
               <Text style={s.checkLabel}>{t(item.label)}</Text>
             </View>
@@ -167,7 +169,7 @@ export function PreArrivalScreen(): React.JSX.Element {
               setLoading(false);
             }
           }} activeOpacity={0.85}>
-            <Icon name="where-to-vote" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+            <Icon name="where-to-vote" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
             <Text style={s.btnText}>{loading ? t("alerts.processing") : t('sessions.i_m_at_the_venue')}</Text>
           </TouchableOpacity>
         </View>
@@ -177,58 +179,58 @@ export function PreArrivalScreen(): React.JSX.Element {
 }
 export default PreArrivalScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
 
-  emptyState: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
-  emptyText: { fontFamily: fontFamily.interSemiBold, fontSize: 15, color: colors.textMuted },
+          emptyState: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
+          emptyText: { fontFamily: fontFamily.interSemiBold, fontSize: 15, color: _tc.textMuted },
 
-  waitingCard: {
-    backgroundColor: 'rgba(255,171,64,0.08)',
-    borderRadius: radius.xxl, padding: spacing.xl,
-    borderWidth: 1, borderColor: 'rgba(255,171,64,0.25)',
-    alignItems: 'center', marginBottom: spacing.md,
-    overflow: 'hidden', position: 'relative'
-  },
-  waitingGlow: {
-    position: 'absolute', top: -50, left: '50%', marginLeft: -70,
-    width: 140, height: 140, borderRadius: 70,
-    backgroundColor: 'rgba(255,171,64,0.08)'
-  },
-  waitingTitle: { fontFamily: fontFamily.playfairBold, fontSize: 20, color: colors.softWarning,
-    marginTop: spacing.sm, textAlign: 'center' },
-  waitingSub: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted,
-    marginTop: 4, marginBottom: spacing.lg },
-  customerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: radius.lg,
-    padding: spacing.md, width: '100%' },
-  avatar: { width: 44, height: 44, borderRadius: 22,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 2, borderColor: 'rgba(255,171,64,0.35)',
-    alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontFamily: fontFamily.interBold, fontSize: 18, color: colors.softWarning },
-  customerName: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textPrimary },
-  customerTag: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginTop: 2 },
+          waitingCard: {
+            backgroundColor: 'rgba(255,171,64,0.08)',
+            borderRadius: radius.xxl, padding: spacing.xl,
+            borderWidth: 1, borderColor: 'rgba(255,171,64,0.25)',
+            alignItems: 'center', marginBottom: spacing.md,
+            overflow: 'hidden', position: 'relative'
+          },
+          waitingGlow: {
+            position: 'absolute', top: -50, left: '50%', marginLeft: -70,
+            width: 140, height: 140, borderRadius: 70,
+            backgroundColor: 'rgba(255,171,64,0.08)'
+          },
+          waitingTitle: { fontFamily: fontFamily.playfairBold, fontSize: 20, color: _tc.softWarning,
+            marginTop: spacing.sm, textAlign: 'center' },
+          waitingSub: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted,
+            marginTop: 4, marginBottom: spacing.lg },
+          customerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            backgroundColor: _tc.subtleTint, borderRadius: radius.lg,
+            padding: spacing.md, width: '100%' },
+          avatar: { width: 44, height: 44, borderRadius: 22,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 2, borderColor: 'rgba(255,171,64,0.35)',
+            alignItems: 'center', justifyContent: 'center' },
+          avatarText: { fontFamily: fontFamily.interBold, fontSize: 18, color: _tc.softWarning },
+          customerName: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textPrimary },
+          customerTag: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginTop: 2 },
 
-  card: {
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    marginBottom: spacing.md
-  },
-  cardTitle: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.md },
-  checkRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    paddingVertical: 10, borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.05)' },
-  checkIcon: { flexShrink: 0 },
-  checkLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary },
+          card: {
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xl, padding: spacing.lg,
+            borderWidth: 1, borderColor: _tc.hairline,
+            marginBottom: spacing.md
+          },
+          cardTitle: { fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.md },
+          checkRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            paddingVertical: 10, borderBottomWidth: 1,
+            borderBottomColor: _tc.hairline },
+          checkIcon: { flexShrink: 0 },
+          checkLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary },
 
-  bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-    backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' },
-  btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold },
-  btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg }
-});
+          bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
+            backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.hairline },
+          btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.gold },
+          btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+        });

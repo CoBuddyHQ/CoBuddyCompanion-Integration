@@ -15,7 +15,7 @@ import {
   View,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import {colors} from '../../theme/colors';
+import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import {textStyles} from '../../theme/typography';
 import {spacing} from '../../theme/spacing';
 import {radius} from '../../theme/radius';
@@ -53,6 +53,8 @@ const ActionButton: React.FC<ActionButtonProps> = ({
   labelStyle,
   accessibilityLabel,
 }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const isDisabled = disabled || loading;
 
   return (
@@ -75,7 +77,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
       {loading ? (
         <ActivityIndicator
           size="small"
-          color={variant === 'primary' ? colors.rootBg : colors.gold}
+          color={variant === 'primary' ? _tc.rootBg : _tc.gold}
         />
       ) : (
         <View style={styles.inner}>
@@ -113,62 +115,62 @@ const ActionButton: React.FC<ActionButtonProps> = ({
 function getLabelColor(variant: ButtonVariant, disabled: boolean): string {
   if (disabled) return colors.textMuted;
   switch (variant) {
-    case 'primary': return colors.rootBg;
+    case 'primary': return colors.onGold;
     case 'secondary': return colors.gold;
     case 'ghost': return colors.textSecondary;
     case 'destructive': return colors.white;
     case 'gold-outline': return colors.gold;
-    default: return colors.rootBg;
+    default: return colors.onGold;
   }
 }
 
-const styles = StyleSheet.create({
-  base: {
-    borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  inner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  fullWidth: {
-    width: '100%',
-  },
-  // Sizes
-  size_lg: {height: spacing.buttonHeightLg, paddingHorizontal: spacing.xxl},
-  size_md: {height: spacing.buttonHeightMd, paddingHorizontal: spacing.lg},
-  size_sm: {height: spacing.buttonHeightSm, paddingHorizontal: spacing.md},
-  // Variants
-  variant_primary: {
-    backgroundColor: colors.gold,
-  },
-  variant_secondary: {
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  variant_ghost: {
-    backgroundColor: 'transparent',
-  },
-  variant_destructive: {
-    backgroundColor: colors.softWarning,
-  },
-  'variant_gold-outline': {
-    backgroundColor: 'transparent',
-    borderWidth: 1.5,
-    borderColor: colors.gold,
-  },
-  disabled: {
-    opacity: 0.45,
-  },
-  label: {
-    textAlign: 'center',
-  },
-  leftIcon: {marginRight: spacing.xs},
-  rightIcon: {marginLeft: spacing.xs},
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          base: {
+            borderRadius: radius.sm,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: 'row',
+          },
+          inner: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          fullWidth: {
+            width: '100%',
+          },
+          // Sizes
+          size_lg: {height: spacing.buttonHeightLg, paddingHorizontal: spacing.xxl},
+          size_md: {height: spacing.buttonHeightMd, paddingHorizontal: spacing.lg},
+          size_sm: {height: spacing.buttonHeightSm, paddingHorizontal: spacing.md},
+          // Variants
+          variant_primary: {
+            backgroundColor: _tc.gold,
+          },
+          variant_secondary: {
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border,
+          },
+          variant_ghost: {
+            backgroundColor: 'transparent',
+          },
+          variant_destructive: {
+            backgroundColor: _tc.softWarning,
+          },
+          'variant_gold-outline': {
+            backgroundColor: 'transparent',
+            borderWidth: 1.5,
+            borderColor: _tc.gold,
+          },
+          disabled: {
+            opacity: 0.45,
+          },
+          label: {
+            textAlign: 'center',
+          },
+          leftIcon: {marginRight: spacing.xs},
+          rightIcon: {marginLeft: spacing.xs},
+        });
 
 export default ActionButton;

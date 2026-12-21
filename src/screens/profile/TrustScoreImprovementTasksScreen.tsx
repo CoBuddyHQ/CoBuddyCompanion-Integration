@@ -7,7 +7,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import {useNavigation} from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import {colors} from '../../theme/colors';
+import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import {fontFamily} from '../../theme/typography';
 import {spacing} from '../../theme/spacing';
 import {radius} from '../../theme/radius';
@@ -28,6 +28,8 @@ interface Task {
 }
 
 export function TrustScoreImprovementTasksScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
     const { t } = useTranslation();
   const navigation = useNavigation<any>();  
   const {completedTasks, completeTask} = useTrustStore(s => s);
@@ -95,7 +97,7 @@ export function TrustScoreImprovementTasksScreen(): React.JSX.Element {
         <View style={s.taskTop}>
           <View style={[s.taskIconWrap, isDone && s.taskIconWrapDone]}>
             <Icon name={isDone ? 'check-circle' : item.icon as any}
-              size={22} color={isDone ? colors.safetyGreen : colors.gold} />
+              size={22} color={isDone ? _tc.safetyGreen : _tc.gold} />
           </View>
           <View style={s.taskText}>
             <Text style={[s.taskLabel, isDone && s.taskLabelDone]}>{item.label}</Text>
@@ -119,7 +121,7 @@ export function TrustScoreImprovementTasksScreen(): React.JSX.Element {
         {!hasProgress && !isDone && (
           <View style={s.taskAction}>
             <Text style={s.taskActionText}> {t('profile.tap_to_complete')} </Text>
-            <Icon name="arrow-forward" size={14} color={colors.gold} />
+            <Icon name="arrow-forward" size={14} color={_tc.gold} />
           </View>
         )}
       </TouchableOpacity>
@@ -128,7 +130,7 @@ export function TrustScoreImprovementTasksScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('profile.improve_your_score')} showBack
         onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -142,7 +144,7 @@ export function TrustScoreImprovementTasksScreen(): React.JSX.Element {
           <View>
             <Text style={s.subtitle}> {t('profile.complete_these_tasks_to_reach_100_points')} </Text>
             <View style={s.potentialCard}>
-              <Icon name="trending-up" size={18} color={colors.gold} />
+              <Icon name="trending-up" size={18} color={_tc.gold} />
               <Text style={s.potentialText}> {t('profile.you_can_earn_up_to')} <Text style={s.potentialBold}>+{pendingPts}  {t('profile.more_points')} </Text></Text>
             </View>
             <Text style={s.sectionLabel}> {t('profile.pending_tasks')} </Text>
@@ -155,41 +157,41 @@ export function TrustScoreImprovementTasksScreen(): React.JSX.Element {
 }
 export default TrustScoreImprovementTasksScreen;
 
-const s = StyleSheet.create({
-  root: {flex: 1, backgroundColor: colors.rootBg},
-  list: {paddingHorizontal: spacing.lg, paddingTop: spacing.md},
-  subtitle: {fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary,
-    marginBottom: spacing.md, lineHeight: 19},
-  potentialCard: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: 'rgba(214,168,79,0.08)', borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)', padding: spacing.md, marginBottom: spacing.md},
-  potentialText: {fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary},
-  potentialBold: {fontFamily: fontFamily.interBold, color: colors.gold},
-  sectionLabel: {fontFamily: fontFamily.interBold, fontSize: 11, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm},
-  taskCard: {backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    padding: spacing.md, marginBottom: spacing.sm},
-  taskCardProgress: {borderColor: 'rgba(214,168,79,0.20)'},
-  taskCardDone: {borderColor: 'rgba(109,214,165,0.25)', backgroundColor: 'rgba(109,214,165,0.04)'},
-  taskTop: {flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginBottom: 8},
-  taskIconWrap: {width: 44, height: 44, borderRadius: 22,
-    backgroundColor: 'rgba(214,168,79,0.10)', borderWidth: 1, borderColor: 'rgba(214,168,79,0.25)',
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0},
-  taskIconWrapDone: {backgroundColor: 'rgba(109,214,165,0.10)', borderColor: 'rgba(109,214,165,0.30)'},
-  taskText: {flex: 1},
-  taskLabel: {fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary, marginBottom: 3, lineHeight: 20},
-  taskLabelDone: {color: colors.textMuted},
-  taskSub: {fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted},
-  ptsBadge: {backgroundColor: 'rgba(109,214,165,0.10)', borderRadius: radius.full,
-    borderWidth: 1, borderColor: 'rgba(109,214,165,0.25)', paddingHorizontal: 10, paddingVertical: 4, flexShrink: 0},
-  ptsBadgeDone: {backgroundColor: 'rgba(109,214,165,0.18)', borderColor: 'rgba(109,214,165,0.40)'},
-  ptsText: {fontFamily: fontFamily.interBold, fontSize: 12, color: colors.safetyGreen},
-  ptsTextDone: {color: colors.safetyGreen},
-  progressWrap: {gap: 6},
-  progressTrack: {height: 6, backgroundColor: colors.elevatedSurface, borderRadius: 3, overflow: 'hidden'},
-  progressFill: {height: '100%', backgroundColor: colors.gold, borderRadius: 3},
-  progressLabel: {fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted},
-  taskAction: {flexDirection: 'row', alignItems: 'center', gap: 4},
-  taskActionText: {fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.gold},
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: {flex: 1, backgroundColor: _tc.rootBg},
+          list: {paddingHorizontal: spacing.lg, paddingTop: spacing.md},
+          subtitle: {fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary,
+            marginBottom: spacing.md, lineHeight: 19},
+          potentialCard: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            backgroundColor: 'rgba(214,168,79,0.08)', borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)', padding: spacing.md, marginBottom: spacing.md},
+          potentialText: {fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary},
+          potentialBold: {fontFamily: fontFamily.interBold, color: _tc.gold},
+          sectionLabel: {fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm},
+          taskCard: {backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline,
+            padding: spacing.md, marginBottom: spacing.sm},
+          taskCardProgress: {borderColor: 'rgba(214,168,79,0.20)'},
+          taskCardDone: {borderColor: 'rgba(109,214,165,0.25)', backgroundColor: 'rgba(109,214,165,0.04)'},
+          taskTop: {flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginBottom: 8},
+          taskIconWrap: {width: 44, height: 44, borderRadius: 22,
+            backgroundColor: 'rgba(214,168,79,0.10)', borderWidth: 1, borderColor: 'rgba(214,168,79,0.25)',
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0},
+          taskIconWrapDone: {backgroundColor: 'rgba(109,214,165,0.10)', borderColor: 'rgba(109,214,165,0.30)'},
+          taskText: {flex: 1},
+          taskLabel: {fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary, marginBottom: 3, lineHeight: 20},
+          taskLabelDone: {color: _tc.textMuted},
+          taskSub: {fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted},
+          ptsBadge: {backgroundColor: 'rgba(109,214,165,0.10)', borderRadius: radius.full,
+            borderWidth: 1, borderColor: 'rgba(109,214,165,0.25)', paddingHorizontal: 10, paddingVertical: 4, flexShrink: 0},
+          ptsBadgeDone: {backgroundColor: 'rgba(109,214,165,0.18)', borderColor: 'rgba(109,214,165,0.40)'},
+          ptsText: {fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.safetyGreen},
+          ptsTextDone: {color: _tc.safetyGreen},
+          progressWrap: {gap: 6},
+          progressTrack: {height: 6, backgroundColor: _tc.elevatedSurface, borderRadius: 3, overflow: 'hidden'},
+          progressFill: {height: '100%', backgroundColor: _tc.gold, borderRadius: 3},
+          progressLabel: {fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted},
+          taskAction: {flexDirection: 'row', alignItems: 'center', gap: 4},
+          taskActionText: {fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.gold},
+        });

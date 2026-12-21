@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -48,6 +48,8 @@ const QUESTIONS: Question[] = [
 const OPTION_LETTERS = ["A", "B", "C", "D"] as any[];
 
 export function SafetyQuizScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -97,13 +99,13 @@ export function SafetyQuizScreen(): React.JSX.Element {
   if (finished) {
     return (
       <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-        <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+        <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
         <AppHeader title={t('safety.safety_quiz')} showBack onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
         <View style={s.resultBody}>
           <View style={[s.resultIcon, certified ? s.resultIconGold : s.resultIconAmber]}>
-            <Icon name={certified ? 'emoji-events' : 'replay'} size={48} color={certified ? colors.gold : colors.softWarning} />
+            <Icon name={certified ? 'emoji-events' : 'replay'} size={48} color={certified ? _tc.gold : _tc.softWarning} />
           </View>
-          <Text style={[s.resultTitle, certified ? { color: colors.gold } : { color: colors.softWarning }]}>
+          <Text style={[s.resultTitle, certified ? { color: _tc.gold } : { color: _tc.softWarning }]}>
             {certified ? `${score}/5 Correct — Safety Certified! 🏆` : `${score}/5 — Try Again`}
           </Text>
           <Text style={s.resultSub}>
@@ -129,7 +131,7 @@ export function SafetyQuizScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('safety.safety_quiz')} showBack onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
       <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
@@ -157,11 +159,11 @@ export function SafetyQuizScreen(): React.JSX.Element {
           const isSelected = selected === i;
           const isCorrect = i === q.correct;
           const showResult = selected !== null;
-          let borderColor: string = colors.border;
-          let bgColor: string = colors.cardSurface;
-          let textColor: string = colors.textPrimary;
-          if (showResult && isCorrect) {borderColor = colors.safetyGreen;bgColor = 'rgba(109,214,165,0.10)';textColor = colors.safetyGreen;} else
-          if (showResult && isSelected && !isCorrect) {borderColor = colors.softWarning;bgColor = 'rgba(200,40,40,0.08)';textColor = colors.softWarning;}
+          let borderColor: string = _tc.border;
+          let bgColor: string = _tc.cardSurface;
+          let textColor: string = _tc.textPrimary;
+          if (showResult && isCorrect) {borderColor = _tc.safetyGreen;bgColor = 'rgba(109,214,165,0.10)';textColor = _tc.safetyGreen;} else
+          if (showResult && isSelected && !isCorrect) {borderColor = _tc.softWarning;bgColor = 'rgba(200,40,40,0.08)';textColor = _tc.softWarning;}
           return (
             <TouchableOpacity accessibilityRole="button" key={i}
             style={[s.option, { borderColor, backgroundColor: bgColor }]}
@@ -170,8 +172,8 @@ export function SafetyQuizScreen(): React.JSX.Element {
                 <Text style={[s.optionLetterText, { color: textColor }]}>{OPTION_LETTERS[i]}</Text>
               </View>
               <Text style={[s.optionText, { color: textColor }]}>{opt}</Text>
-              {showResult && isCorrect && <Icon name="check-circle" size={18} color={colors.safetyGreen} />}
-              {showResult && isSelected && !isCorrect && <Icon name="cancel" size={18} color={colors.softWarning} />}
+              {showResult && isCorrect && <Icon name="check-circle" size={18} color={_tc.safetyGreen} />}
+              {showResult && isSelected && !isCorrect && <Icon name="cancel" size={18} color={_tc.softWarning} />}
             </TouchableOpacity>);
 
         })}
@@ -191,32 +193,32 @@ export function SafetyQuizScreen(): React.JSX.Element {
 }
 export default SafetyQuizScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  subtitle: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, marginBottom: spacing.md, lineHeight: 19 },
-  progressWrap: { backgroundColor: colors.cardSurface, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: spacing.md },
-  progressHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.sm },
-  progressLabel: { fontFamily: fontFamily.interMedium, fontSize: 13, color: colors.textSecondary },
-  progressPct: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.gold },
-  progressBarBg: { height: 6, backgroundColor: colors.elevatedSurface, borderRadius: radius.full, overflow: 'hidden' },
-  progressBarFill: { height: 6, backgroundColor: colors.gold, borderRadius: radius.full },
-  questionCard: { backgroundColor: colors.cardSurface, borderRadius: radius.xl, padding: spacing.lg, borderWidth: 1, borderColor: 'rgba(214,168,79,0.18)', marginBottom: spacing.md },
-  questionText: { fontFamily: fontFamily.playfairBold, fontSize: 18, color: colors.textPrimary, lineHeight: 27 },
-  option: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.cardSurface, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, padding: spacing.md, marginBottom: spacing.sm },
-  optionLetter: { width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  optionLetterText: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.textMuted },
-  optionText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary, flex: 1, lineHeight: 20 },
-  bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' },
-  btn: { height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.gold },
-  btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg },
-  resultBody: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
-  resultIcon: { width: 110, height: 110, borderRadius: 55, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xl },
-  resultIconGold: { backgroundColor: 'rgba(214,168,79,0.12)', borderWidth: 2, borderColor: 'rgba(214,168,79,0.30)' },
-  resultIconAmber: { backgroundColor: 'rgba(255,171,64,0.10)', borderWidth: 2, borderColor: 'rgba(255,171,64,0.28)' },
-  resultTitle: { fontFamily: fontFamily.playfairBold, fontSize: 22, textAlign: 'center', marginBottom: spacing.sm },
-  resultSub: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textSecondary, textAlign: 'center', lineHeight: 21 },
-  retryBtn: { marginTop: spacing.md, paddingVertical: spacing.sm },
-  retryBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textMuted }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          subtitle: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, marginBottom: spacing.md, lineHeight: 19 },
+          progressWrap: { backgroundColor: _tc.cardSurface, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: _tc.hairline, marginBottom: spacing.md },
+          progressHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.sm },
+          progressLabel: { fontFamily: fontFamily.interMedium, fontSize: 13, color: _tc.textSecondary },
+          progressPct: { fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.gold },
+          progressBarBg: { height: 6, backgroundColor: _tc.elevatedSurface, borderRadius: radius.full, overflow: 'hidden' },
+          progressBarFill: { height: 6, backgroundColor: _tc.gold, borderRadius: radius.full },
+          questionCard: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl, padding: spacing.lg, borderWidth: 1, borderColor: 'rgba(214,168,79,0.18)', marginBottom: spacing.md },
+          questionText: { fontFamily: fontFamily.playfairBold, fontSize: 18, color: _tc.textPrimary, lineHeight: 27 },
+          option: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: _tc.cardSurface, borderRadius: radius.lg, borderWidth: 1.5, borderColor: _tc.border, padding: spacing.md, marginBottom: spacing.sm },
+          optionLetter: { width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+          optionLetterText: { fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.textMuted },
+          optionText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary, flex: 1, lineHeight: 20 },
+          bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl, borderTopWidth: 1, borderTopColor: _tc.hairline },
+          btn: { height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: _tc.gold },
+          btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg },
+          resultBody: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
+          resultIcon: { width: 110, height: 110, borderRadius: 55, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xl },
+          resultIconGold: { backgroundColor: 'rgba(214,168,79,0.12)', borderWidth: 2, borderColor: 'rgba(214,168,79,0.30)' },
+          resultIconAmber: { backgroundColor: 'rgba(255,171,64,0.10)', borderWidth: 2, borderColor: 'rgba(255,171,64,0.28)' },
+          resultTitle: { fontFamily: fontFamily.playfairBold, fontSize: 22, textAlign: 'center', marginBottom: spacing.sm },
+          resultSub: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textSecondary, textAlign: 'center', lineHeight: 21 },
+          retryBtn: { marginTop: spacing.md, paddingVertical: spacing.sm },
+          retryBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textMuted }
+        });

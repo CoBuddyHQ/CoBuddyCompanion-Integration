@@ -45,7 +45,7 @@ import { pickMedia } from '../../utils/mediaPicker';
 import type { AddressType } from '../../store/slices/applicationStore';
 
 import { validateAddressLine, validatePINCode } from '../../utils/validators';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -56,7 +56,9 @@ import { navigateToNextApplicationStep } from '../../navigation/applicationFlowR
 
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.ADDRESS_VERIFICATION>;
 
-export function AddressVerificationScreen({ navigation }: Props): React.JSX.Element {const { t } = useTranslation();
+export function AddressVerificationScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const {
     setAddress, setAddressDetailsComplete, setAddressProofSubmitted, setCurrentStage,
     missingRequirementFixContext, completeMissingRequirementFix, clearMissingRequirementFix,
@@ -215,16 +217,16 @@ export function AddressVerificationScreen({ navigation }: Props): React.JSX.Elem
           showsVerticalScrollIndicator={false}>
 
         <View style={styles.phaseBadge}>
-          <Icon name="adjust" size={13} color={colors.gold} />
+          <Icon name="adjust" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t("content.application_kyc.AddressVerificationContent.SECTION_BADGE")}</Text>
         </View>
 
         <View style={styles.heroWrap}>
             <View style={styles.heroCircle}>
-              <Icon name="home" size={44} color={colors.gold} />
+              <Icon name="home" size={44} color={_tc.gold} />
             </View>
             <View style={styles.heroBadge}>
-              <Icon name="shield" size={16} color={colors.gold} />
+              <Icon name="shield" size={16} color={_tc.gold} />
             </View>
           </View>
 
@@ -234,7 +236,7 @@ export function AddressVerificationScreen({ navigation }: Props): React.JSX.Elem
           <GlassCard style={styles.privacyCard}>
             <View style={styles.privacyBadgeRow}>
               <View style={styles.privacyIconWrap}>
-                <Icon name="lock" size={spacing.iconMd} color={colors.gold} />
+                <Icon name="lock" size={spacing.iconMd} color={_tc.gold} />
               </View>
               <View style={styles.privacyBadgeContent}>
                 <Text style={styles.privacyBadgeTitle}>{t("content.application_kyc.AddressVerificationContent.PRIVACY_BADGE")}</Text>
@@ -284,7 +286,7 @@ export function AddressVerificationScreen({ navigation }: Props): React.JSX.Elem
                 <Icon
                   name={showStateList ? 'expand-less' : 'expand-more'}
                   size={20}
-                  color={colors.textMuted} />
+                  color={_tc.textMuted} />
                 
               </TouchableOpacity>
               {errors.state ? <Text style={styles.errorText}>{errors.state}</Text> : null}
@@ -378,7 +380,7 @@ export function AddressVerificationScreen({ navigation }: Props): React.JSX.Elem
                 <Icon
                   name={proofAdded ? 'check-circle' : 'upload-file'}
                   size={spacing.iconMd}
-                  color={proofAdded ? colors.safetyGreen : colors.gold} />
+                  color={proofAdded ? _tc.safetyGreen : _tc.gold} />
                 
               </View>
               <Text style={[styles.proofUploadText, proofAdded && styles.proofUploadTextDone]}>
@@ -417,199 +419,199 @@ export function AddressVerificationScreen({ navigation }: Props): React.JSX.Elem
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  flex: { flex: 1 },
-  scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg
-  },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          flex: { flex: 1 },
+          scroll: { flex: 1 },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.xl,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg
+          },
 
-  // Hero
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88, height: 88, borderRadius: 44,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.gold, shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
-  },
-  heroBadge: {
-    position: 'absolute', bottom: -2, right: -2,
-    width: 28, height: 28, borderRadius: 14,
-    backgroundColor: colors.secondaryBg,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          // Hero
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88, height: 88, borderRadius: 44,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.gold, shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
+          },
+          heroBadge: {
+            position: 'absolute', bottom: -2, right: -2,
+            width: 28, height: 28, borderRadius: 14,
+            backgroundColor: _tc.secondaryBg,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  // Headline
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: 'PlayfairDisplay-SemiBold'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
+          // Headline
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            fontFamily: 'PlayfairDisplay-SemiBold'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
 
-  // P0 Privacy card
-  privacyCard: { gap: spacing.sm },
-  privacyBadgeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  privacyIconWrap: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0
-  },
-  privacyBadgeContent: { flex: 1 },
-  privacyBadgeTitle: {
-    ...textStyles.labelMd, color: colors.gold,
-    textTransform: 'uppercase', letterSpacing: 1,
-    marginBottom: 4
-  },
-  privacyBadgeNote: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          // P0 Privacy card
+          privacyCard: { gap: spacing.sm },
+          privacyBadgeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          privacyIconWrap: {
+            width: 36, height: 36, borderRadius: 18,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0
+          },
+          privacyBadgeContent: { flex: 1 },
+          privacyBadgeTitle: {
+            ...textStyles.labelMd, color: _tc.gold,
+            textTransform: 'uppercase', letterSpacing: 1,
+            marginBottom: 4
+          },
+          privacyBadgeNote: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  purposeNote: {
-    ...textStyles.labelSm, color: colors.textMuted,
-    textAlign: 'center', lineHeight: 18
-  },
+          purposeNote: {
+            ...textStyles.labelSm, color: _tc.textMuted,
+            textAlign: 'center', lineHeight: 18
+          },
 
-  // Cards
-  card: { gap: spacing.md },
-  cardTitle: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1.2
-  },
+          // Cards
+          card: { gap: spacing.md },
+          cardTitle: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1.2
+          },
 
-  // Form fields
-  fieldBlock: { gap: spacing.xs },
-  fieldLabel: {
-    ...textStyles.labelSm, color: colors.textSecondary
-  },
-  stateSelector: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.md,
-    paddingHorizontal: spacing.md, paddingVertical: 12,
-    backgroundColor: colors.cardSurface
-  },
-  stateSelectorError: { borderColor: colors.softWarning },
-  stateSelectorValue: { ...textStyles.bodyMd, color: colors.textPrimary },
-  stateSelectorPlaceholder: { ...textStyles.bodyMd, color: colors.textMuted },
-  stateList: {
-    borderWidth: 1, borderColor: colors.border, borderRadius: radius.md,
-    backgroundColor: colors.cardSurface, maxHeight: 200, marginTop: spacing.xs
-  },
-  stateScroll: { padding: spacing.xs },
-  stateItem: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.sm },
-  stateItemSelected: { backgroundColor: colors.goldSubtle },
-  stateItemText: { ...textStyles.bodyMd, color: colors.textPrimary },
-  stateItemTextSelected: { color: colors.gold, fontFamily: 'Inter-SemiBold' },
-  errorText: {
-    ...textStyles.labelSm, color: colors.softWarning, marginTop: spacing.xs
-  },
+          // Form fields
+          fieldBlock: { gap: spacing.xs },
+          fieldLabel: {
+            ...textStyles.labelSm, color: _tc.textSecondary
+          },
+          stateSelector: {
+            flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+            borderWidth: 1.5, borderColor: _tc.border, borderRadius: radius.md,
+            paddingHorizontal: spacing.md, paddingVertical: 12,
+            backgroundColor: _tc.cardSurface
+          },
+          stateSelectorError: { borderColor: _tc.softWarning },
+          stateSelectorValue: { ...textStyles.bodyMd, color: _tc.textPrimary },
+          stateSelectorPlaceholder: { ...textStyles.bodyMd, color: _tc.textMuted },
+          stateList: {
+            borderWidth: 1, borderColor: _tc.border, borderRadius: radius.md,
+            backgroundColor: _tc.cardSurface, maxHeight: 200, marginTop: spacing.xs
+          },
+          stateScroll: { padding: spacing.xs },
+          stateItem: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.sm },
+          stateItemSelected: { backgroundColor: _tc.goldSubtle },
+          stateItemText: { ...textStyles.bodyMd, color: _tc.textPrimary },
+          stateItemTextSelected: { color: _tc.gold, fontFamily: 'Inter-SemiBold' },
+          errorText: {
+            ...textStyles.labelSm, color: _tc.softWarning, marginTop: spacing.xs
+          },
 
-  // Address type chips
-  typeRow: { flexDirection: 'row', gap: spacing.sm },
-  typeChip: {
-    flex: 1, borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.md,
-    paddingVertical: spacing.sm, alignItems: 'center', backgroundColor: colors.cardSurface
-  },
-  typeChipSelected: { borderColor: colors.gold, backgroundColor: colors.goldSubtle },
-  typeChipText: { ...textStyles.labelSm, color: colors.textSecondary },
-  typeChipTextSelected: { color: colors.gold, fontFamily: 'Inter-SemiBold' },
+          // Address type chips
+          typeRow: { flexDirection: 'row', gap: spacing.sm },
+          typeChip: {
+            flex: 1, borderWidth: 1.5, borderColor: _tc.border, borderRadius: radius.md,
+            paddingVertical: spacing.sm, alignItems: 'center', backgroundColor: _tc.cardSurface
+          },
+          typeChipSelected: { borderColor: _tc.gold, backgroundColor: _tc.goldSubtle },
+          typeChipText: { ...textStyles.labelSm, color: _tc.textSecondary },
+          typeChipTextSelected: { color: _tc.gold, fontFamily: 'Inter-SemiBold' },
 
-  // ID match checkbox
-  checkRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xs },
-  checkbox: {
-    width: 22, height: 22, borderRadius: 6,
-    borderWidth: 2, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center'
-  },
-  checkboxChecked: { borderColor: colors.gold, backgroundColor: colors.gold },
-  checkLabel: {
-    flex: 1, ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18
-  },
+          // ID match checkbox
+          checkRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xs },
+          checkbox: {
+            width: 22, height: 22, borderRadius: 6,
+            borderWidth: 2, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center'
+          },
+          checkboxChecked: { borderColor: _tc.gold, backgroundColor: _tc.gold },
+          checkLabel: {
+            flex: 1, ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18
+          },
 
-  // Address proof
-  proofHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.xs },
-  optionalBadge: {
-    backgroundColor: 'rgba(126, 136, 150, 0.15)',
-    borderRadius: 20, paddingHorizontal: spacing.sm, paddingVertical: 2
-  },
-  optionalBadgeText: { ...textStyles.labelXs, color: colors.textMuted },
-  proofSubtitle: { ...textStyles.bodySm, color: colors.textSecondary },
-  proofHint: {
-    ...textStyles.labelSm, color: colors.textMuted,
-    fontStyle: 'italic'
-  },
-  proofOptionalNote: {
-    ...textStyles.labelSm, color: 'rgba(126,136,150,0.80)',
-    marginTop: spacing.xs, marginBottom: spacing.sm
-  },
-  proofUpload: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.border,
-    borderRadius: radius.md, padding: spacing.md,
-    backgroundColor: colors.elevatedSurface
-  },
-  proofUploadDone: {
-    borderStyle: 'solid', borderColor: colors.gold,
-    backgroundColor: colors.goldSubtle
-  },
-  proofIconWrap: {
-    width: 40, height: 40, borderRadius: 20,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0
-  },
-  proofIconWrapDone: {
-    backgroundColor: colors.safetyGreenSubtle,
-    borderColor: `${colors.safetyGreen}30`
-  },
-  proofUploadText: { ...textStyles.labelMd, color: colors.textSecondary },
-  proofUploadTextDone: { color: colors.safetyGreen },
+          // Address proof
+          proofHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.xs },
+          optionalBadge: {
+            backgroundColor: 'rgba(126, 136, 150, 0.15)',
+            borderRadius: 20, paddingHorizontal: spacing.sm, paddingVertical: 2
+          },
+          optionalBadgeText: { ...textStyles.labelXs, color: _tc.textMuted },
+          proofSubtitle: { ...textStyles.bodySm, color: _tc.textSecondary },
+          proofHint: {
+            ...textStyles.labelSm, color: _tc.textMuted,
+            fontStyle: 'italic'
+          },
+          proofOptionalNote: {
+            ...textStyles.labelSm, color: 'rgba(126,136,150,0.80)',
+            marginTop: spacing.xs, marginBottom: spacing.sm
+          },
+          proofUpload: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            borderWidth: 1.5, borderStyle: 'dashed', borderColor: _tc.border,
+            borderRadius: radius.md, padding: spacing.md,
+            backgroundColor: _tc.elevatedSurface
+          },
+          proofUploadDone: {
+            borderStyle: 'solid', borderColor: _tc.gold,
+            backgroundColor: _tc.goldSubtle
+          },
+          proofIconWrap: {
+            width: 40, height: 40, borderRadius: 20,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0
+          },
+          proofIconWrapDone: {
+            backgroundColor: _tc.safetyGreenSubtle,
+            borderColor: `${_tc.safetyGreen}30`
+          },
+          proofUploadText: { ...textStyles.labelMd, color: _tc.textSecondary },
+          proofUploadTextDone: { color: _tc.safetyGreen },
 
-  bottomPad: { height: spacing.xl },
+          bottomPad: { height: spacing.xl },
 
-  // CTA footer
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    gap: spacing.xs
-  },
-  saveBtn: { marginTop: spacing.xs },
-  fieldError: { ...textStyles.bodySm, color: colors.softWarning, marginTop: spacing.xs, paddingHorizontal: spacing.xs },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-    marginBottom: spacing.xl
-  },
-  phaseBadgeText: {
-    ...textStyles.capsSm,
-    color: colors.gold,
-    letterSpacing: 1
-  }
-});
+          // CTA footer
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.md,
+            paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border,
+            gap: spacing.xs
+          },
+          saveBtn: { marginTop: spacing.xs },
+          fieldError: { ...textStyles.bodySm, color: _tc.softWarning, marginTop: spacing.xs, paddingHorizontal: spacing.xs },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 5,
+            marginBottom: spacing.xl
+          },
+          phaseBadgeText: {
+            ...textStyles.capsSm,
+            color: _tc.gold,
+            letterSpacing: 1
+          }
+        });

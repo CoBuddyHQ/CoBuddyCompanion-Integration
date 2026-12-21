@@ -11,7 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { Routes } from '../../navigation/routes';
@@ -24,6 +24,8 @@ type RouteType = RouteProp<RootStackParamList, typeof Routes.INCOMING_CALL>;
 // ─── Pulsing ring animation ───────────────────────────────────────────────────
 
 const PulseRing: React.FC<{delay: number;color: string;}> = ({ delay, color }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const scale = useRef(new Animated.Value(1)).current;
   const opacity = useRef(new Animated.Value(0.6)).current;
 
@@ -56,6 +58,8 @@ const PulseRing: React.FC<{delay: number;color: string;}> = ({ delay, color }) =
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function IncomingCallScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -83,6 +87,7 @@ export function IncomingCallScreen(): React.JSX.Element {
   }, [navigation, route.params]);
 
   const handleDecline = () => {
+    if (handledRef.current || accepting) return;
     handledRef.current = true;
     void companionCallManager.declineIncomingCall();
     if (navigation.canGoBack()) navigation.goBack();
@@ -92,13 +97,24 @@ export function IncomingCallScreen(): React.JSX.Element {
     if (handledRef.current || accepting) return;
     handledRef.current = true;
     setAccepting(true);
-    await companionCallManager.acceptIncomingCall();
-    navigation.replace(Routes.IN_SESSION_CALL, {
-      sessionId: sessionId || companionCallManager.getState().sessionId,
-      customerName,
-      callId: (route.params as any)?.callId || companionCallManager.getState().callId || undefined,
-      isIncoming: true,
-    });
+    try {
+      await companionCallManager.acceptIncomingCall();
+      const post = companionCallManager.getState();
+      if (post.status === 'connecting' || post.status === 'connected') {
+        navigation.replace(Routes.IN_SESSION_CALL, {
+          sessionId: sessionId || post.sessionId,
+          customerName,
+          callId: post.callId || (route.params as any)?.callId || undefined,
+          isIncoming: true,
+        });
+      } else if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
+    } catch {
+      if (navigation.canGoBack()) navigation.goBack();
+    } finally {
+      setAccepting(false);
+    }
   };
 
   // Extract initials from name
@@ -111,7 +127,7 @@ export function IncomingCallScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor="#09111F" />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor="#09111F" />
 
       {/* Top section */}
       <View style={s.topSection}>
@@ -122,9 +138,9 @@ export function IncomingCallScreen(): React.JSX.Element {
 
       {/* Avatar + pulsing rings */}
       <View style={s.avatarSection}>
-        <PulseRing delay={0} color={colors.safetyGreen} />
-        <PulseRing delay={500} color={colors.safetyGreen} />
-        <PulseRing delay={1000} color={colors.safetyGreen} />
+        <PulseRing delay={0} color={_tc.safetyGreen} />
+        <PulseRing delay={500} color={_tc.safetyGreen} />
+        <PulseRing delay={1000} color={_tc.safetyGreen} />
         <View style={s.avatar}>
           <Text style={s.avatarText}>{initials}</Text>
         </View>
@@ -140,7 +156,7 @@ export function IncomingCallScreen(): React.JSX.Element {
               onPress={handleDecline}
               activeOpacity={0.8}
               accessibilityLabel={t("accessibility.decline_call")}>
-              <Icon name="call-end" size={32} color={colors.white} />
+              <Icon name="call-end" size={32} color={_tc.white} />
             </TouchableOpacity>
             <Text style={s.actionLabel}> {t('sessions.decline')} </Text>
           </View>
@@ -152,7 +168,7 @@ export function IncomingCallScreen(): React.JSX.Element {
               onPress={() => void handleAccept()}
               activeOpacity={0.8}
               accessibilityLabel={t("accessibility.accept_call")}>
-              <Icon name="call" size={32} color={colors.white} />
+              <Icon name="call" size={32} color={_tc.white} />
             </TouchableOpacity>
             <Text style={s.actionLabel}> {t('sessions.accept')} </Text>
           </View>
@@ -166,58 +182,58 @@ export default IncomingCallScreen;
 const AVATAR_SIZE = 110;
 const RING_SIZE = AVATAR_SIZE + 20;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#09111F', alignItems: 'center' },
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: '#09111F', alignItems: 'center' },
 
-  // Top
-  topSection: { alignItems: 'center', marginTop: spacing.xxxxl, paddingHorizontal: spacing.xl },
-  callingLabel: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textMuted, letterSpacing: 1, marginBottom: spacing.sm },
-  customerName: { fontFamily: fontFamily.playfairBold, fontSize: 32, color: colors.textPrimary, textAlign: 'center', marginBottom: spacing.xs },
-  subtitle: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.safetyGreen },
+          // Top
+          topSection: { alignItems: 'center', marginTop: spacing.xxxxl, paddingHorizontal: spacing.xl },
+          callingLabel: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textMuted, letterSpacing: 1, marginBottom: spacing.sm },
+          customerName: { fontFamily: fontFamily.playfairBold, fontSize: 32, color: _tc.textPrimary, textAlign: 'center', marginBottom: spacing.xs },
+          subtitle: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.safetyGreen },
 
-  // Avatar
-  avatarSection: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  ring: {
-    position: 'absolute',
-    width: RING_SIZE,
-    height: RING_SIZE,
-    borderRadius: RING_SIZE / 2,
-    borderWidth: 2
-  },
-  avatar: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    borderRadius: AVATAR_SIZE / 2,
-    backgroundColor: 'rgba(109,214,165,0.15)',
-    borderWidth: 3,
-    borderColor: colors.safetyGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.safetyGreen,
-    shadowOpacity: 0.35,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 12
-  },
-  avatarText: { fontFamily: fontFamily.interBold, fontSize: 36, color: colors.safetyGreen },
+          // Avatar
+          avatarSection: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+          ring: {
+            position: 'absolute',
+            width: RING_SIZE,
+            height: RING_SIZE,
+            borderRadius: RING_SIZE / 2,
+            borderWidth: 2
+          },
+          avatar: {
+            width: AVATAR_SIZE,
+            height: AVATAR_SIZE,
+            borderRadius: AVATAR_SIZE / 2,
+            backgroundColor: 'rgba(109,214,165,0.15)',
+            borderWidth: 3,
+            borderColor: _tc.safetyGreen,
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: _tc.safetyGreen,
+            shadowOpacity: 0.35,
+            shadowRadius: 20,
+            shadowOffset: { width: 0, height: 0 },
+            elevation: 12
+          },
+          avatarText: { fontFamily: fontFamily.interBold, fontSize: 36, color: _tc.safetyGreen },
 
-  // Bottom
-  bottomSection: { paddingBottom: spacing.xxxxl, width: '100%', alignItems: 'center' },
-  actionRow: { flexDirection: 'row', gap: 72, justifyContent: 'center', alignItems: 'flex-start' },
-  actionWrap: { alignItems: 'center', gap: spacing.sm },
-  actionLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textMuted },
-  declineBtn: {
-    width: 72, height: 72, borderRadius: 36,
-    backgroundColor: '#D96C6C',
-    alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#D96C6C', shadowOpacity: 0.4, shadowRadius: 14, shadowOffset: { width: 0, height: 4 },
-    elevation: 10
-  },
-  acceptBtn: {
-    width: 72, height: 72, borderRadius: 36,
-    backgroundColor: colors.safetyGreen,
-    alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.safetyGreen, shadowOpacity: 0.4, shadowRadius: 14, shadowOffset: { width: 0, height: 4 },
-    elevation: 10
-  }
-});
+          // Bottom
+          bottomSection: { paddingBottom: spacing.xxxxl, width: '100%', alignItems: 'center' },
+          actionRow: { flexDirection: 'row', gap: 72, justifyContent: 'center', alignItems: 'flex-start' },
+          actionWrap: { alignItems: 'center', gap: spacing.sm },
+          actionLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textMuted },
+          declineBtn: {
+            width: 72, height: 72, borderRadius: 36,
+            backgroundColor: '#D96C6C',
+            alignItems: 'center', justifyContent: 'center',
+            shadowColor: '#D96C6C', shadowOpacity: 0.4, shadowRadius: 14, shadowOffset: { width: 0, height: 4 },
+            elevation: 10
+          },
+          acceptBtn: {
+            width: 72, height: 72, borderRadius: 36,
+            backgroundColor: _tc.safetyGreen,
+            alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.safetyGreen, shadowOpacity: 0.4, shadowRadius: 14, shadowOffset: { width: 0, height: 4 },
+            elevation: 10
+          }
+        });

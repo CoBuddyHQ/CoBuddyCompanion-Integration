@@ -10,19 +10,21 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { Routes } from '../../navigation/routes';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useTranslation } from 'react-i18next';
 
 export function LiveSupportChatScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader
         title={t('support.live_support')}
         showBack
@@ -31,7 +33,7 @@ export function LiveSupportChatScreen(): React.JSX.Element {
 
       <View style={s.noticeWrap}>
         <View style={s.iconCircle}>
-          <Icon name="support-agent" size={34} color={colors.gold} />
+          <Icon name="support-agent" size={34} color={_tc.gold} />
         </View>
         <Text style={s.noticeTitle}>
           {t('support.ticket_chat_required_title', { defaultValue: 'Ticket-based support' })}
@@ -48,7 +50,7 @@ export function LiveSupportChatScreen(): React.JSX.Element {
           onPress={() => navigation.navigate(Routes.CREATE_SUPPORT_TICKET)}
           activeOpacity={0.85}
         >
-          <Icon name="add-circle-outline" size={18} color={colors.rootBg} />
+          <Icon name="add-circle-outline" size={18} color={_tc.rootBg} />
           <Text style={s.primaryBtnText}>
             {t('support.create_ticket', { defaultValue: 'Create Support Ticket' })}
           </Text>
@@ -69,67 +71,67 @@ export function LiveSupportChatScreen(): React.JSX.Element {
 }
 export default LiveSupportChatScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  noticeWrap: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xl,
-    gap: spacing.md,
-  },
-  iconCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: 'rgba(214,168,79,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(214,168,79,0.35)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.xs,
-  },
-  noticeTitle: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 19,
-    color: colors.textPrimary,
-    textAlign: 'center',
-  },
-  noticeBody: {
-    fontFamily: fontFamily.interRegular,
-    fontSize: 14,
-    lineHeight: 21,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginBottom: spacing.sm,
-  },
-  primaryBtn: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    backgroundColor: colors.gold,
-    borderRadius: radius.xl,
-    paddingVertical: 14,
-  },
-  primaryBtnText: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 15,
-    color: colors.rootBg,
-  },
-  secondaryBtn: {
-    width: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
-    borderRadius: radius.xl,
-    paddingVertical: 13,
-  },
-  secondaryBtnText: {
-    fontFamily: fontFamily.interSemiBold,
-    fontSize: 14,
-    color: colors.textPrimary,
-  },
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          noticeWrap: {
+            flex: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingHorizontal: spacing.xl,
+            gap: spacing.md,
+          },
+          iconCircle: {
+            width: 72,
+            height: 72,
+            borderRadius: 36,
+            backgroundColor: 'rgba(214,168,79,0.12)',
+            borderWidth: 1,
+            borderColor: 'rgba(214,168,79,0.35)',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: spacing.xs,
+          },
+          noticeTitle: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 19,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+          },
+          noticeBody: {
+            fontFamily: fontFamily.interRegular,
+            fontSize: 14,
+            lineHeight: 21,
+            color: _tc.textSecondary,
+            textAlign: 'center',
+            marginBottom: spacing.sm,
+          },
+          primaryBtn: {
+            width: '100%',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: spacing.xs,
+            backgroundColor: _tc.gold,
+            borderRadius: radius.xl,
+            paddingVertical: 14,
+          },
+          primaryBtnText: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 15,
+            color: _tc.rootBg,
+          },
+          secondaryBtn: {
+            width: '100%',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderWidth: 1,
+            borderColor: _tc.hairline,
+            borderRadius: radius.xl,
+            paddingVertical: 13,
+          },
+          secondaryBtnText: {
+            fontFamily: fontFamily.interSemiBold,
+            fontSize: 14,
+            color: _tc.textPrimary,
+          },
+        });

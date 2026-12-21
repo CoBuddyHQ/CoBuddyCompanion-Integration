@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AppState, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -23,6 +23,8 @@ function fmtClock(secs: number): string {
 }
 
 export const ResumeSessionBanner: React.FC = () => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const navigation = useNavigation<any>();
   const activeSession = useSessionStore((s) => s.activeSession);
   const upcomingSessions = useSessionStore((s) => s.upcomingSessions);
@@ -108,68 +110,68 @@ export const ResumeSessionBanner: React.FC = () => {
       </View>
       <View style={styles.cta}>
         <Text style={styles.ctaText}>{awaitingCode ? 'Enter Code' : 'Resume Session'}</Text>
-        <Icon name="arrow-forward" size={14} color={colors.rootBg} />
+        <Icon name="arrow-forward" size={14} color={_tc.rootBg} />
       </View>
     </TouchableOpacity>
   );
 };
 
-const styles = StyleSheet.create({
-  banner: {
-    marginBottom: spacing.md,
-    padding: spacing.md,
-    borderRadius: radius.xl,
-    backgroundColor: 'rgba(109,214,165,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(109,214,165,0.45)',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-  },
-  leftRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-    gap: 10,
-  },
-  dotWrap: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(109,214,165,0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: colors.safetyGreen,
-  },
-  title: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 13,
-    color: '#FFFFFF',
-  },
-  sub: {
-    fontFamily: fontFamily.interRegular,
-    fontSize: 11,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  cta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: colors.gold,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: radius.md,
-  },
-  ctaText: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 12,
-    color: colors.rootBg,
-  },
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          banner: {
+            marginBottom: spacing.md,
+            padding: spacing.md,
+            borderRadius: radius.xl,
+            backgroundColor: 'rgba(109,214,165,0.12)',
+            borderWidth: 1,
+            borderColor: 'rgba(109,214,165,0.45)',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+          },
+          leftRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            flex: 1,
+            gap: 10,
+          },
+          dotWrap: {
+            width: 28,
+            height: 28,
+            borderRadius: 14,
+            backgroundColor: 'rgba(109,214,165,0.2)',
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          dot: {
+            width: 10,
+            height: 10,
+            borderRadius: 5,
+            backgroundColor: _tc.safetyGreen,
+          },
+          title: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 13,
+            color: '#FFFFFF',
+          },
+          sub: {
+            fontFamily: fontFamily.interRegular,
+            fontSize: 11,
+            color: _tc.textSecondary,
+            marginTop: 2,
+          },
+          cta: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
+            backgroundColor: _tc.gold,
+            paddingHorizontal: 10,
+            paddingVertical: 7,
+            borderRadius: radius.md,
+          },
+          ctaText: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 12,
+            color: _tc.rootBg,
+          },
+        });

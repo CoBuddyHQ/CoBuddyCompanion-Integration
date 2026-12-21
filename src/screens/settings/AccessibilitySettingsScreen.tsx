@@ -10,7 +10,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import { useUIStore, TextSize } from '../../store/slices/uiStore';
 import { useProfileStore } from '../../store/slices/profileStore';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -19,6 +19,8 @@ import { useTranslation } from "react-i18next";
 const FONT_MAP: Record<TextSize, number> = { Small: 12, Default: 15, Large: 19 };
 
 export function AccessibilitySettingsScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
 
@@ -44,12 +46,12 @@ export function AccessibilitySettingsScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
 
       <View style={s.header}>
         <TouchableOpacity accessibilityRole="button" onPress={() => navigation.canGoBack() ? navigation.goBack() : undefined}
         style={s.hBtn} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-          <Icon name="arrow-back" size={22} color={colors.textPrimary} />
+          <Icon name="arrow-back" size={22} color={_tc.textPrimary} />
         </TouchableOpacity>
         <Text style={s.hTitle}> {t('settings.accessibility')} </Text>
         <TouchableOpacity accessibilityRole="button" onPress={handleSave} style={s.hBtn}>
@@ -71,8 +73,8 @@ export function AccessibilitySettingsScreen(): React.JSX.Element {
         </View>
 
         {/* Preview card — uses real profile data */}
-        <View style={[s.previewCard, highContrast && { backgroundColor: '#0A0F1A', borderColor: colors.gold, borderWidth: 1.5 }]}>
-          <Text style={[s.previewLabel, highContrast && { color: colors.gold }]}> {t('settings.preview')} </Text>
+        <View style={[s.previewCard, highContrast && { backgroundColor: '#0A0F1A', borderColor: _tc.gold, borderWidth: 1.5 }]}>
+          <Text style={[s.previewLabel, highContrast && { color: _tc.gold }]}> {t('settings.preview')} </Text>
           <Text style={[s.previewHeading, { fontSize: previewFontSize + 4 }, highContrast && { color: '#FFFFFF' }]}>{previewName}</Text>
           <Text style={[s.previewBody, { fontSize: previewFontSize }, highContrast && { color: '#F3F4F6' }]}>
             {profile?.city ?? 'Your City'}  {t('settings.cobuddy_companion')} </Text>
@@ -93,8 +95,8 @@ export function AccessibilitySettingsScreen(): React.JSX.Element {
               <Text style={s.rowSub}> {t('settings.increases_text_contrast_for_better_readability')} </Text>
             </View>
             <Switch value={highContrast} onValueChange={setHighContrast}
-            trackColor={{ false: colors.elevatedSurface, true: 'rgba(214,168,79,0.45)' }}
-            thumbColor={highContrast ? colors.gold : colors.textMuted} />
+            trackColor={{ false: _tc.elevatedSurface, true: 'rgba(214,168,79,0.45)' }}
+            thumbColor={highContrast ? _tc.gold : _tc.textMuted} />
           </View>
         </View>
 
@@ -105,37 +107,37 @@ export function AccessibilitySettingsScreen(): React.JSX.Element {
 }
 export default AccessibilitySettingsScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.07)' },
-  hBtn: { minWidth: 48, alignItems: 'center' },
-  hTitle: { fontFamily: fontFamily.interBold, fontSize: 17, color: colors.textPrimary },
-  saveText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.gold },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
-  pillsRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
-  pill: { flex: 1, alignItems: 'center', paddingVertical: 11,
-    backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.1)' },
-  pillActive: { backgroundColor: 'rgba(214,168,79,0.12)', borderColor: colors.gold },
-  pillText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textSecondary },
-  pillTextActive: { color: colors.gold },
-  previewCard: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', padding: spacing.lg, gap: 6 },
-  previewLabel: { fontFamily: fontFamily.interBold, fontSize: 10, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.6 },
-  previewHeading: { fontFamily: fontFamily.interBold, color: colors.textPrimary },
-  previewBody: { fontFamily: fontFamily.interRegular, color: colors.textSecondary },
-  previewMuted: { fontFamily: fontFamily.interRegular, color: colors.textMuted },
-  card: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  row: { flexDirection: 'row', alignItems: 'center', padding: spacing.md, gap: spacing.md },
-  rowText: { flex: 1 },
-  rowLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary, marginBottom: 2 },
-  rowSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, lineHeight: 17 },
-  previewNote: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, marginTop: spacing.xs, lineHeight: 16 }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+            paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
+            borderBottomWidth: 1, borderBottomColor: _tc.hairline },
+          hBtn: { minWidth: 48, alignItems: 'center' },
+          hTitle: { fontFamily: fontFamily.interBold, fontSize: 17, color: _tc.textPrimary },
+          saveText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.gold },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
+          pillsRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
+          pill: { flex: 1, alignItems: 'center', paddingVertical: 11,
+            backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1.5, borderColor: _tc.hairline },
+          pillActive: { backgroundColor: 'rgba(214,168,79,0.12)', borderColor: _tc.gold },
+          pillText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textSecondary },
+          pillTextActive: { color: _tc.gold },
+          previewCard: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, padding: spacing.lg, gap: 6 },
+          previewLabel: { fontFamily: fontFamily.interBold, fontSize: 10, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.6 },
+          previewHeading: { fontFamily: fontFamily.interBold, color: _tc.textPrimary },
+          previewBody: { fontFamily: fontFamily.interRegular, color: _tc.textSecondary },
+          previewMuted: { fontFamily: fontFamily.interRegular, color: _tc.textMuted },
+          card: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline },
+          row: { flexDirection: 'row', alignItems: 'center', padding: spacing.md, gap: spacing.md },
+          rowText: { flex: 1 },
+          rowLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary, marginBottom: 2 },
+          rowSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, lineHeight: 17 },
+          previewNote: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, marginTop: spacing.xs, lineHeight: 16 }
+        });

@@ -6,7 +6,7 @@ import i18next from "i18next";import { useTranslation } from 'react-i18next';
 * Visual system: matches CPN-021 to CPN-032
 *   - ScreenTopBar (shared, consistent)
 *   - ApplicationPhaseProgress: "Financial Setup"
-*   - Hero circle: 88×88, cardSurface bg, colors.border, gold glow, 44px icon
+*   - Hero circle: 88×88, cardSurface bg, _tc.border, gold glow, 44px icon
 *   - Headline: textStyles.displayMd (Playfair SemiBold), centered
 *   - Cards: GlassCard
 *   - Primary CTA: ActionButton variant="primary" (disabled until photoUri set)
@@ -46,7 +46,7 @@ import { ProfileService } from '../../services/api/services/profile.service';
 import { UploadsService } from '../../services/api/services/uploads.service';
 
 
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -65,6 +65,8 @@ const PHOTO_STANDARDS = [
 const;
 
 export function ProfilePhotoUploadScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const {
     setApplicationResumeTarget, setDraftSaved, setProfileChecklistMode, setProfilePhotoComplete,
@@ -309,7 +311,7 @@ export function ProfilePhotoUploadScreen({ navigation }: Props): React.JSX.Eleme
         {/* ── Hero ── */}
         {/* Phase badge */}
         <View style={styles.phaseBadge}>
-          <Icon name="adjust" size={13} color={colors.gold} />
+          <Icon name="adjust" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t("content.application_kyc.ProfilePhotoUploadContent.SECTION_BADGE")}</Text>
         </View>
 
@@ -318,11 +320,11 @@ export function ProfilePhotoUploadScreen({ navigation }: Props): React.JSX.Eleme
             <Icon
               name={photoUri ? 'check-circle' : 'add-a-photo'}
               size={44}
-              color={photoUri ? colors.safetyGreen : colors.gold} />
+              color={photoUri ? _tc.safetyGreen : _tc.gold} />
             
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="verified-user" size={16} color={colors.gold} />
+            <Icon name="verified-user" size={16} color={_tc.gold} />
           </View>
         </View>
 
@@ -343,7 +345,7 @@ export function ProfilePhotoUploadScreen({ navigation }: Props): React.JSX.Eleme
             <Icon
               name={photoUri ? 'check-circle' : 'add-a-photo'}
               size={40}
-              color={photoUri ? colors.safetyGreen : colors.gold} />
+              color={photoUri ? _tc.safetyGreen : _tc.gold} />
             
             <Text style={styles.uploadHint}>
               {photoUri ? t("content.application.ProfilePhotoUploadScreen.photo_added_tap_to_retake") : t("content.application.ProfilePhotoUploadScreen.tap_to_upload_profile_photo")}
@@ -356,14 +358,14 @@ export function ProfilePhotoUploadScreen({ navigation }: Props): React.JSX.Eleme
               style={styles.pickerBtn}
               onPress={() => showPicker('camera')}
               accessibilityLabel={t("content.application_kyc.ProfilePhotoUploadContent.CTA_CAMERA")}>
-              <Icon name="photo-camera" size={spacing.iconMd} color={colors.textPrimary} />
+              <Icon name="photo-camera" size={spacing.iconMd} color={_tc.textPrimary} />
               <Text style={styles.pickerBtnText}>{t("content.application_kyc.ProfilePhotoUploadContent.CTA_CAMERA")}</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
               style={styles.pickerBtn}
               onPress={() => showPicker('gallery')}
               accessibilityLabel={t("accessibility.choose_from_gallery")}>
-              <Icon name="photo-library" size={spacing.iconMd} color={colors.textPrimary} />
+              <Icon name="photo-library" size={spacing.iconMd} color={_tc.textPrimary} />
               <Text style={styles.pickerBtnText}>{t("application.gallery")}</Text>
             </TouchableOpacity>
           </View>
@@ -379,7 +381,7 @@ export function ProfilePhotoUploadScreen({ navigation }: Props): React.JSX.Eleme
                   <Icon
                   name={item.icon}
                   size={spacing.iconMd}
-                  color={item.isError ? colors.softWarning : colors.gold} />
+                  color={item.isError ? _tc.softWarning : _tc.gold} />
                 
                 </View>
                 <View style={styles.standardText}>
@@ -394,7 +396,7 @@ export function ProfilePhotoUploadScreen({ navigation }: Props): React.JSX.Eleme
         {/* ── Review Note � NOT a verified/approved claim ── */}
         <GlassCard style={styles.card}>
           <View style={styles.reviewRow}>
-            <Icon name="admin-panel-settings" size={spacing.iconLg} color={colors.gold} />
+            <Icon name="admin-panel-settings" size={spacing.iconLg} color={_tc.gold} />
             <Text style={styles.reviewText}>{t("content.application_kyc.ProfilePhotoUploadContent.REVIEW_NOTE")}</Text>
           </View>
         </GlassCard>
@@ -438,150 +440,150 @@ export function ProfilePhotoUploadScreen({ navigation }: Props): React.JSX.Eleme
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg
-  },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.xl,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg
+          },
 
-  // Hero
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88, height: 88, borderRadius: 44,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.gold, shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
-  },
-  heroBadge: {
-    position: 'absolute', bottom: -2, right: -2,
-    width: 28, height: 28, borderRadius: 14,
-    backgroundColor: colors.secondaryBg,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          // Hero
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88, height: 88, borderRadius: 44,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.gold, shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
+          },
+          heroBadge: {
+            position: 'absolute', bottom: -2, right: -2,
+            width: 28, height: 28, borderRadius: 14,
+            backgroundColor: _tc.secondaryBg,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  // Headline
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: 'PlayfairDisplay-SemiBold'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
+          // Headline
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            fontFamily: 'PlayfairDisplay-SemiBold'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
 
-  // Cards
-  card: { gap: spacing.md },
-  cardTitle: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1.2
-  },
+          // Cards
+          card: { gap: spacing.md },
+          cardTitle: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1.2
+          },
 
-  // Upload zone
-  uploadZone: {
-    width: 160, height: 160, borderRadius: 80,
-    borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.border,
-    backgroundColor: colors.elevatedSurface,
-    alignItems: 'center', justifyContent: 'center',
-    alignSelf: 'center',
-    gap: spacing.sm
-  },
-  uploadZoneActive: {
-    borderStyle: 'solid', borderColor: colors.gold,
-    backgroundColor: colors.goldSubtle
-  },
-  uploadHint: {
-    ...textStyles.labelSm,
-    color: colors.textMuted,
-    textAlign: 'center',
-    paddingHorizontal: spacing.lg
-  },
+          // Upload zone
+          uploadZone: {
+            width: 160, height: 160, borderRadius: 80,
+            borderWidth: 1.5, borderStyle: 'dashed', borderColor: _tc.border,
+            backgroundColor: _tc.elevatedSurface,
+            alignItems: 'center', justifyContent: 'center',
+            alignSelf: 'center',
+            gap: spacing.sm
+          },
+          uploadZoneActive: {
+            borderStyle: 'solid', borderColor: _tc.gold,
+            backgroundColor: _tc.goldSubtle
+          },
+          uploadHint: {
+            ...textStyles.labelSm,
+            color: _tc.textMuted,
+            textAlign: 'center',
+            paddingHorizontal: spacing.lg
+          },
 
-  // Picker row
-  pickerRow: {
-    flexDirection: 'row', gap: spacing.sm
-  },
-  pickerBtn: {
-    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: spacing.xs,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.borderSurface,
-    borderRadius: radius.md,
-    paddingVertical: spacing.md
-  },
-  pickerBtnText: { ...textStyles.labelMd, color: colors.textPrimary },
+          // Picker row
+          pickerRow: {
+            flexDirection: 'row', gap: spacing.sm
+          },
+          pickerBtn: {
+            flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            gap: spacing.xs,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.borderSurface,
+            borderRadius: radius.md,
+            paddingVertical: spacing.md
+          },
+          pickerBtnText: { ...textStyles.labelMd, color: _tc.textPrimary },
 
-  // Photo standards
-  standardsList: { gap: spacing.md },
-  standardRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  standardIconWrap: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0
-  },
-  standardIconError: {
-    backgroundColor: colors.softWarningSubtle,
-    borderColor: `${colors.softWarning}30`
-  },
-  standardText: { flex: 1 },
-  standardLabel: { ...textStyles.labelMd, color: colors.textPrimary, marginBottom: 2 },
-  standardBody: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          // Photo standards
+          standardsList: { gap: spacing.md },
+          standardRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          standardIconWrap: {
+            width: 36, height: 36, borderRadius: 18,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0
+          },
+          standardIconError: {
+            backgroundColor: _tc.softWarningSubtle,
+            borderColor: `${_tc.softWarning}30`
+          },
+          standardText: { flex: 1 },
+          standardLabel: { ...textStyles.labelMd, color: _tc.textPrimary, marginBottom: 2 },
+          standardBody: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  // Review note
-  reviewRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  reviewText: {
-    ...textStyles.bodySm, color: colors.textSecondary, flex: 1, lineHeight: 20
-  },
+          // Review note
+          reviewRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+          reviewText: {
+            ...textStyles.bodySm, color: _tc.textSecondary, flex: 1, lineHeight: 20
+          },
 
-  bottomPad: { height: spacing.xl },
+          bottomPad: { height: spacing.xl },
 
-  // CTA footer
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    gap: spacing.xs
-  },
-  skipBtn: { marginTop: spacing.xs },
-  correctionSkipNote: {
-    ...textStyles.bodySm,
-    color: colors.warningAmber,
-    textAlign: 'center',
-    marginTop: spacing.sm,
-    paddingHorizontal: spacing.md
-  },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-    marginBottom: spacing.xl
-  },
-  phaseBadgeText: {
-    ...textStyles.capsSm,
-    color: colors.gold,
-    letterSpacing: 1
-  }
-});
+          // CTA footer
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.md,
+            paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border,
+            gap: spacing.xs
+          },
+          skipBtn: { marginTop: spacing.xs },
+          correctionSkipNote: {
+            ...textStyles.bodySm,
+            color: _tc.warningAmber,
+            textAlign: 'center',
+            marginTop: spacing.sm,
+            paddingHorizontal: spacing.md
+          },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 5,
+            marginBottom: spacing.xl
+          },
+          phaseBadgeText: {
+            ...textStyles.capsSm,
+            color: _tc.gold,
+            letterSpacing: 1
+          }
+        });

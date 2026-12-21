@@ -9,7 +9,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { useSessionStore } from '../../store/slices/sessionStore';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -17,6 +17,8 @@ import { Routes } from '../../navigation/routes';
 import { useTranslation } from "react-i18next";
 
 export function CustomerNoShowScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -71,7 +73,7 @@ export function CustomerNoShowScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('sessions.customer_no_show')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -81,7 +83,7 @@ export function CustomerNoShowScreen(): React.JSX.Element {
         <View style={s.statusCard}>
           <View style={s.statusIconRow}>
             <View style={s.statusIconWrap}>
-              <Icon name="person-off" size={24} color={colors.softWarning} />
+              <Icon name="person-off" size={24} color={_tc.softWarning} />
             </View>
             <Text style={s.statusTitle}> {t('sessions.customer_hasn_t_arrived_1')} </Text>
           </View>
@@ -98,14 +100,14 @@ export function CustomerNoShowScreen(): React.JSX.Element {
             <View style={s.statusInfoDivider} />
             <View style={s.statusInfoItem}>
               <Text style={s.statusInfoLabel}> {t('sessions.waiting_time')} </Text>
-              <Text style={[s.statusInfoValue, { color: colors.softWarning }]}> {waitLabel} </Text>
+              <Text style={[s.statusInfoValue, { color: _tc.softWarning }]}> {waitLabel} </Text>
             </View>
           </View>
         </View>
 
         {/* Policy info */}
         <View style={s.policyCard}>
-          <Icon name="shield" size={16} color={colors.safetyGreen} style={{ flexShrink: 0 }} />
+          <Icon name="shield" size={16} color={_tc.safetyGreen} style={{ flexShrink: 0 }} />
           <Text style={s.policyText}>
              {t('sessions.per_cobuddy_policy_you_are_entitled_to')} {' '}
             <Text style={s.policyBold}> {t('sessions.full_session_payment')} </Text>
@@ -118,14 +120,14 @@ export function CustomerNoShowScreen(): React.JSX.Element {
         <TouchableOpacity accessibilityRole="button" style={s.btnWait}
         onPress={() => navigation.canGoBack() ? navigation.goBack() : undefined}
         activeOpacity={0.75}>
-          <Icon name="schedule" size={18} color={colors.gold} />
+          <Icon name="schedule" size={18} color={_tc.gold} />
           <Text style={s.btnWaitText}> {t('sessions.wait_a_little_longer')} </Text>
         </TouchableOpacity>
 
         <TouchableOpacity accessibilityRole="button" style={s.btnChat}
         onPress={() => navigation.navigate(Routes.IN_SESSION_CHAT, { sessionId })}
         activeOpacity={0.85}>
-          <Icon name="chat" size={18} color={colors.rootBg} />
+          <Icon name="chat" size={18} color={_tc.rootBg} />
           <Text style={s.btnChatText}> {t('sessions.contact_customer')} </Text>
         </TouchableOpacity>
 
@@ -148,45 +150,45 @@ export function CustomerNoShowScreen(): React.JSX.Element {
 }
 export default CustomerNoShowScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
 
-  statusCard: {
-    backgroundColor: 'rgba(200,40,40,0.08)', borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(200,40,40,0.28)', padding: spacing.lg, marginBottom: spacing.md
-  },
-  statusIconRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.lg },
-  statusIconWrap: { width: 44, height: 44, borderRadius: 22,
-    backgroundColor: 'rgba(200,40,40,0.12)', alignItems: 'center', justifyContent: 'center' },
-  statusTitle: { fontFamily: fontFamily.playfairBold, fontSize: 17, color: colors.softWarning },
-  statusInfoGrid: { flexDirection: 'row', alignItems: 'stretch' },
-  statusInfoItem: { flex: 1, alignItems: 'center' },
-  statusInfoDivider: { width: 1, backgroundColor: 'rgba(255,255,255,0.07)', marginHorizontal: spacing.sm },
-  statusInfoLabel: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted },
-  statusInfoValue: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary, marginTop: 3 },
+          statusCard: {
+            backgroundColor: 'rgba(200,40,40,0.08)', borderRadius: radius.xl,
+            borderWidth: 1, borderColor: 'rgba(200,40,40,0.28)', padding: spacing.lg, marginBottom: spacing.md
+          },
+          statusIconRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.lg },
+          statusIconWrap: { width: 44, height: 44, borderRadius: 22,
+            backgroundColor: 'rgba(200,40,40,0.12)', alignItems: 'center', justifyContent: 'center' },
+          statusTitle: { fontFamily: fontFamily.playfairBold, fontSize: 17, color: _tc.softWarning },
+          statusInfoGrid: { flexDirection: 'row', alignItems: 'stretch' },
+          statusInfoItem: { flex: 1, alignItems: 'center' },
+          statusInfoDivider: { width: 1, backgroundColor: _tc.subtleTint, marginHorizontal: spacing.sm },
+          statusInfoLabel: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted },
+          statusInfoValue: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary, marginTop: 3 },
 
-  policyCard: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
-    backgroundColor: 'rgba(109,214,165,0.07)', borderRadius: radius.md, padding: spacing.md,
-    borderWidth: 1, borderColor: 'rgba(109,214,165,0.20)', marginBottom: spacing.lg },
-  policyText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, flex: 1, lineHeight: 19 },
-  policyBold: { fontFamily: fontFamily.interBold, color: colors.safetyGreen },
+          policyCard: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
+            backgroundColor: 'rgba(109,214,165,0.07)', borderRadius: radius.md, padding: spacing.md,
+            borderWidth: 1, borderColor: 'rgba(109,214,165,0.20)', marginBottom: spacing.lg },
+          policyText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, flex: 1, lineHeight: 19 },
+          policyBold: { fontFamily: fontFamily.interBold, color: _tc.safetyGreen },
 
-  sectionTitle: { fontFamily: fontFamily.interBold, fontSize: 12, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
+          sectionTitle: { fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
 
-  btnWait: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
-    height: 50, borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.40)',
-    marginBottom: spacing.sm },
-  btnWaitText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.gold },
-  btnChat: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
-    height: 50, borderRadius: radius.md, backgroundColor: colors.gold },
-  btnChatText: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.rootBg },
+          btnWait: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
+            height: 50, borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.40)',
+            marginBottom: spacing.sm },
+          btnWaitText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.gold },
+          btnChat: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
+            height: 50, borderRadius: radius.md, backgroundColor: _tc.gold },
+          btnChatText: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.rootBg },
 
-  bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' },
-  btnNoShow: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.softWarning },
-  btnNoShowText: { fontFamily: fontFamily.interBold, fontSize: 15, color: '#fff' }
-});
+          bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            borderTopWidth: 1, borderTopColor: _tc.hairline },
+          btnNoShow: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.softWarning },
+          btnNoShowText: { fontFamily: fontFamily.interBold, fontSize: 15, color: '#fff' }
+        });

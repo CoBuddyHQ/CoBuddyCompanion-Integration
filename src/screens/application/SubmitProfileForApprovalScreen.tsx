@@ -18,7 +18,7 @@ import { useApplicationStore } from '../../store/slices/applicationStore';
 import { useShallow } from 'zustand/react/shallow';
 import { useAuthStore } from '../../store/slices/authStore';
 
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -31,7 +31,9 @@ import { getApplicationReadiness } from '../../store/selectors/applicationReadin
 
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.SUBMIT_PROFILE_FOR_APPROVAL>;
 
-export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX.Element {const { t } = useTranslation();
+export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   // ── Actions (narrowed subscription  useShallow prevents re-render on unrelated store changes) ──
   const {
     setProfileSubmittedForApproval,
@@ -198,15 +200,15 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
 
         {/* ── Hero ── */}
         <View style={styles.stepBadge}>
-          <Icon name="send" size={14} color={colors.gold} />
+          <Icon name="send" size={14} color={_tc.gold} />
           <Text style={styles.stepBadgeText}>{t("content.application_kyc.SubmitProfileForApprovalContent.STEP_LABEL")}</Text>
         </View>
         <View style={styles.heroWrap}>
           <View style={styles.heroCircle}>
-            <Icon name="send" size={44} color={colors.gold} />
+            <Icon name="send" size={44} color={_tc.gold} />
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="admin-panel-settings" size={16} color={colors.gold} />
+            <Icon name="admin-panel-settings" size={16} color={_tc.gold} />
           </View>
         </View>
 
@@ -214,7 +216,7 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
 
         {/* ── Review required banner ── */}
         <View style={styles.reviewBanner}>
-          <Icon name="task-alt" size={14} color={colors.warningAmber} />
+          <Icon name="task-alt" size={14} color={_tc.warningAmber} />
           <Text style={styles.reviewBannerText}>{t("content.application_kyc.CommonKycContent.FINAL_REVIEW_REQUIRED")}</Text>
         </View>
 
@@ -230,7 +232,7 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
                 <Icon
                 name={mod.allDone ? 'check-circle' : 'radio-button-unchecked'}
                 size={18}
-                color={mod.allDone ? colors.safetyGreen : colors.warningAmber} />
+                color={mod.allDone ? _tc.safetyGreen : _tc.warningAmber} />
               
                 <Text style={styles.summaryLabel}>{mod.title}</Text>
                 <View style={[styles.readyBadge, !mod.allDone && styles.incompleteBadge]}>
@@ -271,9 +273,9 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
                   <Icon
                     name={isItemDone ? 'check-circle' : 'radio-button-unchecked'}
                     size={16}
-                    color={isItemDone ? colors.safetyGreen : colors.warningAmber}
+                    color={isItemDone ? _tc.safetyGreen : _tc.warningAmber}
                   />
-                  <Text style={[styles.checkText, !isItemDone && { color: colors.textMuted }]}>{item}</Text>
+                  <Text style={[styles.checkText, !isItemDone && { color: _tc.textMuted }]}>{item}</Text>
                 </View>
               );
             })}
@@ -284,7 +286,7 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
         <GlassCard style={styles.noteCard}>
           <View style={styles.noteRow}>
             <View style={styles.noteIconWrap}>
-              <Icon name="info" size={spacing.iconMd} color={colors.gold} />
+              <Icon name="info" size={spacing.iconMd} color={_tc.gold} />
             </View>
             <View style={styles.noteContent}>
               <Text style={styles.noteTitleText}>{t("application.review_process_notice")}</Text>
@@ -297,7 +299,7 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
         {!readiness.ready &&
         <GlassCard style={styles.missingCard}>
             <View style={styles.missingHeader}>
-              <Icon name="warning" size={16} color={colors.warningAmber} />
+              <Icon name="warning" size={16} color={_tc.warningAmber} />
               <Text style={styles.missingTitle}>
                 {readiness.missing.length} {t("application.incomplete_section")}{readiness.missing.length > 1 ? 's' : ''} — {t("application.tap_to_fix")}
               </Text>
@@ -315,9 +317,9 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
               navigateToRequirementFixScreen(navigation, item.route);
             }}
             accessibilityLabel={t("accessibility.fix_item", { item: item.label })}>
-                <Icon name="cancel" size={14} color={colors.softWarning} />
+                <Icon name="cancel" size={14} color={_tc.softWarning} />
                 <Text style={styles.missingText}>{item.label}</Text>
-                <Icon name="chevron-right" size={14} color={colors.textMuted} />
+                <Icon name="chevron-right" size={14} color={_tc.textMuted} />
               </TouchableOpacity>
           )}
           </GlassCard>
@@ -337,7 +339,7 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
 
         {/* ── Support note ── */}
         <View style={styles.supportRow}>
-          <Icon name="support-agent" size={14} color={colors.textMuted} />
+          <Icon name="support-agent" size={14} color={_tc.textMuted} />
           <Text style={styles.supportText}>{t("content.application_kyc.SubmitProfileForApprovalContent.SUPPORT_NOTE")}</Text>
         </View>
 
@@ -369,106 +371,106 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
 
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88, height: 88, borderRadius: 44, backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.gold, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
-  },
-  heroBadge: {
-    position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
-    backgroundColor: colors.secondaryBg, borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88, height: 88, borderRadius: 44, backgroundColor: _tc.cardSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.gold, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
+          },
+          heroBadge: {
+            position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
+            backgroundColor: _tc.secondaryBg, borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  stepBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
-    backgroundColor: colors.elevatedSurface, borderRadius: radius.full,
-    borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: 6
-  },
-  stepBadgeText: { ...textStyles.labelSm, color: colors.gold },
+          stepBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
+            backgroundColor: _tc.elevatedSurface, borderRadius: radius.full,
+            borderWidth: 1, borderColor: _tc.border, paddingHorizontal: spacing.md, paddingVertical: 6
+          },
+          stepBadgeText: { ...textStyles.labelSm, color: _tc.gold },
 
-  reviewBanner: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
-    backgroundColor: colors.warningAmberSubtle, borderRadius: radius.full,
-    borderWidth: 1, borderColor: `${colors.warningAmber}30`,
-    paddingHorizontal: spacing.md, paddingVertical: 6
-  },
-  reviewBannerText: { ...textStyles.labelSm, color: colors.warningAmber },
+          reviewBanner: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
+            backgroundColor: _tc.warningAmberSubtle, borderRadius: radius.full,
+            borderWidth: 1, borderColor: `${_tc.warningAmber}30`,
+            paddingHorizontal: spacing.md, paddingVertical: 6
+          },
+          reviewBannerText: { ...textStyles.labelSm, color: _tc.warningAmber },
 
-  headline: { ...textStyles.displayMd, color: colors.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
-  subheadline: { ...textStyles.bodyMd, color: colors.textSecondary, textAlign: 'center' },
+          headline: { ...textStyles.displayMd, color: _tc.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
+          subheadline: { ...textStyles.bodyMd, color: _tc.textSecondary, textAlign: 'center' },
 
-  card: { gap: spacing.md },
-  cardTitle: { ...textStyles.labelMd, color: colors.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
+          card: { gap: spacing.md },
+          cardTitle: { ...textStyles.labelMd, color: _tc.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
 
-  summaryList: { gap: spacing.sm },
-  summaryRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  summaryLabel: { flex: 1, ...textStyles.labelMd, color: colors.textPrimary },
-  readyBadge: {
-    backgroundColor: `${colors.safetyGreen}18`, borderRadius: radius.sm,
-    borderWidth: 1, borderColor: `${colors.safetyGreen}30`,
-    paddingHorizontal: spacing.sm, paddingVertical: 3
-  },
-  readyBadgeText: { ...textStyles.labelSm, color: colors.safetyGreen },
-  incompleteBadge: {
-    backgroundColor: `${colors.warningAmber}18`,
-    borderColor: `${colors.warningAmber}30`
-  },
-  incompleteBadgeText: { color: colors.warningAmber },
-  totalRow: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    marginTop: spacing.sm, paddingTop: spacing.sm,
-    borderTopWidth: 1, borderTopColor: colors.border
-  },
-  totalLabel: { ...textStyles.labelMd, color: colors.textMuted },
-  totalPct: { ...textStyles.labelLg, color: colors.safetyGreen, fontFamily: 'PlayfairDisplay-SemiBold' },
-  totalPctIncomplete: { color: colors.warningAmber },
+          summaryList: { gap: spacing.sm },
+          summaryRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+          summaryLabel: { flex: 1, ...textStyles.labelMd, color: _tc.textPrimary },
+          readyBadge: {
+            backgroundColor: `${_tc.safetyGreen}18`, borderRadius: radius.sm,
+            borderWidth: 1, borderColor: `${_tc.safetyGreen}30`,
+            paddingHorizontal: spacing.sm, paddingVertical: 3
+          },
+          readyBadgeText: { ...textStyles.labelSm, color: _tc.safetyGreen },
+          incompleteBadge: {
+            backgroundColor: `${_tc.warningAmber}18`,
+            borderColor: `${_tc.warningAmber}30`
+          },
+          incompleteBadgeText: { color: _tc.warningAmber },
+          totalRow: {
+            flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+            marginTop: spacing.sm, paddingTop: spacing.sm,
+            borderTopWidth: 1, borderTopColor: _tc.border
+          },
+          totalLabel: { ...textStyles.labelMd, color: _tc.textMuted },
+          totalPct: { ...textStyles.labelLg, color: _tc.safetyGreen, fontFamily: 'PlayfairDisplay-SemiBold' },
+          totalPctIncomplete: { color: _tc.warningAmber },
 
-  checkList: { gap: spacing.sm },
-  checkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  checkText: { flex: 1, ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          checkList: { gap: spacing.sm },
+          checkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+          checkText: { flex: 1, ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  noteCard: { gap: 0 },
-  noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  noteIconWrap: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  noteContent: { flex: 1 },
-  noteTitleText: { ...textStyles.labelMd, color: colors.textPrimary, marginBottom: 4 },
-  noteText: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          noteCard: { gap: 0 },
+          noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          noteIconWrap: {
+            width: 36, height: 36, borderRadius: 18, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          noteContent: { flex: 1 },
+          noteTitleText: { ...textStyles.labelMd, color: _tc.textPrimary, marginBottom: 4 },
+          noteText: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  confirmRow: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md,
-    backgroundColor: colors.cardSurface, borderWidth: 1.5, borderColor: colors.border,
-    borderRadius: radius.md, padding: spacing.md
-  },
-  checkbox: {
-    width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center', marginTop: 2, backgroundColor: colors.cardSurface
-  },
-  checkboxChecked: { borderColor: colors.gold, backgroundColor: colors.gold },
-  confirmLabel: { flex: 1, ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 20 },
+          confirmRow: {
+            flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md,
+            backgroundColor: _tc.cardSurface, borderWidth: 1.5, borderColor: _tc.border,
+            borderRadius: radius.md, padding: spacing.md
+          },
+          checkbox: {
+            width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center', marginTop: 2, backgroundColor: _tc.cardSurface
+          },
+          checkboxChecked: { borderColor: _tc.gold, backgroundColor: _tc.gold },
+          confirmLabel: { flex: 1, ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 20 },
 
-  supportRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center' },
-  supportText: { ...textStyles.labelSm, color: colors.textMuted },
-  postNote: { ...textStyles.labelSm, color: colors.textMuted, textAlign: 'center', fontStyle: 'italic' },
+          supportRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center' },
+          supportText: { ...textStyles.labelSm, color: _tc.textMuted },
+          postNote: { ...textStyles.labelSm, color: _tc.textMuted, textAlign: 'center', fontStyle: 'italic' },
 
-  bottomPad: { height: spacing.xl },
-  ctaWrap: {
-    paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.xs
-  },
-  backBtn: { marginTop: spacing.xs },
-  missingCard: { borderWidth: 1, borderColor: colors.warningAmber },
-  missingHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginBottom: spacing.sm },
-  missingTitle: { ...textStyles.labelMd, color: colors.warningAmber },
-  missingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 3 },
-  missingText: { ...textStyles.bodySm, color: colors.softWarning, flex: 1 }
-});
+          bottomPad: { height: spacing.xl },
+          ctaWrap: {
+            paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.border, gap: spacing.xs
+          },
+          backBtn: { marginTop: spacing.xs },
+          missingCard: { borderWidth: 1, borderColor: _tc.warningAmber },
+          missingHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginBottom: spacing.sm },
+          missingTitle: { ...textStyles.labelMd, color: _tc.warningAmber },
+          missingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 3 },
+          missingText: { ...textStyles.bodySm, color: _tc.softWarning, flex: 1 }
+        });

@@ -12,7 +12,7 @@ import i18next from "i18next"; /**
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 
@@ -41,41 +41,43 @@ const PHASE_CONFIG: Record<
 const ApplicationPhaseProgress: React.FC<ApplicationPhaseProgressProps> = ({
   activePhase
 }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const config = PHASE_CONFIG[activePhase];
   return (
     <View style={styles.container}>
       <View style={styles.chip}>
-        <Icon name={config.icon} size={12} color={colors.gold} />
+        <Icon name={config.icon} size={12} color={_tc.gold} />
         <Text style={styles.chipText}>{config.label.toUpperCase()}</Text>
       </View>
     </View>);
 
 };
 
-const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xs,
-    backgroundColor: colors.rootBg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSurface,
-    alignItems: 'flex-start'
-  },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-    borderRadius: 4,
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  chipText: {
-    ...textStyles.capsSm,
-    color: colors.gold
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          container: {
+            paddingHorizontal: spacing.lg,
+            paddingVertical: spacing.xs,
+            backgroundColor: _tc.rootBg,
+            borderBottomWidth: 1,
+            borderBottomColor: _tc.borderSurface,
+            alignItems: 'flex-start'
+          },
+          chip: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            paddingHorizontal: spacing.sm,
+            paddingVertical: 3,
+            borderRadius: 4,
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          chipText: {
+            ...textStyles.capsSm,
+            color: _tc.gold
+          }
+        });
 
 export default ApplicationPhaseProgress;

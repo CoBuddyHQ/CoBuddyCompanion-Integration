@@ -8,7 +8,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import {colors} from '../../theme/colors';
+import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import {fontFamily} from '../../theme/typography';
 import {spacing} from '../../theme/spacing';
 import {radius} from '../../theme/radius';
@@ -25,6 +25,8 @@ import { MasterDataService } from "../../services/api/services/masterData.servic
 const WHEN_OPTS = ['During session', 'After session'];
 
 export function IncidentReportScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
     const { t } = useTranslation();
     const admin = useAdminConfig();
     React.useEffect(() => {
@@ -106,7 +108,7 @@ export function IncidentReportScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('safety.incident_report')} showBack
         onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -122,7 +124,7 @@ export function IncidentReportScreen(): React.JSX.Element {
               style={[s.typeCard, incidentType === item.code && s.typeCardActive]}
               onPress={() => setIncidentType(item.code)} activeOpacity={0.75}>
               <Icon name={((item as any).icon ?? "warning") as any} size={22}
-                color={incidentType === item.code ? colors.gold : colors.textMuted} />
+                color={incidentType === item.code ? _tc.gold : _tc.textMuted} />
               <Text style={[s.typeLabel, incidentType === item.code && s.typeLabelActive]}>
                 {item.label}
               </Text>
@@ -133,8 +135,8 @@ export function IncidentReportScreen(): React.JSX.Element {
         {/* Session ID */}
         <Text style={s.sectionLabel}> {t('safety.related_session_id_optional')} </Text>
         <TextInput style={s.input} value={sessionId} onChangeText={setSessionId}
-          placeholder={t('safety.e_g_ses_001')} placeholderTextColor={colors.textMuted}
-          selectionColor={colors.gold} returnKeyType="next" />
+          placeholder={t('safety.e_g_ses_001')} placeholderTextColor={_tc.textMuted}
+          selectionColor={_tc.gold} returnKeyType="next" />
 
         {/* Description */}
         <Text style={s.sectionLabel}> {t('safety.what_happened')} </Text>
@@ -142,8 +144,8 @@ export function IncidentReportScreen(): React.JSX.Element {
           <TextInput style={s.descInput} value={description}
             onChangeText={t => setDescription(t.slice(0, 1000))}
             placeholder={t('safety.describe_the_incident_in_detail')}
-            placeholderTextColor={colors.textMuted}
-            multiline selectionColor={colors.gold} textAlignVertical="top" />
+            placeholderTextColor={_tc.textMuted}
+            multiline selectionColor={_tc.gold} textAlignVertical="top" />
           <Text style={s.charCount}>{description.length}/1000</Text>
         </View>
 
@@ -163,9 +165,9 @@ export function IncidentReportScreen(): React.JSX.Element {
         <TouchableOpacity accessibilityRole="button" style={s.attachRow}
           onPress={handleAddEvidence}
           activeOpacity={0.75}>
-          <Icon name="attach-file" size={18} color={colors.gold} />
+          <Icon name="attach-file" size={18} color={_tc.gold} />
           <Text style={s.attachText}> {t('safety.attach_evidence')} {evidenceFiles.length > 0 ? `(${evidenceFiles.length})` : ''} </Text>
-          <Icon name="chevron-right" size={18} color={colors.textMuted} />
+          <Icon name="chevron-right" size={18} color={_tc.textMuted} />
         </TouchableOpacity>
 
         <View style={{height: 80}} />
@@ -184,45 +186,45 @@ export function IncidentReportScreen(): React.JSX.Element {
 }
 export default IncidentReportScreen;
 
-const s = StyleSheet.create({
-  root: {flex: 1, backgroundColor: colors.rootBg},
-  scroll: {flex: 1},
-  content: {paddingHorizontal: spacing.lg, paddingTop: spacing.md},
-  subtitle: {fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary,
-    lineHeight: 19, marginBottom: spacing.lg},
-  sectionLabel: {fontFamily: fontFamily.interBold, fontSize: 11, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm},
-  typeGrid: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.lg},
-  typeCard: {width: '47%', alignItems: 'center', gap: 8, paddingVertical: spacing.md,
-    backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.06)'},
-  typeCardActive: {borderColor: colors.gold, backgroundColor: 'rgba(214,168,79,0.08)'},
-  typeLabel: {fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.textMuted, textAlign: 'center'},
-  typeLabelActive: {color: colors.gold},
-  input: {backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.09)',
-    paddingHorizontal: spacing.md, height: 50,
-    fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textPrimary, marginBottom: spacing.lg},
-  descWrap: {backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.09)', marginBottom: spacing.lg, overflow: 'hidden'},
-  descInput: {padding: spacing.md, minHeight: 150,
-    fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textPrimary},
-  charCount: {fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted,
-    textAlign: 'right', paddingHorizontal: spacing.md, paddingBottom: spacing.sm},
-  whenRow: {flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.lg},
-  whenPill: {flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: radius.full,
-    borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.cardSurface},
-  whenPillActive: {borderColor: colors.gold, backgroundColor: 'rgba(214,168,79,0.10)'},
-  whenText: {fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textMuted},
-  whenTextActive: {color: colors.gold},
-  attachRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)', padding: spacing.md},
-  attachText: {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.gold, flex: 1},
-  bar: {paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)'},
-  btnSubmit: {height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: '#C0392B'},
-  btnDisabled: {opacity: 0.45},
-  btnSubmitText: {fontFamily: fontFamily.interBold, fontSize: 15, color: '#fff'},
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: {flex: 1, backgroundColor: _tc.rootBg},
+          scroll: {flex: 1},
+          content: {paddingHorizontal: spacing.lg, paddingTop: spacing.md},
+          subtitle: {fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary,
+            lineHeight: 19, marginBottom: spacing.lg},
+          sectionLabel: {fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm},
+          typeGrid: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.lg},
+          typeCard: {width: '47%', alignItems: 'center', gap: 8, paddingVertical: spacing.md,
+            backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1.5, borderColor: _tc.hairline},
+          typeCardActive: {borderColor: _tc.gold, backgroundColor: 'rgba(214,168,79,0.08)'},
+          typeLabel: {fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.textMuted, textAlign: 'center'},
+          typeLabelActive: {color: _tc.gold},
+          input: {backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1.5, borderColor: _tc.hairline,
+            paddingHorizontal: spacing.md, height: 50,
+            fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textPrimary, marginBottom: spacing.lg},
+          descWrap: {backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1.5, borderColor: _tc.hairline, marginBottom: spacing.lg, overflow: 'hidden'},
+          descInput: {padding: spacing.md, minHeight: 150,
+            fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textPrimary},
+          charCount: {fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted,
+            textAlign: 'right', paddingHorizontal: spacing.md, paddingBottom: spacing.sm},
+          whenRow: {flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.lg},
+          whenPill: {flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: radius.full,
+            borderWidth: 1.5, borderColor: _tc.border, backgroundColor: _tc.cardSurface},
+          whenPillActive: {borderColor: _tc.gold, backgroundColor: 'rgba(214,168,79,0.10)'},
+          whenText: {fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textMuted},
+          whenTextActive: {color: _tc.gold},
+          attachRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)', padding: spacing.md},
+          attachText: {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.gold, flex: 1},
+          bar: {paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            borderTopWidth: 1, borderTopColor: _tc.hairline},
+          btnSubmit: {height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: '#C0392B'},
+          btnDisabled: {opacity: 0.45},
+          btnSubmitText: {fontFamily: fontFamily.interBold, fontSize: 15, color: '#fff'},
+        });

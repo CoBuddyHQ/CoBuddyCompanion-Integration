@@ -9,7 +9,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { useTrainingStore, Lesson } from '../../store/slices/trainingStore';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -18,6 +18,8 @@ import { useTranslation } from "react-i18next";
 import { MasterDataService } from '../../services/api/services/masterData.service';
 
 export function TrainingHubScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -45,9 +47,9 @@ export function TrainingHubScreen(): React.JSX.Element {
   };
 
   const STATUS_CONFIG = {
-    completed: { icon: 'check-circle', color: colors.safetyGreen, label: t("content.training.TrainingHubScreen.completed") },
-    pending: { icon: 'play-circle-outline', color: colors.softWarning, label: t("content.training.TrainingHubScreen.start") },
-    locked: { icon: 'lock', color: colors.textMuted, label: t("content.training.TrainingHubScreen.locked") }
+    completed: { icon: 'check-circle', color: _tc.safetyGreen, label: t("content.training.TrainingHubScreen.completed") },
+    pending: { icon: 'play-circle-outline', color: _tc.softWarning, label: t("content.training.TrainingHubScreen.start") },
+    locked: { icon: 'lock', color: _tc.textMuted, label: t("content.training.TrainingHubScreen.locked") }
   };
 
   const handleLesson = (lesson: Lesson) => {
@@ -73,13 +75,13 @@ export function TrainingHubScreen(): React.JSX.Element {
             {lesson.title}
           </Text>
           <View style={s.lessonMeta}>
-            <Icon name="schedule" size={12} color={colors.textMuted} />
+            <Icon name="schedule" size={12} color={_tc.textMuted} />
             <Text style={s.lessonDuration}>{lesson.duration}</Text>
           </View>
         </View>
         <Text style={[s.lessonStatus, { color: cfg.color }]}>{cfg.label}</Text>
         {status !== 'locked' &&
-        <Icon name="chevron-right" size={18} color={colors.textMuted} />
+        <Icon name="chevron-right" size={18} color={_tc.textMuted} />
         }
       </TouchableOpacity>);
 
@@ -90,7 +92,7 @@ export function TrainingHubScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('training.training_resources')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -144,29 +146,29 @@ export function TrainingHubScreen(): React.JSX.Element {
 }
 export default TrainingHubScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  progressCard: { backgroundColor: colors.cardSurface, borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)', marginBottom: spacing.lg },
-  progressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
-  progressTitle: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textPrimary },
-  progressCount: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.gold },
-  progressTrack: { height: 8, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 4, overflow: 'hidden', marginBottom: spacing.sm },
-  progressFill: { height: 8, backgroundColor: colors.gold, borderRadius: 4 },
-  progressSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, lineHeight: 17 },
-  sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
-  lessonsCard: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', overflow: 'hidden' },
-  lessonCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
-  lessonLeft: { width: 32, alignItems: 'center', flexShrink: 0 },
-  lessonMid: { flex: 1 },
-  lessonTitle: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary, marginBottom: 3 },
-  lessonTitleLocked: { color: colors.textMuted },
-  lessonMeta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  lessonDuration: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted },
-  lessonStatus: { fontFamily: fontFamily.interSemiBold, fontSize: 12, marginRight: 4 },
-  divider: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginHorizontal: spacing.md }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          progressCard: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl, padding: spacing.lg,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)', marginBottom: spacing.lg },
+          progressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
+          progressTitle: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textPrimary },
+          progressCount: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.gold },
+          progressTrack: { height: 8, backgroundColor: _tc.subtleTint, borderRadius: 4, overflow: 'hidden', marginBottom: spacing.sm },
+          progressFill: { height: 8, backgroundColor: _tc.gold, borderRadius: 4 },
+          progressSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, lineHeight: 17 },
+          sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
+          lessonsCard: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, overflow: 'hidden' },
+          lessonCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
+          lessonLeft: { width: 32, alignItems: 'center', flexShrink: 0 },
+          lessonMid: { flex: 1 },
+          lessonTitle: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary, marginBottom: 3 },
+          lessonTitleLocked: { color: _tc.textMuted },
+          lessonMeta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+          lessonDuration: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted },
+          lessonStatus: { fontFamily: fontFamily.interSemiBold, fontSize: 12, marginRight: 4 },
+          divider: { height: 1, backgroundColor: _tc.subtleTint, marginHorizontal: spacing.md }
+        });

@@ -16,7 +16,7 @@ import {
   requestOsNotificationPermission,
 } from '../../services/notifications/notificationBridge';
 import { firebaseService } from '../../services/firebase/firebase.service';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -55,6 +55,8 @@ function relativeTime(iso: string): string {
 // ─── Row card ─────────────────────────────────────────────────────────────────
 
 const NotifCard: React.FC<{item: AppNotification;onPress: () => void;}> = ({ item, onPress }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { name, color, bg } = iconForCategory(item.category);
   return (
     <TouchableOpacity accessibilityRole="button" style={[s.card, !item.isRead && s.cardUnread]}
@@ -79,6 +81,8 @@ const ItemSeparator = () => <View style={{ height: spacing.sm }} />;
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function NotificationCenterScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const notifications = useNotificationStore((s) => s.notifications);
@@ -170,7 +174,7 @@ export function NotificationCenterScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader
         title={t('dashboard.notifications')}
         showBack
@@ -191,7 +195,7 @@ export function NotificationCenterScreen(): React.JSX.Element {
             {!osNotifEnabled ? (
               <View style={s.permCard}>
                 <View style={s.permIconWrap}>
-                  <Icon name="notifications-off" size={20} color={colors.gold} />
+                  <Icon name="notifications-off" size={20} color={_tc.gold} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.permTitle}>Enable mobile alerts</Text>
@@ -227,7 +231,7 @@ export function NotificationCenterScreen(): React.JSX.Element {
             ) : null}
             {unreadCount > 0 ? (
               <View style={s.banner}>
-                <Icon name="notifications-active" size={14} color={colors.gold} />
+                <Icon name="notifications-active" size={14} color={_tc.gold} />
                 <Text style={s.bannerText}>{unreadCount} {t('dashboard.unread')}</Text>
               </View>
             ) : null}
@@ -242,14 +246,14 @@ export function NotificationCenterScreen(): React.JSX.Element {
               accessibilityRole="button"
               accessibilityLabel="Retry loading notifications"
               onPress={() => fetchNotifications(true)}
-              style={{ marginTop: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.lg, backgroundColor: colors.gold }}
+              style={{ marginTop: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.lg, backgroundColor: _tc.gold }}
             >
-              <Text style={{ fontFamily: fontFamily.interSemiBold, color: colors.rootBg }}>Retry</Text>
+              <Text style={{ fontFamily: fontFamily.interSemiBold, color: _tc.rootBg }}>Retry</Text>
             </TouchableOpacity>
           </View>
         ) : (
         <View style={s.empty}>
-            <Icon name="notifications-none" size={40} color={colors.textMuted} />
+            <Icon name="notifications-none" size={40} color={_tc.textMuted} />
             <Text style={s.emptyText}> {t('dashboard.no_notifications_yet')} </Text>
           </View>
         )}
@@ -261,79 +265,79 @@ export function NotificationCenterScreen(): React.JSX.Element {
 }
 export default NotificationCenterScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  list: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: 'rgba(214,168,79,0.08)',
-    borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)',
-    padding: spacing.sm, paddingHorizontal: spacing.md, marginBottom: spacing.sm },
-  bannerText: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.gold },
-  permCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: 'rgba(214,168,79,0.09)',
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: 'rgba(214,168,79,0.28)',
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-  },
-  permIconWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: 'rgba(214,168,79,0.16)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  permTitle: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.textPrimary },
-  permSub: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textSecondary, marginTop: 2, lineHeight: 15 },
-  permBtn: {
-    backgroundColor: colors.gold,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: radius.lg,
-  },
-  permBtnText: { fontFamily: fontFamily.interBold, fontSize: 12, color: colors.rootBg },
-  actionErrorCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: 'rgba(231,76,60,0.10)',
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: 'rgba(231,76,60,0.30)',
-    padding: spacing.sm,
-    paddingHorizontal: spacing.md,
-    marginBottom: spacing.sm,
-  },
-  actionErrorText: { flex: 1, fontFamily: fontFamily.interRegular, fontSize: 12, color: '#FCA5A5' },
-  retryPill: {
-    backgroundColor: '#E74C3C',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: radius.md,
-  },
-  retryPillText: { fontFamily: fontFamily.interBold, fontSize: 11, color: '#fff' },
-  card: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    padding: spacing.md, position: 'relative' },
-  cardUnread: { backgroundColor: 'rgba(214,168,79,0.06)', borderColor: 'rgba(214,168,79,0.20)' },
-  unreadDot: { position: 'absolute', top: 12, left: 10,
-    width: 7, height: 7, borderRadius: 4, backgroundColor: colors.gold },
-  iconWrap: { width: 42, height: 42, borderRadius: 21,
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  cardText: { flex: 1 },
-  cardTitle: { fontFamily: fontFamily.interSemiBold, fontSize: 13,
-    color: colors.textSecondary, lineHeight: 18, marginBottom: 2 },
-  cardTitleUnread: { fontFamily: fontFamily.interBold, color: colors.textPrimary },
-  cardSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted },
-  cardTime: { fontFamily: fontFamily.interRegular, fontSize: 11,
-    color: colors.textMuted, flexShrink: 0, alignSelf: 'flex-start' },
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center',
-    paddingTop: 80, gap: spacing.md },
-  emptyText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textMuted }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          list: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          banner: { flexDirection: 'row', alignItems: 'center', gap: 6,
+            backgroundColor: 'rgba(214,168,79,0.08)',
+            borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)',
+            padding: spacing.sm, paddingHorizontal: spacing.md, marginBottom: spacing.sm },
+          bannerText: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.gold },
+          permCard: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.sm,
+            backgroundColor: 'rgba(214,168,79,0.09)',
+            borderRadius: radius.xl,
+            borderWidth: 1,
+            borderColor: 'rgba(214,168,79,0.28)',
+            padding: spacing.md,
+            marginBottom: spacing.sm,
+          },
+          permIconWrap: {
+            width: 38,
+            height: 38,
+            borderRadius: 19,
+            backgroundColor: 'rgba(214,168,79,0.16)',
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          permTitle: { fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.textPrimary },
+          permSub: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textSecondary, marginTop: 2, lineHeight: 15 },
+          permBtn: {
+            backgroundColor: _tc.gold,
+            paddingHorizontal: 14,
+            paddingVertical: 8,
+            borderRadius: radius.lg,
+          },
+          permBtnText: { fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.rootBg },
+          actionErrorCard: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.sm,
+            backgroundColor: 'rgba(231,76,60,0.10)',
+            borderRadius: radius.lg,
+            borderWidth: 1,
+            borderColor: 'rgba(231,76,60,0.30)',
+            padding: spacing.sm,
+            paddingHorizontal: spacing.md,
+            marginBottom: spacing.sm,
+          },
+          actionErrorText: { flex: 1, fontFamily: fontFamily.interRegular, fontSize: 12, color: '#FCA5A5' },
+          retryPill: {
+            backgroundColor: '#E74C3C',
+            paddingHorizontal: 12,
+            paddingVertical: 6,
+            borderRadius: radius.md,
+          },
+          retryPillText: { fontFamily: fontFamily.interBold, fontSize: 11, color: '#fff' },
+          card: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xl, borderWidth: 1, borderColor: _tc.hairline,
+            padding: spacing.md, position: 'relative' },
+          cardUnread: { backgroundColor: 'rgba(214,168,79,0.06)', borderColor: 'rgba(214,168,79,0.20)' },
+          unreadDot: { position: 'absolute', top: 12, left: 10,
+            width: 7, height: 7, borderRadius: 4, backgroundColor: _tc.gold },
+          iconWrap: { width: 42, height: 42, borderRadius: 21,
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+          cardText: { flex: 1 },
+          cardTitle: { fontFamily: fontFamily.interSemiBold, fontSize: 13,
+            color: _tc.textSecondary, lineHeight: 18, marginBottom: 2 },
+          cardTitleUnread: { fontFamily: fontFamily.interBold, color: _tc.textPrimary },
+          cardSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted },
+          cardTime: { fontFamily: fontFamily.interRegular, fontSize: 11,
+            color: _tc.textMuted, flexShrink: 0, alignSelf: 'flex-start' },
+          empty: { flex: 1, alignItems: 'center', justifyContent: 'center',
+            paddingTop: 80, gap: spacing.md },
+          emptyText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textMuted }
+        });

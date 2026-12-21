@@ -16,7 +16,7 @@ import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { KycService } from '../../services/api/services/kyc.service';
 
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -26,6 +26,8 @@ import { Routes } from '../../navigation/routes';
 type Props = StackScreenProps<VerificationStackParamList, typeof Routes.VERIFICATION_PENDING>;
 
 export function VerificationPendingScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const { verificationStatus, setVerificationStatus } = useApplicationStore();
   const [refreshing, setRefreshing] = useState(false);
@@ -86,22 +88,22 @@ export function VerificationPendingScreen({ navigation }: Props): React.JSX.Elem
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void syncFromServer()} tintColor={colors.gold} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void syncFromServer()} tintColor={_tc.gold} />}
       >
 
         {/* ── Hero (pending = warningAmber) ── */}
         <View style={styles.heroWrap}>
           <View style={styles.heroCircle}>
-            <Icon name="pending-actions" size={44} color={colors.warningAmber} />
+            <Icon name="pending-actions" size={44} color={_tc.warningAmber} />
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="verified-user" size={16} color={colors.gold} />
+            <Icon name="verified-user" size={16} color={_tc.gold} />
           </View>
         </View>
 
         {/* ── Status badge ── */}
         <View style={styles.statusBadge}>
-          <Icon name="schedule" size={14} color={colors.warningAmber} />
+          <Icon name="schedule" size={14} color={_tc.warningAmber} />
           <Text style={styles.statusBadgeText}>
             {kycStatusLabel || t("content.application_kyc.VerificationPendingContent.STATUS_BADGE")}
           </Text>
@@ -117,7 +119,7 @@ export function VerificationPendingScreen({ navigation }: Props): React.JSX.Elem
           <Text style={styles.cardTitle}>Pending Step &amp; Next Action</Text>
           <View style={styles.noteRow}>
             <View style={styles.warningIconWrap}>
-              <Icon name="hourglass-top" size={spacing.iconMd} color={colors.warningAmber} />
+              <Icon name="hourglass-top" size={spacing.iconMd} color={_tc.warningAmber} />
             </View>
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={styles.stepLabel}>
@@ -126,7 +128,7 @@ export function VerificationPendingScreen({ navigation }: Props): React.JSX.Elem
               <Text style={styles.noteText}>
                 {pendingStepDetail || 'Our verification team reviews submitted identity and selfie evidence before approval.'}
               </Text>
-              <Text style={[styles.noteText, { color: colors.gold }]}>
+              <Text style={[styles.noteText, { color: _tc.gold }]}>
                 Next action: Pull down to refresh status, or check Verification Hub if a step requests re-upload.
               </Text>
             </View>
@@ -142,7 +144,7 @@ export function VerificationPendingScreen({ navigation }: Props): React.JSX.Elem
           <View style={styles.stepList}>
             {((Array.isArray(t("content.application_kyc.VerificationPendingContent.SUBMITTED_STEPS", { returnObjects: true })) ? (t("content.application_kyc.VerificationPendingContent.SUBMITTED_STEPS", { returnObjects: true }) as any[]) : [])).map((step, index) =>
             <View key={`ui-opt-${index}-${step}`} style={styles.stepRow}>
-                <Icon name="check-circle" size={18} color={colors.safetyGreen} />
+                <Icon name="check-circle" size={18} color={_tc.safetyGreen} />
                 <Text style={styles.stepLabel}>{step}</Text>
                 <View style={styles.submittedBadge}>
                   <Text style={styles.submittedBadgeText}>{t("content.application_kyc.CommonKycContent.SUBMITTED")}</Text>
@@ -156,7 +158,7 @@ export function VerificationPendingScreen({ navigation }: Props): React.JSX.Elem
         <GlassCard style={styles.noteCard}>
           <View style={styles.noteRow}>
             <View style={styles.noteIconWrap}>
-              <Icon name="info" size={spacing.iconMd} color={colors.gold} />
+              <Icon name="info" size={spacing.iconMd} color={_tc.gold} />
             </View>
             <Text style={styles.noteText}>{t("content.application_kyc.VerificationPendingContent.NEXT_STEPS_NOTE")}</Text>
           </View>
@@ -166,7 +168,7 @@ export function VerificationPendingScreen({ navigation }: Props): React.JSX.Elem
         <GlassCard style={styles.warningCard}>
           <View style={styles.noteRow}>
             <View style={styles.warningIconWrap}>
-              <Icon name="warning" size={spacing.iconMd} color={colors.warningAmber} />
+              <Icon name="warning" size={spacing.iconMd} color={_tc.warningAmber} />
             </View>
             <Text style={styles.noteText}>{t("content.application_kyc.VerificationPendingContent.DO_NOT_RESUBMIT")}</Text>
           </View>
@@ -196,67 +198,67 @@ export function VerificationPendingScreen({ navigation }: Props): React.JSX.Elem
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
 
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88, height: 88, borderRadius: 44, backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: `${colors.warningAmber}40`, alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.warningAmber, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
-  },
-  heroBadge: {
-    position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
-    backgroundColor: colors.secondaryBg, borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88, height: 88, borderRadius: 44, backgroundColor: _tc.cardSurface,
+            borderWidth: 1, borderColor: `${_tc.warningAmber}40`, alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.warningAmber, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
+          },
+          heroBadge: {
+            position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
+            backgroundColor: _tc.secondaryBg, borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  statusBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
-    backgroundColor: colors.warningAmberSubtle, borderRadius: radius.full,
-    borderWidth: 1, borderColor: `${colors.warningAmber}30`,
-    paddingHorizontal: spacing.md, paddingVertical: 6
-  },
-  statusBadgeText: { ...textStyles.labelMd, color: colors.warningAmber },
+          statusBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
+            backgroundColor: _tc.warningAmberSubtle, borderRadius: radius.full,
+            borderWidth: 1, borderColor: `${_tc.warningAmber}30`,
+            paddingHorizontal: spacing.md, paddingVertical: 6
+          },
+          statusBadgeText: { ...textStyles.labelMd, color: _tc.warningAmber },
 
-  headline: { ...textStyles.displayMd, color: colors.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
-  subheadline: { ...textStyles.bodyMd, color: colors.textSecondary, textAlign: 'center' },
+          headline: { ...textStyles.displayMd, color: _tc.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
+          subheadline: { ...textStyles.bodyMd, color: _tc.textSecondary, textAlign: 'center' },
 
-  card: { gap: spacing.md },
-  cardTitle: { ...textStyles.labelMd, color: colors.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
-  progressHeader: { alignItems: 'flex-start' },
-  progressSub: { ...textStyles.bodySm, color: colors.textSecondary },
+          card: { gap: spacing.md },
+          cardTitle: { ...textStyles.labelMd, color: _tc.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
+          progressHeader: { alignItems: 'flex-start' },
+          progressSub: { ...textStyles.bodySm, color: _tc.textSecondary },
 
-  stepList: { gap: spacing.sm },
-  stepRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  stepLabel: { flex: 1, ...textStyles.labelMd, color: colors.textPrimary },
-  submittedBadge: {
-    backgroundColor: `${colors.safetyGreen}18`, borderRadius: radius.sm,
-    borderWidth: 1, borderColor: `${colors.safetyGreen}30`,
-    paddingHorizontal: spacing.sm, paddingVertical: 3
-  },
-  submittedBadgeText: { ...textStyles.labelSm, color: colors.safetyGreen },
+          stepList: { gap: spacing.sm },
+          stepRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+          stepLabel: { flex: 1, ...textStyles.labelMd, color: _tc.textPrimary },
+          submittedBadge: {
+            backgroundColor: `${_tc.safetyGreen}18`, borderRadius: radius.sm,
+            borderWidth: 1, borderColor: `${_tc.safetyGreen}30`,
+            paddingHorizontal: spacing.sm, paddingVertical: 3
+          },
+          submittedBadgeText: { ...textStyles.labelSm, color: _tc.safetyGreen },
 
-  noteCard: { gap: 0 },
-  noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  noteIconWrap: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  noteText: { flex: 1, ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          noteCard: { gap: 0 },
+          noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          noteIconWrap: {
+            width: 36, height: 36, borderRadius: 18, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          noteText: { flex: 1, ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  warningCard: { borderColor: `${colors.warningAmber}30` },
-  warningIconWrap: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.warningAmberSubtle,
-    borderWidth: 1, borderColor: `${colors.warningAmber}30`, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
+          warningCard: { borderColor: `${_tc.warningAmber}30` },
+          warningIconWrap: {
+            width: 36, height: 36, borderRadius: 18, backgroundColor: _tc.warningAmberSubtle,
+            borderWidth: 1, borderColor: `${_tc.warningAmber}30`, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
 
-  bottomPad: { height: spacing.xl },
-  ctaWrap: {
-    paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.xs
-  },
-  viewBtn: { marginTop: spacing.xs }
-});
+          bottomPad: { height: spacing.xl },
+          ctaWrap: {
+            paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.border, gap: spacing.xs
+          },
+          viewBtn: { marginTop: spacing.xs }
+        });

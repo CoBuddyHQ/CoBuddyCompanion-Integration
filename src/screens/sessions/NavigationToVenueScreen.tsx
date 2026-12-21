@@ -11,7 +11,7 @@ import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/nativ
 import AppHeader from '../../components/layout/AppHeader';
 import { isTerminalSessionStatus, resolveSessionFromStore, useSessionStore } from '../../store/slices/sessionStore';
 import { SessionsService } from '../../services/api/services/sessions.service';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -27,6 +27,8 @@ const MODES: { key: Mode; emoji: string; label: string }[] = [
 const TRAVEL_MODES = { metro: 'transit', cab: 'driving', walk: 'walking' } as const;
 
 export function NavigationToVenueScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -66,12 +68,12 @@ export function NavigationToVenueScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('sessions.navigate_to_venue')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
       <View style={s.directionsInfo}>
-        <Icon name="directions" size={28} color={colors.gold} />
+        <Icon name="directions" size={28} color={_tc.gold} />
         <Text style={s.addrText}>{t('sessions.live_directions_in_maps', { defaultValue: 'Open Google Maps to see your route and current travel time.' })}</Text>
       </View>
 
@@ -88,7 +90,7 @@ export function NavigationToVenueScreen(): React.JSX.Element {
 
       {/* Address + Directions in Google Maps (no API key required) */}
       <View style={s.addrRow}>
-        <Icon name="place" size={15} color={colors.textMuted} />
+        <Icon name="place" size={15} color={_tc.textMuted} />
         <Text style={s.addrText}>{venueLine}</Text>
       </View>
       <TouchableOpacity
@@ -123,8 +125,8 @@ export function NavigationToVenueScreen(): React.JSX.Element {
           backgroundColor: 'rgba(214,168,79,0.10)',
         }}
       >
-        <Icon name="directions" size={18} color={colors.gold} />
-        <Text style={{ fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.gold }}>
+        <Icon name="directions" size={18} color={_tc.gold} />
+        <Text style={{ fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.gold }}>
           Directions in Google Maps
         </Text>
       </TouchableOpacity>
@@ -136,7 +138,7 @@ export function NavigationToVenueScreen(): React.JSX.Element {
         <View style={s.bar}>
           <TouchableOpacity accessibilityRole="button" style={s.btn}
           onPress={() => navigation.navigate(Routes.ARRIVAL_CHECK_IN, { sessionId })} activeOpacity={0.85}>
-            <Icon name="check-circle" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+            <Icon name="check-circle" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
             <Text style={s.btnText}> {t('sessions.i_ve_arrived')} </Text>
           </TouchableOpacity>
         </View>
@@ -146,22 +148,22 @@ export function NavigationToVenueScreen(): React.JSX.Element {
 }
 export default NavigationToVenueScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  directionsInfo: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginHorizontal: spacing.lg, marginTop: spacing.lg },
-  pills: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  pill: { flex: 1, alignItems: 'center', paddingVertical: 9,
-    borderRadius: radius.full, borderWidth: 1.5, borderColor: colors.border,
-    backgroundColor: colors.cardSurface },
-  pillActive: { borderColor: 'rgba(214,168,79,0.45)', backgroundColor: 'rgba(214,168,79,0.10)' },
-  pillLbl: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: colors.textMuted, marginTop: 2 },
-  pillLblActive: { color: colors.gold },
-  addrRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6,
-    paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  addrText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted, flex: 1, lineHeight: 19 },
-  bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' },
-  btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold },
-  btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          directionsInfo: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginHorizontal: spacing.lg, marginTop: spacing.lg },
+          pills: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          pill: { flex: 1, alignItems: 'center', paddingVertical: 9,
+            borderRadius: radius.full, borderWidth: 1.5, borderColor: _tc.border,
+            backgroundColor: _tc.cardSurface },
+          pillActive: { borderColor: 'rgba(214,168,79,0.45)', backgroundColor: 'rgba(214,168,79,0.10)' },
+          pillLbl: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: _tc.textMuted, marginTop: 2 },
+          pillLblActive: { color: _tc.gold },
+          addrRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6,
+            paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          addrText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted, flex: 1, lineHeight: 19 },
+          bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.hairline },
+          btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.gold },
+          btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+        });

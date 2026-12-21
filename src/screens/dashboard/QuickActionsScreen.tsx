@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -24,6 +24,8 @@ interface Action {
 }
 
 export function QuickActionsScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
 
   const nav = useNavigation<any>();
@@ -33,7 +35,7 @@ export function QuickActionsScreen(): React.JSX.Element {
       icon: 'calendar-month',
       label: 'content.dashboard.QuickActionsScreen.actions.0.label',
       sub: 'content.dashboard.QuickActionsScreen.actions.0.sub',
-      color: colors.gold,
+      color: _tc.gold,
       bg: 'rgba(214,168,79,0.12)',
       onPress: () => nav.navigate(Routes.AVAILABILITY_CALENDAR),
     },
@@ -41,7 +43,7 @@ export function QuickActionsScreen(): React.JSX.Element {
       icon: 'payments',
       label: 'content.dashboard.QuickActionsScreen.actions.1.label',
       sub: 'content.dashboard.QuickActionsScreen.actions.1.sub',
-      color: colors.safetyGreen,
+      color: _tc.safetyGreen,
       bg: 'rgba(109,214,165,0.10)',
       onPress: () => nav.navigate(Routes.PAYOUT_REQUEST),
     },
@@ -130,7 +132,7 @@ export function QuickActionsScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('dashboard.quick_actions')} showBack
       onBackPress={() => nav.canGoBack() ? nav.goBack() : undefined} />
 
@@ -156,18 +158,18 @@ export function QuickActionsScreen(): React.JSX.Element {
 }
 export default QuickActionsScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-  subtitle: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted,
-    marginBottom: spacing.lg },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  card: { width: '48%', backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    padding: spacing.lg, alignItems: 'center', gap: spacing.sm },
-  iconCircle: { width: 64, height: 64, borderRadius: 32,
-    alignItems: 'center', justifyContent: 'center' },
-  cardLabel: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.textPrimary, textAlign: 'center' },
-  cardSub: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, textAlign: 'center' }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
+          subtitle: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted,
+            marginBottom: spacing.lg },
+          grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+          card: { width: '48%', backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline,
+            padding: spacing.lg, alignItems: 'center', gap: spacing.sm },
+          iconCircle: { width: 64, height: 64, borderRadius: 32,
+            alignItems: 'center', justifyContent: 'center' },
+          cardLabel: { fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.textPrimary, textAlign: 'center' },
+          cardSub: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, textAlign: 'center' }
+        });

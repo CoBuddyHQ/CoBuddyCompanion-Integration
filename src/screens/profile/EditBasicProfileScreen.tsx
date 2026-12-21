@@ -24,7 +24,7 @@ import {
   PendingCompanionProfileEdit,
   savePendingCompanionProfileEdit,
 } from '../../services/pendingProfileEdits';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -58,6 +58,8 @@ interface InputProps {
 const LabelledInput: React.FC<InputProps> = ({
   label, value, onChangeText, placeholder, multiline, maxLength, hint
 }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const inputStyles = useThemedStyles(_create_inputStyles);
   const [focused, setFocused] = useState(false);
   return (
     <View style={inputStyles.wrap}>
@@ -68,13 +70,13 @@ const LabelledInput: React.FC<InputProps> = ({
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={_tc.textMuted}
           multiline={multiline}
           textAlignVertical={multiline ? 'top' : 'center'}
           maxLength={maxLength}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          selectionColor={colors.gold} />
+          selectionColor={_tc.gold} />
         
       </View>
       <View style={inputStyles.hintRow}>
@@ -87,29 +89,32 @@ const LabelledInput: React.FC<InputProps> = ({
 
 };
 
-const inputStyles = StyleSheet.create({
-  wrap: { marginBottom: spacing.lg },
-  label: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textSecondary, marginBottom: 7 },
-  inputWrap: {
-    backgroundColor: '#0D1B2E',
-    borderRadius: radius.md,
-    borderWidth: 1.5, borderColor: colors.border,
-    paddingHorizontal: spacing.md
-  },
-  inputWrapFocused: { borderColor: colors.gold },
-  input: {
-    fontFamily: fontFamily.interRegular, fontSize: 14,
-    color: colors.textPrimary, paddingVertical: 13, minHeight: 48
-  },
-  inputMulti: { minHeight: 120, paddingTop: 13 },
-  hintRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
-  hint: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted },
-  charCount: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted }
-});
+const _create_inputStyles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          wrap: { marginBottom: spacing.lg },
+          label: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textSecondary, marginBottom: 7 },
+          inputWrap: {
+            backgroundColor: '#0D1B2E',
+            borderRadius: radius.md,
+            borderWidth: 1.5, borderColor: _tc.border,
+            paddingHorizontal: spacing.md
+          },
+          inputWrapFocused: { borderColor: _tc.gold },
+          input: {
+            fontFamily: fontFamily.interRegular, fontSize: 14,
+            color: _tc.textPrimary, paddingVertical: 13, minHeight: 48
+          },
+          inputMulti: { minHeight: 120, paddingTop: 13 },
+          hintRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
+          hint: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted },
+          charCount: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted }
+        });
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function EditBasicProfileScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const inputStyles = useThemedStyles(_create_inputStyles);
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -281,7 +286,7 @@ export function EditBasicProfileScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader
         title={t('profile.edit_profile')}
         showBack
@@ -323,7 +328,7 @@ export function EditBasicProfileScreen(): React.JSX.Element {
                 )}
                 {uploadingPhoto ? (
                   <View style={styles.avatarUploadingOverlay}>
-                    <ActivityIndicator size="small" color={colors.gold} />
+                    <ActivityIndicator size="small" color={_tc.gold} />
                   </View>
                 ) : null}
               </View>
@@ -336,7 +341,7 @@ export function EditBasicProfileScreen(): React.JSX.Element {
               activeOpacity={0.7}
               disabled={uploadingPhoto}
               onPress={handlePickAvatarMenu}>
-              <Icon name="camera-alt" size={14} color={colors.gold} />
+              <Icon name="camera-alt" size={14} color={_tc.gold} />
               <Text style={styles.editPhotoText}>
                 {uploadingPhoto ? 'Uploading...' : ` ${t('profile.edit_photo')} `}
               </Text>
@@ -355,15 +360,15 @@ export function EditBasicProfileScreen(): React.JSX.Element {
                 style={{
                   backgroundColor: 'rgba(245,158,11,0.12)',
                   borderWidth: 1,
-                  borderColor: colors.softWarning,
+                  borderColor: _tc.softWarning,
                   borderRadius: radius.md,
                   padding: spacing.md,
                   marginBottom: spacing.md,
                 }}>
-                <Text style={{ color: colors.softWarning, fontFamily: fontFamily.interSemiBold, fontSize: 13 }}>
+                <Text style={{ color: _tc.softWarning, fontFamily: fontFamily.interSemiBold, fontSize: 13 }}>
                   Pending Server Sync
                 </Text>
-                <Text style={{ color: colors.textSecondary, fontFamily: fontFamily.interRegular, fontSize: 12, marginTop: 4 }}>
+                <Text style={{ color: _tc.textSecondary, fontFamily: fontFamily.interRegular, fontSize: 12, marginTop: 4 }}>
                   Saved offline at {new Date(pendingSync.updatedAt).toLocaleTimeString()}. Tap Save Changes when online to confirm on server.
                 </Text>
               </View>
@@ -415,7 +420,7 @@ export function EditBasicProfileScreen(): React.JSX.Element {
               <View style={styles.languageChips}>
                 {languages.map((lang) =>
                 <View key={lang} style={styles.langChip}>
-                    <Icon name="translate" size={12} color={colors.gold} />
+                    <Icon name="translate" size={12} color={_tc.gold} />
                     <Text style={styles.langChipText}>{lang}</Text>
                   </View>
                 )}
@@ -431,11 +436,11 @@ export function EditBasicProfileScreen(): React.JSX.Element {
             )} activeOpacity={0.75}>
               <Text style={inputStyles.label}> {t('profile.phone_number')} </Text>
               <View style={styles.phoneRow}>
-                <Icon name="lock" size={14} color={colors.textMuted} style={{ marginRight: 6 }} />
+                <Icon name="lock" size={14} color={_tc.textMuted} style={{ marginRight: 6 }} />
                 <Text style={styles.phoneText}>
                   {profile?.maskedPhone ?? '+91 ••••••7890'}
                 </Text>
-                <Icon name="info-outline" size={14} color={colors.gold} style={{ marginLeft: 8 }} />
+                <Icon name="info-outline" size={14} color={_tc.gold} style={{ marginLeft: 8 }} />
               </View>
               <Text style={styles.phoneHint}> {t('profile.tap_to_learn_how_to_change_your_number')} </Text>
             </TouchableOpacity>
@@ -459,10 +464,10 @@ export function EditBasicProfileScreen(): React.JSX.Element {
           activeOpacity={0.85}
           accessibilityLabel={t("accessibility.save_changes")}>
           {loading ?
-          <ActivityIndicator size="small" color={colors.rootBg} /> :
+          <ActivityIndicator size="small" color={_tc.rootBg} /> :
 
           <>
-              <Icon name="check" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+              <Icon name="check" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
               <Text style={styles.saveBtnText}> {t('profile.save_changes')} </Text>
             </>
           }
@@ -476,99 +481,99 @@ export default EditBasicProfileScreen;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
 
-  // Avatar
-  avatarSection: {
-    alignItems: 'center', paddingVertical: spacing.xl, marginBottom: spacing.md
-  },
-  avatarWrap: { position: 'relative', marginBottom: spacing.md },
-  avatar: {
-    width: 88, height: 88, borderRadius: 44,
-    backgroundColor: '#1A2540',
-    borderWidth: 3, borderColor: colors.gold,
-    alignItems: 'center', justifyContent: 'center',
-    overflow: 'hidden',
-    shadowColor: colors.gold, shadowOpacity: 0.25,
-    shadowRadius: 10, shadowOffset: { width: 0, height: 0 }
-  },
-  avatarImage: { width: '100%', height: '100%', borderRadius: 44 },
-  avatarUploadingOverlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(11,17,32,0.6)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: { fontFamily: fontFamily.interBold, fontSize: 28, color: colors.gold },
-  onlineDot: {
-    position: 'absolute', bottom: 4, right: 4,
-    width: 14, height: 14, borderRadius: 7,
-    backgroundColor: colors.safetyGreen,
-    borderWidth: 2, borderColor: colors.rootBg
-  },
-  editPhotoBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 5,
-    paddingHorizontal: 14, paddingVertical: 6,
-    backgroundColor: 'rgba(214,168,79,0.10)',
-    borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(214,168,79,0.28)',
-    marginBottom: spacing.sm
-  },
-  editPhotoText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.gold },
-  avatarHint: {
-    fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted,
-    textAlign: 'center', maxWidth: 240
-  },
+          // Avatar
+          avatarSection: {
+            alignItems: 'center', paddingVertical: spacing.xl, marginBottom: spacing.md
+          },
+          avatarWrap: { position: 'relative', marginBottom: spacing.md },
+          avatar: {
+            width: 88, height: 88, borderRadius: 44,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 3, borderColor: _tc.gold,
+            alignItems: 'center', justifyContent: 'center',
+            overflow: 'hidden',
+            shadowColor: _tc.gold, shadowOpacity: 0.25,
+            shadowRadius: 10, shadowOffset: { width: 0, height: 0 }
+          },
+          avatarImage: { width: '100%', height: '100%', borderRadius: 44 },
+          avatarUploadingOverlay: {
+            ...StyleSheet.absoluteFill,
+            backgroundColor: 'rgba(11,17,32,0.6)',
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          avatarText: { fontFamily: fontFamily.interBold, fontSize: 28, color: _tc.gold },
+          onlineDot: {
+            position: 'absolute', bottom: 4, right: 4,
+            width: 14, height: 14, borderRadius: 7,
+            backgroundColor: _tc.safetyGreen,
+            borderWidth: 2, borderColor: _tc.rootBg
+          },
+          editPhotoBtn: {
+            flexDirection: 'row', alignItems: 'center', gap: 5,
+            paddingHorizontal: 14, paddingVertical: 6,
+            backgroundColor: 'rgba(214,168,79,0.10)',
+            borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(214,168,79,0.28)',
+            marginBottom: spacing.sm
+          },
+          editPhotoText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.gold },
+          avatarHint: {
+            fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted,
+            textAlign: 'center', maxWidth: 240
+          },
 
-  // Form
-  formSection: {
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xxl, padding: spacing.lg,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)'
-  },
+          // Form
+          formSection: {
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xxl, padding: spacing.lg,
+            borderWidth: 1, borderColor: _tc.hairline
+          },
 
-  // Static fields
-  staticField: {
-    marginBottom: spacing.lg,
-    paddingTop: spacing.md,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)'
-  },
-  staticFieldHeader: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    marginBottom: spacing.sm
-  },
-  staticFieldLink: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.gold },
-  languageChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  langChip: {
-    flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: 'rgba(214,168,79,0.10)',
-    borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)',
-    paddingHorizontal: 10, paddingVertical: 4
-  },
-  langChipText: { fontFamily: fontFamily.interMedium, fontSize: 12, color: colors.gold },
+          // Static fields
+          staticField: {
+            marginBottom: spacing.lg,
+            paddingTop: spacing.md,
+            borderTopWidth: 1, borderTopColor: _tc.hairline
+          },
+          staticFieldHeader: {
+            flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+            marginBottom: spacing.sm
+          },
+          staticFieldLink: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.gold },
+          languageChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+          langChip: {
+            flexDirection: 'row', alignItems: 'center', gap: 5,
+            backgroundColor: 'rgba(214,168,79,0.10)',
+            borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)',
+            paddingHorizontal: 10, paddingVertical: 4
+          },
+          langChipText: { fontFamily: fontFamily.interMedium, fontSize: 12, color: _tc.gold },
 
-  // Phone
-  phoneRow: { flexDirection: 'row', alignItems: 'center' },
-  phoneText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textSecondary },
-  phoneHint: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted },
+          // Phone
+          phoneRow: { flexDirection: 'row', alignItems: 'center' },
+          phoneText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textSecondary },
+          phoneHint: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted },
 
-  // Sticky save bar
-  stickyBar: {
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-    paddingBottom: spacing.xl,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)'
-  },
-  unsavedHint: {
-    fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.gold,
-    textAlign: 'center', marginBottom: spacing.sm
-  },
-  saveBtn: {
-    height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold
-  },
-  saveBtnDisabled: { opacity: 0.55 },
-  saveBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg }
-});
+          // Sticky save bar
+          stickyBar: {
+            paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
+            paddingBottom: spacing.xl,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1, borderTopColor: _tc.hairline
+          },
+          unsavedHint: {
+            fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.gold,
+            textAlign: 'center', marginBottom: spacing.sm
+          },
+          saveBtn: {
+            height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.gold
+          },
+          saveBtnDisabled: { opacity: 0.55 },
+          saveBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+        });

@@ -39,7 +39,7 @@ import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { pickMedia, PickedMedia } from '../../utils/mediaPicker';
 
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -56,7 +56,9 @@ const SELFIE_GUIDELINES = [
 { icon: 'crop-free', label: i18next.t("content.application.SelfieCaptureScreen.stay_within_frame"), body: 'Align your face inside the guide.' }] as
 const;
 
-export function SelfieCaptureScreen({ navigation }: Props): React.JSX.Element {const { t } = useTranslation();
+export function SelfieCaptureScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const {
     setSelfieCaptureComplete, setCurrentStage,
     missingRequirementFixContext, clearMissingRequirementFix
@@ -103,7 +105,7 @@ export function SelfieCaptureScreen({ navigation }: Props): React.JSX.Element {c
         {/* â”€â”€ Hero â”€â”€ */}
         {/* Phase badge */}
         <View style={styles.phaseBadge}>
-          <Icon name="adjust" size={13} color={colors.gold} />
+          <Icon name="adjust" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t("content.application_kyc.SelfieCaptureContent.SECTION_BADGE")}</Text>
         </View>
 
@@ -112,11 +114,11 @@ export function SelfieCaptureScreen({ navigation }: Props): React.JSX.Element {c
             <Icon
               name={captured ? 'check-circle' : 'photo-camera'}
               size={44}
-              color={captured ? colors.safetyGreen : colors.gold} />
+              color={captured ? _tc.safetyGreen : _tc.gold} />
             
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="verified-user" size={16} color={colors.gold} />
+            <Icon name="verified-user" size={16} color={_tc.gold} />
           </View>
         </View>
 
@@ -129,12 +131,12 @@ export function SelfieCaptureScreen({ navigation }: Props): React.JSX.Element {c
           <View style={[styles.ovalGuide, captured && styles.ovalGuideCaptured]}>
             {captured ?
             <View style={styles.capturedState}>
-                <Icon name="check-circle" size={52} color={colors.safetyGreen} />
+                <Icon name="check-circle" size={52} color={_tc.safetyGreen} />
                 <Text style={styles.capturedLabel}>{t("application.selfie_captured")}</Text>
               </View> :
 
             <View style={styles.ovalContent}>
-                <Icon name="face" size={56} color={`${colors.gold}70`} />
+                <Icon name="face" size={56} color={`${_tc.gold}70`} />
                 <Text style={styles.alignHint}>{t("content.application_kyc.SelfieCaptureContent.ALIGN_HINT")}</Text>
                 <Text style={styles.alignSubhint}>{t("content.application_kyc.SelfieCaptureContent.ALIGN_SUBHINT")}</Text>
               </View>
@@ -148,7 +150,7 @@ export function SelfieCaptureScreen({ navigation }: Props): React.JSX.Element {c
               style={styles.retakeBtn}
               onPress={handleRetake}
               accessibilityLabel={t("content.application_kyc.SelfieCaptureContent.CTA_RETAKE")}>
-                <Icon name="refresh" size={16} color={colors.textSecondary} />
+                <Icon name="refresh" size={16} color={_tc.textSecondary} />
                 <Text style={styles.retakeBtnText}>{t("content.application_kyc.SelfieCaptureContent.CTA_RETAKE")}</Text>
               </TouchableOpacity> :
 
@@ -169,7 +171,7 @@ export function SelfieCaptureScreen({ navigation }: Props): React.JSX.Element {c
             {SELFIE_GUIDELINES.map((g) =>
             <View key={g.label} style={styles.guideRow}>
                 <View style={styles.guideIconWrap}>
-                  <Icon name={g.icon as any} size={spacing.iconMd} color={colors.gold} />
+                  <Icon name={g.icon as any} size={spacing.iconMd} color={_tc.gold} />
                 </View>
                 <View style={styles.guideContent}>
                   <Text style={styles.guideLabel}>{g.label}</Text>
@@ -184,7 +186,7 @@ export function SelfieCaptureScreen({ navigation }: Props): React.JSX.Element {c
         <GlassCard style={styles.card}>
           <View style={styles.privacyRow}>
             <View style={styles.privacyIconWrap}>
-              <Icon name="lock" size={spacing.iconMd} color={colors.gold} />
+              <Icon name="lock" size={spacing.iconMd} color={_tc.gold} />
             </View>
             <View style={styles.privacyContent}>
               <Text style={styles.privacyTitle}>{t("application.private_and_protected")}</Text>
@@ -228,149 +230,149 @@ export function SelfieCaptureScreen({ navigation }: Props): React.JSX.Element {c
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg
-  },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.xl,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg
+          },
 
-  // Hero
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88, height: 88, borderRadius: 44,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.gold, shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
-  },
-  heroBadge: {
-    position: 'absolute', bottom: -2, right: -2,
-    width: 28, height: 28, borderRadius: 14,
-    backgroundColor: colors.secondaryBg,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          // Hero
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88, height: 88, borderRadius: 44,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.gold, shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
+          },
+          heroBadge: {
+            position: 'absolute', bottom: -2, right: -2,
+            width: 28, height: 28, borderRadius: 14,
+            backgroundColor: _tc.secondaryBg,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  // Headline
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: 'PlayfairDisplay-SemiBold'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
+          // Headline
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            fontFamily: 'PlayfairDisplay-SemiBold'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
 
-  // Camera frame
-  cameraFrameWrap: { alignItems: 'center', gap: spacing.lg },
-  ovalGuide: {
-    width: 200, height: 260, borderRadius: 100,
-    borderWidth: 2.5, borderColor: colors.gold, borderStyle: 'dashed',
-    alignItems: 'center', justifyContent: 'center',
-    backgroundColor: colors.cardSurface
-  },
-  ovalGuideCaptured: {
-    borderStyle: 'solid', borderColor: colors.safetyGreen,
-    backgroundColor: colors.safetyGreenSubtle
-  },
-  ovalContent: { alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md },
-  capturedState: { alignItems: 'center', gap: spacing.sm },
-  capturedLabel: { ...textStyles.labelMd, color: colors.safetyGreen },
-  alignHint: { ...textStyles.labelMd, color: colors.textPrimary, textAlign: 'center' },
-  alignSubhint: { ...textStyles.bodySm, color: colors.textSecondary, textAlign: 'center' },
+          // Camera frame
+          cameraFrameWrap: { alignItems: 'center', gap: spacing.lg },
+          ovalGuide: {
+            width: 200, height: 260, borderRadius: 100,
+            borderWidth: 2.5, borderColor: _tc.gold, borderStyle: 'dashed',
+            alignItems: 'center', justifyContent: 'center',
+            backgroundColor: _tc.cardSurface
+          },
+          ovalGuideCaptured: {
+            borderStyle: 'solid', borderColor: _tc.safetyGreen,
+            backgroundColor: _tc.safetyGreenSubtle
+          },
+          ovalContent: { alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md },
+          capturedState: { alignItems: 'center', gap: spacing.sm },
+          capturedLabel: { ...textStyles.labelMd, color: _tc.safetyGreen },
+          alignHint: { ...textStyles.labelMd, color: _tc.textPrimary, textAlign: 'center' },
+          alignSubhint: { ...textStyles.bodySm, color: _tc.textSecondary, textAlign: 'center' },
 
-  // Camera controls
-  cameraControls: { alignItems: 'center' },
-  captureBtn: {
-    width: 72, height: 72, borderRadius: 36,
-    borderWidth: 3, borderColor: colors.gold,
-    alignItems: 'center', justifyContent: 'center'
-  },
-  captureBtnInner: {
-    width: 56, height: 56, borderRadius: 28,
-    backgroundColor: colors.gold
-  },
-  retakeBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
-    borderWidth: 1.5, borderColor: colors.border,
-    borderRadius: radius.full, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm
-  },
-  retakeBtnText: { ...textStyles.labelMd, color: colors.textSecondary },
+          // Camera controls
+          cameraControls: { alignItems: 'center' },
+          captureBtn: {
+            width: 72, height: 72, borderRadius: 36,
+            borderWidth: 3, borderColor: _tc.gold,
+            alignItems: 'center', justifyContent: 'center'
+          },
+          captureBtnInner: {
+            width: 56, height: 56, borderRadius: 28,
+            backgroundColor: _tc.gold
+          },
+          retakeBtn: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
+            borderWidth: 1.5, borderColor: _tc.border,
+            borderRadius: radius.full, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm
+          },
+          retakeBtnText: { ...textStyles.labelMd, color: _tc.textSecondary },
 
-  // Cards
-  card: { gap: spacing.md },
-  cardTitle: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1.2
-  },
+          // Cards
+          card: { gap: spacing.md },
+          cardTitle: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1.2
+          },
 
-  // Guideline rows
-  guideList: { gap: spacing.md },
-  guideRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  guideIconWrap: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0
-  },
-  guideContent: { flex: 1 },
-  guideLabel: { ...textStyles.labelMd, color: colors.textPrimary, marginBottom: 2 },
-  guideBody: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          // Guideline rows
+          guideList: { gap: spacing.md },
+          guideRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          guideIconWrap: {
+            width: 36, height: 36, borderRadius: 18,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0
+          },
+          guideContent: { flex: 1 },
+          guideLabel: { ...textStyles.labelMd, color: _tc.textPrimary, marginBottom: 2 },
+          guideBody: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  // Privacy
-  privacyRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  privacyIconWrap: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0
-  },
-  privacyContent: { flex: 1, gap: spacing.xs },
-  privacyTitle: { ...textStyles.labelMd, color: colors.textPrimary },
-  privacyBody: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
-  privacyBodySecond: { marginTop: 4 },
+          // Privacy
+          privacyRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          privacyIconWrap: {
+            width: 36, height: 36, borderRadius: 18,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0
+          },
+          privacyContent: { flex: 1, gap: spacing.xs },
+          privacyTitle: { ...textStyles.labelMd, color: _tc.textPrimary },
+          privacyBody: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
+          privacyBodySecond: { marginTop: 4 },
 
-  bottomPad: { height: spacing.xl },
+          bottomPad: { height: spacing.xl },
 
-  // CTA footer
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    gap: spacing.xs
-  },
-  saveBtn: { marginTop: spacing.xs },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-    marginBottom: spacing.xl
-  },
-  phaseBadgeText: {
-    ...textStyles.capsSm,
-    color: colors.gold,
-    letterSpacing: 1
-  }
-});
+          // CTA footer
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.md,
+            paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border,
+            gap: spacing.xs
+          },
+          saveBtn: { marginTop: spacing.xs },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 5,
+            marginBottom: spacing.xl
+          },
+          phaseBadgeText: {
+            ...textStyles.capsSm,
+            color: _tc.gold,
+            letterSpacing: 1
+          }
+        });

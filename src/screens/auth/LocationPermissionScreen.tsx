@@ -39,7 +39,7 @@ import GlassCard from '../../components/cards/GlassCard';
 import ActionButton from '../../components/actions/ActionButton';
 import { AuthStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -54,7 +54,9 @@ const BULLETS = [
 { icon: i18next.t("content.auth_onboarding.LocationPermContent.BULLET_3_ICON"), text: i18next.t("content.auth_onboarding.LocationPermContent.BULLET_3") }];
 
 
-const LocationPermissionScreen: React.FC<Props> = ({ navigation }) => {const { t } = useTranslation();
+const LocationPermissionScreen: React.FC<Props> = ({ navigation }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const [requesting, setRequesting] = useState(false);
   const [feedbackModal, setFeedbackModal] = useState<{
     title: string;
@@ -156,7 +158,7 @@ const LocationPermissionScreen: React.FC<Props> = ({ navigation }) => {const { t
             idx < BULLETS.length - 1 && styles.benefitRowBorder]
             }>
               <View style={styles.benefitIconCircle}>
-                <Icon name={b.icon} size={18} color={colors.gold} />
+                <Icon name={b.icon} size={18} color={_tc.gold} />
               </View>
               <Text style={styles.benefitText}>{b.text}</Text>
             </View>
@@ -166,7 +168,7 @@ const LocationPermissionScreen: React.FC<Props> = ({ navigation }) => {const { t
         {/* Privacy card */}
         <GlassCard style={styles.privacyCard}>
           <View style={styles.privacyRow}>
-            <Icon name="lock" size={20} color={colors.textMuted} />
+            <Icon name="lock" size={20} color={_tc.textMuted} />
             <View style={styles.privacyContent}>
               <Text style={styles.privacyTitle}>{t("content.auth_onboarding.LocationPermContent.PRIVATE_DESIGN")}</Text>
               <Text style={styles.privacyBody}>{t("content.auth_onboarding.LocationPermContent.PRIVACY_NOTE")}</Text>
@@ -204,7 +206,7 @@ const LocationPermissionScreen: React.FC<Props> = ({ navigation }) => {const { t
               <Icon
                 name={feedbackModal?.isApproximate ? 'check-circle' : 'location-off'}
                 size={36}
-                color={feedbackModal?.isApproximate ? '#4CAF50' : colors.gold}
+                color={feedbackModal?.isApproximate ? '#4CAF50' : _tc.gold}
               />
             </View>
             <Text style={styles.modalTitle}>{feedbackModal?.title}</Text>
@@ -266,192 +268,192 @@ const LocationPermissionScreen: React.FC<Props> = ({ navigation }) => {const { t
 
 };
 
-const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.rootBg
-  },
-  radialGlow: {
-    position: 'absolute',
-    top: 60,
-    left: '50%',
-    marginLeft: -150,
-    width: 300,
-    height: 300,
-    borderRadius: 150,
-    backgroundColor: 'rgba(214, 168, 79, 0.07)',
-    zIndex: 0
-  },
-  scroll: { flex: 1, zIndex: 1 },
-  scrollContent: {
-    flexGrow: 1,
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xxxl
-  },
-  heroWrap: {
-    marginBottom: spacing.xxl,
-    marginTop: spacing.sm
-  },
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    marginBottom: spacing.md,
-    lineHeight: 36
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginBottom: spacing.xxl,
-    lineHeight: 22
-  },
-  benefitCard: {
-    width: '100%',
-    marginBottom: spacing.md
-  },
-  cardSectionLabel: {
-    ...textStyles.capsSm,
-    color: colors.gold,
-    letterSpacing: 1.5,
-    marginBottom: spacing.lg
-  },
-  benefitRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    paddingVertical: spacing.md
-  },
-  benefitRowBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(184, 192, 204, 0.08)'
-  },
-  benefitIconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-    marginTop: 2
-  },
-  benefitText: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    flex: 1,
-    lineHeight: 20
-  },
-  privacyCard: {
-    width: '100%',
-    marginBottom: spacing.xxxl
-  },
-  privacyRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md
-  },
-  privacyContent: {
-    flex: 1,
-    gap: spacing.xs
-  },
-  privacyTitle: {
-    ...textStyles.labelMd,
-    color: colors.textPrimary
-  },
-  privacyBody: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    lineHeight: 18
-  },
-  ctaArea: {
-    width: '100%',
-    gap: spacing.md,
-    marginBottom: spacing.xl
-  },
-  primaryBtn: {
-    borderRadius: radius.full
-  },
-  skipBtn: {
-    alignItems: 'center',
-    paddingVertical: spacing.md
-  },
-  skipText: {
-    ...textStyles.labelMd,
-    color: colors.textMuted
-  },
-  footerNote: {
-    ...textStyles.labelXs,
-    color: 'rgba(126, 136, 150, 0.60)',
-    textAlign: 'center'
-  },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-  },
-  modalCard: {
-    width: '100%',
-    maxWidth: 360,
-    backgroundColor: '#161B22',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(214, 168, 79, 0.35)',
-    padding: spacing.xl,
-    alignItems: 'center',
-  },
-  modalIconWrap: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: 'rgba(214, 168, 79, 0.12)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: spacing.md,
-  },
-  modalTitle: {
-    ...textStyles.h2,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    marginBottom: spacing.xs,
-  },
-  modalMessage: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 20,
-    marginBottom: spacing.lg,
-  },
-  modalActions: {
-    width: '100%',
-    gap: spacing.sm,
-  },
-  modalPrimaryBtn: {
-    width: '100%',
-    backgroundColor: colors.gold,
-    borderRadius: radius.full,
-    paddingVertical: spacing.sm + 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modalPrimaryBtnText: {
-    ...textStyles.labelMd,
-    color: '#0D1117',
-    fontWeight: '700',
-  },
-  modalGhostBtn: {
-    width: '100%',
-    paddingVertical: spacing.sm,
-    alignItems: 'center',
-  },
-  modalGhostBtnText: {
-    ...textStyles.labelSm,
-    color: colors.textMuted,
-  },
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          safe: {
+            flex: 1,
+            backgroundColor: _tc.rootBg
+          },
+          radialGlow: {
+            position: 'absolute',
+            top: 60,
+            left: '50%',
+            marginLeft: -150,
+            width: 300,
+            height: 300,
+            borderRadius: 150,
+            backgroundColor: 'rgba(214, 168, 79, 0.07)',
+            zIndex: 0
+          },
+          scroll: { flex: 1, zIndex: 1 },
+          scrollContent: {
+            flexGrow: 1,
+            alignItems: 'center',
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.lg,
+            paddingBottom: spacing.xxxl
+          },
+          heroWrap: {
+            marginBottom: spacing.xxl,
+            marginTop: spacing.sm
+          },
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            marginBottom: spacing.md,
+            lineHeight: 36
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center',
+            marginBottom: spacing.xxl,
+            lineHeight: 22
+          },
+          benefitCard: {
+            width: '100%',
+            marginBottom: spacing.md
+          },
+          cardSectionLabel: {
+            ...textStyles.capsSm,
+            color: _tc.gold,
+            letterSpacing: 1.5,
+            marginBottom: spacing.lg
+          },
+          benefitRow: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.md,
+            paddingVertical: spacing.md
+          },
+          benefitRowBorder: {
+            borderBottomWidth: 1,
+            borderBottomColor: 'rgba(184, 192, 204, 0.08)'
+          },
+          benefitIconCircle: {
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            backgroundColor: _tc.subtleTint,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            marginTop: 2
+          },
+          benefitText: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            flex: 1,
+            lineHeight: 20
+          },
+          privacyCard: {
+            width: '100%',
+            marginBottom: spacing.xxxl
+          },
+          privacyRow: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.md
+          },
+          privacyContent: {
+            flex: 1,
+            gap: spacing.xs
+          },
+          privacyTitle: {
+            ...textStyles.labelMd,
+            color: _tc.textPrimary
+          },
+          privacyBody: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            lineHeight: 18
+          },
+          ctaArea: {
+            width: '100%',
+            gap: spacing.md,
+            marginBottom: spacing.xl
+          },
+          primaryBtn: {
+            borderRadius: radius.full
+          },
+          skipBtn: {
+            alignItems: 'center',
+            paddingVertical: spacing.md
+          },
+          skipText: {
+            ...textStyles.labelMd,
+            color: _tc.textMuted
+          },
+          footerNote: {
+            ...textStyles.labelXs,
+            color: 'rgba(126, 136, 150, 0.60)',
+            textAlign: 'center'
+          },
+          modalBackdrop: {
+            flex: 1,
+            backgroundColor: 'rgba(0, 0, 0, 0.75)',
+            justifyContent: 'center',
+            alignItems: 'center',
+            paddingHorizontal: spacing.lg,
+          },
+          modalCard: {
+            width: '100%',
+            maxWidth: 360,
+            backgroundColor: '#161B22',
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: 'rgba(214, 168, 79, 0.35)',
+            padding: spacing.xl,
+            alignItems: 'center',
+          },
+          modalIconWrap: {
+            width: 64,
+            height: 64,
+            borderRadius: 32,
+            backgroundColor: 'rgba(214, 168, 79, 0.12)',
+            justifyContent: 'center',
+            alignItems: 'center',
+            marginBottom: spacing.md,
+          },
+          modalTitle: {
+            ...textStyles.h2,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            marginBottom: spacing.xs,
+          },
+          modalMessage: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            textAlign: 'center',
+            lineHeight: 20,
+            marginBottom: spacing.lg,
+          },
+          modalActions: {
+            width: '100%',
+            gap: spacing.sm,
+          },
+          modalPrimaryBtn: {
+            width: '100%',
+            backgroundColor: _tc.gold,
+            borderRadius: radius.full,
+            paddingVertical: spacing.sm + 4,
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          modalPrimaryBtnText: {
+            ...textStyles.labelMd,
+            color: '#0D1117',
+            fontWeight: '700',
+          },
+          modalGhostBtn: {
+            width: '100%',
+            paddingVertical: spacing.sm,
+            alignItems: 'center',
+          },
+          modalGhostBtnText: {
+            ...textStyles.labelSm,
+            color: _tc.textMuted,
+          },
+        });
 
 export default LocationPermissionScreen;

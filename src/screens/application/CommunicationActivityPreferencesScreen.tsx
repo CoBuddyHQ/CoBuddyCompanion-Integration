@@ -32,7 +32,7 @@ import { ApplicationStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
 import { navigateToMissingRequirementReturn, cancelMissingRequirementFixAndReturn } from '../../navigation/missingRequirementNavigation';
 import { navigateToNextApplicationStep } from '../../navigation/applicationFlowResolver';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -42,7 +42,9 @@ import { ProfileService } from '../../services/api/services/profile.service';
 
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.SERVICE_STYLE_PREFERENCES>;
 
-const CommunicationActivityPreferencesScreen: React.FC<Props> = ({ navigation }) => {const { t } = useTranslation();
+const CommunicationActivityPreferencesScreen: React.FC<Props> = ({ navigation }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const admin = useAdminConfig();
   React.useEffect(() => {
     MasterDataService.fetchMasterData(true).catch(() => {});
@@ -87,10 +89,10 @@ const CommunicationActivityPreferencesScreen: React.FC<Props> = ({ navigation })
           
           accessibilityState={{ selected }}>
             <View style={[styles.optionIcon, selected && styles.optionIconSelected]}>
-              <Icon name={o.icon} size={20} color={selected ? colors.rootBg : colors.gold} />
+              <Icon name={o.icon} size={20} color={selected ? _tc.rootBg : _tc.gold} />
             </View>
             <Text style={[styles.optionLabel, selected && styles.optionLabelSelected]}>{o.label}</Text>
-            {selected && <Icon name="check-circle" size={18} color={colors.gold} />}
+            {selected && <Icon name="check-circle" size={18} color={_tc.gold} />}
           </TouchableOpacity>);
 
     })}
@@ -112,14 +114,14 @@ const CommunicationActivityPreferencesScreen: React.FC<Props> = ({ navigation })
 
           {/* Phase badge */}
           <View style={styles.phaseBadge}>
-            <Icon name="shield" size={13} color={colors.gold} />
+            <Icon name="shield" size={13} color={_tc.gold} />
             <Text style={styles.phaseBadgeText}>{t("content.application_kyc.CommActivityPreferencesContent.SECTION_BADGE")}</Text>
           </View>
 
           {/* Hero */}
           <View style={styles.heroWrap}>
             <View style={styles.heroCircle}>
-              <Icon name="tune" size={42} color={colors.gold} />
+              <Icon name="tune" size={42} color={_tc.gold} />
             </View>
           </View>
 
@@ -150,7 +152,7 @@ const CommunicationActivityPreferencesScreen: React.FC<Props> = ({ navigation })
                 value={commActivityPrefs.accessibilityNote}
                 onChangeText={(v) => updateCommActivityPrefs({ accessibilityNote: v })}
                 placeholder={t("content.application_kyc.CommActivityPreferencesContent.ACCESSIBILITY_PLACEHOLDER")}
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor={_tc.textMuted}
                 multiline
                 maxLength={200}
                 textAlignVertical="top"
@@ -163,7 +165,7 @@ const CommunicationActivityPreferencesScreen: React.FC<Props> = ({ navigation })
           {/* Privacy note */}
           <GlassCard style={styles.noteCard}>
             <View style={styles.noteRow}>
-              <Icon name="info" size={16} color={colors.gold} />
+              <Icon name="info" size={16} color={_tc.gold} />
               <Text style={styles.noteText}>{t("content.application_kyc.CommActivityPreferencesContent.PRIVACY_NOTE")}</Text>
             </View>
           </GlassCard>
@@ -186,138 +188,138 @@ const CommunicationActivityPreferencesScreen: React.FC<Props> = ({ navigation })
 
 };
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  flex: { flex: 1 },
-  scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg
-  },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.full,
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  phaseBadgeText: {
-    ...textStyles.labelSm,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1
-  },
-  heroWrap: { alignSelf: 'center' },
-  heroCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.gold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 4
-  },
-  headline: {
-    ...textStyles.displaySm,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: 'PlayfairDisplay-SemiBold'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
-  card: { gap: spacing.md },
-  cardTitle: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1.2
-  },
-  cardHint: {
-    ...textStyles.bodySm,
-    color: colors.textMuted
-  },
-  optionList: { gap: spacing.sm },
-  optionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  optionRowSelected: {
-    backgroundColor: `${colors.gold}10`,
-    borderColor: colors.border
-  },
-  optionIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  optionIconSelected: {
-    backgroundColor: colors.gold,
-    borderColor: colors.gold
-  },
-  optionLabel: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    flex: 1
-  },
-  optionLabelSelected: { color: colors.textPrimary },
-  
-  accessibilityInputWrap: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.sm,
-    backgroundColor: colors.elevatedSurface,
-    padding: spacing.md,
-    minHeight: 80
-  },
-  accessibilityInput: {
-    ...textStyles.bodyMd,
-    color: colors.textPrimary,
-    minHeight: 60,
-    lineHeight: 22
-  },
-  noteCard: {},
-  noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  noteText: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    flex: 1,
-    lineHeight: 20
-  },
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          flex: { flex: 1 },
+          scroll: { flex: 1 },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.lg,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg
+          },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.xs,
+            borderRadius: radius.full,
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          phaseBadgeText: {
+            ...textStyles.labelSm,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1
+          },
+          heroWrap: { alignSelf: 'center' },
+          heroCircle: {
+            width: 80,
+            height: 80,
+            borderRadius: 40,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: _tc.gold,
+            shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.15,
+            shadowRadius: 12,
+            elevation: 4
+          },
+          headline: {
+            ...textStyles.displaySm,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            fontFamily: 'PlayfairDisplay-SemiBold'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
+          card: { gap: spacing.md },
+          cardTitle: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1.2
+          },
+          cardHint: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted
+          },
+          optionList: { gap: spacing.sm },
+          optionRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.md,
+            padding: spacing.md,
+            borderRadius: radius.md,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          optionRowSelected: {
+            backgroundColor: `${_tc.gold}10`,
+            borderColor: _tc.border
+          },
+          optionIcon: {
+            width: 38,
+            height: 38,
+            borderRadius: 19,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          optionIconSelected: {
+            backgroundColor: _tc.gold,
+            borderColor: _tc.gold
+          },
+          optionLabel: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            flex: 1
+          },
+          optionLabelSelected: { color: _tc.textPrimary },
+          
+          accessibilityInputWrap: {
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: radius.sm,
+            backgroundColor: _tc.elevatedSurface,
+            padding: spacing.md,
+            minHeight: 80
+          },
+          accessibilityInput: {
+            ...textStyles.bodyMd,
+            color: _tc.textPrimary,
+            minHeight: 60,
+            lineHeight: 22
+          },
+          noteCard: {},
+          noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+          noteText: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            flex: 1,
+            lineHeight: 20
+          },
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.md,
+            paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border
+          }
+        });
 
 export default CommunicationActivityPreferencesScreen;

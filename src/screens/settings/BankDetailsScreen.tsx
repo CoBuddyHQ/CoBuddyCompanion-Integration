@@ -20,7 +20,7 @@ import { useApplicationStore } from '../../store/slices/applicationStore';
 import { KycService } from '../../services/api/services/kyc.service';
 import { apiGet } from '../../services/api/client';
 import { Endpoints } from '../../services/api/endpoints';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -45,6 +45,8 @@ const LabelledInput: React.FC<InputProps> = ({
   keyboardType = 'default', autoCapitalize = 'words',
   maxLength, secureTextEntry
 }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const inputStyles = useThemedStyles(_create_inputStyles);
   const [focused, setFocused] = useState(false);
   return (
     <View style={inputStyles.wrap}>
@@ -55,36 +57,38 @@ const LabelledInput: React.FC<InputProps> = ({
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={_tc.textMuted}
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
           maxLength={maxLength}
           secureTextEntry={secureTextEntry}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          selectionColor={colors.gold} />
+          selectionColor={_tc.gold} />
       </View>
     </View>);
 };
 
-const inputStyles = StyleSheet.create({
-  wrap: { marginBottom: spacing.md },
-  label: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.textSecondary, marginBottom: 6 },
-  inputWrap: {
-    backgroundColor: '#0D1B2E',
-    borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border,
-    paddingHorizontal: spacing.md
-  },
-  focused: { borderColor: colors.gold },
-  input: {
-    fontFamily: fontFamily.interRegular, fontSize: 14,
-    color: colors.textPrimary, paddingVertical: 13
-  }
-});
+const _create_inputStyles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          wrap: { marginBottom: spacing.md },
+          label: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.textSecondary, marginBottom: 6 },
+          inputWrap: {
+            backgroundColor: '#0D1B2E',
+            borderRadius: radius.md, borderWidth: 1.5, borderColor: _tc.border,
+            paddingHorizontal: spacing.md
+          },
+          focused: { borderColor: _tc.gold },
+          input: {
+            fontFamily: fontFamily.interRegular, fontSize: 14,
+            color: _tc.textPrimary, paddingVertical: 13
+          }
+        });
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function BankDetailsScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -237,7 +241,7 @@ export function BankDetailsScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader
         title={t('settings.bank_payout_details')}
         showBack
@@ -264,7 +268,7 @@ export function BankDetailsScreen(): React.JSX.Element {
 
             <View style={styles.currentTop}>
               <View style={styles.bankIconWrap}>
-                <Icon name="account-balance" size={22} color={colors.safetyGreen} />
+                <Icon name="account-balance" size={22} color={_tc.safetyGreen} />
               </View>
               <View style={styles.bankMid}>
                 <Text style={styles.bankName}>{displayBankName}</Text>
@@ -281,9 +285,9 @@ export function BankDetailsScreen(): React.JSX.Element {
                   <Icon
                     name={isBankVerified ? 'verified' : 'schedule'}
                     size={12}
-                    color={isBankVerified ? colors.safetyGreen : colors.warningAmber}
+                    color={isBankVerified ? _tc.safetyGreen : _tc.warningAmber}
                   />
-                  <Text style={[styles.verifiedText, !isBankVerified && { color: colors.warningAmber }]}>
+                  <Text style={[styles.verifiedText, !isBankVerified && { color: _tc.warningAmber }]}>
                     {isBankVerified ? ` ${t('settings.verified')} ` : ' Pending Verification '}
                   </Text>
                 </View>
@@ -317,7 +321,7 @@ export function BankDetailsScreen(): React.JSX.Element {
             { icon: 'schedule', label: t("content.settings.BankDetailsScreen.last_payout"), value: lifetimeEarnings > 0 ? 'Recorded' : 'None yet' }].
             map((stat, i) =>
             <View key={stat.label} style={[styles.statCell, i === 0 && styles.statCellRight]}>
-                <Icon name={stat.icon as any} size={16} color={colors.gold} />
+                <Icon name={stat.icon as any} size={16} color={_tc.gold} />
                 <Text style={styles.statValue}>{stat.value}</Text>
                 <Text style={styles.statLabel}>{stat.label}</Text>
               </View>
@@ -329,7 +333,7 @@ export function BankDetailsScreen(): React.JSX.Element {
                 ══════════════════════════════════════════ */}
           <View style={styles.formCard}>
             <View style={styles.formTitleRow}>
-              <Icon name="add-card" size={18} color={colors.gold} />
+              <Icon name="add-card" size={18} color={_tc.gold} />
               <Text style={styles.formTitle}> {t('settings.link_a_new_bank_account')} </Text>
             </View>
             <Text style={styles.formSubtitle}>
@@ -373,7 +377,7 @@ export function BankDetailsScreen(): React.JSX.Element {
                    SECURITY INFO STRIP
                 ══════════════════════════════════════════ */}
           <View style={styles.infoStrip}>
-            <Icon name="lock-outline" size={15} color={colors.gold} style={{ flexShrink: 0, marginTop: 1 }} />
+            <Icon name="lock-outline" size={15} color={_tc.gold} style={{ flexShrink: 0, marginTop: 1 }} />
             <Text style={styles.infoStripText}>
               Full account numbers are never stored on CoBuddy. Only the masked last 4 digits and IFSC are kept for payout display.
             </Text>
@@ -394,10 +398,10 @@ export function BankDetailsScreen(): React.JSX.Element {
           activeOpacity={0.85}
           accessibilityLabel={t("accessibility.verify_and_save_bank_account")}>
           {loading ?
-          <ActivityIndicator size="small" color={colors.rootBg} /> :
+          <ActivityIndicator size="small" color={_tc.rootBg} /> :
 
           <>
-              <Icon name="verified-user" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+              <Icon name="verified-user" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
               <Text style={styles.saveBtnText}> {t('settings.verify_save_account')} </Text>
             </>
           }
@@ -411,96 +415,96 @@ export default BankDetailsScreen;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
 
-  sectionLabel: {
-    fontFamily: fontFamily.interSemiBold, fontSize: 11,
-    color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.8,
-    marginBottom: spacing.sm
-  },
+          sectionLabel: {
+            fontFamily: fontFamily.interSemiBold, fontSize: 11,
+            color: _tc.textMuted, textTransform: 'uppercase', letterSpacing: 0.8,
+            marginBottom: spacing.sm
+          },
 
-  // Current account card
-  currentCard: {
-    backgroundColor: 'rgba(109,214,165,0.07)',
-    borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1, borderColor: 'rgba(109,214,165,0.22)',
-    marginBottom: spacing.md, overflow: 'hidden', position: 'relative'
-  },
-  currentGlow: {
-    position: 'absolute', top: -40, right: -40,
-    width: 120, height: 120, borderRadius: 60,
-    backgroundColor: 'rgba(109,214,165,0.08)'
-  },
-  currentTop: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: spacing.md, gap: spacing.md },
-  bankIconWrap: {
-    width: 46, height: 46, borderRadius: 23,
-    backgroundColor: 'rgba(109,214,165,0.14)',
-    borderWidth: 1.5, borderColor: 'rgba(109,214,165,0.28)',
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  bankMid: { flex: 1 },
-  bankName: { fontFamily: fontFamily.interBold, fontSize: 16, color: colors.textPrimary },
-  bankAcct: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textSecondary, marginTop: 3, letterSpacing: 1 },
-  bankHolder: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  verifiedBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: 'rgba(109,214,165,0.14)',
-    borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(109,214,165,0.28)',
-    paddingHorizontal: 8, paddingVertical: 3
-  },
-  verifiedText: { fontFamily: fontFamily.interBold, fontSize: 11, color: colors.safetyGreen },
-  detailRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' },
-  detailLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted },
-  detailValue: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.textSecondary },
-  defaultNote: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted,
-    marginTop: spacing.sm, fontStyle: 'italic' },
+          // Current account card
+          currentCard: {
+            backgroundColor: 'rgba(109,214,165,0.07)',
+            borderRadius: radius.xl, padding: spacing.lg,
+            borderWidth: 1, borderColor: 'rgba(109,214,165,0.22)',
+            marginBottom: spacing.md, overflow: 'hidden', position: 'relative'
+          },
+          currentGlow: {
+            position: 'absolute', top: -40, right: -40,
+            width: 120, height: 120, borderRadius: 60,
+            backgroundColor: 'rgba(109,214,165,0.08)'
+          },
+          currentTop: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: spacing.md, gap: spacing.md },
+          bankIconWrap: {
+            width: 46, height: 46, borderRadius: 23,
+            backgroundColor: 'rgba(109,214,165,0.14)',
+            borderWidth: 1.5, borderColor: 'rgba(109,214,165,0.28)',
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          bankMid: { flex: 1 },
+          bankName: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.textPrimary },
+          bankAcct: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textSecondary, marginTop: 3, letterSpacing: 1 },
+          bankHolder: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginTop: 2 },
+          verifiedBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: 4,
+            backgroundColor: 'rgba(109,214,165,0.14)',
+            borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(109,214,165,0.28)',
+            paddingHorizontal: 8, paddingVertical: 3
+          },
+          verifiedText: { fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.safetyGreen },
+          detailRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5,
+            borderTopWidth: 1, borderTopColor: _tc.hairline },
+          detailLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted },
+          detailValue: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.textSecondary },
+          defaultNote: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted,
+            marginTop: spacing.sm, fontStyle: 'italic' },
 
-  // Stats row
-  statsRow: { flexDirection: 'row', marginBottom: spacing.md },
-  statCell: { flex: 1, backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    padding: spacing.md, alignItems: 'center', gap: 4,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  statCellRight: { marginRight: spacing.sm },
-  statValue: { fontFamily: fontFamily.interBold, fontSize: 16, color: colors.textPrimary },
-  statLabel: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted },
+          // Stats row
+          statsRow: { flexDirection: 'row', marginBottom: spacing.md },
+          statCell: { flex: 1, backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            padding: spacing.md, alignItems: 'center', gap: 4,
+            borderWidth: 1, borderColor: _tc.hairline },
+          statCellRight: { marginRight: spacing.sm },
+          statValue: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.textPrimary },
+          statLabel: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted },
 
-  // Form card
-  formCard: {
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    marginBottom: spacing.md
-  },
-  formTitleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: 4 },
-  formTitle: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.gold },
-  formSubtitle: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted,
-    marginBottom: spacing.lg, lineHeight: 18 },
+          // Form card
+          formCard: {
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xl, padding: spacing.lg,
+            borderWidth: 1, borderColor: _tc.hairline,
+            marginBottom: spacing.md
+          },
+          formTitleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: 4 },
+          formTitle: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.gold },
+          formSubtitle: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted,
+            marginBottom: spacing.lg, lineHeight: 18 },
 
-  // Info strip
-  infoStrip: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
-    backgroundColor: 'rgba(214,168,79,0.07)',
-    borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)',
-    padding: spacing.md
-  },
-  infoStripText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted,
-    flex: 1, lineHeight: 18 },
-  infoStripBold: { fontFamily: fontFamily.interBold, color: colors.gold },
+          // Info strip
+          infoStrip: {
+            flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
+            backgroundColor: 'rgba(214,168,79,0.07)',
+            borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)',
+            padding: spacing.md
+          },
+          infoStripText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted,
+            flex: 1, lineHeight: 18 },
+          infoStripBold: { fontFamily: fontFamily.interBold, color: _tc.gold },
 
-  // Sticky bar
-  stickyBar: {
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)'
-  },
-  saveBtn: {
-    height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold
-  },
-  saveBtnDisabled: { opacity: 0.45 },
-  saveBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg }
-});
+          // Sticky bar
+          stickyBar: {
+            paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1, borderTopColor: _tc.hairline
+          },
+          saveBtn: {
+            height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.gold
+          },
+          saveBtnDisabled: { opacity: 0.45 },
+          saveBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+        });

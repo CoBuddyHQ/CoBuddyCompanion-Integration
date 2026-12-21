@@ -7,7 +7,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import {useNavigation} from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import {colors} from '../../theme/colors';
+import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import {fontFamily} from '../../theme/typography';
 import {spacing} from '../../theme/spacing';
 import {radius} from '../../theme/radius';
@@ -19,6 +19,8 @@ const BAR_MAX_HEIGHT = 120;
 
 
 export function WeeklyMonthlyEarningsScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();  
   const [tab, setTab] = useState<'weekly' | 'monthly'>('weekly');
@@ -85,7 +87,7 @@ export function WeeklyMonthlyEarningsScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('earnings.earnings_report')} showBack
         onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -120,7 +122,7 @@ export function WeeklyMonthlyEarningsScreen(): React.JSX.Element {
 
         {/* Total card */}
         <View style={s.totalCard}>
-          <Icon name="account-balance-wallet" size={20} color={colors.gold} />
+          <Icon name="account-balance-wallet" size={20} color={_tc.gold} />
           <Text style={s.totalLabel}>{tab === 'weekly' ? 'This Week' : 'This Month'}</Text>
           <Text style={s.totalAmount}>{displayTotal}</Text>
         </View>
@@ -136,7 +138,7 @@ export function WeeklyMonthlyEarningsScreen(): React.JSX.Element {
             <View key={row.label}>
               <View style={s.summaryRow}>
                 <View style={s.summaryLeft}>
-                  <Icon name={row.icon as any} size={18} color={colors.textMuted} />
+                  <Icon name={row.icon as any} size={18} color={_tc.textMuted} />
                   <Text style={s.summaryLabel}>{row.label}</Text>
                 </View>
                 <Text style={s.summaryValue}>{row.value}</Text>
@@ -153,37 +155,37 @@ export function WeeklyMonthlyEarningsScreen(): React.JSX.Element {
 }
 export default WeeklyMonthlyEarningsScreen;
 
-const s = StyleSheet.create({
-  root: {flex: 1, backgroundColor: colors.rootBg},
-  scroll: {flex: 1},
-  content: {paddingHorizontal: spacing.lg, paddingTop: spacing.md},
-  tabRow: {flexDirection: 'row', backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    padding: 4, marginBottom: spacing.md, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)'},
-  tab: {flex: 1, paddingVertical: 10, borderRadius: radius.lg, alignItems: 'center'},
-  tabActive: {backgroundColor: colors.gold},
-  tabText: {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textMuted},
-  tabTextActive: {color: colors.rootBg},
-  chartCard: {backgroundColor: colors.cardSurface, borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: spacing.md},
-  chartTitle: {fontFamily: fontFamily.interBold, fontSize: 13, color: colors.textMuted,
-    marginBottom: spacing.md, textTransform: 'uppercase', letterSpacing: 0.6},
-  barsRow: {flexDirection: 'row', alignItems: 'flex-end', gap: 8, height: BAR_MAX_HEIGHT + 24},
-  barCol: {flex: 1, alignItems: 'center', gap: 6},
-  barTrack: {flex: 1, width: '100%', justifyContent: 'flex-end'},
-  barFill: {backgroundColor: colors.gold, borderRadius: 4, width: '100%', minHeight: 4},
-  barLabel: {fontFamily: fontFamily.interBold, fontSize: 10, color: colors.textMuted},
-  totalCard: {flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.25)', padding: spacing.lg, marginBottom: spacing.md},
-  totalLabel: {fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted, flex: 1},
-  totalAmount: {fontFamily: fontFamily.playfairBold, fontSize: 26, color: colors.gold},
-  sectionLabel: {fontFamily: fontFamily.interBold, fontSize: 11, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm},
-  summaryCard: {backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)'},
-  summaryRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: spacing.md},
-  summaryLeft: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
-  summaryLabel: {fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textSecondary},
-  summaryValue: {fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary},
-  divider: {height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginHorizontal: spacing.md},
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: {flex: 1, backgroundColor: _tc.rootBg},
+          scroll: {flex: 1},
+          content: {paddingHorizontal: spacing.lg, paddingTop: spacing.md},
+          tabRow: {flexDirection: 'row', backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            padding: 4, marginBottom: spacing.md, borderWidth: 1, borderColor: _tc.hairline},
+          tab: {flex: 1, paddingVertical: 10, borderRadius: radius.lg, alignItems: 'center'},
+          tabActive: {backgroundColor: _tc.gold},
+          tabText: {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textMuted},
+          tabTextActive: {color: _tc.rootBg},
+          chartCard: {backgroundColor: _tc.cardSurface, borderRadius: radius.xl, padding: spacing.lg,
+            borderWidth: 1, borderColor: _tc.hairline, marginBottom: spacing.md},
+          chartTitle: {fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.textMuted,
+            marginBottom: spacing.md, textTransform: 'uppercase', letterSpacing: 0.6},
+          barsRow: {flexDirection: 'row', alignItems: 'flex-end', gap: 8, height: BAR_MAX_HEIGHT + 24},
+          barCol: {flex: 1, alignItems: 'center', gap: 6},
+          barTrack: {flex: 1, width: '100%', justifyContent: 'flex-end'},
+          barFill: {backgroundColor: _tc.gold, borderRadius: 4, width: '100%', minHeight: 4},
+          barLabel: {fontFamily: fontFamily.interBold, fontSize: 10, color: _tc.textMuted},
+          totalCard: {flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.xl,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.25)', padding: spacing.lg, marginBottom: spacing.md},
+          totalLabel: {fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted, flex: 1},
+          totalAmount: {fontFamily: fontFamily.playfairBold, fontSize: 26, color: _tc.gold},
+          sectionLabel: {fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm},
+          summaryCard: {backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline},
+          summaryRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: spacing.md},
+          summaryLeft: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
+          summaryLabel: {fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textSecondary},
+          summaryValue: {fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary},
+          divider: {height: 1, backgroundColor: _tc.subtleTint, marginHorizontal: spacing.md},
+        });

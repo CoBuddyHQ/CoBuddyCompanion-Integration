@@ -30,7 +30,7 @@ import ActionButton from '../../components/actions/ActionButton';
 import { ApplicationStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
 import { navigateToNextApplicationStep } from '../../navigation/applicationFlowResolver';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -41,6 +41,8 @@ import { KycService } from '../../services/api/services/kyc.service';
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.ELIGIBILITY_CONFIRMATION>;
 
 const EligibilityConfirmationScreen: React.FC<Props> = ({ navigation }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const { eligibilityConfirmed, setEligibilityConfirmed, setCurrentStage, onboardingStatus, hydrateOnboardingStatus } = useApplicationStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -95,17 +97,17 @@ const EligibilityConfirmationScreen: React.FC<Props> = ({ navigation }) => {
 
         {/* Phase badge */}
         <View style={styles.phaseBadge}>
-          <Icon name="shield" size={13} color={colors.gold} />
+          <Icon name="shield" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t("content.application_kyc.EligibilityContent.BADGE_LABEL")}</Text>
         </View>
 
         {/* Hero */}
         <View style={styles.heroWrap}>
           <View style={styles.heroCircle}>
-            <Icon name="fact-check" size={44} color={colors.gold} />
+            <Icon name="fact-check" size={44} color={_tc.gold} />
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="verified-user" size={16} color={colors.gold} />
+            <Icon name="verified-user" size={16} color={_tc.gold} />
           </View>
         </View>
 
@@ -134,7 +136,7 @@ const EligibilityConfirmationScreen: React.FC<Props> = ({ navigation }) => {
                     <Icon
                       name={checked ? 'check-circle' : item.icon}
                       size={20}
-                      color={checked ? colors.rootBg : colors.gold} />
+                      color={checked ? _tc.rootBg : _tc.gold} />
                     
                   </View>
                   {/* Text */}
@@ -182,157 +184,157 @@ const EligibilityConfirmationScreen: React.FC<Props> = ({ navigation }) => {
 
 };
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg
-  },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.full,
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  phaseBadgeText: {
-    ...textStyles.labelSm,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1
-  },
-  heroWrap: {
-    alignSelf: 'center',
-    position: 'relative'
-  },
-  heroCircle: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.gold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.18,
-    shadowRadius: 14,
-    elevation: 5
-  },
-  heroBadge: {
-    position: 'absolute',
-    bottom: -2,
-    right: -2,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.secondaryBg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  headline: {
-    ...textStyles.displaySm,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: 'PlayfairDisplay-SemiBold'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
-  card: { gap: spacing.md },
-  cardTitle: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1.2
-  },
-  cardBody: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    lineHeight: 20
-  },
-  confirmList: { gap: spacing.sm },
-  confirmRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  confirmRowChecked: {
-    borderColor: colors.border,
-    backgroundColor: `${colors.gold}12`
-  },
-  confirmIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0
-  },
-  confirmIconChecked: {
-    backgroundColor: colors.gold,
-    borderColor: colors.gold
-  },
-  confirmText: { flex: 1, gap: 2 },
-  confirmLabel: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    lineHeight: 22
-  },
-  confirmLabelChecked: { color: colors.textPrimary },
-  confirmNote: {
-    ...textStyles.bodySm,
-    color: colors.textMuted,
-    lineHeight: 18
-  },
-  progressHint: {
-    alignSelf: 'center',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.full,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  progressHintText: {
-    ...textStyles.labelSm,
-    color: colors.textMuted
-  },
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    gap: spacing.xs
-  },
-  disabledTip: {
-    ...textStyles.bodySm,
-    color: colors.textMuted,
-    textAlign: 'center'
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.lg,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg
+          },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.xs,
+            borderRadius: radius.full,
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          phaseBadgeText: {
+            ...textStyles.labelSm,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1
+          },
+          heroWrap: {
+            alignSelf: 'center',
+            position: 'relative'
+          },
+          heroCircle: {
+            width: 88,
+            height: 88,
+            borderRadius: 44,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: _tc.gold,
+            shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.18,
+            shadowRadius: 14,
+            elevation: 5
+          },
+          heroBadge: {
+            position: 'absolute',
+            bottom: -2,
+            right: -2,
+            width: 28,
+            height: 28,
+            borderRadius: 14,
+            backgroundColor: _tc.secondaryBg,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          headline: {
+            ...textStyles.displaySm,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            fontFamily: 'PlayfairDisplay-SemiBold'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
+          card: { gap: spacing.md },
+          cardTitle: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1.2
+          },
+          cardBody: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            lineHeight: 20
+          },
+          confirmList: { gap: spacing.sm },
+          confirmRow: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.md,
+            padding: spacing.md,
+            borderRadius: radius.md,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          confirmRowChecked: {
+            borderColor: _tc.border,
+            backgroundColor: `${_tc.gold}12`
+          },
+          confirmIcon: {
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0
+          },
+          confirmIconChecked: {
+            backgroundColor: _tc.gold,
+            borderColor: _tc.gold
+          },
+          confirmText: { flex: 1, gap: 2 },
+          confirmLabel: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            lineHeight: 22
+          },
+          confirmLabelChecked: { color: _tc.textPrimary },
+          confirmNote: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted,
+            lineHeight: 18
+          },
+          progressHint: {
+            alignSelf: 'center',
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.xs,
+            borderRadius: radius.full,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          progressHintText: {
+            ...textStyles.labelSm,
+            color: _tc.textMuted
+          },
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.md,
+            paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border,
+            gap: spacing.xs
+          },
+          disabledTip: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted,
+            textAlign: 'center'
+          }
+        });
 
 export default EligibilityConfirmationScreen;

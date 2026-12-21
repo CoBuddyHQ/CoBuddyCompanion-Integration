@@ -9,7 +9,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { useSessionStore } from '../../store/slices/sessionStore';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -20,6 +20,8 @@ import { useAdminConfig } from '../../config/adminValues';
 import { MasterDataService } from '../../services/api/services/masterData.service';
 
 export function EarlyEndSessionScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const admin = useAdminConfig();
   React.useEffect(() => {
@@ -65,14 +67,14 @@ export function EarlyEndSessionScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('sessions.end_session_early')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
       <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
         {/* Warning card */}
         <View style={s.warnCard}>
-          <Icon name="warning-amber" size={20} color={colors.softWarning} />
+          <Icon name="warning-amber" size={20} color={_tc.softWarning} />
           <Text style={s.warnText}>
              {t('sessions.ending_early_may_affect_your_ratings_and_earnings_please_select_a_reason_below')} </Text>
         </View>
@@ -134,53 +136,53 @@ export function EarlyEndSessionScreen(): React.JSX.Element {
 }
 export default EarlyEndSessionScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
 
-  warnCard: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
-    backgroundColor: 'rgba(255,171,64,0.09)', borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,171,64,0.28)',
-    padding: spacing.lg, marginBottom: spacing.lg
-  },
-  warnText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.softWarning, flex: 1, lineHeight: 21 },
+          warnCard: {
+            flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
+            backgroundColor: 'rgba(255,171,64,0.09)', borderRadius: radius.xl,
+            borderWidth: 1, borderColor: 'rgba(255,171,64,0.28)',
+            padding: spacing.lg, marginBottom: spacing.lg
+          },
+          warnText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.softWarning, flex: 1, lineHeight: 21 },
 
-  sectionTitle: { fontFamily: fontFamily.interBold, fontSize: 12, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
+          sectionTitle: { fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
 
-  reasonPill: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1.5, borderColor: colors.border,
-    padding: spacing.md, marginBottom: spacing.sm
-  },
-  reasonPillActive: { borderColor: colors.gold, backgroundColor: 'rgba(214,168,79,0.07)' },
-  reasonRadio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  reasonRadioActive: { borderColor: colors.gold },
-  reasonRadioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.gold },
-  reasonLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textSecondary },
-  reasonLabelActive: { color: colors.textPrimary },
+          reasonPill: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1.5, borderColor: _tc.border,
+            padding: spacing.md, marginBottom: spacing.sm
+          },
+          reasonPillActive: { borderColor: _tc.gold, backgroundColor: 'rgba(214,168,79,0.07)' },
+          reasonRadio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+          reasonRadioActive: { borderColor: _tc.gold },
+          reasonRadioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: _tc.gold },
+          reasonLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textSecondary },
+          reasonLabelActive: { color: _tc.textPrimary },
 
-  earningsCard: {
-    backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    padding: spacing.lg, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)'
-  },
-  earningsRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 },
-  earningsDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.06)', marginVertical: spacing.sm },
-  earningsLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted },
-  earningsValue: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary },
-  earningsRed: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.softWarning },
+          earningsCard: {
+            backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            padding: spacing.lg, borderWidth: 1, borderColor: _tc.hairline
+          },
+          earningsRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 },
+          earningsDivider: { height: 1, backgroundColor: _tc.subtleTint, marginVertical: spacing.sm },
+          earningsLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted },
+          earningsValue: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textPrimary },
+          earningsRed: { fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.softWarning },
 
-  bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)', gap: spacing.sm },
-  btnRed: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.softWarning },
-  btnDisabled: { opacity: 0.45 },
-  btnRedText: { fontFamily: fontFamily.interBold, fontSize: 15, color: '#fff' },
-  btnOutline: { height: 48, alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.40)' },
-  btnOutlineText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.gold }
-});
+          bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.hairline, gap: spacing.sm },
+          btnRed: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.softWarning },
+          btnDisabled: { opacity: 0.45 },
+          btnRedText: { fontFamily: fontFamily.interBold, fontSize: 15, color: '#fff' },
+          btnOutline: { height: 48, alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.40)' },
+          btnOutlineText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.gold }
+        });

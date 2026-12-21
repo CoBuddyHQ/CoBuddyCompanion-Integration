@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import { useUIStore, AppLanguage } from '../../store/slices/uiStore';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -22,6 +22,8 @@ import { apiPut } from '../../services/api/client';
 import { Endpoints } from '../../services/api/endpoints';
 
 export function AppLanguageSettingsScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const admin = useAdminConfig();
   const navigation = useNavigation<any>();
@@ -57,12 +59,12 @@ export function AppLanguageSettingsScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
 
       <View style={s.header}>
         <TouchableOpacity accessibilityRole="button" onPress={() => navigation.canGoBack() ? navigation.goBack() : undefined}
         style={s.hBtn} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-          <Icon name="arrow-back" size={22} color={colors.textPrimary} />
+          <Icon name="arrow-back" size={22} color={_tc.textPrimary} />
         </TouchableOpacity>
         <Text style={s.hTitle}> {t('settings.app_language')} </Text>
         <TouchableOpacity accessibilityRole="button" onPress={handleSave} style={s.hBtn}>
@@ -90,7 +92,7 @@ export function AppLanguageSettingsScreen(): React.JSX.Element {
                     <Text style={s.rowSub}>{lang.sub}</Text>
                   </View>
                   <Icon name={active ? 'check-circle' : lang.supported ? 'radio-button-unchecked' : 'lock-outline'}
-                  size={22} color={active ? colors.gold : colors.textMuted} />
+                  size={22} color={active ? _tc.gold : _tc.textMuted} />
                 </TouchableOpacity>
               </View>);
 
@@ -98,7 +100,7 @@ export function AppLanguageSettingsScreen(): React.JSX.Element {
         </View>
 
         <View style={s.banner}>
-          <Icon name="info-outline" size={16} color={colors.gold} style={{ flexShrink: 0 }} />
+          <Icon name="info-outline" size={16} color={_tc.gold} style={{ flexShrink: 0 }} />
           <Text style={s.bannerText}>
             {t('settings.only_english_bundled', { defaultValue: 'English is currently active. Additional app interface translations are coming soon.' })}
           </Text>
@@ -111,28 +113,28 @@ export function AppLanguageSettingsScreen(): React.JSX.Element {
 }
 export default AppLanguageSettingsScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.07)' },
-  hBtn: { minWidth: 48, alignItems: 'center' },
-  hTitle: { fontFamily: fontFamily.interBold, fontSize: 17, color: colors.textPrimary },
-  saveText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.gold },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  subtitle: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary,
-    marginBottom: spacing.md, lineHeight: 19 },
-  card: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: spacing.md },
-  sep: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginHorizontal: spacing.md },
-  row: { flexDirection: 'row', alignItems: 'center', padding: spacing.md, gap: spacing.md },
-  rowText: { flex: 1 },
-  rowLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 16, color: colors.textSecondary, marginBottom: 2 },
-  rowLabelActive: { color: colors.textPrimary },
-  rowSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: 'rgba(214,168,79,0.08)', borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)', padding: spacing.md },
-  bannerText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.gold, flex: 1 }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+            paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
+            borderBottomWidth: 1, borderBottomColor: _tc.hairline },
+          hBtn: { minWidth: 48, alignItems: 'center' },
+          hTitle: { fontFamily: fontFamily.interBold, fontSize: 17, color: _tc.textPrimary },
+          saveText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.gold },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          subtitle: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary,
+            marginBottom: spacing.md, lineHeight: 19 },
+          card: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, marginBottom: spacing.md },
+          sep: { height: 1, backgroundColor: _tc.subtleTint, marginHorizontal: spacing.md },
+          row: { flexDirection: 'row', alignItems: 'center', padding: spacing.md, gap: spacing.md },
+          rowText: { flex: 1 },
+          rowLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 16, color: _tc.textSecondary, marginBottom: 2 },
+          rowLabelActive: { color: _tc.textPrimary },
+          rowSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted },
+          banner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            backgroundColor: 'rgba(214,168,79,0.08)', borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)', padding: spacing.md },
+          bannerText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.gold, flex: 1 }
+        });

@@ -22,13 +22,15 @@ import AppHeader from '../../components/layout/AppHeader';
 import { isTerminalSessionStatus, useSessionStore } from '../../store/slices/sessionStore';
 import { requestLocationAccess } from '../../services/devicePermissions';
 import { DeviceCoordinates, startDeviceLocationWatch } from '../../services/deviceLocation';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useTranslation } from "react-i18next";
 
 export function LiveLocationSharingScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -220,7 +222,7 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('sessions.live_location')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -248,15 +250,15 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
           {/* Pulsing dot */}
           <View style={s.dotOuter}>
             <Animated.View style={[s.dotPulse, { opacity: gpsStatus === 'live' ? dotOpacity : 0.2 }]} />
-            <View style={[s.dotInner, gpsStatus === 'unavailable' && { backgroundColor: colors.softWarning }]} />
+            <View style={[s.dotInner, gpsStatus === 'unavailable' && { backgroundColor: _tc.softWarning }]} />
           </View>
 
-          <Text style={{ fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.textPrimary, marginTop: 8 }}>
+          <Text style={{ fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.textPrimary, marginTop: 8 }}>
             {lastCoords
               ? `${lastCoords.latitude.toFixed(5)}, ${lastCoords.longitude.toFixed(5)}`
               : 'Coordinates unavailable'}
           </Text>
-          <Text style={{ fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, marginTop: 2 }}>
+          <Text style={{ fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, marginTop: 2 }}>
             Last update: {ageLabel}
           </Text>
 
@@ -278,7 +280,7 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
 
           {/* Accuracy label */}
           <View style={s.accuracyBadge}>
-            <Icon name="gps-fixed" size={11} color={colors.safetyGreen} />
+            <Icon name="gps-fixed" size={11} color={_tc.safetyGreen} />
             <Text style={s.accuracyText}>
               {lastCoords?.accuracy !== undefined
                 ? `±${Math.round(lastCoords.accuracy)}m`
@@ -298,8 +300,8 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
               }
             }}
             style={[s.stopBtn, { marginBottom: spacing.md }]}>
-            <Icon name="refresh" size={16} color={colors.gold} />
-            <Text style={[s.stopBtnText, { color: colors.gold }]}>
+            <Icon name="refresh" size={16} color={_tc.gold} />
+            <Text style={[s.stopBtnText, { color: _tc.gold }]}>
               {statusNote.includes('Settings') ? 'Open Android Settings' : 'Retry Live GPS'}
             </Text>
           </TouchableOpacity>
@@ -309,7 +311,7 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
         <View style={s.infoCard}>
           <View style={s.infoRow}>
             <View style={s.infoIconWrap}>
-              <Icon name="shield" size={16} color={colors.safetyGreen} />
+              <Icon name="shield" size={16} color={_tc.safetyGreen} />
             </View>
             <View style={s.infoMid}>
               <Text style={s.infoLabel}> {t('sessions.shared_with')} </Text>
@@ -321,7 +323,7 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
 
           <View style={s.infoRow}>
             <View style={[s.infoIconWrap, { backgroundColor: 'rgba(214,168,79,0.10)' }]}>
-              <Icon name="schedule" size={16} color={colors.gold} />
+              <Icon name="schedule" size={16} color={_tc.gold} />
             </View>
             <View style={s.infoMid}>
               <Text style={s.infoLabel}> {t('sessions.session_ends_in')} </Text>
@@ -333,7 +335,7 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
 
           <View style={s.infoRow}>
             <View style={[s.infoIconWrap, { backgroundColor: 'rgba(255,255,255,0.05)' }]}>
-              <Icon name="stop-circle" size={16} color={colors.textMuted} />
+              <Icon name="stop-circle" size={16} color={_tc.textMuted} />
             </View>
             <View style={s.infoMid}>
               <Text style={s.infoLabel}> {t('sessions.auto_stops_when_session_ends')} </Text>
@@ -345,7 +347,7 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
         {/* Emergency contacts toggle — honestly reports unconfigured dispatch */}
         <View style={s.toggleCard}>
           <View style={s.toggleLeft}>
-            <Icon name="contacts" size={18} color={colors.textMuted} />
+            <Icon name="contacts" size={18} color={_tc.textMuted} />
             <View style={s.toggleMid}>
               <Text style={s.toggleLabel}> {t('sessions.share_with_emergency_contacts')} </Text>
               <Text style={s.toggleSub}>Not configured yet — live GPS is shared with the CoBuddy safety team only, not sent to contacts.</Text>
@@ -354,8 +356,8 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
           <Switch
             value={shareContacts}
             onValueChange={handleToggleEmergencyContacts}
-            trackColor={{ false: colors.elevatedSurface, true: 'rgba(109,214,165,0.30)' }}
-            thumbColor={colors.border} />
+            trackColor={{ false: _tc.elevatedSurface, true: 'rgba(109,214,165,0.30)' }}
+            thumbColor={_tc.border} />
           
         </View>
 
@@ -363,7 +365,7 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
         {!isSessionEnded && stopSync !== 'confirmed' && (
           <TouchableOpacity accessibilityRole="button" style={s.stopBtn} disabled={stopSync === 'pending'}
             onPress={stopSync === 'failed' ? () => { void haltSharing(true); } : handleStopSharing} activeOpacity={0.7}>
-            <Icon name="location-off" size={15} color={colors.softWarning} />
+            <Icon name="location-off" size={15} color={_tc.softWarning} />
             <Text style={s.stopBtnText}>
               {stopSync === 'failed' ? 'Retry stop confirmation'
                 : stopSync === 'pending' ? 'Confirming stop…' : t('sessions.stop_sharing_early')}
@@ -378,89 +380,89 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
 }
 export default LiveLocationSharingScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
 
-  statusBanner: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: 'rgba(109,214,165,0.08)',
-    borderWidth: 1, borderColor: 'rgba(109,214,165,0.22)',
-    borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md
-  },
-  statusEmoji: { fontSize: 18 },
-  statusText: { fontFamily: fontFamily.interRegular, fontSize: 13,
-    color: colors.textSecondary, flex: 1, lineHeight: 19 },
-  statusBold: { fontFamily: fontFamily.interBold, color: colors.safetyGreen },
+          statusBanner: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            backgroundColor: 'rgba(109,214,165,0.08)',
+            borderWidth: 1, borderColor: 'rgba(109,214,165,0.22)',
+            borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md
+          },
+          statusEmoji: { fontSize: 18 },
+          statusText: { fontFamily: fontFamily.interRegular, fontSize: 13,
+            color: _tc.textSecondary, flex: 1, lineHeight: 19 },
+          statusBold: { fontFamily: fontFamily.interBold, color: _tc.safetyGreen },
 
-  mapCard: {
-    height: 300, borderRadius: radius.xl, overflow: 'hidden',
-    backgroundColor: '#0B1726',
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)',
-    marginBottom: spacing.md, position: 'relative',
-    alignItems: 'center', justifyContent: 'center'
-  },
-  gridH: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.04)' },
-  gridV: { position: 'absolute', top: 0, bottom: 0, width: 1, backgroundColor: 'rgba(255,255,255,0.04)' },
+          mapCard: {
+            height: 300, borderRadius: radius.xl, overflow: 'hidden',
+            backgroundColor: '#0B1726',
+            borderWidth: 1, borderColor: _tc.hairline,
+            marginBottom: spacing.md, position: 'relative',
+            alignItems: 'center', justifyContent: 'center'
+          },
+          gridH: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: _tc.subtleTint },
+          gridV: { position: 'absolute', top: 0, bottom: 0, width: 1, backgroundColor: _tc.subtleTint },
 
-  dotOuter: { alignItems: 'center', justifyContent: 'center', width: 60, height: 60 },
-  dotPulse: {
-    position: 'absolute', width: 56, height: 56, borderRadius: 28,
-    backgroundColor: 'rgba(214,168,79,0.20)',
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.35)'
-  },
-  dotInner: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.gold,
-    borderWidth: 3, borderColor: '#fff' },
+          dotOuter: { alignItems: 'center', justifyContent: 'center', width: 60, height: 60 },
+          dotPulse: {
+            position: 'absolute', width: 56, height: 56, borderRadius: 28,
+            backgroundColor: 'rgba(214,168,79,0.20)',
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.35)'
+          },
+          dotInner: { width: 18, height: 18, borderRadius: 9, backgroundColor: _tc.gold,
+            borderWidth: 3, borderColor: '#fff' },
 
-  liveBadge: {
-    position: 'absolute', top: 12, left: 12,
-    flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: 'rgba(200,40,40,0.80)',
-    borderRadius: radius.full, paddingHorizontal: 10, paddingVertical: 4
-  },
-  liveRedDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#fff' },
-  liveBadgeText: { fontFamily: fontFamily.interBold, fontSize: 10, color: '#fff', letterSpacing: 1 },
+          liveBadge: {
+            position: 'absolute', top: 12, left: 12,
+            flexDirection: 'row', alignItems: 'center', gap: 5,
+            backgroundColor: 'rgba(200,40,40,0.80)',
+            borderRadius: radius.full, paddingHorizontal: 10, paddingVertical: 4
+          },
+          liveRedDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#fff' },
+          liveBadgeText: { fontFamily: fontFamily.interBold, fontSize: 10, color: '#fff', letterSpacing: 1 },
 
-  accuracyBadge: {
-    position: 'absolute', bottom: 12, right: 12,
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: 'rgba(109,214,165,0.12)',
-    borderRadius: radius.full, paddingHorizontal: 9, paddingVertical: 4,
-    borderWidth: 1, borderColor: 'rgba(109,214,165,0.25)'
-  },
-  accuracyText: { fontFamily: fontFamily.interSemiBold, fontSize: 10, color: colors.safetyGreen },
+          accuracyBadge: {
+            position: 'absolute', bottom: 12, right: 12,
+            flexDirection: 'row', alignItems: 'center', gap: 4,
+            backgroundColor: 'rgba(109,214,165,0.12)',
+            borderRadius: radius.full, paddingHorizontal: 9, paddingVertical: 4,
+            borderWidth: 1, borderColor: 'rgba(109,214,165,0.25)'
+          },
+          accuracyText: { fontFamily: fontFamily.interSemiBold, fontSize: 10, color: _tc.safetyGreen },
 
-  infoCard: {
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    marginBottom: spacing.md
-  },
-  infoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 4 },
-  infoIconWrap: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: 'rgba(109,214,165,0.10)',
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  infoMid: { flex: 1 },
-  infoLabel: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted },
-  infoValue: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary, marginTop: 2 },
-  infoValueMuted: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  rowDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginVertical: spacing.sm },
+          infoCard: {
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xl, padding: spacing.lg,
+            borderWidth: 1, borderColor: _tc.hairline,
+            marginBottom: spacing.md
+          },
+          infoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 4 },
+          infoIconWrap: {
+            width: 36, height: 36, borderRadius: 18,
+            backgroundColor: 'rgba(109,214,165,0.10)',
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          infoMid: { flex: 1 },
+          infoLabel: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted },
+          infoValue: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textPrimary, marginTop: 2 },
+          infoValueMuted: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginTop: 2 },
+          rowDivider: { height: 1, backgroundColor: _tc.subtleTint, marginVertical: spacing.sm },
 
-  toggleCard: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    marginBottom: spacing.lg
-  },
-  toggleLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  toggleMid: { flex: 1 },
-  toggleLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary },
-  toggleSub: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, marginTop: 2 },
+          toggleCard: {
+            flexDirection: 'row', alignItems: 'center',
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xl, padding: spacing.lg,
+            borderWidth: 1, borderColor: _tc.hairline,
+            marginBottom: spacing.lg
+          },
+          toggleLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+          toggleMid: { flex: 1 },
+          toggleLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary },
+          toggleSub: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, marginTop: 2 },
 
-  stopBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  stopBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.softWarning }
-});
+          stopBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+          stopBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.softWarning }
+        });

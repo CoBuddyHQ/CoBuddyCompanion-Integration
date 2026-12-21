@@ -11,7 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useTranslation } from 'react-i18next';
 
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { radius } from '../../theme/radius';
 import { spacing } from '../../theme/spacing';
 import { textStyles } from '../../theme/typography';
@@ -31,6 +31,8 @@ export function OnboardingPolicyModal({
   docType,
   onClose,
 }: OnboardingPolicyModalProps): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const admin = useAdminConfig();
 
@@ -154,7 +156,7 @@ export function OnboardingPolicyModal({
             style={styles.closeBtn}
             onPress={onClose}
           >
-            <Icon name="close" size={22} color={colors.textPrimary} />
+            <Icon name="close" size={22} color={_tc.textPrimary} />
           </TouchableOpacity>
         </View>
 
@@ -165,7 +167,7 @@ export function OnboardingPolicyModal({
         >
           {publishedMatch?.version ? (
             <View style={styles.versionBadge}>
-              <Icon name="verified-user" size={14} color={colors.gold} />
+              <Icon name="verified-user" size={14} color={_tc.gold} />
               <Text style={styles.versionText}>v{publishedMatch.version}</Text>
             </View>
           ) : null}
@@ -196,73 +198,73 @@ export function OnboardingPolicyModal({
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  headerTitle: {
-    ...textStyles.headlineMd,
-    color: colors.textPrimary,
-    flex: 1,
-    marginRight: spacing.sm,
-  },
-  closeBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  scroll: { flex: 1 },
-  content: { padding: spacing.lg, gap: spacing.md },
-  versionBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: spacing.xs,
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.full,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-  },
-  versionText: { ...textStyles.labelSm, color: colors.gold },
-  sectionCard: {
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    gap: spacing.xs,
-  },
-  sectionHeading: { ...textStyles.labelLg, color: colors.gold },
-  bodyText: { ...textStyles.bodyMd, color: colors.textSecondary, lineHeight: 22 },
-  footer: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.rootBg,
-  },
-  doneBtn: {
-    width: '100%',
-    backgroundColor: colors.gold,
-    borderRadius: radius.md,
-    paddingVertical: spacing.md,
-    alignItems: 'center',
-  },
-  doneBtnText: { ...textStyles.labelLg, color: colors.rootBg },
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          header: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingHorizontal: spacing.lg,
+            paddingVertical: spacing.md,
+            borderBottomWidth: 1,
+            borderBottomColor: _tc.border,
+          },
+          headerTitle: {
+            ...textStyles.headlineMd,
+            color: _tc.textPrimary,
+            flex: 1,
+            marginRight: spacing.sm,
+          },
+          closeBtn: {
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          scroll: { flex: 1 },
+          content: { padding: spacing.lg, gap: spacing.md },
+          versionBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            alignSelf: 'flex-start',
+            gap: spacing.xs,
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: radius.full,
+            paddingHorizontal: spacing.sm,
+            paddingVertical: 4,
+          },
+          versionText: { ...textStyles.labelSm, color: _tc.gold },
+          sectionCard: {
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.lg,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            padding: spacing.md,
+            gap: spacing.xs,
+          },
+          sectionHeading: { ...textStyles.labelLg, color: _tc.gold },
+          bodyText: { ...textStyles.bodyMd, color: _tc.textSecondary, lineHeight: 22 },
+          footer: {
+            paddingHorizontal: spacing.lg,
+            paddingVertical: spacing.md,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border,
+            backgroundColor: _tc.rootBg,
+          },
+          doneBtn: {
+            width: '100%',
+            backgroundColor: _tc.gold,
+            borderRadius: radius.md,
+            paddingVertical: spacing.md,
+            alignItems: 'center',
+          },
+          doneBtnText: { ...textStyles.labelLg, color: _tc.rootBg },
+        });
 
 export default OnboardingPolicyModal;

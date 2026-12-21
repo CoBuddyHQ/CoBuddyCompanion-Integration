@@ -31,7 +31,7 @@ import GlassCard from '../../components/cards/GlassCard';
 import ActionButton from '../../components/actions/ActionButton';
 import { ApplicationStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -52,6 +52,8 @@ const APPLICATION_PHASES = [
 type ButtonMode = 'loading' | 'begin' | 'continue' | 'review' | 'submitted';
 
 const JourneyIntroScreen: React.FC<Props> = ({ navigation }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const { setCurrentStage, hydrateOnboardingStatus } = useApplicationStore();
   const [buttonMode, setButtonMode] = useState<ButtonMode>('loading');
@@ -139,16 +141,16 @@ const JourneyIntroScreen: React.FC<Props> = ({ navigation }) => {
         {/* Hero icon */}
         {/* Phase badge */}
         <View style={styles.phaseBadge}>
-          <Icon name="adjust" size={13} color={colors.gold} />
+          <Icon name="adjust" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t("content.application_kyc.JourneyIntroContent.SECTION_BADGE")}</Text>
         </View>
 
         <View style={styles.heroWrap}>
           <View style={styles.heroCircle}>
-            <Icon name="flight-takeoff" size={44} color={colors.gold} />
+            <Icon name="flight-takeoff" size={44} color={_tc.gold} />
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="verified-user" size={16} color={colors.gold} />
+            <Icon name="verified-user" size={16} color={_tc.gold} />
           </View>
         </View>
 
@@ -167,7 +169,7 @@ const JourneyIntroScreen: React.FC<Props> = ({ navigation }) => {
               return (
                 <View key={`ui-opt-${idx}-${phase.id}`} style={styles.phaseRow}>
                   <View style={styles.phaseIconWrap}>
-                    <Icon name={phase.icon} size={20} color={colors.gold} />
+                    <Icon name={phase.icon} size={20} color={_tc.gold} />
                   </View>
                   <View style={styles.phaseTextWrap}>
                     <View style={styles.phaseLabelRow}>
@@ -184,14 +186,14 @@ const JourneyIntroScreen: React.FC<Props> = ({ navigation }) => {
 
         {/* Save note */}
         <View style={styles.savePill}>
-          <Icon name="save" size={14} color={colors.safetyGreen} />
+          <Icon name="save" size={14} color={_tc.safetyGreen} />
           <Text style={styles.savePillText}>{t("content.application_kyc.JourneyIntroContent.SAVE_NOTE")}</Text>
         </View>
 
         {/* Privacy card */}
         <GlassCard style={styles.privacyCard}>
           <View style={styles.privacyRow}>
-            <Icon name="lock" size={18} color={colors.gold} />
+            <Icon name="lock" size={18} color={_tc.gold} />
             <Text style={styles.privacyText}>{t("content.application_kyc.JourneyIntroContent.PRIVACY_NOTE")}</Text>
           </View>
         </GlassCard>
@@ -202,7 +204,7 @@ const JourneyIntroScreen: React.FC<Props> = ({ navigation }) => {
       <View style={styles.ctaWrap}>
         {buttonMode === 'loading' ? (
           <View style={styles.loadingWrap}>
-            <ActivityIndicator size="small" color={colors.gold} />
+            <ActivityIndicator size="small" color={_tc.gold} />
             <Text style={styles.loadingText}>Checking your progress…</Text>
           </View>
         ) : (
@@ -218,165 +220,165 @@ const JourneyIntroScreen: React.FC<Props> = ({ navigation }) => {
 
 };
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg
-  },
-  heroWrap: {
-    alignSelf: 'center',
-    position: 'relative',
-    marginBottom: spacing.sm
-  },
-  heroCircle: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.gold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.2,
-    shadowRadius: 16,
-    elevation: 6
-  },
-  heroBadge: {
-    position: 'absolute',
-    bottom: -2,
-    right: -2,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.secondaryBg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: 'PlayfairDisplay-SemiBold'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
-  card: { gap: spacing.md },
-  cardTitle: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1.2
-  },
-  cardBody: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    lineHeight: 20
-  },
-  phaseList: { gap: spacing.md, marginTop: spacing.sm },
-  phaseRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md
-  },
-  phaseIconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.elevatedSurface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  phaseTextWrap: { flex: 1, gap: 2 },
-  phaseLabelRow: { flexDirection: 'row', gap: spacing.xs },
-  phaseStep: {
-    ...textStyles.labelMd,
-    color: colors.gold
-  },
-  phaseLabel: {
-    ...textStyles.labelMd,
-    color: colors.textPrimary
-  },
-  phaseDesc: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary
-  },
-  savePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.full,
-    backgroundColor: `${colors.safetyGreen}18`,
-    borderWidth: 1,
-    borderColor: `${colors.safetyGreen}30`
-  },
-  savePillText: {
-    ...textStyles.labelSm,
-    color: colors.safetyGreen
-  },
-  privacyCard: {},
-  privacyRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm
-  },
-  privacyText: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    flex: 1,
-    lineHeight: 20
-  },
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border
-  },
-  loadingWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.md,
-  },
-  loadingText: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-  },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-    marginBottom: spacing.xl
-  },
-  phaseBadgeText: {
-    ...textStyles.capsSm,
-    color: colors.gold,
-    letterSpacing: 1
-  } });
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.xl,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg
+          },
+          heroWrap: {
+            alignSelf: 'center',
+            position: 'relative',
+            marginBottom: spacing.sm
+          },
+          heroCircle: {
+            width: 88,
+            height: 88,
+            borderRadius: 44,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: _tc.gold,
+            shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.2,
+            shadowRadius: 16,
+            elevation: 6
+          },
+          heroBadge: {
+            position: 'absolute',
+            bottom: -2,
+            right: -2,
+            width: 28,
+            height: 28,
+            borderRadius: 14,
+            backgroundColor: _tc.secondaryBg,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            fontFamily: 'PlayfairDisplay-SemiBold'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
+          card: { gap: spacing.md },
+          cardTitle: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1.2
+          },
+          cardBody: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            lineHeight: 20
+          },
+          phaseList: { gap: spacing.md, marginTop: spacing.sm },
+          phaseRow: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.md
+          },
+          phaseIconWrap: {
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            backgroundColor: _tc.elevatedSurface,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          phaseTextWrap: { flex: 1, gap: 2 },
+          phaseLabelRow: { flexDirection: 'row', gap: spacing.xs },
+          phaseStep: {
+            ...textStyles.labelMd,
+            color: _tc.gold
+          },
+          phaseLabel: {
+            ...textStyles.labelMd,
+            color: _tc.textPrimary
+          },
+          phaseDesc: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary
+          },
+          savePill: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.xs,
+            borderRadius: radius.full,
+            backgroundColor: `${_tc.safetyGreen}18`,
+            borderWidth: 1,
+            borderColor: `${_tc.safetyGreen}30`
+          },
+          savePillText: {
+            ...textStyles.labelSm,
+            color: _tc.safetyGreen
+          },
+          privacyCard: {},
+          privacyRow: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.sm
+          },
+          privacyText: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            flex: 1,
+            lineHeight: 20
+          },
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.md,
+            paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border
+          },
+          loadingWrap: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: spacing.sm,
+            paddingVertical: spacing.md,
+          },
+          loadingText: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+          },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 5,
+            marginBottom: spacing.xl
+          },
+          phaseBadgeText: {
+            ...textStyles.capsSm,
+            color: _tc.gold,
+            letterSpacing: 1
+          } });
 
 export default JourneyIntroScreen;

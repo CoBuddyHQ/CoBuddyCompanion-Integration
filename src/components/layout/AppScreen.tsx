@@ -16,7 +16,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import {SafeAreaView, Edge} from 'react-native-safe-area-context';
-import {colors} from '../../theme/colors';
+import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import {spacing} from '../../theme/spacing';
 
 interface AppScreenProps {
@@ -49,6 +49,8 @@ const AppScreen: React.FC<AppScreenProps> = ({
   edges = ['top', 'left', 'right', 'bottom'],
   avoidKeyboard = false,
 }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const bg = {backgroundColor};
 
   const inner = scrollable ? (
@@ -66,8 +68,8 @@ const AppScreen: React.FC<AppScreenProps> = ({
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={colors.gold}
-            colors={[colors.gold]}
+            tintColor={_tc.gold}
+            colors={[_tc.gold]}
           />
         ) : undefined
       }>
@@ -83,7 +85,7 @@ const AppScreen: React.FC<AppScreenProps> = ({
   return (
     <SafeAreaView style={[styles.container, bg]} edges={edges}>
       <StatusBar
-        barStyle="light-content"
+        barStyle={_isDark ? 'light-content' : 'dark-content'}
         backgroundColor={backgroundColor}
         translucent={false}
       />
@@ -100,27 +102,27 @@ const AppScreen: React.FC<AppScreenProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingBottom: spacing.screenBottom,
-  },
-  fixed: {
-    flex: 1,
-  },
-  padded: {
-    paddingHorizontal: spacing.screenH,
-    paddingTop: spacing.screenTop,
-  },
-  keyboardAvoiding: {
-    flex: 1,
-  },
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          container: {
+            flex: 1,
+          },
+          scroll: {
+            flex: 1,
+          },
+          scrollContent: {
+            flexGrow: 1,
+            paddingBottom: spacing.screenBottom,
+          },
+          fixed: {
+            flex: 1,
+          },
+          padded: {
+            paddingHorizontal: spacing.screenH,
+            paddingTop: spacing.screenTop,
+          },
+          keyboardAvoiding: {
+            flex: 1,
+          },
+        });
 
 export default AppScreen;

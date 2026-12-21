@@ -37,7 +37,7 @@ import GlassCard from '../../components/cards/GlassCard';
 import ActionButton from '../../components/actions/ActionButton';
 import { AuthStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -55,6 +55,8 @@ type Props = StackScreenProps<AuthStackParamList, typeof Routes.OTP_VERIFICATION
 const OTP_LENGTH = 6;
 
 const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const phoneNumber = typeof route.params?.phoneNumber === 'string' ? route.params.phoneNumber.trim() : '';
   const maskedDisplay = maskPhone(phoneNumber);
@@ -265,7 +267,7 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
         <GlassCard style={styles.phoneCard}>
           <View style={styles.phoneRow}>
             <View style={styles.phoneIconWrap}>
-              <Icon name="phone" size={20} color={colors.gold} />
+              <Icon name="phone" size={20} color={_tc.gold} />
             </View>
             <View style={styles.phoneInfo}>
               <Text style={styles.phoneSubLabel}>{t("content.auth_onboarding.OTPContent.SUBHEADLINE")}</Text>
@@ -303,7 +305,7 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
             autoComplete="sms-otp"
             textContentType="oneTimeCode"
             textAlign="center"
-            selectionColor={colors.gold}
+            selectionColor={_tc.gold}
             accessibilityLabel={t("accessibility.otp_digit", { digit: idx + 1 })}
             autoFocus={idx === 0} />
 
@@ -313,7 +315,7 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
         {/* Error */}
         {error &&
         <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.errorRow}>
-            <Icon name="error-outline" size={13} color={colors.softWarning} />
+            <Icon name="error-outline" size={13} color={_tc.softWarning} />
             <Text style={styles.errorText}>{error}</Text>
           </View>
         }
@@ -323,7 +325,7 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
           <Icon
             name="timer"
             size={16}
-            color={canResend ? colors.gold : colors.textMuted} />
+            color={canResend ? _tc.gold : _tc.textMuted} />
           
           <Text style={[styles.resendTimer, canResend && styles.resendTimerActive]}>
             {resendTimerLabel}
@@ -340,7 +342,7 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
 
         {/* Security info card */}
         <View style={styles.securityCard}>
-          <Icon name="shield" size={20} color={colors.textMuted} />
+          <Icon name="shield" size={20} color={_tc.textMuted} />
           <View style={styles.securityContent}>
             <Text style={styles.securityTitle}>{t("content.auth_onboarding.OTPContent.SECURE_VERIFICATION")}</Text>
             <Text style={styles.securityBody}>
@@ -377,181 +379,181 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
 
 };
 
-const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.rootBg
-  },
-  topGlow: {
-    position: 'absolute',
-    top: -40,
-    left: 0,
-    right: 0,
-    height: 200,
-    backgroundColor: 'rgba(214, 168, 79, 0.05)',
-    borderBottomLeftRadius: 120,
-    borderBottomRightRadius: 120,
-    zIndex: 0
-  },
-  scroll: { flex: 1 },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.lg
-  },
-  phoneCard: {
-    marginBottom: spacing.md
-  },
-  phoneRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md
-  },
-  phoneIconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.cardSurface,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  phoneInfo: {
-    flex: 1,
-    gap: 2
-  },
-  phoneSubLabel: {
-    ...textStyles.labelXs,
-    color: colors.textMuted
-  },
-  phoneNumber: {
-    ...textStyles.labelMd,
-    color: colors.textPrimary
-  },
-  editLink: {
-    ...textStyles.labelSm,
-    color: colors.gold
-  },
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    marginBottom: spacing.sm,
-    lineHeight: 34
-  },
-  otpLabel: {
-    ...textStyles.capsSm,
-    color: colors.textMuted,
-    letterSpacing: 2,
-    marginBottom: spacing.sm
-  },
-  digitRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: spacing.md
-  },
-  digitBox: {
-    width: 48,
-    height: 56,
-    borderRadius: radius.lg,
-    borderWidth: 1.5,
-    borderColor: 'rgba(214, 168, 79, 0.25)',
-    backgroundColor: colors.cardSurface,
-    ...textStyles.metricSm,
-    color: colors.textPrimary,
-    textAlign: 'center'
-  },
-  digitBoxFilled: {
-    borderColor: colors.gold,
-    backgroundColor: colors.goldSubtle
-  },
-  digitBoxError: {
-    borderColor: colors.softWarning
-  },
-  errorRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    marginBottom: spacing.md
-  },
-  errorText: {
-    ...textStyles.labelXs,
-    color: colors.softWarning,
-    flex: 1
-  },
-  resendRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginBottom: spacing.md
-  },
-  resendTimer: {
-    ...textStyles.bodySm,
-    color: colors.textMuted,
-    flex: 1
-  },
-  resendTimerActive: {
-    color: colors.gold,
-    fontWeight: '600'
-  },
-  resendBtn: {
-    ...textStyles.labelMd,
-    color: colors.gold
-  },
-  resendBtnDisabled: {
-    color: colors.textMuted,
-    opacity: 0.5
-  },
-  securityCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    backgroundColor: 'rgba(16, 27, 45, 0.40)',
-    borderWidth: 1,
-    borderColor: 'rgba(184, 192, 204, 0.10)',
-    borderRadius: radius.lg,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    marginBottom: spacing.xs
-  },
-  securityContent: {
-    flex: 1,
-    gap: spacing.xs
-  },
-  securityTitle: {
-    ...textStyles.labelMd,
-    color: colors.textPrimary
-  },
-  securityBody: {
-    ...textStyles.bodyXs,
-    color: colors.textSecondary,
-    lineHeight: 18
-  },
-  footer: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
-    backgroundColor: colors.rootBg,
-    gap: spacing.sm
-  },
-  ghostBtn: {
-    alignItems: 'center',
-    paddingVertical: spacing.sm,
-    borderWidth: 1,
-    borderColor: 'rgba(184, 192, 204, 0.20)',
-    borderRadius: radius.sm
-  },
-  ghostBtnText: {
-    ...textStyles.labelMd,
-    color: colors.textSecondary
-  },
-  disclaimer: {
-    ...textStyles.labelXs,
-    color: 'rgba(126, 136, 150, 0.60)',
-    textAlign: 'center',
-    lineHeight: 18
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          safe: {
+            flex: 1,
+            backgroundColor: _tc.rootBg
+          },
+          topGlow: {
+            position: 'absolute',
+            top: -40,
+            left: 0,
+            right: 0,
+            height: 200,
+            backgroundColor: 'rgba(214, 168, 79, 0.05)',
+            borderBottomLeftRadius: 120,
+            borderBottomRightRadius: 120,
+            zIndex: 0
+          },
+          scroll: { flex: 1 },
+          scrollContent: {
+            flexGrow: 1,
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.xs,
+            paddingBottom: spacing.lg
+          },
+          phoneCard: {
+            marginBottom: spacing.md
+          },
+          phoneRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.md
+          },
+          phoneIconWrap: {
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            backgroundColor: _tc.cardSurface,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          phoneInfo: {
+            flex: 1,
+            gap: 2
+          },
+          phoneSubLabel: {
+            ...textStyles.labelXs,
+            color: _tc.textMuted
+          },
+          phoneNumber: {
+            ...textStyles.labelMd,
+            color: _tc.textPrimary
+          },
+          editLink: {
+            ...textStyles.labelSm,
+            color: _tc.gold
+          },
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            marginBottom: spacing.sm,
+            lineHeight: 34
+          },
+          otpLabel: {
+            ...textStyles.capsSm,
+            color: _tc.textMuted,
+            letterSpacing: 2,
+            marginBottom: spacing.sm
+          },
+          digitRow: {
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            marginBottom: spacing.md
+          },
+          digitBox: {
+            width: 48,
+            height: 56,
+            borderRadius: radius.lg,
+            borderWidth: 1.5,
+            borderColor: 'rgba(214, 168, 79, 0.25)',
+            backgroundColor: _tc.cardSurface,
+            ...textStyles.metricSm,
+            color: _tc.textPrimary,
+            textAlign: 'center'
+          },
+          digitBoxFilled: {
+            borderColor: _tc.gold,
+            backgroundColor: _tc.goldSubtle
+          },
+          digitBoxError: {
+            borderColor: _tc.softWarning
+          },
+          errorRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            marginBottom: spacing.md
+          },
+          errorText: {
+            ...textStyles.labelXs,
+            color: _tc.softWarning,
+            flex: 1
+          },
+          resendRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.sm,
+            marginBottom: spacing.md
+          },
+          resendTimer: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted,
+            flex: 1
+          },
+          resendTimerActive: {
+            color: _tc.gold,
+            fontWeight: '600'
+          },
+          resendBtn: {
+            ...textStyles.labelMd,
+            color: _tc.gold
+          },
+          resendBtnDisabled: {
+            color: _tc.textMuted,
+            opacity: 0.5
+          },
+          securityCard: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.md,
+            backgroundColor: 'rgba(16, 27, 45, 0.40)',
+            borderWidth: 1,
+            borderColor: 'rgba(184, 192, 204, 0.10)',
+            borderRadius: radius.lg,
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.sm,
+            marginBottom: spacing.xs
+          },
+          securityContent: {
+            flex: 1,
+            gap: spacing.xs
+          },
+          securityTitle: {
+            ...textStyles.labelMd,
+            color: _tc.textPrimary
+          },
+          securityBody: {
+            ...textStyles.bodyXs,
+            color: _tc.textSecondary,
+            lineHeight: 18
+          },
+          footer: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.sm,
+            paddingBottom: spacing.md,
+            borderTopWidth: 1,
+            borderTopColor: _tc.hairline,
+            backgroundColor: _tc.rootBg,
+            gap: spacing.sm
+          },
+          ghostBtn: {
+            alignItems: 'center',
+            paddingVertical: spacing.sm,
+            borderWidth: 1,
+            borderColor: 'rgba(184, 192, 204, 0.20)',
+            borderRadius: radius.sm
+          },
+          ghostBtnText: {
+            ...textStyles.labelMd,
+            color: _tc.textSecondary
+          },
+          disclaimer: {
+            ...textStyles.labelXs,
+            color: 'rgba(126, 136, 150, 0.60)',
+            textAlign: 'center',
+            lineHeight: 18
+          }
+        });
 
 export default OTPVerificationScreen;

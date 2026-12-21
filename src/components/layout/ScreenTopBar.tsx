@@ -15,7 +15,7 @@ import {
   ViewStyle } from
 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 
@@ -29,7 +29,9 @@ const ScreenTopBar: React.FC<ScreenTopBarProps> = ({
   onBack,
   title = 'CoBuddy Companion',
   style
-}) => {const { t } = useTranslation();
+}) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   return (
     <View style={[styles.bar, style]}>
       {/* Back button */}
@@ -40,7 +42,7 @@ const ScreenTopBar: React.FC<ScreenTopBarProps> = ({
         accessibilityRole="button"
         accessibilityLabel={t("accessibility.go_back")}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-        <Icon name="arrow-back" size={24} color={colors.textSecondary} />
+        <Icon name="arrow-back" size={24} color={_tc.textSecondary} />
       </TouchableOpacity>
 
       {/* Centered title */}
@@ -54,32 +56,32 @@ const ScreenTopBar: React.FC<ScreenTopBarProps> = ({
 
 };
 
-const styles = StyleSheet.create({
-  bar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    backgroundColor: colors.rootBg
-  },
-  backBtn: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: spacing.huge
-  },
-  title: {
-    ...textStyles.labelMd,
-    color: colors.textMuted,
-    letterSpacing: 2,
-    textAlign: 'center',
-    flex: 1
-  },
-  spacer: {
-    width: 40
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          bar: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingHorizontal: spacing.lg,
+            paddingVertical: spacing.md,
+            backgroundColor: _tc.rootBg
+          },
+          backBtn: {
+            width: 40,
+            height: 40,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: spacing.huge
+          },
+          title: {
+            ...textStyles.labelMd,
+            color: _tc.textMuted,
+            letterSpacing: 2,
+            textAlign: 'center',
+            flex: 1
+          },
+          spacer: {
+            width: 40
+          }
+        });
 
 export default ScreenTopBar;

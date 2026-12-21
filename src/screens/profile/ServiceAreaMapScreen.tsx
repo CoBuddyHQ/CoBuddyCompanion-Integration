@@ -17,7 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -32,6 +32,8 @@ import { requestLocationAccess } from '../../services/devicePermissions';
 import { getCurrentDeviceLocation } from '../../services/deviceLocation';
 
 export function ServiceAreaMapScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const profile = useProfileStore((s) => s.profile);
@@ -158,7 +160,7 @@ export function ServiceAreaMapScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor="#0F172A" />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor="#0F172A" />
 
       <View style={s.header}>
         <TouchableOpacity
@@ -178,9 +180,9 @@ export function ServiceAreaMapScreen(): React.JSX.Element {
           disabled={locating}
         >
           {locating ? (
-            <ActivityIndicator size="small" color={colors.gold} />
+            <ActivityIndicator size="small" color={_tc.gold} />
           ) : (
-            <Icon name="gps-fixed" size={18} color={colors.gold} />
+            <Icon name="gps-fixed" size={18} color={_tc.gold} />
           )}
         </TouchableOpacity>
       </View>
@@ -204,14 +206,14 @@ export function ServiceAreaMapScreen(): React.JSX.Element {
       <View style={s.bottomCard}>
         {statusMessage ? (
           <View style={s.statusBanner}>
-            <Icon name="info-outline" size={15} color={colors.gold} />
+            <Icon name="info-outline" size={15} color={_tc.gold} />
             <Text style={s.statusBannerText}>{statusMessage}</Text>
           </View>
         ) : null}
 
         <View style={s.radiusRow}>
           <View style={s.radiusIconWrap}>
-            <Icon name="radio-button-checked" size={20} color={colors.gold} />
+            <Icon name="radio-button-checked" size={20} color={_tc.gold} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={s.radiusLabel}>
@@ -254,10 +256,10 @@ export function ServiceAreaMapScreen(): React.JSX.Element {
             activeOpacity={0.85}
           >
             {saving ? (
-              <ActivityIndicator size="small" color={colors.gold} />
+              <ActivityIndicator size="small" color={_tc.gold} />
             ) : (
               <>
-                <Icon name="save" size={17} color={colors.gold} style={{ marginRight: 6 }} />
+                <Icon name="save" size={17} color={_tc.gold} style={{ marginRight: 6 }} />
                 <Text style={s.secondaryBtnText}>
                   {hasUnsavedCenterChanges ? 'Save Coverage' : 'Saved on Server'}
                 </Text>
@@ -271,7 +273,7 @@ export function ServiceAreaMapScreen(): React.JSX.Element {
             onPress={() => navigation.navigate(Routes.TRAVEL_RADIUS_PREFERENCE)}
             activeOpacity={0.85}
           >
-            <Icon name="tune" size={17} color={colors.rootBg} style={{ marginRight: 6 }} />
+            <Icon name="tune" size={17} color={_tc.rootBg} style={{ marginRight: 6 }} />
             <Text style={s.adjustBtnText}>
               {t('profile.adjust_radius', 'Adjust Radius')}
             </Text>
@@ -283,117 +285,117 @@ export function ServiceAreaMapScreen(): React.JSX.Element {
 }
 export default ServiceAreaMapScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0F172A' },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    backgroundColor: 'rgba(15,23,42,0.96)',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.08)',
-    zIndex: 20,
-  },
-  backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  hTitle: { fontFamily: fontFamily.interBold, fontSize: 17, color: '#fff' },
-  gpsChip: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(214,168,79,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(214,168,79,0.35)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  mapArea: { flex: 1, overflow: 'hidden' },
-  bottomCard: {
-    backgroundColor: colors.rootBg,
-    borderTopLeftRadius: radius.xxl,
-    borderTopRightRadius: radius.xxl,
-    padding: spacing.lg,
-    paddingBottom: spacing.xl,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
-  },
-  statusBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: 'rgba(214,168,79,0.1)',
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 8,
-    marginBottom: spacing.md,
-  },
-  statusBannerText: {
-    flex: 1,
-    fontFamily: fontFamily.interMedium,
-    fontSize: 12,
-    color: colors.gold,
-  },
-  radiusRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.md },
-  radiusIconWrap: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: 'rgba(214,168,79,0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  radiusLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted },
-  radiusValue: { fontFamily: fontFamily.interBold, fontSize: 18, color: colors.textPrimary },
-  coordSub: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textSecondary, marginTop: 2 },
-  areasBadge: {
-    backgroundColor: 'rgba(214,168,79,0.12)',
-    borderRadius: radius.full,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 6,
-    borderWidth: 1,
-    borderColor: 'rgba(214,168,79,0.25)',
-  },
-  areasBadgeText: { fontFamily: fontFamily.interBold, fontSize: 12, color: colors.gold },
-  areaChipsRow: { gap: 8, paddingBottom: spacing.md },
-  areaChip: {
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.full,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-  },
-  areaChipText: { fontFamily: fontFamily.interMedium, fontSize: 11, color: colors.textSecondary },
-  actionsRow: { flexDirection: 'row', gap: spacing.sm },
-  secondaryBtn: {
-    flex: 1,
-    height: 50,
-    borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: colors.gold,
-    backgroundColor: 'rgba(214,168,79,0.08)',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  secondaryBtnText: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.gold },
-  btnDisabled: { opacity: 0.5 },
-  adjustBtn: {
-    flex: 1,
-    height: 50,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.gold,
-    borderRadius: radius.md,
-  },
-  adjustBtnText: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.rootBg },
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: '#0F172A' },
+          header: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingHorizontal: spacing.lg,
+            paddingVertical: spacing.sm,
+            backgroundColor: _tc.glassBg,
+            borderBottomWidth: 1,
+            borderBottomColor: _tc.hairline,
+            zIndex: 20,
+          },
+          backBtn: {
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            backgroundColor: _tc.subtleTint,
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          hTitle: { fontFamily: fontFamily.interBold, fontSize: 17, color: '#fff' },
+          gpsChip: {
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            backgroundColor: 'rgba(214,168,79,0.12)',
+            borderWidth: 1,
+            borderColor: 'rgba(214,168,79,0.35)',
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          mapArea: { flex: 1, overflow: 'hidden' },
+          bottomCard: {
+            backgroundColor: _tc.rootBg,
+            borderTopLeftRadius: radius.xxl,
+            borderTopRightRadius: radius.xxl,
+            padding: spacing.lg,
+            paddingBottom: spacing.xl,
+            borderTopWidth: 1,
+            borderTopColor: _tc.hairline,
+          },
+          statusBanner: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+            backgroundColor: 'rgba(214,168,79,0.1)',
+            borderRadius: radius.md,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 8,
+            marginBottom: spacing.md,
+          },
+          statusBannerText: {
+            flex: 1,
+            fontFamily: fontFamily.interMedium,
+            fontSize: 12,
+            color: _tc.gold,
+          },
+          radiusRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.md },
+          radiusIconWrap: {
+            width: 42,
+            height: 42,
+            borderRadius: 21,
+            backgroundColor: 'rgba(214,168,79,0.12)',
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          radiusLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted },
+          radiusValue: { fontFamily: fontFamily.interBold, fontSize: 18, color: _tc.textPrimary },
+          coordSub: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textSecondary, marginTop: 2 },
+          areasBadge: {
+            backgroundColor: 'rgba(214,168,79,0.12)',
+            borderRadius: radius.full,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 6,
+            borderWidth: 1,
+            borderColor: 'rgba(214,168,79,0.25)',
+          },
+          areasBadgeText: { fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.gold },
+          areaChipsRow: { gap: 8, paddingBottom: spacing.md },
+          areaChip: {
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.full,
+            paddingHorizontal: 10,
+            paddingVertical: 5,
+            borderWidth: 1,
+            borderColor: _tc.hairline,
+          },
+          areaChipText: { fontFamily: fontFamily.interMedium, fontSize: 11, color: _tc.textSecondary },
+          actionsRow: { flexDirection: 'row', gap: spacing.sm },
+          secondaryBtn: {
+            flex: 1,
+            height: 50,
+            borderRadius: radius.md,
+            borderWidth: 1.5,
+            borderColor: _tc.gold,
+            backgroundColor: 'rgba(214,168,79,0.08)',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          secondaryBtnText: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.gold },
+          btnDisabled: { opacity: 0.5 },
+          adjustBtn: {
+            flex: 1,
+            height: 50,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: _tc.gold,
+            borderRadius: radius.md,
+          },
+          adjustBtnText: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.rootBg },
+        });

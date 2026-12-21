@@ -10,7 +10,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { useSessionStore } from '../../store/slices/sessionStore';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -24,6 +24,8 @@ const OPTIONS = [{ label: "content.sessions.ExtendSessionRequestScreen.options.0
 
 
 export function ExtendSessionRequestScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -65,7 +67,7 @@ export function ExtendSessionRequestScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('sessions.extend_session')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -73,7 +75,7 @@ export function ExtendSessionRequestScreen(): React.JSX.Element {
 
         {/* Current end time */}
         <View style={s.endTimeCard}>
-          <Icon name="schedule" size={20} color={colors.gold} />
+          <Icon name="schedule" size={20} color={_tc.gold} />
           <View style={s.endTimeMid}>
             <Text style={s.endTimeLabel}> {t('sessions.session_currently_ends_at')} </Text>
             <Text style={s.endTimeValue}>{currentEnd}</Text>
@@ -101,7 +103,7 @@ export function ExtendSessionRequestScreen(): React.JSX.Element {
 
         {/* Info strip */}
         <View style={s.infoStrip}>
-          <Icon name="info" size={14} color={colors.gold} style={{ flexShrink: 0, marginTop: 1 }} />
+          <Icon name="info" size={14} color={_tc.gold} style={{ flexShrink: 0, marginTop: 1 }} />
           <Text style={s.infoText}>
              {t('sessions.extension_info', 'Extending the session immediately updates the scheduled end time and adds pro-rata earnings for both parties.')} </Text>
         </View>
@@ -116,7 +118,7 @@ export function ExtendSessionRequestScreen(): React.JSX.Element {
         disabled={loading}
         activeOpacity={0.85}
         accessibilityLabel={t("accessibility.request_extension")}>
-          <Icon name="timer" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="timer" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
           <Text style={s.btnText}> {loading ? t('common.loading') || 'Processing...' : t('sessions.request_extension')} </Text>
         </TouchableOpacity>
       </View>
@@ -125,60 +127,60 @@ export function ExtendSessionRequestScreen(): React.JSX.Element {
 }
 export default ExtendSessionRequestScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
 
-  endTimeCard: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    backgroundColor: 'rgba(214,168,79,0.08)', borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)',
-    padding: spacing.lg, marginBottom: spacing.lg
-  },
-  endTimeMid: { flex: 1 },
-  endTimeLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted },
-  endTimeValue: { fontFamily: fontFamily.playfairBold, fontSize: 22, color: colors.gold, marginTop: 2 },
+          endTimeCard: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            backgroundColor: 'rgba(214,168,79,0.08)', borderRadius: radius.xl,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)',
+            padding: spacing.lg, marginBottom: spacing.lg
+          },
+          endTimeMid: { flex: 1 },
+          endTimeLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted },
+          endTimeValue: { fontFamily: fontFamily.playfairBold, fontSize: 22, color: _tc.gold, marginTop: 2 },
 
-  sectionTitle: {
-    fontFamily: fontFamily.interBold, fontSize: 13, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.md
-  },
+          sectionTitle: {
+            fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.md
+          },
 
-  optionsRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.lg },
-  optPill: {
-    flex: 1, alignItems: 'center', paddingVertical: spacing.md,
-    borderRadius: radius.xl, borderWidth: 1.5, borderColor: colors.border,
-    backgroundColor: colors.cardSurface
-  },
-  optPillActive: { borderColor: colors.gold, backgroundColor: 'rgba(214,168,79,0.10)' },
-  optPillLabel: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.textMuted },
-  optPillLabelActive: { color: colors.gold },
-  optPillPrice: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, marginTop: 3 },
-  optPillPriceActive: { color: colors.gold },
+          optionsRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.lg },
+          optPill: {
+            flex: 1, alignItems: 'center', paddingVertical: spacing.md,
+            borderRadius: radius.xl, borderWidth: 1.5, borderColor: _tc.border,
+            backgroundColor: _tc.cardSurface
+          },
+          optPillActive: { borderColor: _tc.gold, backgroundColor: 'rgba(214,168,79,0.10)' },
+          optPillLabel: { fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.textMuted },
+          optPillLabelActive: { color: _tc.gold },
+          optPillPrice: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, marginTop: 3 },
+          optPillPriceActive: { color: _tc.gold },
 
-  priceCard: {
-    backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    padding: spacing.lg, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    marginBottom: spacing.md
-  },
-  priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6 },
-  priceDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.06)', marginVertical: spacing.sm },
-  priceLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted },
-  priceLabelBold: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary },
-  priceValue: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary },
-  priceValueGold: { fontFamily: fontFamily.interBold, fontSize: 18, color: colors.gold },
+          priceCard: {
+            backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            padding: spacing.lg, borderWidth: 1, borderColor: _tc.hairline,
+            marginBottom: spacing.md
+          },
+          priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6 },
+          priceDivider: { height: 1, backgroundColor: _tc.subtleTint, marginVertical: spacing.sm },
+          priceLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted },
+          priceLabelBold: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary },
+          priceValue: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textPrimary },
+          priceValueGold: { fontFamily: fontFamily.interBold, fontSize: 18, color: _tc.gold },
 
-  infoStrip: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
-    backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.md,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.18)', padding: spacing.md
-  },
-  infoText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, flex: 1, lineHeight: 19 },
+          infoStrip: {
+            flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
+            backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.md,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.18)', padding: spacing.md
+          },
+          infoText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, flex: 1, lineHeight: 19 },
 
-  bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' },
-  btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold },
-  btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg }
-});
+          bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.hairline },
+          btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.gold },
+          btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+        });

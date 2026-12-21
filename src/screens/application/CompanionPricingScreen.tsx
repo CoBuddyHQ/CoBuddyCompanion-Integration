@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
  * Visual system: matches CPN-021 to CPN-032
  *   - ScreenTopBar (shared, consistent)
  *   - ApplicationPhaseProgress: "Financial Setup"
- *   - Hero circle: 88×88, cardSurface bg, colors.border, gold glow, 44px icon
+ *   - Hero circle: 88×88, cardSurface bg, _tc.border, gold glow, 44px icon
  *   - Headline: textStyles.displayMd (Playfair SemiBold 30px), centered
  *   - Cards: GlassCard component
  *   - Primary CTA: ActionButton variant="primary" in ctaWrap footer
@@ -30,7 +30,7 @@ import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { ProfileService } from '../../services/api/services/profile.service';
 import { validateSessionRate } from '../../utils/validators';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -46,6 +46,8 @@ const DEFAULT_RATE = 749;
 export function CompanionPricingScreen({
   navigation
 }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const {
     t
   } = useTranslation();
@@ -138,16 +140,16 @@ export function CompanionPricingScreen({
         {/* ── Hero ── */}
         {/* Phase badge */}
         <View style={styles.phaseBadge}>
-          <Icon name="adjust" size={13} color={colors.gold} />
+          <Icon name="adjust" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t("content.application_kyc.CompanionPricingContent.SECTION_BADGE")}</Text>
         </View>
 
         <View style={styles.heroWrap}>
           <View style={styles.heroCircle}>
-            <Icon name="payments" size={44} color={colors.gold} />
+            <Icon name="payments" size={44} color={_tc.gold} />
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="verified-user" size={16} color={colors.gold} />
+            <Icon name="verified-user" size={16} color={_tc.gold} />
           </View>
         </View>
 
@@ -176,7 +178,7 @@ export function CompanionPricingScreen({
             </View>
             <View style={styles.stepperRow}>
               <TouchableOpacity accessibilityRole="button" style={styles.stepBtn} onPress={() => handleSliderStep('dec')} accessibilityLabel={t("accessibility.decrease_rate")}>
-                <Icon name="remove" size={20} color={colors.gold} />
+                <Icon name="remove" size={20} color={_tc.gold} />
               </TouchableOpacity>
               <View style={styles.trackWrap}>
                 <View style={styles.track} />
@@ -186,14 +188,14 @@ export function CompanionPricingScreen({
                 
               </View>
               <TouchableOpacity accessibilityRole="button" style={styles.stepBtn} onPress={() => handleSliderStep('inc')} accessibilityLabel={t("accessibility.increase_rate")}>
-                <Icon name="add" size={20} color={colors.gold} />
+                <Icon name="add" size={20} color={_tc.gold} />
               </TouchableOpacity>
             </View>
           </View>
 
           {/* Suggestion note */}
           <View style={styles.suggestionRow}>
-            <Icon name="tips-and-updates" size={18} color={colors.gold} />
+            <Icon name="tips-and-updates" size={18} color={_tc.gold} />
             <View style={styles.suggestionContent}>
               <Text style={styles.suggestionPrimary}>{t("application.suggested_range")} {RUPEE}500 – {RUPEE}900</Text>
               <Text style={styles.suggestionSecondary}>{t("application.based_on_similar_verified_companions_in")}
@@ -207,10 +209,10 @@ export function CompanionPricingScreen({
             <Text style={styles.inputLabel}>{t("application.custom_hourly_price") || "Custom hourly price"}</Text>
             <View style={styles.inputWrap}>
               <Text style={styles.currencySymbol}>{RUPEE}</Text>
-              <TextInput style={styles.input} value={customInput} onChangeText={handleCustomInput} keyboardType="number-pad" maxLength={6} placeholder="0" placeholderTextColor={colors.textMuted} accessibilityLabel={t("accessibility.custom_session_price")} />
+              <TextInput style={styles.input} value={customInput} onChangeText={handleCustomInput} keyboardType="number-pad" maxLength={6} placeholder="0" placeholderTextColor={_tc.textMuted} accessibilityLabel={t("accessibility.custom_session_price")} />
             </View>
             {rateError ? (
-              <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ color: colors.softWarning, fontSize: 12, marginTop: 6 }}>
+              <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ color: _tc.softWarning, fontSize: 12, marginTop: 6 }}>
                 {rateError}
               </Text>
             ) : null}
@@ -222,11 +224,11 @@ export function CompanionPricingScreen({
             {Object.entries(admin.categoryPriceMultipliers).map(([category, multiplier]) => {
               const categoryRate = Math.round(rate * Number(multiplier || 1));
               return (
-                <View key={category} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: spacing.xs, borderBottomWidth: 1, borderBottomColor: colors.borderSurface }}>
+                <View key={category} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: spacing.xs, borderBottomWidth: 1, borderBottomColor: _tc.borderSurface }}>
                   <Text style={textStyles.bodySm}>
                     {formatCategoryLabel(category)}
                   </Text>
-                  <Text style={[textStyles.bodySm, { color: colors.textPrimary }]}>
+                  <Text style={[textStyles.bodySm, { color: _tc.textPrimary }]}>
                     {RUPEE}{categoryRate.toLocaleString('en-IN')}
                   </Text>
                 </View>
@@ -261,35 +263,35 @@ export function CompanionPricingScreen({
         <GlassCard style={styles.card}>
           <View style={styles.earningsHeader}>
             <View style={styles.earningsIconWrap}>
-              <Icon name="trending-up" size={16} color={colors.safetyGreen} />
+              <Icon name="trending-up" size={16} color={_tc.safetyGreen} />
             </View>
             <Text style={styles.cardTitle}>{t("application.estimated_earnings")}</Text>
           </View>
 
           <View style={styles.earningRow}>
             <Text style={[textStyles.bodyMd, {
-            color: colors.textSecondary
+            color: _tc.textSecondary
           }]}>{t("content.application_kyc.CompanionPricingContent.EARNINGS_SESSION")}</Text>
             <Text style={[textStyles.bodyMd, {
-            color: colors.textPrimary
+            color: _tc.textPrimary
           }]}>{RUPEE}{rate.toLocaleString('en-IN')}</Text>
           </View>
           <View style={styles.earningDivider} />
           <View style={styles.earningRow}>
             <Text style={[textStyles.bodyMd, {
-            color: colors.textSecondary
+            color: _tc.textSecondary
           }]}>{t("application.platform_fee")}</Text>
             <Text style={[textStyles.bodyMd, {
-            color: colors.textMuted
+            color: _tc.textMuted
           }]}>-{RUPEE}{platformFee}</Text>
           </View>
           <View style={styles.earningDivider} />
           <View style={styles.earningRow}>
             <Text style={[textStyles.labelMd, {
-            color: colors.textPrimary
+            color: _tc.textPrimary
           }]}>{t("content.application_kyc.CompanionPricingContent.EARNINGS_YOU")}</Text>
             <Text style={[textStyles.metricSm, {
-            color: colors.safetyGreen
+            color: _tc.safetyGreen
           }]}>
               {RUPEE}{estimatedEarning.toLocaleString('en-IN')}
             </Text>
@@ -318,14 +320,14 @@ export function CompanionPricingScreen({
             body: 'Unusual rates require additional verification.'
           }].map((rule) => <View key={rule.label} style={styles.ruleRow}>
                 <View style={styles.ruleIconWrap}>
-                  <Icon name={rule.icon as any} size={spacing.iconMd} color={colors.gold} />
+                  <Icon name={rule.icon as any} size={spacing.iconMd} color={_tc.gold} />
                 </View>
                 <View style={styles.ruleText}>
                   <Text style={[textStyles.labelMd, {
-                color: colors.textPrimary
+                color: _tc.textPrimary
               }]}>{rule.label}</Text>
                   <Text style={[textStyles.bodySm, {
-                color: colors.textSecondary
+                color: _tc.textSecondary
               }]}>{rule.body}</Text>
                 </View>
               </View>)}
@@ -350,337 +352,337 @@ export function CompanionPricingScreen({
       </View>
     </SafeAreaView>;
 }
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: colors.rootBg
-  },
-  scroll: {
-    flex: 1
-  },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg
-  },
-  // Hero ₹ exactly matches CPN-021
-  heroWrap: {
-    alignSelf: 'center',
-    position: 'relative',
-    marginBottom: spacing.sm
-  },
-  heroCircle: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.gold,
-    shadowOffset: {
-      width: 0,
-      height: 0
-    },
-    shadowOpacity: 0.2,
-    shadowRadius: 16,
-    elevation: 6
-  },
-  heroBadge: {
-    position: 'absolute',
-    bottom: -2,
-    right: -2,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.secondaryBg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  // Headline ₹ exactly matches CPN-021
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: 'PlayfairDisplay-SemiBold'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
-  // Cards
-  card: {
-    gap: spacing.md
-  },
-  cardTitle: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1.2
-  },
-  cardBody: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    lineHeight: 20
-  },
-  // Price display
-  priceDisplay: {
-    alignItems: 'center',
-    paddingVertical: spacing.md
-  },
-  priceValue: {
-    ...textStyles.metricLg,
-    color: colors.gold,
-    fontSize: 44
-  },
-  priceUnit: {
-    ...textStyles.labelSm,
-    color: colors.textMuted,
-    marginTop: spacing.xs,
-    letterSpacing: 0.5
-  },
-  // Stepper
-  sliderRow: {
-    gap: spacing.sm
-  },
-  sliderRangeRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 2
-  },
-  rangeText: {
-    ...textStyles.labelSm,
-    color: colors.textMuted
-  },
-  stepperRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm
-  },
-  stepBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  trackWrap: {
-    flex: 1,
-    height: 4,
-    position: 'relative'
-  },
-  track: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-    backgroundColor: colors.elevatedSurface,
-    borderRadius: 2
-  },
-  trackFill: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    backgroundColor: colors.gold,
-    borderRadius: 2
-  },
-  // Suggestion
-  suggestionRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-    padding: spacing.md,
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md
-  },
-  suggestionContent: {
-    flex: 1
-  },
-  suggestionPrimary: {
-    ...textStyles.labelMd,
-    color: colors.textPrimary,
-    marginBottom: 2
-  },
-  suggestionSecondary: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary
-  },
-  // Custom input
-  inputBlock: {
-    gap: spacing.xs
-  },
-  inputLabel: {
-    ...textStyles.labelSm,
-    color: colors.textMuted
-  },
-  inputWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    height: spacing.inputHeight
-  },
-  currencySymbol: {
-    paddingLeft: spacing.md,
-    ...textStyles.bodyLg,
-    color: colors.textMuted
-  },
-  input: {
-    flex: 1,
-    paddingHorizontal: spacing.sm,
-    ...textStyles.bodyLg,
-    color: colors.textPrimary
-  },
-  // Duration list
-  durationList: {
-    gap: 0
-  },
-  durationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.xs,
-    position: 'relative'
-  },
-  durationRowBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSurface
-  },
-  durationRowSelected: {
-    backgroundColor: colors.goldSubtle
-  },
-  durationAccent: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    width: 3,
-    backgroundColor: colors.gold,
-    borderRadius: 2
-  },
-  durationLabel: {
-    ...textStyles.bodyMd,
-    color: colors.textPrimary
-  },
-  durationLabelSel: {
-    color: colors.gold,
-    fontFamily: 'Inter-SemiBold'
-  },
-  radioCircle: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    borderColor: colors.textMuted,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  radioCircleSel: {
-    borderColor: colors.gold
-  },
-  radioInner: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: colors.gold
-  },
-  // Earnings
-  earningsHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm
-  },
-  earningsIconWrap: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.safetyGreenSubtle,
-    borderWidth: 1,
-    borderColor: `${colors.safetyGreen}30`,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  earningRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: spacing.sm
-  },
-  earningDivider: {
-    height: 1,
-    backgroundColor: colors.borderSurface
-  },
-  // Rules
-  rulesList: {
-    gap: spacing.md,
-    marginTop: spacing.xs
-  },
-  ruleRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md
-  },
-  ruleIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  ruleText: {
-    flex: 1,
-    gap: 2
-  },
-  bottomPad: {
-    height: spacing.xl
-  },
-  // CTA footer ₹ exact copy from CPN-021
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    gap: spacing.xs
-  },
-  draftBtn: {
-    marginTop: spacing.xs
-  },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-    marginBottom: spacing.xl
-  },
-  phaseBadgeText: {
-    ...textStyles.capsSm,
-    color: colors.gold,
-    letterSpacing: 1
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: {
+            flex: 1,
+            backgroundColor: _tc.rootBg
+          },
+          scroll: {
+            flex: 1
+          },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.xl,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg
+          },
+          // Hero ₹ exactly matches CPN-021
+          heroWrap: {
+            alignSelf: 'center',
+            position: 'relative',
+            marginBottom: spacing.sm
+          },
+          heroCircle: {
+            width: 88,
+            height: 88,
+            borderRadius: 44,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: _tc.gold,
+            shadowOffset: {
+              width: 0,
+              height: 0
+            },
+            shadowOpacity: 0.2,
+            shadowRadius: 16,
+            elevation: 6
+          },
+          heroBadge: {
+            position: 'absolute',
+            bottom: -2,
+            right: -2,
+            width: 28,
+            height: 28,
+            borderRadius: 14,
+            backgroundColor: _tc.secondaryBg,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          // Headline ₹ exactly matches CPN-021
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            fontFamily: 'PlayfairDisplay-SemiBold'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
+          // Cards
+          card: {
+            gap: spacing.md
+          },
+          cardTitle: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1.2
+          },
+          cardBody: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            lineHeight: 20
+          },
+          // Price display
+          priceDisplay: {
+            alignItems: 'center',
+            paddingVertical: spacing.md
+          },
+          priceValue: {
+            ...textStyles.metricLg,
+            color: _tc.gold,
+            fontSize: 44
+          },
+          priceUnit: {
+            ...textStyles.labelSm,
+            color: _tc.textMuted,
+            marginTop: spacing.xs,
+            letterSpacing: 0.5
+          },
+          // Stepper
+          sliderRow: {
+            gap: spacing.sm
+          },
+          sliderRangeRow: {
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            paddingHorizontal: 2
+          },
+          rangeText: {
+            ...textStyles.labelSm,
+            color: _tc.textMuted
+          },
+          stepperRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.sm
+          },
+          stepBtn: {
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          trackWrap: {
+            flex: 1,
+            height: 4,
+            position: 'relative'
+          },
+          track: {
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: 0,
+            backgroundColor: _tc.elevatedSurface,
+            borderRadius: 2
+          },
+          trackFill: {
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            bottom: 0,
+            backgroundColor: _tc.gold,
+            borderRadius: 2
+          },
+          // Suggestion
+          suggestionRow: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.sm,
+            padding: spacing.md,
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: radius.md
+          },
+          suggestionContent: {
+            flex: 1
+          },
+          suggestionPrimary: {
+            ...textStyles.labelMd,
+            color: _tc.textPrimary,
+            marginBottom: 2
+          },
+          suggestionSecondary: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary
+          },
+          // Custom input
+          inputBlock: {
+            gap: spacing.xs
+          },
+          inputLabel: {
+            ...textStyles.labelSm,
+            color: _tc.textMuted
+          },
+          inputWrap: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: radius.md,
+            height: spacing.inputHeight
+          },
+          currencySymbol: {
+            paddingLeft: spacing.md,
+            ...textStyles.bodyLg,
+            color: _tc.textMuted
+          },
+          input: {
+            flex: 1,
+            paddingHorizontal: spacing.sm,
+            ...textStyles.bodyLg,
+            color: _tc.textPrimary
+          },
+          // Duration list
+          durationList: {
+            gap: 0
+          },
+          durationRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingVertical: spacing.md,
+            paddingHorizontal: spacing.xs,
+            position: 'relative'
+          },
+          durationRowBorder: {
+            borderBottomWidth: 1,
+            borderBottomColor: _tc.borderSurface
+          },
+          durationRowSelected: {
+            backgroundColor: _tc.goldSubtle
+          },
+          durationAccent: {
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 3,
+            backgroundColor: _tc.gold,
+            borderRadius: 2
+          },
+          durationLabel: {
+            ...textStyles.bodyMd,
+            color: _tc.textPrimary
+          },
+          durationLabelSel: {
+            color: _tc.gold,
+            fontFamily: 'Inter-SemiBold'
+          },
+          radioCircle: {
+            width: 20,
+            height: 20,
+            borderRadius: 10,
+            borderWidth: 1.5,
+            borderColor: _tc.textMuted,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          radioCircleSel: {
+            borderColor: _tc.gold
+          },
+          radioInner: {
+            width: 10,
+            height: 10,
+            borderRadius: 5,
+            backgroundColor: _tc.gold
+          },
+          // Earnings
+          earningsHeader: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.sm
+          },
+          earningsIconWrap: {
+            width: 28,
+            height: 28,
+            borderRadius: 14,
+            backgroundColor: _tc.safetyGreenSubtle,
+            borderWidth: 1,
+            borderColor: `${_tc.safetyGreen}30`,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          earningRow: {
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            paddingVertical: spacing.sm
+          },
+          earningDivider: {
+            height: 1,
+            backgroundColor: _tc.borderSurface
+          },
+          // Rules
+          rulesList: {
+            gap: spacing.md,
+            marginTop: spacing.xs
+          },
+          ruleRow: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.md
+          },
+          ruleIconWrap: {
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          ruleText: {
+            flex: 1,
+            gap: 2
+          },
+          bottomPad: {
+            height: spacing.xl
+          },
+          // CTA footer ₹ exact copy from CPN-021
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.md,
+            paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border,
+            gap: spacing.xs
+          },
+          draftBtn: {
+            marginTop: spacing.xs
+          },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 5,
+            marginBottom: spacing.xl
+          },
+          phaseBadgeText: {
+            ...textStyles.capsSm,
+            color: _tc.gold,
+            letterSpacing: 1
+          }
+        });

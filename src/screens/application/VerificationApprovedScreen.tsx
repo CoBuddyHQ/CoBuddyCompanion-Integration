@@ -16,7 +16,7 @@ import GlassCard from '../../components/cards/GlassCard';
 import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -25,7 +25,9 @@ import { Routes } from '../../navigation/routes';
 
 type Props = StackScreenProps<VerificationStackParamList, typeof Routes.VERIFICATION_APPROVED>;
 
-export function VerificationApprovedScreen({ navigation }: Props): React.JSX.Element {const { t } = useTranslation();
+export function VerificationApprovedScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const { setVerificationStatus, setCurrentStage } = useApplicationStore();
 
   const scaleAnim = useRef(new Animated.Value(0.6)).current;
@@ -56,16 +58,16 @@ export function VerificationApprovedScreen({ navigation }: Props): React.JSX.Ele
         {/* ── Animated hero ── */}
         <Animated.View style={[styles.heroWrap, { opacity: opacityAnim, transform: [{ scale: scaleAnim }] }]}>
           <View style={styles.heroCircle}>
-            <Icon name="verified" size={48} color={colors.safetyGreen} />
+            <Icon name="verified" size={48} color={_tc.safetyGreen} />
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="security" size={16} color={colors.safetyGreen} />
+            <Icon name="security" size={16} color={_tc.safetyGreen} />
           </View>
         </Animated.View>
 
         {/* ── Status badge ── */}
         <View style={styles.approvedBadge}>
-          <Icon name="verified" size={14} color={colors.safetyGreen} />
+          <Icon name="verified" size={14} color={_tc.safetyGreen} />
           <Text style={styles.approvedBadgeText}>{t("content.application_kyc.VerificationApprovedContent.STATUS_BADGE")}</Text>
         </View>
 
@@ -74,7 +76,7 @@ export function VerificationApprovedScreen({ navigation }: Props): React.JSX.Ele
 
         {/* ── Verified companion badge ── */}
         <View style={styles.companionBadge}>
-          <Icon name="verified-user" size={16} color={colors.safetyGreen} />
+          <Icon name="verified-user" size={16} color={_tc.safetyGreen} />
           <Text style={styles.companionBadgeText}>{t("application.verified_companion_applicant")}</Text>
         </View>
 
@@ -84,7 +86,7 @@ export function VerificationApprovedScreen({ navigation }: Props): React.JSX.Ele
           <View style={styles.approvedList}>
             {((Array.isArray(t("content.application_kyc.VerificationApprovedContent.APPROVED_ITEMS", { returnObjects: true })) ? (t("content.application_kyc.VerificationApprovedContent.APPROVED_ITEMS", { returnObjects: true }) as any[]) : [])).map((item, index) =>
             <View key={`ui-opt-${index}-${item}`} style={styles.approvedRow}>
-                <Icon name="check-circle" size={18} color={colors.safetyGreen} />
+                <Icon name="check-circle" size={18} color={_tc.safetyGreen} />
                 <Text style={styles.approvedItemText}>{item}</Text>
                 <View style={styles.approvedBadgeSmall}>
                   <Text style={styles.approvedBadgeSmallText}>{t("content.application_kyc.CommonKycContent.APPROVED")}</Text>
@@ -98,14 +100,14 @@ export function VerificationApprovedScreen({ navigation }: Props): React.JSX.Ele
         <GlassCard style={styles.nextCard}>
           <View style={styles.nextHeader}>
             <View style={styles.nextIconWrap}>
-              <Icon name="workspace-premium" size={22} color={colors.gold} />
+              <Icon name="workspace-premium" size={22} color={_tc.gold} />
             </View>
             <Text style={styles.nextTitle}>{t("content.application_kyc.VerificationApprovedContent.NEXT_STEP_TITLE")}</Text>
           </View>
           <Text style={styles.nextDesc}>{t("content.application_kyc.VerificationApprovedContent.NEXT_STEP_DESC")}</Text>
           <GlassCard style={styles.reviewNoteInner}>
             <View style={styles.reviewNoteRow}>
-              <Icon name="info" size={14} color={colors.textMuted} />
+              <Icon name="info" size={14} color={_tc.textMuted} />
               <Text style={styles.reviewNoteText}>{t("content.application_kyc.VerificationApprovedContent.REVIEW_NOTE")}</Text>
             </View>
           </GlassCard>
@@ -138,72 +140,72 @@ export function VerificationApprovedScreen({ navigation }: Props): React.JSX.Ele
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
 
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88, height: 88, borderRadius: 44, backgroundColor: colors.cardSurface,
-    borderWidth: 2, borderColor: `${colors.safetyGreen}50`, alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.safetyGreen, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.3, shadowRadius: 24, elevation: 10
-  },
-  heroBadge: {
-    position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
-    backgroundColor: colors.secondaryBg, borderWidth: 1, borderColor: `${colors.safetyGreen}40`,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88, height: 88, borderRadius: 44, backgroundColor: _tc.cardSurface,
+            borderWidth: 2, borderColor: `${_tc.safetyGreen}50`, alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.safetyGreen, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.3, shadowRadius: 24, elevation: 10
+          },
+          heroBadge: {
+            position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
+            backgroundColor: _tc.secondaryBg, borderWidth: 1, borderColor: `${_tc.safetyGreen}40`,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  approvedBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
-    backgroundColor: `${colors.safetyGreen}18`, borderRadius: radius.full,
-    borderWidth: 1, borderColor: `${colors.safetyGreen}40`,
-    paddingHorizontal: spacing.md, paddingVertical: 6
-  },
-  approvedBadgeText: { ...textStyles.labelMd, color: colors.safetyGreen },
+          approvedBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
+            backgroundColor: `${_tc.safetyGreen}18`, borderRadius: radius.full,
+            borderWidth: 1, borderColor: `${_tc.safetyGreen}40`,
+            paddingHorizontal: spacing.md, paddingVertical: 6
+          },
+          approvedBadgeText: { ...textStyles.labelMd, color: _tc.safetyGreen },
 
-  headline: { ...textStyles.displayMd, color: colors.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
-  subheadline: { ...textStyles.bodyMd, color: colors.textSecondary, textAlign: 'center' },
+          headline: { ...textStyles.displayMd, color: _tc.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
+          subheadline: { ...textStyles.bodyMd, color: _tc.textSecondary, textAlign: 'center' },
 
-  companionBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
-    backgroundColor: colors.cardSurface, borderRadius: radius.full,
-    borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: 6
-  },
-  companionBadgeText: { ...textStyles.labelMd, color: colors.safetyGreen },
+          companionBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
+            backgroundColor: _tc.cardSurface, borderRadius: radius.full,
+            borderWidth: 1, borderColor: _tc.border, paddingHorizontal: spacing.md, paddingVertical: 6
+          },
+          companionBadgeText: { ...textStyles.labelMd, color: _tc.safetyGreen },
 
-  card: { gap: spacing.md },
-  cardTitle: { ...textStyles.labelMd, color: colors.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
+          card: { gap: spacing.md },
+          cardTitle: { ...textStyles.labelMd, color: _tc.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
 
-  approvedList: { gap: spacing.sm },
-  approvedRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  approvedItemText: { flex: 1, ...textStyles.labelMd, color: colors.textPrimary },
-  approvedBadgeSmall: {
-    backgroundColor: `${colors.safetyGreen}18`, borderRadius: radius.sm,
-    borderWidth: 1, borderColor: `${colors.safetyGreen}30`,
-    paddingHorizontal: spacing.sm, paddingVertical: 3
-  },
-  approvedBadgeSmallText: { ...textStyles.labelSm, color: colors.safetyGreen },
+          approvedList: { gap: spacing.sm },
+          approvedRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+          approvedItemText: { flex: 1, ...textStyles.labelMd, color: _tc.textPrimary },
+          approvedBadgeSmall: {
+            backgroundColor: `${_tc.safetyGreen}18`, borderRadius: radius.sm,
+            borderWidth: 1, borderColor: `${_tc.safetyGreen}30`,
+            paddingHorizontal: spacing.sm, paddingVertical: 3
+          },
+          approvedBadgeSmallText: { ...textStyles.labelSm, color: _tc.safetyGreen },
 
-  nextCard: { gap: spacing.md },
-  nextHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  nextIconWrap: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  nextTitle: { ...textStyles.labelLg, color: colors.textPrimary },
-  nextDesc: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
-  reviewNoteInner: { marginTop: spacing.xs },
-  reviewNoteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
-  reviewNoteText: { flex: 1, ...textStyles.labelSm, color: colors.textMuted, lineHeight: 16 },
+          nextCard: { gap: spacing.md },
+          nextHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+          nextIconWrap: {
+            width: 36, height: 36, borderRadius: 18, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          nextTitle: { ...textStyles.labelLg, color: _tc.textPrimary },
+          nextDesc: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
+          reviewNoteInner: { marginTop: spacing.xs },
+          reviewNoteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
+          reviewNoteText: { flex: 1, ...textStyles.labelSm, color: _tc.textMuted, lineHeight: 16 },
 
-  postNote: { ...textStyles.labelSm, color: colors.textMuted, textAlign: 'center', fontStyle: 'italic' },
+          postNote: { ...textStyles.labelSm, color: _tc.textMuted, textAlign: 'center', fontStyle: 'italic' },
 
-  bottomPad: { height: spacing.xl },
-  ctaWrap: {
-    paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.xs
-  },
-  summaryBtn: { marginTop: spacing.xs }
-});
+          bottomPad: { height: spacing.xl },
+          ctaWrap: {
+            paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.border, gap: spacing.xs
+          },
+          summaryBtn: { marginTop: spacing.xs }
+        });

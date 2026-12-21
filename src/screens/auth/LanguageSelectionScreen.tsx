@@ -31,7 +31,7 @@ import GlassCard from '../../components/cards/GlassCard';
 import ActionButton from '../../components/actions/ActionButton';
 import { AuthStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -41,6 +41,8 @@ import { useTranslation } from "react-i18next";
 type Props = StackScreenProps<AuthStackParamList, typeof Routes.LANGUAGE_SELECTION>;
 
 const LanguageSelectionScreen: React.FC<Props> = ({ navigation }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const [selectedCode, setSelectedCode] = useState<string>('en');
 
@@ -68,7 +70,7 @@ const LanguageSelectionScreen: React.FC<Props> = ({ navigation }) => {
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.translatePill}>
-            <Icon name="translate" size={16} color={colors.gold} />
+            <Icon name="translate" size={16} color={_tc.gold} />
             <Text style={styles.translatePillText}>{t("content.auth_onboarding.LanguageContent.APP_INTERFACE")}</Text>
           </View>
           <Text style={styles.headline}>{t("content.auth_onboarding.LanguageContent.HEADLINE")}</Text>
@@ -109,7 +111,7 @@ const LanguageSelectionScreen: React.FC<Props> = ({ navigation }) => {
 
                 {/* Check circle when selected */}
                 {isSelected &&
-                <Icon name="check-circle" size={20} color={colors.gold} />
+                <Icon name="check-circle" size={20} color={_tc.gold} />
                 }
               </TouchableOpacity>);
 
@@ -118,7 +120,7 @@ const LanguageSelectionScreen: React.FC<Props> = ({ navigation }) => {
 
         {/* Info card */}
         <View style={styles.infoCard}>
-          <Icon name="lock" size={18} color={colors.textMuted} />
+          <Icon name="lock" size={18} color={_tc.textMuted} />
           <Text style={styles.infoText}>
              {t('auth.your_language_preference_is_saved_locally_and_can_be_changed_anytime_from_settings')} </Text>
         </View>
@@ -142,151 +144,151 @@ const LanguageSelectionScreen: React.FC<Props> = ({ navigation }) => {
 
 };
 
-const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.rootBg
-  },
-  topBar: {
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(214, 168, 79, 0.12)'
-  },
-  scroll: { flex: 1 },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xxl,
-    paddingBottom: spacing.xxxl
-  },
-  header: {
-    alignItems: 'center',
-    marginBottom: spacing.xxl
-  },
-  translatePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 6,
-    marginBottom: spacing.md
-  },
-  translatePillText: {
-    ...textStyles.labelSm,
-    color: colors.gold
-  },
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    marginBottom: spacing.sm,
-    lineHeight: 36
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
-  languageCard: {
-    marginBottom: spacing.md,
-    // GlassCard handles internal padding — override to 0 for custom rows
-    padding: 0
-  },
-  sectionLabel: {
-    ...textStyles.capsSm,
-    color: colors.textMuted,
-    letterSpacing: 1.5,
-    marginBottom: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg
-  },
-  langRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.md
-  },
-  langRowBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(184, 192, 204, 0.08)'
-  },
-  langRowSelected: {
-    backgroundColor: 'rgba(214, 168, 79, 0.06)'
-  },
-  radioOuter: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: 'rgba(184, 192, 204, 0.30)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0
-  },
-  radioOuterSelected: {
-    borderColor: colors.gold
-  },
-  radioInner: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: colors.gold
-  },
-  langTextGroup: {
-    flex: 1,
-    gap: 2
-  },
-  langNative: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    fontWeight: '500'
-  },
-  langNativeSelected: {
-    color: colors.textPrimary,
-    fontWeight: '600'
-  },
-  langEnglish: {
-    ...textStyles.labelXs,
-    color: colors.textMuted
-  },
-  infoCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    backgroundColor: 'rgba(16, 27, 45, 0.40)',
-    borderWidth: 1,
-    borderColor: 'rgba(184, 192, 204, 0.10)',
-    borderLeftWidth: 3,
-    borderLeftColor: colors.bronze,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.xxxl
-  },
-  infoText: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    flex: 1,
-    lineHeight: 18
-  },
-  ctaArea: {
-    gap: spacing.md
-  },
-  ghostBtn: {
-    alignItems: 'center',
-    paddingVertical: spacing.md,
-    borderWidth: 1.5,
-    borderColor: colors.bronze,
-    borderRadius: radius.sm
-  },
-  ghostBtnText: {
-    ...textStyles.labelMd,
-    color: colors.bronze
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          safe: {
+            flex: 1,
+            backgroundColor: _tc.rootBg
+          },
+          topBar: {
+            borderBottomWidth: 1,
+            borderBottomColor: 'rgba(214, 168, 79, 0.12)'
+          },
+          scroll: { flex: 1 },
+          scrollContent: {
+            flexGrow: 1,
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.xxl,
+            paddingBottom: spacing.xxxl
+          },
+          header: {
+            alignItems: 'center',
+            marginBottom: spacing.xxl
+          },
+          translatePill: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.borderSubtle,
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 6,
+            marginBottom: spacing.md
+          },
+          translatePillText: {
+            ...textStyles.labelSm,
+            color: _tc.gold
+          },
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            marginBottom: spacing.sm,
+            lineHeight: 36
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
+          languageCard: {
+            marginBottom: spacing.md,
+            // GlassCard handles internal padding — override to 0 for custom rows
+            padding: 0
+          },
+          sectionLabel: {
+            ...textStyles.capsSm,
+            color: _tc.textMuted,
+            letterSpacing: 1.5,
+            marginBottom: spacing.md,
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.lg
+          },
+          langRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.md,
+            paddingVertical: spacing.md,
+            paddingHorizontal: spacing.lg,
+            borderRadius: radius.md
+          },
+          langRowBorder: {
+            borderBottomWidth: 1,
+            borderBottomColor: 'rgba(184, 192, 204, 0.08)'
+          },
+          langRowSelected: {
+            backgroundColor: 'rgba(214, 168, 79, 0.06)'
+          },
+          radioOuter: {
+            width: 20,
+            height: 20,
+            borderRadius: 10,
+            borderWidth: 2,
+            borderColor: 'rgba(184, 192, 204, 0.30)',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0
+          },
+          radioOuterSelected: {
+            borderColor: _tc.gold
+          },
+          radioInner: {
+            width: 10,
+            height: 10,
+            borderRadius: 5,
+            backgroundColor: _tc.gold
+          },
+          langTextGroup: {
+            flex: 1,
+            gap: 2
+          },
+          langNative: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            fontWeight: '500'
+          },
+          langNativeSelected: {
+            color: _tc.textPrimary,
+            fontWeight: '600'
+          },
+          langEnglish: {
+            ...textStyles.labelXs,
+            color: _tc.textMuted
+          },
+          infoCard: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.md,
+            backgroundColor: 'rgba(16, 27, 45, 0.40)',
+            borderWidth: 1,
+            borderColor: 'rgba(184, 192, 204, 0.10)',
+            borderLeftWidth: 3,
+            borderLeftColor: _tc.bronze,
+            borderRadius: radius.md,
+            padding: spacing.md,
+            marginBottom: spacing.xxxl
+          },
+          infoText: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            flex: 1,
+            lineHeight: 18
+          },
+          ctaArea: {
+            gap: spacing.md
+          },
+          ghostBtn: {
+            alignItems: 'center',
+            paddingVertical: spacing.md,
+            borderWidth: 1.5,
+            borderColor: _tc.bronze,
+            borderRadius: radius.sm
+          },
+          ghostBtnText: {
+            ...textStyles.labelMd,
+            color: _tc.bronze
+          }
+        });
 
 export default LanguageSelectionScreen;

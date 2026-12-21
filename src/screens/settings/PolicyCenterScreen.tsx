@@ -11,7 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -106,6 +106,8 @@ const POLICIES: PolicySection[] = [
 
 
 function PolicyCard({ section }: {section: PolicySection;}) {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const [expanded, setExpanded] = useState(true);
 
   const toggle = () => {
@@ -128,7 +130,7 @@ function PolicyCard({ section }: {section: PolicySection;}) {
           )}
         </View>
         <Icon name={expanded ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
-        size={22} color={colors.textMuted} />
+        size={22} color={_tc.textMuted} />
       </TouchableOpacity>
 
       {expanded && (
@@ -143,6 +145,8 @@ function PolicyCard({ section }: {section: PolicySection;}) {
 }
 
 export function PolicyCenterScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const admin = useAdminConfig();
@@ -158,8 +162,8 @@ export function PolicyCenterScreen(): React.JSX.Element {
     return admin.publishedPolicies.map((doc, idx) => {
       const palette = [
         { icon: 'verified-user', iconColor: '#7B61FF', accentColor: 'rgba(123,97,255,0.10)' },
-        { icon: 'gavel', iconColor: colors.gold, accentColor: 'rgba(214,168,79,0.10)' },
-        { icon: 'security', iconColor: colors.safetyGreen, accentColor: 'rgba(109,214,165,0.10)' },
+        { icon: 'gavel', iconColor: _tc.gold, accentColor: 'rgba(214,168,79,0.10)' },
+        { icon: 'security', iconColor: _tc.safetyGreen, accentColor: 'rgba(109,214,165,0.10)' },
         { icon: 'policy', iconColor: '#E74C3C', accentColor: 'rgba(231,76,60,0.12)' },
       ][idx % 4];
       return {
@@ -177,7 +181,7 @@ export function PolicyCenterScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('settings.policy_center')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -185,7 +189,7 @@ export function PolicyCenterScreen(): React.JSX.Element {
 
         {/* Intro banner */}
         <View style={s.introBanner}>
-          <Icon name="menu-book" size={18} color={colors.gold} style={{ flexShrink: 0 }} />
+          <Icon name="menu-book" size={18} color={_tc.gold} style={{ flexShrink: 0 }} />
           <Text style={s.introText}>
              {t('settings.these_policies_govern_your_activity_on_the_cobuddy_platform_tap_any_section_to_expand_it')} </Text>
         </View>
@@ -197,7 +201,7 @@ export function PolicyCenterScreen(): React.JSX.Element {
 
         {/* Last updated */}
         <View style={s.footer}>
-          <Icon name="update" size={13} color={colors.textMuted} />
+          <Icon name="update" size={13} color={_tc.textMuted} />
           <Text style={s.footerText}> {t('settings.last_updated_1_june_2026')} </Text>
         </View>
 
@@ -208,30 +212,30 @@ export function PolicyCenterScreen(): React.JSX.Element {
 }
 export default PolicyCenterScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  introBanner: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
-    backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)', padding: spacing.md, marginBottom: spacing.lg },
-  introText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary,
-    flex: 1, lineHeight: 19 },
-  card: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: spacing.md,
-    overflow: 'hidden' },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', padding: spacing.md, gap: spacing.md },
-  iconWrap: { width: 40, height: 40, borderRadius: 20, alignItems: 'center',
-    justifyContent: 'center', flexShrink: 0 },
-  cardTitleWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
-  cardTitle: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textPrimary },
-  badge: { borderRadius: radius.full, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 2 },
-  badgeText: { fontFamily: fontFamily.interBold, fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.5 },
-  cardBody: { paddingHorizontal: spacing.md, paddingBottom: spacing.md },
-  bodyDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.06)', marginBottom: spacing.md },
-  bodyText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary,
-    lineHeight: 21 },
-  footer: { flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'center',
-    paddingVertical: spacing.md },
-  footerText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          introBanner: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
+            backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)', padding: spacing.md, marginBottom: spacing.lg },
+          introText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary,
+            flex: 1, lineHeight: 19 },
+          card: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, marginBottom: spacing.md,
+            overflow: 'hidden' },
+          cardHeader: { flexDirection: 'row', alignItems: 'center', padding: spacing.md, gap: spacing.md },
+          iconWrap: { width: 40, height: 40, borderRadius: 20, alignItems: 'center',
+            justifyContent: 'center', flexShrink: 0 },
+          cardTitleWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
+          cardTitle: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textPrimary },
+          badge: { borderRadius: radius.full, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 2 },
+          badgeText: { fontFamily: fontFamily.interBold, fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.5 },
+          cardBody: { paddingHorizontal: spacing.md, paddingBottom: spacing.md },
+          bodyDivider: { height: 1, backgroundColor: _tc.subtleTint, marginBottom: spacing.md },
+          bodyText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary,
+            lineHeight: 21 },
+          footer: { flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'center',
+            paddingVertical: spacing.md },
+          footerText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted }
+        });

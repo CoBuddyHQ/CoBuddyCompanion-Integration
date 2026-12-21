@@ -8,7 +8,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import {colors} from '../../theme/colors';
+import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import {fontFamily} from '../../theme/typography';
 import {spacing} from '../../theme/spacing';
 import {radius} from '../../theme/radius';
@@ -21,6 +21,8 @@ import { MasterDataService } from '../../services/api/services/masterData.servic
 
 
 export function ReportCustomerScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
     const { t } = useTranslation();
     const admin = useAdminConfig();
     React.useEffect(() => {
@@ -71,7 +73,7 @@ export function ReportCustomerScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('safety.report_customer')} showBack
         onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -90,12 +92,12 @@ export function ReportCustomerScreen(): React.JSX.Element {
             style={[s.categoryCard, category === cat.code && s.categoryCardActive]}
             onPress={() => setCategory(cat.code)} activeOpacity={0.75}>
             <Icon name={((cat as any).icon ?? "report") as any} size={22}
-              color={category === cat.code ? colors.gold : colors.textMuted} />
+              color={category === cat.code ? _tc.gold : _tc.textMuted} />
             <Text style={[s.categoryText, category === cat.code && s.categoryTextActive]}>
               {cat.label}
             </Text>
             {category === cat.code &&
-              <Icon name="radio-button-on" size={18} color={colors.gold} />}
+              <Icon name="radio-button-on" size={18} color={_tc.gold} />}
           </TouchableOpacity>
         ))}
 
@@ -107,10 +109,10 @@ export function ReportCustomerScreen(): React.JSX.Element {
             value={description}
             onChangeText={t => setDescription(t.slice(0, 500))}
             placeholder={t('safety.describe_what_happened_in_detail')}
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={_tc.textMuted}
             multiline
             numberOfLines={5}
-            selectionColor={colors.gold}
+            selectionColor={_tc.gold}
             textAlignVertical="top"
           />
           <Text style={s.charCount}>{description.length}/500</Text>
@@ -120,16 +122,16 @@ export function ReportCustomerScreen(): React.JSX.Element {
         <TouchableOpacity accessibilityRole="button" style={s.attachRow}
           onPress={() => navigation.navigate(Routes.INCIDENT_EVIDENCE_UPLOAD)}
           activeOpacity={0.75}>
-          <Icon name="attach-file" size={18} color={colors.textMuted} />
+          <Icon name="attach-file" size={18} color={_tc.textMuted} />
           <Text style={s.attachText}> {t('safety.attach_evidence')} </Text>
-          <Icon name="chevron-right" size={18} color={colors.textMuted} />
+          <Icon name="chevron-right" size={18} color={_tc.textMuted} />
         </TouchableOpacity>
 
         {/* Also block */}
         <TouchableOpacity accessibilityRole="button" style={s.checkRow}
           onPress={() => setAlsoBlock(b => !b)} activeOpacity={0.75}>
           <Icon name={alsoBlock ? 'check-circle' : 'radio-button-unchecked'} size={22}
-            color={alsoBlock ? colors.gold : colors.textMuted} />
+            color={alsoBlock ? _tc.gold : _tc.textMuted} />
           <Text style={s.checkText}> {t('safety.also_block_this_customer')} </Text>
         </TouchableOpacity>
 
@@ -139,7 +141,7 @@ export function ReportCustomerScreen(): React.JSX.Element {
       {/* Footer confidential strip + submit */}
       <View style={s.bar}>
         <View style={s.confidentialRow}>
-          <Icon name="lock" size={13} color={colors.textMuted} />
+          <Icon name="lock" size={13} color={_tc.textMuted} />
           <Text style={s.confidentialText}> {t('safety.report_is_confidential')} </Text>
         </View>
         <TouchableOpacity accessibilityRole="button"
@@ -154,46 +156,46 @@ export function ReportCustomerScreen(): React.JSX.Element {
 }
 export default ReportCustomerScreen;
 
-const s = StyleSheet.create({
-  root: {flex: 1, backgroundColor: colors.rootBg},
-  scroll: {flex: 1},
-  content: {paddingHorizontal: spacing.lg, paddingTop: spacing.md},
-  customerCard: {flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    backgroundColor: colors.cardSurface, borderRadius: radius.xl, padding: spacing.md,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: spacing.lg},
-  avatar: {width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(214,168,79,0.12)',
-    borderWidth: 2, borderColor: colors.gold, alignItems: 'center', justifyContent: 'center', flexShrink: 0},
-  avatarText: {fontFamily: fontFamily.interBold, fontSize: 16, color: colors.gold},
-  customerName: {fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textPrimary, flex: 1},
-  sectionLabel: {fontFamily: fontFamily.interBold, fontSize: 11, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm},
-  categoryCard: {flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.06)',
-    padding: spacing.md, marginBottom: spacing.sm},
-  categoryCardActive: {borderColor: colors.gold, backgroundColor: 'rgba(214,168,79,0.07)'},
-  categoryText: {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textSecondary, flex: 1},
-  categoryTextActive: {color: colors.gold},
-  descWrap: {backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.09)', marginBottom: spacing.md, overflow: 'hidden'},
-  descInput: {padding: spacing.md, minHeight: 120,
-    fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textPrimary},
-  charCount: {fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted,
-    textAlign: 'right', paddingHorizontal: spacing.md, paddingBottom: spacing.sm},
-  attachRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    padding: spacing.md, marginBottom: spacing.sm},
-  attachText: {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textSecondary, flex: 1},
-  checkRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    paddingVertical: spacing.md},
-  checkText: {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textSecondary},
-  bar: {paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)', gap: spacing.sm},
-  confidentialRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5},
-  confidentialText: {fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted},
-  btnSubmit: {height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: '#C0392B'},
-  btnDisabled: {opacity: 0.45},
-  btnSubmitText: {fontFamily: fontFamily.interBold, fontSize: 15, color: '#fff'},
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: {flex: 1, backgroundColor: _tc.rootBg},
+          scroll: {flex: 1},
+          content: {paddingHorizontal: spacing.lg, paddingTop: spacing.md},
+          customerCard: {flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            backgroundColor: _tc.cardSurface, borderRadius: radius.xl, padding: spacing.md,
+            borderWidth: 1, borderColor: _tc.hairline, marginBottom: spacing.lg},
+          avatar: {width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(214,168,79,0.12)',
+            borderWidth: 2, borderColor: _tc.gold, alignItems: 'center', justifyContent: 'center', flexShrink: 0},
+          avatarText: {fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.gold},
+          customerName: {fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textPrimary, flex: 1},
+          sectionLabel: {fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm},
+          categoryCard: {flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1.5, borderColor: _tc.hairline,
+            padding: spacing.md, marginBottom: spacing.sm},
+          categoryCardActive: {borderColor: _tc.gold, backgroundColor: 'rgba(214,168,79,0.07)'},
+          categoryText: {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textSecondary, flex: 1},
+          categoryTextActive: {color: _tc.gold},
+          descWrap: {backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1.5, borderColor: _tc.hairline, marginBottom: spacing.md, overflow: 'hidden'},
+          descInput: {padding: spacing.md, minHeight: 120,
+            fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textPrimary},
+          charCount: {fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted,
+            textAlign: 'right', paddingHorizontal: spacing.md, paddingBottom: spacing.sm},
+          attachRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1, borderColor: _tc.hairline,
+            padding: spacing.md, marginBottom: spacing.sm},
+          attachText: {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textSecondary, flex: 1},
+          checkRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            paddingVertical: spacing.md},
+          checkText: {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textSecondary},
+          bar: {paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            borderTopWidth: 1, borderTopColor: _tc.hairline, gap: spacing.sm},
+          confidentialRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5},
+          confidentialText: {fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted},
+          btnSubmit: {height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: '#C0392B'},
+          btnDisabled: {opacity: 0.45},
+          btnSubmitText: {fontFamily: fontFamily.interBold, fontSize: 15, color: '#fff'},
+        });

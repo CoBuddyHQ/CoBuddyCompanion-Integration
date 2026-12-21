@@ -15,7 +15,7 @@ import { StackScreenProps } from '@react-navigation/stack';
 import { useSessionStore } from '../../store/slices/sessionStore';
 import { formatCategoryLabel } from '../../config/adminValues';
 import { copyBookingIdToClipboard, formatPublicBookingId } from '../../utils/bookingRef';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -47,7 +47,9 @@ const categoryLabel = formatCategoryLabel;
 interface TileProps {icon: string;label: string;onPress: () => void;accent?: string;}
 
 const ActionTile: React.FC<TileProps> = ({ icon, label, onPress, accent }) => {
-  const iconColor = accent ?? colors.gold;
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
+  const iconColor = accent ?? _tc.gold;
   return (
     <TouchableOpacity accessibilityRole="button" style={styles.actionTile} onPress={onPress} activeOpacity={0.7}>
       <View style={[styles.actionIconWrap, { borderColor: `${iconColor}33` }]}>
@@ -61,6 +63,8 @@ const ActionTile: React.FC<TileProps> = ({ icon, label, onPress, accent }) => {
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const sessionId: string = route.params?.sessionId ?? '';
   const endSession = useSessionStore((s) => s.endSession);
@@ -232,12 +236,12 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
   if (!session) {
     return (
       <SafeAreaView style={[styles.root, { justifyContent: 'center', alignItems: 'center' }]}>
-        <Text style={{ color: colors.textSecondary }}>
+        <Text style={{ color: _tc.textSecondary }}>
           {!sessionId ? 'No session selected.' : offline ? 'Unable to confirm the session. Retrying…' : 'Checking session status…'}
         </Text>
         <TouchableOpacity accessibilityRole="button" style={{ padding: 16 }}
           onPress={() => navigation.canGoBack() ? navigation.goBack() : navigation.replace(Routes.UPCOMING_SESSIONS)}>
-          <Text style={{ color: colors.gold }}>Back to sessions</Text>
+          <Text style={{ color: _tc.gold }}>Back to sessions</Text>
         </TouchableOpacity>
       </SafeAreaView>
     );
@@ -249,7 +253,7 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
 
       {/* ── Header ── */}
       <View style={styles.header}>
@@ -281,7 +285,7 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
             style={styles.headerIconBtn}
             onPress={() => navigation.navigate(Routes.LIVE_LOCATION_SHARING, { sessionId })}
             accessibilityLabel={t("accessibility.live_location_sharing")}>
-            <Icon name="my-location" size={18} color={colors.safetyGreen} />
+            <Icon name="my-location" size={18} color={_tc.safetyGreen} />
           </TouchableOpacity>
           {/* SOS pill */}
           <TouchableOpacity accessibilityRole="button"
@@ -312,7 +316,7 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
             </Text>
 
             {/* Countdown clock in sync with customer */}
-            <Text style={[styles.timerText, isOverdue && { color: colors.softWarning }]}>
+            <Text style={[styles.timerText, isOverdue && { color: _tc.softWarning }]}>
               {fmtTimer(totalSecs > 0 ? (!isOverdue ? remaining : overdueSecs) : elapsed)}
             </Text>
 
@@ -330,7 +334,7 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
               <View style={[
                 styles.progressFill,
                 { width: (totalSecs > 0 ? `${Math.min(100, elapsed / totalSecs * 100).toFixed(1)}%` : '0%') as any },
-                isOverdue && { backgroundColor: colors.softWarning }
+                isOverdue && { backgroundColor: _tc.softWarning }
               ]} />
             </View>
 
@@ -338,7 +342,7 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
             {isOverdue && (
               <View style={styles.overdueBanner}>
                 <View style={{ width: '100%', flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginBottom: 8 }}>
-                  <Icon name="alarm" size={16} color={colors.softWarning} />
+                  <Icon name="alarm" size={16} color={_tc.softWarning} />
                   <Text style={styles.overdueBannerTitle}>
                     {t('sessions.overdue_notice', 'This session has passed its scheduled end time. Complete or extend it now.')}
                   </Text>
@@ -350,7 +354,7 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
                     accessibilityRole="button"
                     accessibilityLabel="Request Extension"
                   >
-                    <Icon name="timer" size={16} color={colors.rootBg} />
+                    <Icon name="timer" size={16} color={_tc.rootBg} />
                     <Text style={styles.overdueBtnPrimaryText}>{t('sessions.extend', 'Extend')}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -361,9 +365,9 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
                     accessibilityLabel="Complete Session"
                   >
                     {isCompleting ? (
-                      <ActivityIndicator size="small" color={colors.gold} />
+                      <ActivityIndicator size="small" color={_tc.gold} />
                     ) : (
-                      <Icon name="check-circle" size={16} color={colors.gold} />
+                      <Icon name="check-circle" size={16} color={_tc.gold} />
                     )}
                     <Text style={styles.overdueBtnSecondaryText}>
                       {isCompleting ? t('sessions.completing', 'Completing...') : t('sessions.complete', 'Complete')}
@@ -395,10 +399,10 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
                 }}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}
               >
-                <Text style={{ fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.gold }} selectable>
+                <Text style={{ fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.gold }} selectable>
                   Booking ID: {publicBookingId}
                 </Text>
-                <Icon name={copiedBookingRef ? 'check' : 'content-copy'} size={13} color={colors.gold} />
+                <Icon name={copiedBookingRef ? 'check' : 'content-copy'} size={13} color={_tc.gold} />
               </TouchableOpacity>
             ) : null}
           </View>
@@ -426,7 +430,7 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
             icon="my-location"
             label={t('sessions.location')}
             onPress={() => navigation.navigate(Routes.LIVE_LOCATION_SHARING, { sessionId })}
-            accent={colors.safetyGreen} />
+            accent={_tc.safetyGreen} />
           
           <ActionTile
             icon="timer"
@@ -437,7 +441,7 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
             icon="shield"
             label={t('sessions.safety')}
             onPress={() => navigation.navigate(Routes.COMPANION_SAFETY_HUB)}
-            accent={colors.safetyGreen} />
+            accent={_tc.safetyGreen} />
           
           <ActionTile
             icon="edit-note"
@@ -458,7 +462,7 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
           }}
           activeOpacity={0.8}
           accessibilityLabel="Safety Check-in">
-          <Icon name="check-circle-outline" size={26} color={colors.safetyGreen} style={{ marginRight: 14 }} />
+          <Icon name="check-circle-outline" size={26} color={_tc.safetyGreen} style={{ marginRight: 14 }} />
           <View>
             <Text style={styles.checkInBtnTitle}>I'm OK</Text>
             <Text style={styles.checkInBtnSub}>Verify your safety status</Text>
@@ -474,7 +478,7 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
             onPress={() => navigation.navigate(Routes.SOS)}
             activeOpacity={0.8}
             accessibilityLabel={t("accessibility.emergency_sos")}>
-            <Icon name="emergency" size={26} color={colors.white} style={{ marginRight: 14 }} />
+            <Icon name="emergency" size={26} color={_tc.white} style={{ marginRight: 14 }} />
             <View>
               <Text style={styles.sosBtnTitle}> {t('sessions.sos_emergency')} </Text>
               <Text style={styles.sosBtnSub}> {t('sessions.tap_to_contact_emergency_services')} </Text>
@@ -490,17 +494,17 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
       <View style={styles.footer}>
         {isOverdue ? (
           <TouchableOpacity accessibilityRole="button"
-            style={[styles.btnEnd, { backgroundColor: colors.gold, borderColor: colors.gold }, isCompleting && { opacity: 0.6 }]}
+            style={[styles.btnEnd, { backgroundColor: _tc.gold, borderColor: _tc.gold }, isCompleting && { opacity: 0.6 }]}
             onPress={handleCompleteSession}
             disabled={isCompleting}
             activeOpacity={0.85}
             accessibilityLabel={t("accessibility.complete_session", "Complete Session")}>
             {isCompleting ? (
-              <ActivityIndicator size="small" color={colors.rootBg} style={{ marginRight: 8 }} />
+              <ActivityIndicator size="small" color={_tc.rootBg} style={{ marginRight: 8 }} />
             ) : (
-              <Icon name="check-circle" size={20} color={colors.rootBg} style={{ marginRight: 8 }} />
+              <Icon name="check-circle" size={20} color={_tc.rootBg} style={{ marginRight: 8 }} />
             )}
-            <Text style={[styles.btnEndText, { color: colors.rootBg, fontFamily: fontFamily.interBold }]}>
+            <Text style={[styles.btnEndText, { color: _tc.rootBg, fontFamily: fontFamily.interBold }]}>
               {isCompleting ? t('sessions.completing', 'Completing...') : t('sessions.complete_session', 'Complete Session')}
             </Text>
           </TouchableOpacity>
@@ -525,227 +529,227 @@ export default ActiveSessionScreen;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
 
-  // ── ScrollView ──────────────────────────────────────────────────────────────
-  scrollView: { flex: 1 },
-  scrollContent: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: 140, gap: 12 },
+          // ── ScrollView ──────────────────────────────────────────────────────────────
+          scrollView: { flex: 1 },
+          scrollContent: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: 140, gap: 12 },
 
-  // ── Header ──────────────────────────────────────────────────────────────────
-  header: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg, paddingVertical: 14,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)'
-  },
-  liveBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: 7,
-    backgroundColor: 'rgba(192,57,43,0.18)',
-    borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(192,57,43,0.40)',
-    paddingHorizontal: 14, paddingVertical: 6
-  },
-  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#E74C3C' },
-  liveBadgeText: {
-    fontFamily: fontFamily.interBold, fontSize: 11,
-    color: '#FF6B6B', letterSpacing: 1.5
-  },
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  headerIconBtn: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: 'rgba(109,214,165,0.10)',
-    borderWidth: 1, borderColor: 'rgba(109,214,165,0.25)',
-    alignItems: 'center', justifyContent: 'center'
-  },
-  headerSosBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 5,
-    paddingHorizontal: 12, paddingVertical: 6,
-    borderRadius: radius.full,
-    backgroundColor: '#C0392B',
-    borderWidth: 1, borderColor: 'rgba(255,100,100,0.50)',
-    shadowColor: '#C0392B', shadowOpacity: 0.6, shadowRadius: 8, elevation: 6
-  },
-  headerSosBtnText: { fontFamily: fontFamily.interBold, fontSize: 12, color: '#fff', letterSpacing: 1 },
+          // ── Header ──────────────────────────────────────────────────────────────────
+          header: {
+            flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+            paddingHorizontal: spacing.lg, paddingVertical: 14,
+            borderBottomWidth: 1, borderBottomColor: _tc.hairline
+          },
+          liveBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: 7,
+            backgroundColor: 'rgba(192,57,43,0.18)',
+            borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(192,57,43,0.40)',
+            paddingHorizontal: 14, paddingVertical: 6
+          },
+          liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#E74C3C' },
+          liveBadgeText: {
+            fontFamily: fontFamily.interBold, fontSize: 11,
+            color: '#FF6B6B', letterSpacing: 1.5
+          },
+          headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+          headerIconBtn: {
+            width: 36, height: 36, borderRadius: 18,
+            backgroundColor: 'rgba(109,214,165,0.10)',
+            borderWidth: 1, borderColor: 'rgba(109,214,165,0.25)',
+            alignItems: 'center', justifyContent: 'center'
+          },
+          headerSosBtn: {
+            flexDirection: 'row', alignItems: 'center', gap: 5,
+            paddingHorizontal: 12, paddingVertical: 6,
+            borderRadius: radius.full,
+            backgroundColor: '#C0392B',
+            borderWidth: 1, borderColor: 'rgba(255,100,100,0.50)',
+            shadowColor: '#C0392B', shadowOpacity: 0.6, shadowRadius: 8, elevation: 6
+          },
+          headerSosBtnText: { fontFamily: fontFamily.interBold, fontSize: 12, color: '#fff', letterSpacing: 1 },
 
 
 
-  // ── Hero Timer ──────────────────────────────────────────────────────────────
-  timerCardOuter: { alignItems: 'center', position: 'relative', overflow: 'hidden', borderRadius: radius.xxl },
-  timerGlow: {
-    position: 'absolute',
-    width: SCREEN_W * 0.7, height: SCREEN_W * 0.7,
-    borderRadius: SCREEN_W * 0.35,
-    backgroundColor: 'rgba(109,214,165,0.05)',
-    top: -SCREEN_W * 0.15,
-    alignSelf: 'center'
-  },
-  timerCard: {
-    width: '100%',
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: radius.xxl,
-    borderWidth: 1, borderColor: 'rgba(109,214,165,0.18)',
-    paddingVertical: 24, paddingHorizontal: spacing.lg,
-    alignItems: 'center',
-  },
-  timerHeaderLabel: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 11,
-    letterSpacing: 2,
-    color: 'rgba(255,255,255,0.45)',
-    marginBottom: 4,
-  },
-  timerText: {
-    fontFamily: 'Courier New',
-    fontSize: 56, fontWeight: '700',
-    color: '#6DD6A5', // safetyGreen
-    letterSpacing: 6,
-    textShadowColor: 'rgba(109,214,165,0.4)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 18
-  },
-  timerSub: {
-    fontFamily: fontFamily.interMedium, fontSize: 13,
-    color: 'rgba(255,255,255,0.45)', marginTop: 6
-  },
-  timerOverdue: {
-    fontFamily: fontFamily.interBold, fontSize: 13,
-    color: colors.softWarning, marginTop: 6
-  },
-  progressTrack: {
-    width: '80%', height: 3, borderRadius: 2,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    marginTop: 16, overflow: 'hidden'
-  },
-  progressFill: {
-    height: '100%', borderRadius: 2,
-    backgroundColor: '#6DD6A5'
-  },
+          // ── Hero Timer ──────────────────────────────────────────────────────────────
+          timerCardOuter: { alignItems: 'center', position: 'relative', overflow: 'hidden', borderRadius: radius.xxl },
+          timerGlow: {
+            position: 'absolute',
+            width: SCREEN_W * 0.7, height: SCREEN_W * 0.7,
+            borderRadius: SCREEN_W * 0.35,
+            backgroundColor: 'rgba(109,214,165,0.05)',
+            top: -SCREEN_W * 0.15,
+            alignSelf: 'center'
+          },
+          timerCard: {
+            width: '100%',
+            backgroundColor: _tc.subtleTint,
+            borderRadius: radius.xxl,
+            borderWidth: 1, borderColor: 'rgba(109,214,165,0.18)',
+            paddingVertical: 24, paddingHorizontal: spacing.lg,
+            alignItems: 'center',
+          },
+          timerHeaderLabel: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 11,
+            letterSpacing: 2,
+            color: 'rgba(255,255,255,0.45)',
+            marginBottom: 4,
+          },
+          timerText: {
+            fontFamily: 'Courier New',
+            fontSize: 56, fontWeight: '700',
+            color: '#6DD6A5', // safetyGreen
+            letterSpacing: 6,
+            textShadowColor: 'rgba(109,214,165,0.4)',
+            textShadowOffset: { width: 0, height: 0 },
+            textShadowRadius: 18
+          },
+          timerSub: {
+            fontFamily: fontFamily.interMedium, fontSize: 13,
+            color: 'rgba(255,255,255,0.45)', marginTop: 6
+          },
+          timerOverdue: {
+            fontFamily: fontFamily.interBold, fontSize: 13,
+            color: _tc.softWarning, marginTop: 6
+          },
+          progressTrack: {
+            width: '80%', height: 3, borderRadius: 2,
+            backgroundColor: _tc.subtleTint,
+            marginTop: 16, overflow: 'hidden'
+          },
+          progressFill: {
+            height: '100%', borderRadius: 2,
+            backgroundColor: '#6DD6A5'
+          },
 
-  // ── Session info row ────────────────────────────────────────────────────────
-  sessionInfoRow: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: radius.xl, padding: spacing.md,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.15)'
-  },
-  sessionAvatar: {
-    width: 44, height: 44, borderRadius: 22,
-    backgroundColor: 'rgba(214,168,79,0.12)',
-    borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.30)',
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  sessionAvatarText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.gold },
-  sessionInfoMid: { flex: 1, marginLeft: spacing.md },
-  sessionCustomer: { fontFamily: fontFamily.interBold, fontSize: 15, color: '#FFFFFF' },
-  sessionCategory: { fontFamily: fontFamily.interRegular, fontSize: 12, color: 'rgba(255,255,255,0.45)', marginTop: 2 },
-  earningsBadge: { alignItems: 'flex-end' },
-  earningsVal: { fontFamily: fontFamily.interBold, fontSize: 17, color: colors.gold },
-  earningsLabel: { fontFamily: fontFamily.interRegular, fontSize: 10, color: 'rgba(255,255,255,0.35)', marginTop: 2 },
+          // ── Session info row ────────────────────────────────────────────────────────
+          sessionInfoRow: {
+            flexDirection: 'row', alignItems: 'center',
+            backgroundColor: _tc.subtleTint,
+            borderRadius: radius.xl, padding: spacing.md,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.15)'
+          },
+          sessionAvatar: {
+            width: 44, height: 44, borderRadius: 22,
+            backgroundColor: 'rgba(214,168,79,0.12)',
+            borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.30)',
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          sessionAvatarText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.gold },
+          sessionInfoMid: { flex: 1, marginLeft: spacing.md },
+          sessionCustomer: { fontFamily: fontFamily.interBold, fontSize: 15, color: '#FFFFFF' },
+          sessionCategory: { fontFamily: fontFamily.interRegular, fontSize: 12, color: 'rgba(255,255,255,0.45)', marginTop: 2 },
+          earningsBadge: { alignItems: 'flex-end' },
+          earningsVal: { fontFamily: fontFamily.interBold, fontSize: 17, color: _tc.gold },
+          earningsLabel: { fontFamily: fontFamily.interRegular, fontSize: 10, color: 'rgba(255,255,255,0.35)', marginTop: 2 },
 
-  // ── Action grid — glassmorphism ─────────────────────────────────────────────
-  actionGrid: {
-    flexDirection: 'row', flexWrap: 'wrap', gap: 9
-  },
-  actionTile: {
-    width: '31%',
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderRadius: radius.xl,
-    paddingVertical: 14,
-    alignItems: 'center',
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.18)',
-    // frosted shadow
-    shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 }, elevation: 4
-  },
-  actionIconWrap: {
-    width: 44, height: 44, borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderWidth: 1,
-    alignItems: 'center', justifyContent: 'center', marginBottom: 6
-  },
-  actionLabel: {
-    fontFamily: fontFamily.interSemiBold, fontSize: 12,
-    color: 'rgba(255,255,255,0.80)', letterSpacing: 0.3
-  },
+          // ── Action grid — glassmorphism ─────────────────────────────────────────────
+          actionGrid: {
+            flexDirection: 'row', flexWrap: 'wrap', gap: 9
+          },
+          actionTile: {
+            width: '31%',
+            backgroundColor: _tc.subtleTint,
+            borderRadius: radius.xl,
+            paddingVertical: 14,
+            alignItems: 'center',
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.18)',
+            // frosted shadow
+            shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 8,
+            shadowOffset: { width: 0, height: 4 }, elevation: 4
+          },
+          actionIconWrap: {
+            width: 44, height: 44, borderRadius: 22,
+            backgroundColor: _tc.subtleTint,
+            borderWidth: 1,
+            alignItems: 'center', justifyContent: 'center', marginBottom: 6
+          },
+          actionLabel: {
+            fontFamily: fontFamily.interSemiBold, fontSize: 12,
+            color: 'rgba(255,255,255,0.80)', letterSpacing: 0.3
+          },
 
-  // Safety Check-In Button
-  checkInBtn: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1.5, borderColor: 'rgba(109,214,165,0.45)',
-    marginTop: spacing.md, marginBottom: spacing.md,
-  },
-  checkInBtnTitle: { fontFamily: fontFamily.interBold, fontSize: 16, color: colors.safetyGreen },
-  checkInBtnSub: {
-    fontFamily: fontFamily.interRegular, fontSize: 12,
-    color: colors.textMuted, marginTop: 3
-  },
+          // Safety Check-In Button
+          checkInBtn: {
+            flexDirection: 'row', alignItems: 'center',
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xl, padding: spacing.lg,
+            borderWidth: 1.5, borderColor: 'rgba(109,214,165,0.45)',
+            marginTop: spacing.md, marginBottom: spacing.md,
+          },
+          checkInBtnTitle: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.safetyGreen },
+          checkInBtnSub: {
+            fontFamily: fontFamily.interRegular, fontSize: 12,
+            color: _tc.textMuted, marginTop: 3
+          },
 
-  // ── SOS Button ──────────────────────────────────────────────────────────────
-  sosWrap: { width: '100%' },
-  sosBtn: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1.5, borderColor: 'rgba(217,108,108,0.55)',
-    shadowColor: colors.softWarning, shadowOpacity: 0.40,
-    shadowRadius: 18, shadowOffset: { width: 0, height: 4 }, elevation: 10
-  },
-  sosBtnTitle: { fontFamily: fontFamily.interBold, fontSize: 16, color: colors.softWarning },
-  sosBtnSub: {
-    fontFamily: fontFamily.interRegular, fontSize: 12,
-    color: colors.textMuted, marginTop: 3
-  },
+          // ── SOS Button ──────────────────────────────────────────────────────────────
+          sosWrap: { width: '100%' },
+          sosBtn: {
+            flexDirection: 'row', alignItems: 'center',
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xl, padding: spacing.lg,
+            borderWidth: 1.5, borderColor: 'rgba(217,108,108,0.55)',
+            shadowColor: _tc.softWarning, shadowOpacity: 0.40,
+            shadowRadius: 18, shadowOffset: { width: 0, height: 4 }, elevation: 10
+          },
+          sosBtnTitle: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.softWarning },
+          sosBtnSub: {
+            fontFamily: fontFamily.interRegular, fontSize: 12,
+            color: _tc.textMuted, marginTop: 3
+          },
 
-  // ── Footer ──────────────────────────────────────────────────────────────────
-  footer: {
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)'
-  },
-  btnEnd: {
-    height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1.5, borderColor: 'rgba(217,108,108,0.45)',
-    shadowColor: colors.softWarning, shadowOpacity: 0.25,
-    shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4
-  },
-  btnEndText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.softWarning },
+          // ── Footer ──────────────────────────────────────────────────────────────────
+          footer: {
+            paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1, borderTopColor: _tc.hairline
+          },
+          btnEnd: {
+            height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1.5, borderColor: 'rgba(217,108,108,0.45)',
+            shadowColor: _tc.softWarning, shadowOpacity: 0.25,
+            shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4
+          },
+          btnEndText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.softWarning },
 
-  // ── Overdue Banner & Actions ────────────────────────────────────────────────
-  overdueBanner: {
-    width: '100%',
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
-    borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.35)',
-    padding: spacing.md,
-    marginTop: spacing.md,
-    alignItems: 'center'
-  },
-  overdueBannerTitle: {
-    flex: 1,
-    flexShrink: 1,
-    fontFamily: fontFamily.interSemiBold, fontSize: 13,
-    color: colors.softWarning, textAlign: 'left',
-    lineHeight: 18,
-  },
-  overdueActionsRow: {
-    flexDirection: 'row', gap: 10, width: '100%', marginTop: 10
-  },
-  overdueBtnPrimary: {
-    flex: 1, height: 38, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: colors.gold, borderRadius: radius.md, gap: 5
-  },
-  overdueBtnPrimaryText: {
-    fontFamily: fontFamily.interBold, fontSize: 12, color: colors.rootBg
-  },
-  overdueBtnSecondary: {
-    flex: 1, height: 38, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: radius.md,
-    borderWidth: 1, borderColor: colors.gold, gap: 5
-  },
-  overdueBtnSecondaryText: {
-    fontFamily: fontFamily.interBold, fontSize: 12, color: colors.gold
-  }
-});
+          // ── Overdue Banner & Actions ────────────────────────────────────────────────
+          overdueBanner: {
+            width: '100%',
+            backgroundColor: 'rgba(245, 158, 11, 0.12)',
+            borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.35)',
+            padding: spacing.md,
+            marginTop: spacing.md,
+            alignItems: 'center'
+          },
+          overdueBannerTitle: {
+            flex: 1,
+            flexShrink: 1,
+            fontFamily: fontFamily.interSemiBold, fontSize: 13,
+            color: _tc.softWarning, textAlign: 'left',
+            lineHeight: 18,
+          },
+          overdueActionsRow: {
+            flexDirection: 'row', gap: 10, width: '100%', marginTop: 10
+          },
+          overdueBtnPrimary: {
+            flex: 1, height: 38, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            backgroundColor: _tc.gold, borderRadius: radius.md, gap: 5
+          },
+          overdueBtnPrimaryText: {
+            fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.rootBg
+          },
+          overdueBtnSecondary: {
+            flex: 1, height: 38, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            backgroundColor: _tc.subtleTint, borderRadius: radius.md,
+            borderWidth: 1, borderColor: _tc.gold, gap: 5
+          },
+          overdueBtnSecondaryText: {
+            fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.gold
+          }
+        });

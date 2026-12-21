@@ -34,7 +34,7 @@ import GlassCard from '../../components/cards/GlassCard';
 import ActionButton from '../../components/actions/ActionButton';
 import { AuthStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -45,6 +45,8 @@ import { useTranslation } from "react-i18next";
 type Props = StackScreenProps<AuthStackParamList, typeof Routes.NOTIFICATION_PERMISSION>;
 
 const NotificationPermissionScreen: React.FC<Props> = ({ navigation }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const [requesting, setRequesting] = useState(false);
   const requestPending = useRef(false);
@@ -122,7 +124,7 @@ const NotificationPermissionScreen: React.FC<Props> = ({ navigation }) => {
             idx < BENEFITS.length - 1 && styles.benefitRowBorder]
             }>
               <View style={styles.benefitIconCircle}>
-                <Icon name={b.icon} size={18} color={colors.gold} />
+                <Icon name={b.icon} size={18} color={_tc.gold} />
               </View>
               <Text style={styles.benefitText}>{b.text}</Text>
             </View>
@@ -131,7 +133,7 @@ const NotificationPermissionScreen: React.FC<Props> = ({ navigation }) => {
 
         {/* Trust card */}
         <View style={styles.trustCard}>
-          <Icon name="verified-user" size={20} color={colors.textMuted} />
+          <Icon name="verified-user" size={20} color={_tc.textMuted} />
           <Text style={styles.trustText}>
              {t('auth.notifications_are_never_used_for_marketing_only_session_relevant_alerts_are_sent')} </Text>
         </View>
@@ -155,108 +157,108 @@ const NotificationPermissionScreen: React.FC<Props> = ({ navigation }) => {
 
 };
 
-const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.rootBg
-  },
-  scroll: { flex: 1 },
-  scrollContent: {
-    flexGrow: 1,
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xxxl
-  },
-  heroWrap: {
-    marginBottom: spacing.xxl,
-    marginTop: spacing.md
-  },
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    marginBottom: spacing.md,
-    lineHeight: 36
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginBottom: spacing.xxl,
-    lineHeight: 22
-  },
-  benefitCard: {
-    width: '100%',
-    marginBottom: spacing.md
-  },
-  cardSectionLabel: {
-    ...textStyles.capsSm,
-    color: colors.gold,
-    letterSpacing: 1.5,
-    marginBottom: spacing.lg
-  },
-  benefitRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingVertical: spacing.md
-  },
-  benefitRowBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(184, 192, 204, 0.08)'
-  },
-  benefitIconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.goldSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0
-  },
-  benefitText: {
-    ...textStyles.bodyMd,
-    color: colors.textPrimary,
-    flex: 1,
-    lineHeight: 20
-  },
-  trustCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    backgroundColor: 'rgba(16, 27, 45, 0.40)',
-    borderWidth: 1,
-    borderColor: 'rgba(184, 192, 204, 0.10)',
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    marginBottom: spacing.xxxl,
-    width: '100%'
-  },
-  trustText: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    flex: 1,
-    lineHeight: 18
-  },
-  ctaArea: {
-    width: '100%',
-    gap: spacing.md,
-    marginBottom: spacing.xl
-  },
-  skipBtn: {
-    alignItems: 'center',
-    paddingVertical: spacing.md
-  },
-  skipText: {
-    ...textStyles.labelMd,
-    color: colors.textMuted
-  },
-  footerNote: {
-    ...textStyles.labelXs,
-    color: 'rgba(126, 136, 150, 0.60)',
-    textAlign: 'center'
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          safe: {
+            flex: 1,
+            backgroundColor: _tc.rootBg
+          },
+          scroll: { flex: 1 },
+          scrollContent: {
+            flexGrow: 1,
+            alignItems: 'center',
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.lg,
+            paddingBottom: spacing.xxxl
+          },
+          heroWrap: {
+            marginBottom: spacing.xxl,
+            marginTop: spacing.md
+          },
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            marginBottom: spacing.md,
+            lineHeight: 36
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center',
+            marginBottom: spacing.xxl,
+            lineHeight: 22
+          },
+          benefitCard: {
+            width: '100%',
+            marginBottom: spacing.md
+          },
+          cardSectionLabel: {
+            ...textStyles.capsSm,
+            color: _tc.gold,
+            letterSpacing: 1.5,
+            marginBottom: spacing.lg
+          },
+          benefitRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.md,
+            paddingVertical: spacing.md
+          },
+          benefitRowBorder: {
+            borderBottomWidth: 1,
+            borderBottomColor: 'rgba(184, 192, 204, 0.08)'
+          },
+          benefitIconCircle: {
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            backgroundColor: _tc.goldSubtle,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0
+          },
+          benefitText: {
+            ...textStyles.bodyMd,
+            color: _tc.textPrimary,
+            flex: 1,
+            lineHeight: 20
+          },
+          trustCard: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.md,
+            backgroundColor: 'rgba(16, 27, 45, 0.40)',
+            borderWidth: 1,
+            borderColor: 'rgba(184, 192, 204, 0.10)',
+            borderRadius: radius.lg,
+            padding: spacing.lg,
+            marginBottom: spacing.xxxl,
+            width: '100%'
+          },
+          trustText: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            flex: 1,
+            lineHeight: 18
+          },
+          ctaArea: {
+            width: '100%',
+            gap: spacing.md,
+            marginBottom: spacing.xl
+          },
+          skipBtn: {
+            alignItems: 'center',
+            paddingVertical: spacing.md
+          },
+          skipText: {
+            ...textStyles.labelMd,
+            color: _tc.textMuted
+          },
+          footerNote: {
+            ...textStyles.labelXs,
+            color: 'rgba(126, 136, 150, 0.60)',
+            textAlign: 'center'
+          }
+        });
 
 export default NotificationPermissionScreen;

@@ -39,7 +39,7 @@ import {
   getTransientBankVerification,
 } from '../../utils/transientBankVerification';
 import { validateBankAccount, validateIFSC } from '../../utils/validators';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -54,16 +54,19 @@ type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.BANK_ACCO
 type StepStatus = 'done' | 'pending' | 'failed';
 
 function StepIcon({ status }: {status: StepStatus;}) {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
   if (status === 'done') {
-    return <Icon name="check-circle" size={spacing.iconMd} color={colors.safetyGreen} />;
+    return <Icon name="check-circle" size={spacing.iconMd} color={_tc.safetyGreen} />;
   }
   if (status === 'failed') {
-    return <Icon name="cancel" size={spacing.iconMd} color={colors.softWarning} />;
+    return <Icon name="cancel" size={spacing.iconMd} color={_tc.softWarning} />;
   }
-  return <Icon name="schedule" size={spacing.iconMd} color={colors.warningAmber} />;
+  return <Icon name="schedule" size={spacing.iconMd} color={_tc.warningAmber} />;
 }
 
 export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const {
     bankAccountLast4,
@@ -271,16 +274,16 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
         {/* •• Hero (pending state) •• */}
         {/* Phase badge */}
         <View style={styles.phaseBadge}>
-          <Icon name="adjust" size={13} color={colors.gold} />
+          <Icon name="adjust" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t('application.bank_verification_section_badge')}</Text>
         </View>
 
         <View style={styles.heroWrap}>
           <View style={styles.heroCircle}>
-            <Icon name="hourglass-top" size={44} color={colors.warningAmber} />
+            <Icon name="hourglass-top" size={44} color={_tc.warningAmber} />
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="account-balance" size={16} color={colors.gold} />
+            <Icon name="account-balance" size={16} color={_tc.gold} />
           </View>
         </View>
 
@@ -293,7 +296,7 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
           <Text style={styles.cardTitle}>{t('application.bank_verification_account_preview').toUpperCase()}</Text>
           <View style={styles.accountPreviewRow}>
             <View style={styles.accountIconWrap}>
-              <Icon name="account-balance" size={spacing.iconMd} color={colors.gold} />
+              <Icon name="account-balance" size={spacing.iconMd} color={_tc.gold} />
             </View>
             <View style={styles.accountDetails}>
               <View style={styles.accountHeaderRow}>
@@ -312,17 +315,17 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
                     size={12}
                     color={
                       verifyState === 'verified'
-                        ? colors.safetyGreen
+                        ? _tc.safetyGreen
                         : verifyState === 'invalid'
-                          ? colors.softWarning
-                          : colors.warningAmber
+                          ? _tc.softWarning
+                          : _tc.warningAmber
                     }
                   />
                   <Text
                     style={[
                       styles.pendingBadgeText,
-                      verifyState === 'verified' && { color: colors.safetyGreen },
-                      verifyState === 'invalid' && { color: colors.softWarning },
+                      verifyState === 'verified' && { color: _tc.safetyGreen },
+                      verifyState === 'invalid' && { color: _tc.softWarning },
                     ]}>
                     {verifyState === 'verified'
                       ? 'Verified'
@@ -437,7 +440,7 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
 
         {/* •• SLA note •• */}
         <View style={styles.slaRow}>
-          <Icon name="schedule" size={14} color={colors.textSecondary} />
+          <Icon name="schedule" size={14} color={_tc.textSecondary} />
           <Text style={styles.slaNote}>{t('application.bank_verification_sla_note')}</Text>
         </View>
 
@@ -445,7 +448,7 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
         <GlassCard style={styles.warningCard}>
           <View style={styles.warningRow}>
             <View style={styles.warningIconWrap}>
-              <Icon name="warning" size={spacing.iconMd} color={colors.warningAmber} />
+              <Icon name="warning" size={spacing.iconMd} color={_tc.warningAmber} />
             </View>
             <Text style={styles.warningText}>{t('application.bank_verification_security_warning')}</Text>
           </View>
@@ -488,156 +491,156 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg
-  },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.xl,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg
+          },
 
-  // Hero
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88, height: 88, borderRadius: 44,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: `${colors.warningAmber}40`,
-    alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.warningAmber, shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
-  },
-  heroBadge: {
-    position: 'absolute', bottom: -2, right: -2,
-    width: 28, height: 28, borderRadius: 14,
-    backgroundColor: colors.secondaryBg,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          // Hero
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88, height: 88, borderRadius: 44,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1, borderColor: `${_tc.warningAmber}40`,
+            alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.warningAmber, shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
+          },
+          heroBadge: {
+            position: 'absolute', bottom: -2, right: -2,
+            width: 28, height: 28, borderRadius: 14,
+            backgroundColor: _tc.secondaryBg,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  // Headline
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: 'PlayfairDisplay-SemiBold'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
+          // Headline
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            fontFamily: 'PlayfairDisplay-SemiBold'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
 
-  // Cards
-  card: { gap: spacing.md },
-  cardTitle: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1.2
-  },
+          // Cards
+          card: { gap: spacing.md },
+          cardTitle: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1.2
+          },
 
-  // Account preview
-  accountPreviewRow: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md
-  },
-  accountIconWrap: {
-    width: 44, height: 44, borderRadius: 22,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0
-  },
-  accountDetails: { flex: 1, minWidth: 0, gap: 4 },
-  accountHeaderRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.xs
-  },
-  accountBank: { ...textStyles.labelMd, color: colors.textPrimary, flexShrink: 1 },
-  accountNumber: {
-    fontSize: 18, color: colors.textPrimary,
-    fontFamily: 'Inter-Bold', letterSpacing: 2
-  },
-  accountTypeText: { ...textStyles.bodySm, color: colors.textSecondary },
-  pendingBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: colors.warningAmberSubtle,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.sm, paddingVertical: 4,
-    alignSelf: 'flex-start'
-  },
-  pendingBadgeText: { ...textStyles.labelSm, color: colors.warningAmber },
+          // Account preview
+          accountPreviewRow: {
+            flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md
+          },
+          accountIconWrap: {
+            width: 44, height: 44, borderRadius: 22,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0
+          },
+          accountDetails: { flex: 1, minWidth: 0, gap: 4 },
+          accountHeaderRow: {
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: spacing.xs
+          },
+          accountBank: { ...textStyles.labelMd, color: _tc.textPrimary, flexShrink: 1 },
+          accountNumber: {
+            fontSize: 18, color: _tc.textPrimary,
+            fontFamily: 'Inter-Bold', letterSpacing: 2
+          },
+          accountTypeText: { ...textStyles.bodySm, color: _tc.textSecondary },
+          pendingBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: 4,
+            backgroundColor: _tc.warningAmberSubtle,
+            borderRadius: radius.sm,
+            paddingHorizontal: spacing.sm, paddingVertical: 4,
+            alignSelf: 'flex-start'
+          },
+          pendingBadgeText: { ...textStyles.labelSm, color: _tc.warningAmber },
 
-  // Steps
-  stepRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  stepIconWrap: { flexShrink: 0 },
-  stepContent: { flex: 1 },
-  stepLabel: { ...textStyles.bodyMd, color: colors.textSecondary },
-  stepLabelDone: { color: colors.safetyGreen, fontFamily: 'Inter-SemiBold' },
-  stepConnector: {
-    width: 2, height: 12,
-    backgroundColor: colors.border,
-    marginLeft: 17,
-    marginVertical: 2
-  },
+          // Steps
+          stepRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+          stepIconWrap: { flexShrink: 0 },
+          stepContent: { flex: 1 },
+          stepLabel: { ...textStyles.bodyMd, color: _tc.textSecondary },
+          stepLabelDone: { color: _tc.safetyGreen, fontFamily: 'Inter-SemiBold' },
+          stepConnector: {
+            width: 2, height: 12,
+            backgroundColor: _tc.border,
+            marginLeft: 17,
+            marginVertical: 2
+          },
 
-  // SLA
-  slaRow: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
-    alignSelf: 'center'
-  },
-  slaNote: {
-    ...textStyles.labelSm, color: colors.textSecondary,
-    textAlign: 'center', fontStyle: 'italic'
-  },
+          // SLA
+          slaRow: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
+            alignSelf: 'center'
+          },
+          slaNote: {
+            ...textStyles.labelSm, color: _tc.textSecondary,
+            textAlign: 'center', fontStyle: 'italic'
+          },
 
-  // Warning card
-  warningCard: {
-    borderColor: `${colors.warningAmber}30`,
-    gap: 0
-  },
-  warningRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  warningIconWrap: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: colors.warningAmberSubtle,
-    borderWidth: 1, borderColor: `${colors.warningAmber}30`,
-    alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0
-  },
-  warningText: { flex: 1, ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
-  resultBody: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          // Warning card
+          warningCard: {
+            borderColor: `${_tc.warningAmber}30`,
+            gap: 0
+          },
+          warningRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          warningIconWrap: {
+            width: 36, height: 36, borderRadius: 18,
+            backgroundColor: _tc.warningAmberSubtle,
+            borderWidth: 1, borderColor: `${_tc.warningAmber}30`,
+            alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0
+          },
+          warningText: { flex: 1, ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
+          resultBody: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  bottomPad: { height: spacing.xl },
+          bottomPad: { height: spacing.xl },
 
-  // CTA footer
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border
-  },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-    marginBottom: spacing.xl
-  },
-  phaseBadgeText: {
-    ...textStyles.capsSm,
-    color: colors.gold,
-    letterSpacing: 1
-  }
-});
+          // CTA footer
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.md,
+            paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border
+          },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 5,
+            marginBottom: spacing.xl
+          },
+          phaseBadgeText: {
+            ...textStyles.capsSm,
+            color: _tc.gold,
+            letterSpacing: 1
+          }
+        });

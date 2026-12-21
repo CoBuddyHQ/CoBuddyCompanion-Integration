@@ -6,7 +6,7 @@
 
 import React, {ReactNode} from 'react';
 import {View, StyleSheet, ViewStyle, TouchableOpacity} from 'react-native';
-import {colors} from '../../theme/colors';
+import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import {spacing} from '../../theme/spacing';
 import {radius} from '../../theme/radius';
 import {shadows} from '../../theme/shadows';
@@ -38,6 +38,8 @@ const PremiumCard: React.FC<PremiumCardProps> = ({
   elevated = false,
   accessibilityLabel,
 }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const cardStyle = [
     styles.base,
     elevated ? styles.elevated : styles.card,
@@ -64,24 +66,24 @@ const PremiumCard: React.FC<PremiumCardProps> = ({
   return <View style={cardStyle}>{children}</View>;
 };
 
-const styles = StyleSheet.create({
-  base: {
-    borderRadius: radius.md,
-    overflow: 'hidden',
-  },
-  card: {
-    backgroundColor: colors.cardSurface,
-  },
-  elevated: {
-    backgroundColor: colors.elevatedSurface,
-  },
-  bordered: {
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  pad_sm: {padding: spacing.sm},
-  pad_md: {padding: spacing.cardPad},
-  pad_lg: {padding: spacing.lg},
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          base: {
+            borderRadius: radius.md,
+            overflow: 'hidden',
+          },
+          card: {
+            backgroundColor: _tc.cardSurface,
+          },
+          elevated: {
+            backgroundColor: _tc.elevatedSurface,
+          },
+          bordered: {
+            borderWidth: 1,
+            borderColor: _tc.border,
+          },
+          pad_sm: {padding: spacing.sm},
+          pad_md: {padding: spacing.cardPad},
+          pad_lg: {padding: spacing.lg},
+        });
 
 export default PremiumCard;

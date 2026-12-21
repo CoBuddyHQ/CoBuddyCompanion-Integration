@@ -1,8 +1,9 @@
 /**
  * CoBuddy Companion App — Color Tokens
  * Source of truth: Stitch AI DESIGN.md + CoBuddy brand guidelines
- * DO NOT add random colors. All additions must come from the design system.
  */
+import { useMemo } from 'react';
+import { StyleSheet } from 'react-native';
 import { useUIStore } from '../store/slices/uiStore';
 
 export const darkColors = {
@@ -11,13 +12,23 @@ export const darkColors = {
   secondaryBg: '#0B1628',
   cardSurface: '#101B2D',
   elevatedSurface: '#132033',
+  inputBg: '#0E192A',
+  glassBg: 'rgba(17, 34, 64, 0.72)',
+  glassBorderSubtle: 'rgba(255, 255, 255, 0.08)',
+  glassBorderNormal: 'rgba(214, 168, 79, 0.22)',
+  glassBorderStrong: 'rgba(214, 168, 79, 0.42)',
+  hairline: 'rgba(255, 255, 255, 0.08)',
+  subtleTint: 'rgba(255, 255, 255, 0.05)',
 
   // ─── Accent / Brand ────────────────────────────────────────────────────────
   gold: '#D6A84F',
+  onGold: '#07111F',
   goldDim: 'rgba(214, 168, 79, 0.60)',
   goldSubtle: 'rgba(214, 168, 79, 0.12)',
   bronze: '#B87A3D',
   bronzeDim: 'rgba(184, 122, 61, 0.60)',
+  switchTrackActive: 'rgba(214, 168, 79, 0.45)',
+  switchTrackOff: 'rgba(255, 255, 255, 0.16)',
 
   // ─── Text ──────────────────────────────────────────────────────────────────
   textPrimary: '#F8F3E8',
@@ -50,21 +61,31 @@ export const darkColors = {
   white: '#FFFFFF',
   black: '#000000',
   transparent: 'transparent',
-} as const;
+};
 
-export const lightColors = {
+export const lightColors: typeof darkColors = {
   // ─── Backgrounds ───────────────────────────────────────────────────────────
   rootBg: '#F6F4EE',
   secondaryBg: '#EFECE4',
   cardSurface: '#FFFFFF',
   elevatedSurface: '#FFFFFF',
+  inputBg: '#F3F4F6',
+  glassBg: 'rgba(255, 255, 255, 0.90)',
+  glassBorderSubtle: 'rgba(17, 24, 39, 0.08)',
+  glassBorderNormal: 'rgba(176, 133, 32, 0.30)',
+  glassBorderStrong: 'rgba(176, 133, 32, 0.50)',
+  hairline: 'rgba(17, 24, 39, 0.08)',
+  subtleTint: 'rgba(17, 24, 39, 0.04)',
 
   // ─── Accent / Brand ────────────────────────────────────────────────────────
   gold: '#B08520',
+  onGold: '#07111F',
   goldDim: 'rgba(176, 133, 32, 0.65)',
   goldSubtle: 'rgba(176, 133, 32, 0.12)',
   bronze: '#8F5B24',
   bronzeDim: 'rgba(143, 91, 36, 0.65)',
+  switchTrackActive: 'rgba(176, 133, 32, 0.45)',
+  switchTrackOff: 'rgba(17, 24, 39, 0.18)',
 
   // ─── Text ──────────────────────────────────────────────────────────────────
   textPrimary: '#111827',
@@ -97,21 +118,31 @@ export const lightColors = {
   white: '#FFFFFF',
   black: '#000000',
   transparent: 'transparent',
-} as const;
+};
 
-// Backwards-compatible default palette for legacy static StyleSheets.
+export type ThemeColors = typeof darkColors;
+
+// Backwards-compatible default palette for non-component constants.
 export const colors = darkColors;
 
 export type ColorKey = keyof typeof darkColors;
 
-export function getThemeColors(isDark: boolean) {
+export function getThemeColors(isDark: boolean): ThemeColors {
   return isDark ? darkColors : lightColors;
 }
 
 export function useThemeColors() {
   const isDark = useUIStore((s) => s.isDarkMode);
+  const palette = useMemo(() => getThemeColors(isDark), [isDark]);
   return {
     isDark,
-    colors: getThemeColors(isDark),
+    colors: palette,
   };
+}
+
+export function useThemedStyles<T>(
+  factory: (colors: ThemeColors, isDark: boolean) => T,
+): T {
+  const { colors: palette, isDark } = useThemeColors();
+  return useMemo(() => factory(palette, isDark), [factory, palette, isDark]);
 }

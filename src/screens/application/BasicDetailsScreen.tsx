@@ -51,7 +51,7 @@ import { ApplicationStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
 import { navigateToMissingRequirementReturn, cancelMissingRequirementFixAndReturn } from '../../navigation/missingRequirementNavigation';
 import { navigateToNextApplicationStep } from '../../navigation/applicationFlowResolver';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -151,6 +151,8 @@ const DrumColumn = React.memo<DrumColumnProps>(({
   onSelect,
   resetKey
 }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const drumSt = useThemedStyles(_create_drumSt);
   const listRef = useRef<FlatList>(null);
   // Track whether initial scroll has been applied for this resetKey
   const mountedKey = useRef<number>(-1);
@@ -209,36 +211,36 @@ const DrumColumn = React.memo<DrumColumnProps>(({
     />
       </View>;
 });
-const drumSt = StyleSheet.create({
-  column: {
-    flex: 1,
-    height: ITEM_HEIGHT * VISIBLE_ITEMS,
-    overflow: 'hidden',
-    position: 'relative'
-  },
-  selectionBar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: ITEM_HEIGHT * SIDE_ITEMS,
-    height: ITEM_HEIGHT,
-    backgroundColor: `${colors.gold}18`,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: colors.border,
-    zIndex: 2,
-    pointerEvents: 'none'
-  } as const,
-  item: {
-    height: ITEM_HEIGHT,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  itemText: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary
-  }
-});
+const _create_drumSt = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          column: {
+            flex: 1,
+            height: ITEM_HEIGHT * VISIBLE_ITEMS,
+            overflow: 'hidden',
+            position: 'relative'
+          },
+          selectionBar: {
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: ITEM_HEIGHT * SIDE_ITEMS,
+            height: ITEM_HEIGHT,
+            backgroundColor: `${_tc.gold}18`,
+            borderTopWidth: 1,
+            borderBottomWidth: 1,
+            borderColor: _tc.border,
+            zIndex: 2,
+            pointerEvents: 'none'
+          } as const,
+          item: {
+            height: ITEM_HEIGHT,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          itemText: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary
+          }
+        });
 
 // â”€â”€â”€ DOBModal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 //
@@ -263,6 +265,8 @@ const DOBModal: React.FC<DOBModalProps> = ({
   onConfirm,
   onClose
 }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const modalSt = useThemedStyles(_create_modalSt);
   const {
     t
   } = useTranslation();
@@ -371,106 +375,108 @@ const DOBModal: React.FC<DOBModalProps> = ({
       </View>
     </Modal>;
 };
-const modalSt = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: colors.overlay
-  },
-  sheet: {
-    backgroundColor: colors.secondaryBg,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    borderTopWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md
-  },
-  handle: {
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.border,
-    alignSelf: 'center',
-    marginBottom: spacing.md
-  },
-  title: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-    textAlign: 'center'
-  },
-  sub: {
-    ...textStyles.bodySm,
-    color: colors.textMuted,
-    textAlign: 'center',
-    marginTop: 4,
-    marginBottom: spacing.md
-  },
-  colHeaders: {
-    flexDirection: 'row',
-    marginBottom: spacing.xs
-  },
-  colHeader: {
-    flex: 1,
-    ...textStyles.labelSm,
-    color: colors.textMuted,
-    textAlign: 'center',
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    fontSize: 10
-  },
-  drum: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    backgroundColor: colors.cardSurface,
-    overflow: 'hidden',
-    marginBottom: spacing.lg
-  },
-  divider: {
-    width: 1,
-    height: ITEM_HEIGHT * VISIBLE_ITEMS,
-    backgroundColor: colors.border
-  },
-  btnRow: {
-    flexDirection: 'row',
-    gap: spacing.md
-  },
-  cancelBtn: {
-    flex: 1,
-    paddingVertical: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center'
-  },
-  cancelText: {
-    ...textStyles.labelMd,
-    color: colors.textSecondary
-  },
-  confirmBtn: {
-    flex: 2,
-    paddingVertical: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.gold,
-    alignItems: 'center'
-  },
-  confirmText: {
-    ...textStyles.labelMd,
-    color: colors.rootBg,
-    fontWeight: '700'
-  }
-});
+const _create_modalSt = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          backdrop: {
+            flex: 1,
+            backgroundColor: _tc.overlay
+          },
+          sheet: {
+            backgroundColor: _tc.secondaryBg,
+            borderTopLeftRadius: radius.xl,
+            borderTopRightRadius: radius.xl,
+            borderTopWidth: 1,
+            borderColor: _tc.border,
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.md
+          },
+          handle: {
+            width: 40,
+            height: 4,
+            borderRadius: 2,
+            backgroundColor: _tc.border,
+            alignSelf: 'center',
+            marginBottom: spacing.md
+          },
+          title: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1,
+            textAlign: 'center'
+          },
+          sub: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted,
+            textAlign: 'center',
+            marginTop: 4,
+            marginBottom: spacing.md
+          },
+          colHeaders: {
+            flexDirection: 'row',
+            marginBottom: spacing.xs
+          },
+          colHeader: {
+            flex: 1,
+            ...textStyles.labelSm,
+            color: _tc.textMuted,
+            textAlign: 'center',
+            textTransform: 'uppercase',
+            letterSpacing: 0.8,
+            fontSize: 10
+          },
+          drum: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: radius.md,
+            backgroundColor: _tc.cardSurface,
+            overflow: 'hidden',
+            marginBottom: spacing.lg
+          },
+          divider: {
+            width: 1,
+            height: ITEM_HEIGHT * VISIBLE_ITEMS,
+            backgroundColor: _tc.border
+          },
+          btnRow: {
+            flexDirection: 'row',
+            gap: spacing.md
+          },
+          cancelBtn: {
+            flex: 1,
+            paddingVertical: spacing.md,
+            borderRadius: radius.md,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center'
+          },
+          cancelText: {
+            ...textStyles.labelMd,
+            color: _tc.textSecondary
+          },
+          confirmBtn: {
+            flex: 2,
+            paddingVertical: spacing.md,
+            borderRadius: radius.md,
+            backgroundColor: _tc.gold,
+            alignItems: 'center'
+          },
+          confirmText: {
+            ...textStyles.labelMd,
+            color: _tc.rootBg,
+            fontWeight: '700'
+          }
+        });
 
 // â”€â”€â”€ Main screen â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const BasicDetailsScreen: React.FC<Props> = ({
   navigation
 }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const {
     t
   } = useTranslation();
@@ -559,14 +565,14 @@ const BasicDetailsScreen: React.FC<Props> = ({
 
           {/* Phase badge */}
           <View style={styles.phaseBadge}>
-            <Icon name="person" size={13} color={colors.gold} />
+            <Icon name="person" size={13} color={_tc.gold} />
             <Text style={styles.phaseBadgeText}>{t("content.application_kyc.BasicDetailsContent.SECTION_BADGE")}</Text>
           </View>
 
           {/* Hero */}
           <View style={styles.heroWrap}>
             <View style={styles.heroCircle}>
-              <Icon name="person" size={44} color={colors.gold} />
+              <Icon name="person" size={44} color={_tc.gold} />
             </View>
           </View>
 
@@ -620,18 +626,18 @@ const BasicDetailsScreen: React.FC<Props> = ({
             {/* DOB trigger button */}
             <Text style={styles.dobLabel}>{t("content.application_kyc.BasicDetailsContent.DOB_LABEL")} *</Text>
             <TouchableOpacity  style={[styles.dobButton, dobDisplay ? styles.dobButtonFilled : null, dobError ? styles.dobButtonError : null]} onPress={() => setDobModalVisible(true)} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={dobDisplay ? `Date of birth: ${dobDisplay}. Tap to change.` : t("content.application.BasicDetailsScreen.select_date_of_birth")}>
-              <Icon name="cake" size={20} color={dobDisplay ? colors.gold : colors.textMuted} />
+              <Icon name="cake" size={20} color={dobDisplay ? _tc.gold : _tc.textMuted} />
               <Text style={[styles.dobButtonText, !!dobDisplay && styles.dobButtonTextFilled]}>
                 {dobDisplay || t("content.application_kyc.BasicDetailsContent.DOB_PLACEHOLDER")}
               </Text>
-              <Icon name="arrow-drop-down" size={22} color={colors.textMuted} />
+              <Icon name="arrow-drop-down" size={22} color={_tc.textMuted} />
             </TouchableOpacity>
 
             {dobError ? <Text style={styles.dobErrorText}>{dobError}</Text> : null}
 
             {/* DOB privacy note */}
             <View style={styles.dobPrivacyRow}>
-              <Icon name="lock" size={13} color={colors.textMuted} />
+              <Icon name="lock" size={13} color={_tc.textMuted} />
               <Text style={styles.dobPrivacyText}>{t("content.application_kyc.BasicDetailsContent.DOB_PRIVACY_NOTE")}</Text>
             </View>
           </GlassCard>
@@ -660,7 +666,7 @@ const BasicDetailsScreen: React.FC<Props> = ({
           {/* Privacy note */}
           <GlassCard style={styles.privacyCard}>
             <View style={styles.privacyRow}>
-              <Icon name="lock" size={16} color={colors.gold} />
+              <Icon name="lock" size={16} color={_tc.gold} />
               <Text style={styles.privacyText}>{t("content.application_kyc.BasicDetailsContent.PRIVACY_NOTE")}</Text>
             </View>
           </GlassCard>
@@ -682,187 +688,187 @@ const BasicDetailsScreen: React.FC<Props> = ({
 
 // â”€â”€â”€ Styles â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: colors.rootBg
-  },
-  flex: {
-    flex: 1
-  },
-  scroll: {
-    flex: 1
-  },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg
-  },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    maxWidth: '100%',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.full,
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  phaseBadgeText: {
-    ...textStyles.labelSm,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-    textAlign: 'center',
-    flexShrink: 1
-  },
-  heroWrap: {
-    alignSelf: 'center'
-  },
-  heroCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.gold,
-    shadowOffset: {
-      width: 0,
-      height: 0
-    },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 4
-  },
-  headline: {
-    ...textStyles.displaySm,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: 'PlayfairDisplay-SemiBold'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
-  card: {
-    gap: spacing.sm
-  },
-  fieldSection: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1
-  },
-  fieldSectionSub: {
-    ...textStyles.bodySm,
-    color: colors.textMuted,
-    marginBottom: spacing.xs
-  },
-  fieldHint: {
-    ...textStyles.bodySm,
-    color: colors.textMuted,
-    lineHeight: 18,
-    marginTop: -spacing.xs
-  },
-  dobLabel: {
-    ...textStyles.labelSm,
-    color: colors.textSecondary,
-    marginTop: spacing.sm,
-    marginBottom: 4
-  },
-  dobButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.sm,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  dobButtonFilled: {
-    borderColor: colors.border
-  },
-  dobButtonError: {
-    borderColor: colors.softWarning
-  },
-  dobButtonText: {
-    ...textStyles.bodyMd,
-    color: colors.textMuted,
-    flex: 1
-  },
-  dobButtonTextFilled: {
-    color: colors.textPrimary
-  },
-  dobErrorText: {
-    ...textStyles.bodySm,
-    color: colors.softWarning,
-    lineHeight: 18
-  },
-  dobPrivacyRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 6,
-    marginTop: spacing.xs
-  },
-  dobPrivacyText: {
-    ...textStyles.bodySm,
-    color: colors.textMuted,
-    flex: 1,
-    lineHeight: 18
-  },
-  genderGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm
-  },
-  genderChip: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.md,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  genderChipSelected: {
-    backgroundColor: `${colors.gold}18`,
-    borderColor: colors.gold
-  },
-  genderChipText: {
-    ...textStyles.labelSm,
-    color: colors.textSecondary
-  },
-  genderChipTextSelected: {
-    color: colors.gold
-  },
-  privacyCard: {},
-  privacyRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm
-  },
-  privacyText: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    flex: 1,
-    lineHeight: 20
-  },
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: {
+            flex: 1,
+            backgroundColor: _tc.rootBg
+          },
+          flex: {
+            flex: 1
+          },
+          scroll: {
+            flex: 1
+          },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.lg,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg
+          },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            maxWidth: '100%',
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.xs,
+            borderRadius: radius.full,
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          phaseBadgeText: {
+            ...textStyles.labelSm,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1,
+            textAlign: 'center',
+            flexShrink: 1
+          },
+          heroWrap: {
+            alignSelf: 'center'
+          },
+          heroCircle: {
+            width: 80,
+            height: 80,
+            borderRadius: 40,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: _tc.gold,
+            shadowOffset: {
+              width: 0,
+              height: 0
+            },
+            shadowOpacity: 0.15,
+            shadowRadius: 12,
+            elevation: 4
+          },
+          headline: {
+            ...textStyles.displaySm,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            fontFamily: 'PlayfairDisplay-SemiBold'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
+          card: {
+            gap: spacing.sm
+          },
+          fieldSection: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1
+          },
+          fieldSectionSub: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted,
+            marginBottom: spacing.xs
+          },
+          fieldHint: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted,
+            lineHeight: 18,
+            marginTop: -spacing.xs
+          },
+          dobLabel: {
+            ...textStyles.labelSm,
+            color: _tc.textSecondary,
+            marginTop: spacing.sm,
+            marginBottom: 4
+          },
+          dobButton: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.sm,
+            padding: spacing.md,
+            borderRadius: radius.sm,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          dobButtonFilled: {
+            borderColor: _tc.border
+          },
+          dobButtonError: {
+            borderColor: _tc.softWarning
+          },
+          dobButtonText: {
+            ...textStyles.bodyMd,
+            color: _tc.textMuted,
+            flex: 1
+          },
+          dobButtonTextFilled: {
+            color: _tc.textPrimary
+          },
+          dobErrorText: {
+            ...textStyles.bodySm,
+            color: _tc.softWarning,
+            lineHeight: 18
+          },
+          dobPrivacyRow: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: 6,
+            marginTop: spacing.xs
+          },
+          dobPrivacyText: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted,
+            flex: 1,
+            lineHeight: 18
+          },
+          genderGrid: {
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            gap: spacing.sm
+          },
+          genderChip: {
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.sm,
+            borderRadius: radius.md,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          genderChipSelected: {
+            backgroundColor: `${_tc.gold}18`,
+            borderColor: _tc.gold
+          },
+          genderChipText: {
+            ...textStyles.labelSm,
+            color: _tc.textSecondary
+          },
+          genderChipTextSelected: {
+            color: _tc.gold
+          },
+          privacyCard: {},
+          privacyRow: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.sm
+          },
+          privacyText: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            flex: 1,
+            lineHeight: 20
+          },
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.md,
+            paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border
+          }
+        });
 export default BasicDetailsScreen;

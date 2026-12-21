@@ -43,7 +43,7 @@ import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { KycService } from '../../services/api/services/kyc.service';
 
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -61,7 +61,9 @@ function maskPAN(pan: string): string {
   return `${pan[0]}${pan[1]}${pan[8]}${pan[9]}`;
 }
 
-export function PANTaxDetailsScreen({ navigation }: Props): React.JSX.Element {const { t } = useTranslation();
+export function PANTaxDetailsScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const {
     setPANDetails, setPANConfirmed, setCurrentStage, basicDetails,
     panName: storePanName, taxResidency: storeTaxResidency, hasGST: storeHasGST,
@@ -178,16 +180,16 @@ export function PANTaxDetailsScreen({ navigation }: Props): React.JSX.Element {c
           {/* ── Hero ── */}
           {/* Phase badge */}
         <View style={styles.phaseBadge}>
-          <Icon name="adjust" size={13} color={colors.gold} />
+          <Icon name="adjust" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t("content.application_kyc.PANTaxDetailsContent.SECTION_BADGE")}</Text>
         </View>
 
         <View style={styles.heroWrap}>
             <View style={styles.heroCircle}>
-              <Icon name="receipt-long" size={44} color={colors.gold} />
+              <Icon name="receipt-long" size={44} color={_tc.gold} />
             </View>
             <View style={styles.heroBadge}>
-              <Icon name="account-balance" size={16} color={colors.gold} />
+              <Icon name="account-balance" size={16} color={_tc.gold} />
             </View>
           </View>
 
@@ -199,7 +201,7 @@ export function PANTaxDetailsScreen({ navigation }: Props): React.JSX.Element {c
           <GlassCard style={styles.requiredCard}>
             <View style={styles.requiredRow}>
               <View style={styles.requiredIconWrap}>
-                <Icon name="account-balance-wallet" size={spacing.iconMd} color={colors.gold} />
+                <Icon name="account-balance-wallet" size={spacing.iconMd} color={_tc.gold} />
               </View>
               <Text style={styles.requiredText}>{t("content.application_kyc.PANTaxDetailsContent.REQUIRED_FOR")}</Text>
             </View>
@@ -244,7 +246,7 @@ export function PANTaxDetailsScreen({ navigation }: Props): React.JSX.Element {c
             <View style={styles.fieldBlock}>
               <Text style={styles.fieldLabel}>{t("content.application_kyc.PANTaxDetailsContent.RESIDENCY_LABEL")}</Text>
               <View style={styles.residencyValue}>
-                <Icon name="public" size={18} color={colors.gold} />
+                <Icon name="public" size={18} color={_tc.gold} />
                 <Text style={styles.residencyValueText}>{taxResidency}</Text>
               </View>
             </View>
@@ -303,7 +305,7 @@ export function PANTaxDetailsScreen({ navigation }: Props): React.JSX.Element {c
           <GlassCard style={styles.card}>
             <View style={styles.privacyRow}>
               <View style={styles.privacyIconWrap}>
-                <Icon name="lock" size={spacing.iconMd} color={colors.gold} />
+                <Icon name="lock" size={spacing.iconMd} color={_tc.gold} />
               </View>
               <View style={styles.privacyContent}>
                 <Text style={styles.privacyTitle}>{t("application.secure_handling")}</Text>
@@ -314,7 +316,7 @@ export function PANTaxDetailsScreen({ navigation }: Props): React.JSX.Element {c
 
           {/* ── Review note ── */}
           <View style={styles.reviewRow}>
-            <Icon name="info-outline" size={14} color={colors.textMuted} />
+            <Icon name="info-outline" size={14} color={_tc.textMuted} />
             <Text style={styles.reviewNote}>{t("content.application_kyc.PANTaxDetailsContent.PAN_REVIEW_NOTE")}</Text>
           </View>
 
@@ -350,165 +352,165 @@ export function PANTaxDetailsScreen({ navigation }: Props): React.JSX.Element {c
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  flex: { flex: 1 },
-  scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg
-  },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          flex: { flex: 1 },
+          scroll: { flex: 1 },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.xl,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg
+          },
 
-  // Hero
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88, height: 88, borderRadius: 44,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.gold, shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
-  },
-  heroBadge: {
-    position: 'absolute', bottom: -2, right: -2,
-    width: 28, height: 28, borderRadius: 14,
-    backgroundColor: colors.secondaryBg,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          // Hero
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88, height: 88, borderRadius: 44,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.gold, shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
+          },
+          heroBadge: {
+            position: 'absolute', bottom: -2, right: -2,
+            width: 28, height: 28, borderRadius: 14,
+            backgroundColor: _tc.secondaryBg,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  // Headline
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: 'PlayfairDisplay-SemiBold'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
+          // Headline
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            fontFamily: 'PlayfairDisplay-SemiBold'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
 
-  // Required card
-  requiredCard: { gap: 0 },
-  requiredRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  requiredIconWrap: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0
-  },
-  requiredText: { ...textStyles.labelMd, color: colors.gold, flex: 1 },
+          // Required card
+          requiredCard: { gap: 0 },
+          requiredRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+          requiredIconWrap: {
+            width: 36, height: 36, borderRadius: 18,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0
+          },
+          requiredText: { ...textStyles.labelMd, color: _tc.gold, flex: 1 },
 
-  // Cards
-  card: { gap: spacing.md },
-  cardTitle: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1.2
-  },
+          // Cards
+          card: { gap: spacing.md },
+          cardTitle: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1.2
+          },
 
-  // Pre-fill row (DOB)
-  prefillRow: { gap: 2 },
-  prefillLabel: { ...textStyles.labelSm, color: colors.textSecondary },
-  prefillValue: { ...textStyles.labelMd, color: colors.textPrimary },
-  prefillHint: {
-    ...textStyles.labelSm, color: colors.textMuted,
-    fontStyle: 'italic'
-  },
+          // Pre-fill row (DOB)
+          prefillRow: { gap: 2 },
+          prefillLabel: { ...textStyles.labelSm, color: _tc.textSecondary },
+          prefillValue: { ...textStyles.labelMd, color: _tc.textPrimary },
+          prefillHint: {
+            ...textStyles.labelSm, color: _tc.textMuted,
+            fontStyle: 'italic'
+          },
 
-  // Residency row
-  fieldBlock: { gap: spacing.xs },
-  fieldLabel: { ...textStyles.labelSm, color: colors.textSecondary },
-  residencyValue: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.md,
-    paddingHorizontal: spacing.md, paddingVertical: 12,
-    backgroundColor: colors.cardSurface
-  },
-  residencyValueText: { ...textStyles.bodyMd, color: colors.textPrimary },
+          // Residency row
+          fieldBlock: { gap: spacing.xs },
+          fieldLabel: { ...textStyles.labelSm, color: _tc.textSecondary },
+          residencyValue: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            borderWidth: 1.5, borderColor: _tc.border, borderRadius: radius.md,
+            paddingHorizontal: spacing.md, paddingVertical: 12,
+            backgroundColor: _tc.cardSurface
+          },
+          residencyValueText: { ...textStyles.bodyMd, color: _tc.textPrimary },
 
-  // GST
-  gstToggleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  gstToggleContent: { flex: 1 },
-  gstToggleLabel: { ...textStyles.labelMd, color: colors.textPrimary, marginBottom: 2 },
-  gstToggleHint: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 16 },
-  gstField: { marginTop: spacing.sm },
+          // GST
+          gstToggleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          gstToggleContent: { flex: 1 },
+          gstToggleLabel: { ...textStyles.labelMd, color: _tc.textPrimary, marginBottom: 2 },
+          gstToggleHint: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 16 },
+          gstField: { marginTop: spacing.sm },
 
-  // Checkbox
-  checkbox: {
-    width: 22, height: 22, borderRadius: 6,
-    borderWidth: 2, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    marginTop: 2, backgroundColor: colors.cardSurface
-  },
-  checkboxChecked: { borderColor: colors.gold, backgroundColor: colors.gold },
+          // Checkbox
+          checkbox: {
+            width: 22, height: 22, borderRadius: 6,
+            borderWidth: 2, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            marginTop: 2, backgroundColor: _tc.cardSurface
+          },
+          checkboxChecked: { borderColor: _tc.gold, backgroundColor: _tc.gold },
 
-  // Confirmation row
-  confirmRow: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md,
-    backgroundColor: colors.cardSurface, borderWidth: 1.5, borderColor: colors.border,
-    borderRadius: radius.md, padding: spacing.md
-  },
-  confirmLabel: { flex: 1, ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 20 },
+          // Confirmation row
+          confirmRow: {
+            flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md,
+            backgroundColor: _tc.cardSurface, borderWidth: 1.5, borderColor: _tc.border,
+            borderRadius: radius.md, padding: spacing.md
+          },
+          confirmLabel: { flex: 1, ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 20 },
 
-  // Privacy
-  privacyRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  privacyIconWrap: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0
-  },
-  privacyContent: { flex: 1 },
-  privacyTitle: { ...textStyles.labelMd, color: colors.textPrimary, marginBottom: 2 },
-  privacyBody: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          // Privacy
+          privacyRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          privacyIconWrap: {
+            width: 36, height: 36, borderRadius: 18,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0
+          },
+          privacyContent: { flex: 1 },
+          privacyTitle: { ...textStyles.labelMd, color: _tc.textPrimary, marginBottom: 2 },
+          privacyBody: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  // Review note
-  reviewRow: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
-    alignSelf: 'center'
-  },
-  reviewNote: {
-    ...textStyles.labelSm, color: colors.textMuted,
-    textAlign: 'center', fontStyle: 'italic'
-  },
+          // Review note
+          reviewRow: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
+            alignSelf: 'center'
+          },
+          reviewNote: {
+            ...textStyles.labelSm, color: _tc.textMuted,
+            textAlign: 'center', fontStyle: 'italic'
+          },
 
-  bottomPad: { height: spacing.xl },
+          bottomPad: { height: spacing.xl },
 
-  // CTA footer
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    gap: spacing.xs
-  },
-  saveBtn: { marginTop: spacing.xs },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-    marginBottom: spacing.xl
-  },
-  phaseBadgeText: {
-    ...textStyles.capsSm,
-    color: colors.gold,
-    letterSpacing: 1
-  }
-});
+          // CTA footer
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.md,
+            paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border,
+            gap: spacing.xs
+          },
+          saveBtn: { marginTop: spacing.xs },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 5,
+            marginBottom: spacing.xl
+          },
+          phaseBadgeText: {
+            ...textStyles.capsSm,
+            color: _tc.gold,
+            letterSpacing: 1
+          }
+        });

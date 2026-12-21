@@ -538,6 +538,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     useApplicationStore.getState().setApplicationEntryRoute(Routes.JOURNEY_INTRO as any);
     
     // Clear all stores and caches to prevent old user data leakage across accounts
+    try {
+      require('../../services/api/services/callManager').companionCallManager?.resetForLogout?.();
+    } catch {}
     resetCompanionAccountStores();
     void require('./accountStatusStore').useAccountStatusStore.getState().clearAccountStatus().catch(() => {});
 

@@ -7,7 +7,7 @@ import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Alert } from 'reac
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -21,6 +21,8 @@ const STATUS_ITEMS_BASE = [
 
 
 export function SOSConfirmationScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const resolveSOS = useSafetyStore((s) => s.resolveSOS);
@@ -62,14 +64,14 @@ export function SOSConfirmationScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor="#1A0505" />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor="#1A0505" />
 
       <View style={s.body}>
         {/* Shield icon */}
         <View style={s.iconCircle}>
           <Icon name="shield" size={52} color="#fff" />
           <View style={s.checkBadge}>
-            <Icon name="check" size={16} color={colors.safetyGreen} />
+            <Icon name="check" size={16} color={_tc.safetyGreen} />
           </View>
         </View>
 
@@ -80,7 +82,7 @@ export function SOSConfirmationScreen(): React.JSX.Element {
         <View style={s.statusCard}>
           {STATUS_ITEMS.map((item, i) =>
           <View key={item.text} style={[s.statusRow, i === STATUS_ITEMS.length - 1 && s.statusRowLast]}>
-              <Icon name={item.icon as any} size={18} color={colors.safetyGreen} />
+              <Icon name={item.icon as any} size={18} color={_tc.safetyGreen} />
               <Text style={s.statusText}>{item.text}</Text>
             </View>
           )}
@@ -88,7 +90,7 @@ export function SOSConfirmationScreen(): React.JSX.Element {
 
         {/* ETA */}
         <View style={s.etaCard}>
-          <Icon name="support-agent" size={16} color={colors.gold} />
+          <Icon name="support-agent" size={16} color={_tc.gold} />
           <Text style={s.etaText}> {t('safety.support_team_will_contact_you_in')} <Text style={s.etaBold}> {t('safety.2_minutes')} </Text></Text>
         </View>
       </View>
@@ -104,46 +106,46 @@ export function SOSConfirmationScreen(): React.JSX.Element {
 }
 export default SOSConfirmationScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#1A0505' },
-  body: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: '#1A0505' },
+          body: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
 
-  iconCircle: {
-    width: 110, height: 110, borderRadius: 55,
-    backgroundColor: 'rgba(192,57,43,0.35)',
-    borderWidth: 2, borderColor: 'rgba(192,57,43,0.60)',
-    alignItems: 'center', justifyContent: 'center',
-    marginBottom: spacing.xl, position: 'relative'
-  },
-  checkBadge: {
-    position: 'absolute', bottom: 2, right: 2,
-    width: 28, height: 28, borderRadius: 14,
-    backgroundColor: '#1A0505', borderWidth: 1.5, borderColor: colors.safetyGreen,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          iconCircle: {
+            width: 110, height: 110, borderRadius: 55,
+            backgroundColor: 'rgba(192,57,43,0.35)',
+            borderWidth: 2, borderColor: 'rgba(192,57,43,0.60)',
+            alignItems: 'center', justifyContent: 'center',
+            marginBottom: spacing.xl, position: 'relative'
+          },
+          checkBadge: {
+            position: 'absolute', bottom: 2, right: 2,
+            width: 28, height: 28, borderRadius: 14,
+            backgroundColor: '#1A0505', borderWidth: 1.5, borderColor: _tc.safetyGreen,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  title: { fontFamily: fontFamily.playfairBold, fontSize: 32, color: '#fff',
-    textAlign: 'center', marginBottom: spacing.xs },
-  subtitle: { fontFamily: fontFamily.interRegular, fontSize: 16, color: 'rgba(255,255,255,0.55)',
-    textAlign: 'center', marginBottom: spacing.xl },
+          title: { fontFamily: fontFamily.playfairBold, fontSize: 32, color: '#fff',
+            textAlign: 'center', marginBottom: spacing.xs },
+          subtitle: { fontFamily: fontFamily.interRegular, fontSize: 16, color: 'rgba(255,255,255,0.55)',
+            textAlign: 'center', marginBottom: spacing.xl },
 
-  statusCard: { width: '100%', backgroundColor: 'rgba(192,57,43,0.12)',
-    borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1, borderColor: 'rgba(192,57,43,0.30)', marginBottom: spacing.md },
-  statusRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md,
-    paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.07)' },
-  statusRowLast: { borderBottomWidth: 0 },
-  statusText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: '#fff', flex: 1, lineHeight: 19 },
+          statusCard: { width: '100%', backgroundColor: 'rgba(192,57,43,0.12)',
+            borderRadius: radius.xl, padding: spacing.lg,
+            borderWidth: 1, borderColor: 'rgba(192,57,43,0.30)', marginBottom: spacing.md },
+          statusRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md,
+            paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: _tc.hairline },
+          statusRowLast: { borderBottomWidth: 0 },
+          statusText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: '#fff', flex: 1, lineHeight: 19 },
 
-  etaCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: 'rgba(214,168,79,0.10)', borderRadius: radius.md,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.25)',
-    paddingHorizontal: spacing.md, paddingVertical: 10, width: '100%' },
-  etaText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: 'rgba(255,255,255,0.70)', flex: 1 },
-  etaBold: { fontFamily: fontFamily.interBold, color: colors.gold },
+          etaCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            backgroundColor: 'rgba(214,168,79,0.10)', borderRadius: radius.md,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.25)',
+            paddingHorizontal: spacing.md, paddingVertical: 10, width: '100%' },
+          etaText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: 'rgba(255,255,255,0.70)', flex: 1 },
+          etaBold: { fontFamily: fontFamily.interBold, color: _tc.gold },
 
-  bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl },
-  cancelBtn: { height: 50, alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.30)' },
-  cancelBtnText: { fontFamily: fontFamily.interBold, fontSize: 14, color: '#fff' }
-});
+          bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl },
+          cancelBtn: { height: 50, alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.30)' },
+          cancelBtnText: { fontFamily: fontFamily.interBold, fontSize: 14, color: '#fff' }
+        });

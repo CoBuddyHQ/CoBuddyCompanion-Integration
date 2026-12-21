@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -18,6 +18,8 @@ import { useTransaction } from '../../hooks/useEarningsRecord';
 const ERR = '#E74C3C';
 
 export function RefundPenaltyExplanationScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
@@ -32,7 +34,7 @@ export function RefundPenaltyExplanationScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('earnings.penalty_details')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
       <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
@@ -68,16 +70,16 @@ export function RefundPenaltyExplanationScreen(): React.JSX.Element {
         )}
         <TouchableOpacity accessibilityRole="button" style={s.policyLink}
         onPress={() => navigation.navigate(Routes.POLICY_CENTER)} activeOpacity={0.7}>
-          <Icon name="menu-book" size={16} color={colors.gold} />
+          <Icon name="menu-book" size={16} color={_tc.gold} />
           <Text style={s.policyLinkText}> {t('earnings.view_cancellation_policy')} </Text>
-          <Icon name="chevron-right" size={16} color={colors.textMuted} />
+          <Icon name="chevron-right" size={16} color={_tc.textMuted} />
         </TouchableOpacity>
         <View style={{ height: 100 }} />
       </ScrollView>
       {isPenalty && <View style={s.bar}>
         <TouchableOpacity accessibilityRole="button" style={s.btn}
         onPress={() => navigation.navigate(Routes.CREATE_SUPPORT_TICKET)} activeOpacity={0.85}>
-          <Icon name="gavel" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="gavel" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
           <Text style={s.btnText}> {t('earnings.appeal_this_penalty')} </Text>
         </TouchableOpacity>
       </View>}
@@ -86,37 +88,37 @@ export function RefundPenaltyExplanationScreen(): React.JSX.Element {
 }
 export default RefundPenaltyExplanationScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: 'rgba(231,76,60,0.08)', borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(231,76,60,0.22)', padding: spacing.md, marginBottom: spacing.md },
-  bannerText: { fontFamily: fontFamily.interBold, fontSize: 14, color: ERR },
-  amountCard: { backgroundColor: 'rgba(231,76,60,0.06)', borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(231,76,60,0.22)', padding: spacing.lg,
-    alignItems: 'center', marginBottom: spacing.lg },
-  amountLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted, marginBottom: spacing.sm },
-  amountValue: { fontFamily: fontFamily.playfairBold, fontSize: 44, color: ERR, lineHeight: 52 },
-  sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
-  reasonCard: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', padding: spacing.lg, marginBottom: spacing.lg },
-  reasonText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textSecondary, lineHeight: 21 },
-  tableCard: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: spacing.md },
-  tableRow: { flexDirection: 'row', justifyContent: 'space-between', padding: spacing.md },
-  tableKey: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted },
-  tableVal: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary, maxWidth: '55%', textAlign: 'right' },
-  divider: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginHorizontal: spacing.md },
-  policyLink: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)', padding: spacing.md, marginBottom: spacing.sm },
-  policyLinkText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.gold, flex: 1 },
-  bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' },
-  btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold },
-  btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          banner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            backgroundColor: 'rgba(231,76,60,0.08)', borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(231,76,60,0.22)', padding: spacing.md, marginBottom: spacing.md },
+          bannerText: { fontFamily: fontFamily.interBold, fontSize: 14, color: ERR },
+          amountCard: { backgroundColor: 'rgba(231,76,60,0.06)', borderRadius: radius.xl,
+            borderWidth: 1, borderColor: 'rgba(231,76,60,0.22)', padding: spacing.lg,
+            alignItems: 'center', marginBottom: spacing.lg },
+          amountLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted, marginBottom: spacing.sm },
+          amountValue: { fontFamily: fontFamily.playfairBold, fontSize: 44, color: ERR, lineHeight: 52 },
+          sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
+          reasonCard: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, padding: spacing.lg, marginBottom: spacing.lg },
+          reasonText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textSecondary, lineHeight: 21 },
+          tableCard: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, marginBottom: spacing.md },
+          tableRow: { flexDirection: 'row', justifyContent: 'space-between', padding: spacing.md },
+          tableKey: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted },
+          tableVal: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textPrimary, maxWidth: '55%', textAlign: 'right' },
+          divider: { height: 1, backgroundColor: _tc.subtleTint, marginHorizontal: spacing.md },
+          policyLink: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)', padding: spacing.md, marginBottom: spacing.sm },
+          policyLinkText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.gold, flex: 1 },
+          bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            borderTopWidth: 1, borderTopColor: _tc.hairline },
+          btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.gold },
+          btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+        });

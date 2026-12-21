@@ -14,7 +14,7 @@ import {
 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles, fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { shadows } from '../../theme/shadows';
@@ -65,7 +65,10 @@ const AppHeader: React.FC<AppHeaderProps> = ({
   transparent = false,
   cpnId,
   tabScreen = false
-}) => {const { t } = useTranslation();
+}) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
+    const tabStyles = useThemedStyles(_create_tabStyles);const { t } = useTranslation();
   const navigation = useNavigation();
 
   const handleBack = () => {
@@ -91,7 +94,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityRole="button"
           accessibilityLabel={t("accessibility.icon_action", { icon: rightIcon })}>
-            <Icon name={rightIcon} size={24} color={colors.gold} />
+            <Icon name={rightIcon} size={24} color={_tc.gold} />
             {rightBadge != null && rightBadge > 0 ?
           <View style={tabStyles.badgeDot} /> :
           null}
@@ -119,7 +122,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityRole="button"
           accessibilityLabel={t("accessibility.go_back")}>
-            <Icon name="arrow-back" size={spacing.iconLg} color={colors.textPrimary} />
+            <Icon name="arrow-back" size={spacing.iconLg} color={_tc.textPrimary} />
           </TouchableOpacity>
         }
       </View>
@@ -153,7 +156,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityRole="button"
           accessibilityLabel={t("accessibility.icon_action", { icon: rightIcon })}>
-            <Icon name={rightIcon} size={spacing.iconLg} color={colors.textPrimary} />
+            <Icon name={rightIcon} size={spacing.iconLg} color={_tc.textPrimary} />
             {rightBadge != null && rightBadge > 0 ?
           <View style={styles.badge}>
                 <Text style={styles.badgeText}>
@@ -168,92 +171,92 @@ const AppHeader: React.FC<AppHeaderProps> = ({
 
 };
 
-const styles = StyleSheet.create({
-  container: {
-    height: spacing.headerHeight,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.md
-  },
-  surface: {
-    backgroundColor: colors.secondaryBg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSurface
-  },
-  left: {
-    width: 44,
-    alignItems: 'flex-start'
-  },
-  center: {
-    flex: 1,
-    alignItems: 'center'
-  },
-  right: {
-    width: 44,
-    alignItems: 'flex-end'
-  },
-  iconBtn: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 18
-  },
-  title: {
-    ...textStyles.labelLg,
-    color: colors.textPrimary
-  },
-  subtitle: {
-    ...textStyles.labelXs,
-    color: colors.textMuted,
-    marginTop: 1
-  },
-  rightText: {
-    fontFamily: fontFamily.interSemiBold,
-    fontSize: 14,
-    color: colors.gold
-  },
-  badge: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    minWidth: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: colors.softWarning,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 3
-  },
-  badgeText: {
-    ...textStyles.labelXs,
-    color: colors.white,
-    fontSize: 9
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          container: {
+            height: spacing.headerHeight,
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingHorizontal: spacing.md
+          },
+          surface: {
+            backgroundColor: _tc.secondaryBg,
+            borderBottomWidth: 1,
+            borderBottomColor: _tc.borderSurface
+          },
+          left: {
+            width: 44,
+            alignItems: 'flex-start'
+          },
+          center: {
+            flex: 1,
+            alignItems: 'center'
+          },
+          right: {
+            width: 44,
+            alignItems: 'flex-end'
+          },
+          iconBtn: {
+            width: 36,
+            height: 36,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 18
+          },
+          title: {
+            ...textStyles.labelLg,
+            color: _tc.textPrimary
+          },
+          subtitle: {
+            ...textStyles.labelXs,
+            color: _tc.textMuted,
+            marginTop: 1
+          },
+          rightText: {
+            fontFamily: fontFamily.interSemiBold,
+            fontSize: 14,
+            color: _tc.gold
+          },
+          badge: {
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            minWidth: 16,
+            height: 16,
+            borderRadius: 8,
+            backgroundColor: _tc.softWarning,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingHorizontal: 3
+          },
+          badgeText: {
+            ...textStyles.labelXs,
+            color: _tc.white,
+            fontSize: 9
+          }
+        });
 
 // ── Tab-screen styles (Home DNA) ─────────────────────────────────────────────
-const tabStyles = StyleSheet.create({
-  tabBar: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 20, paddingVertical: 12, backgroundColor: colors.rootBg
-  },
-  tabTitle: {
-    fontFamily: fontFamily.playfairBold, fontSize: 18, color: colors.gold
-  },
-  tabSubtitle: {
-    fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary,
-    marginTop: 1
-  },
-  tabIconWrap: {
-    marginLeft: 14, position: 'relative'
-  },
-  badgeDot: {
-    position: 'absolute', top: 0, right: 0,
-    width: 8, height: 8, borderRadius: 4,
-    backgroundColor: colors.softWarning,
-    borderWidth: 1, borderColor: colors.rootBg
-  }
-});
+const _create_tabStyles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          tabBar: {
+            flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+            paddingHorizontal: 20, paddingVertical: 12, backgroundColor: _tc.rootBg
+          },
+          tabTitle: {
+            fontFamily: fontFamily.playfairBold, fontSize: 18, color: _tc.gold
+          },
+          tabSubtitle: {
+            fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary,
+            marginTop: 1
+          },
+          tabIconWrap: {
+            marginLeft: 14, position: 'relative'
+          },
+          badgeDot: {
+            position: 'absolute', top: 0, right: 0,
+            width: 8, height: 8, borderRadius: 4,
+            backgroundColor: _tc.softWarning,
+            borderWidth: 1, borderColor: _tc.rootBg
+          }
+        });
 
 export default AppHeader;

@@ -15,7 +15,7 @@ import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { useAuthStore } from '../../store/slices/authStore';
 
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -24,7 +24,9 @@ import { Routes } from '../../navigation/routes';
 
 type Props = StackScreenProps<VerificationStackParamList, typeof Routes.PROFILE_EDIT_REJECTED>;
 
-export function ProfileEditRejectedScreen({ navigation }: Props): React.JSX.Element {const { t } = useTranslation();
+export function ProfileEditRejectedScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const { setProfileReviewStatus, setProfileEditRejectionSections, setApplicationEntryRoute, setProfileChecklistMode } = useApplicationStore();
   const { setAuthStatus } = useAuthStore();
 
@@ -41,15 +43,15 @@ export function ProfileEditRejectedScreen({ navigation }: Props): React.JSX.Elem
 
         {/* ── Hero ── */}
         <View style={styles.stepBadge}>
-          <Icon name="adjust" size={14} color={colors.gold} />
+          <Icon name="adjust" size={14} color={_tc.gold} />
           <Text style={styles.stepBadgeText}>{t("content.application_kyc.ProfileEditRejectedContent.STEP_LABEL")}</Text>
         </View>
         <View style={styles.heroWrap}>
           <View style={styles.heroCircle}>
-            <Icon name="edit-off" size={44} color={colors.errorRed} />
+            <Icon name="edit-off" size={44} color={_tc.errorRed} />
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="error-outline" size={16} color={colors.errorRed} />
+            <Icon name="error-outline" size={16} color={_tc.errorRed} />
           </View>
         </View>
 
@@ -57,7 +59,7 @@ export function ProfileEditRejectedScreen({ navigation }: Props): React.JSX.Elem
 
         {/* ── Error badge ── */}
         <View style={styles.errorBadge}>
-          <Icon name="error-outline" size={14} color={colors.errorRed} />
+          <Icon name="error-outline" size={14} color={_tc.errorRed} />
           <Text style={styles.errorBadgeText}>{t("content.application_kyc.CommonKycContent.EDIT_REVIEW_NOT_APPROVED")}</Text>
         </View>
 
@@ -70,16 +72,16 @@ export function ProfileEditRejectedScreen({ navigation }: Props): React.JSX.Elem
           <View style={styles.summaryList}>
             {((Array.isArray(t("content.application_kyc.ProfileEditRejectedContent.REVIEW_SUMMARY", { returnObjects: true })) ? (t("content.application_kyc.ProfileEditRejectedContent.REVIEW_SUMMARY", { returnObjects: true }) as any[]) : [])).map((item, index) => {
               const statusColors: Record<string, string> = {
-                Completed: colors.safetyGreen,
-                'Not published': colors.errorRed,
-                'Update required': colors.warningAmber
+                Completed: _tc.safetyGreen,
+                'Not published': _tc.errorRed,
+                'Update required': _tc.warningAmber
               };
               const statusIcons: Record<string, string> = {
                 Completed: 'check-circle',
                 'Not published': 'visibility-off',
                 'Update required': 'admin-panel-settings'
               };
-              const c = statusColors[item.status] ?? colors.textMuted;
+              const c = statusColors[item.status] ?? _tc.textMuted;
               const ic = statusIcons[item.status] ?? 'radio-button-unchecked';
               return (
                 <View key={`ui-opt-${index}-${item.label}`} style={styles.summaryRow}>
@@ -104,7 +106,7 @@ export function ProfileEditRejectedScreen({ navigation }: Props): React.JSX.Elem
             {((Array.isArray(t("content.application_kyc.ProfileEditRejectedContent.REQUIRED_UPDATES", { returnObjects: true })) ? (t("content.application_kyc.ProfileEditRejectedContent.REQUIRED_UPDATES", { returnObjects: true }) as any[]) : [])).map((item, index) =>
             <View key={`ui-opt-${index}-${item.label}`} style={styles.updateRow}>
                 <View style={styles.updateIconWrap}>
-                  <Icon name={item.icon as any} size={22} color={colors.errorRed} />
+                  <Icon name={item.icon as any} size={22} color={_tc.errorRed} />
                 </View>
                 <View style={styles.updateContent}>
                   <View style={styles.updateLabelRow}>
@@ -127,7 +129,7 @@ export function ProfileEditRejectedScreen({ navigation }: Props): React.JSX.Elem
           <View style={styles.currentStatusList}>
             {((Array.isArray(t("content.application_kyc.ProfileEditRejectedContent.STATUS_ITEMS", { returnObjects: true })) ? (t("content.application_kyc.ProfileEditRejectedContent.STATUS_ITEMS", { returnObjects: true }) as any[]) : [])).map((item, index) =>
             <View key={`ui-opt-${index}-${item.label}`} style={styles.currentStatusRow}>
-                <Icon name={item.icon as any} size={18} color={colors.safetyGreen} />
+                <Icon name={item.icon as any} size={18} color={_tc.safetyGreen} />
                 <Text style={styles.currentStatusLabel}>{item.label}</Text>
               </View>
             )}
@@ -138,7 +140,7 @@ export function ProfileEditRejectedScreen({ navigation }: Props): React.JSX.Elem
         <GlassCard style={styles.noteCard}>
           <View style={styles.noteRow}>
             <View style={styles.noteIconWrap}>
-              <Icon name="support-agent" size={spacing.iconMd} color={colors.gold} />
+              <Icon name="support-agent" size={spacing.iconMd} color={_tc.gold} />
             </View>
             <Text style={styles.noteText}>{t("content.application_kyc.ProfileEditRejectedContent.SUPPORT_NOTE")}</Text>
           </View>
@@ -178,91 +180,91 @@ export function ProfileEditRejectedScreen({ navigation }: Props): React.JSX.Elem
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
 
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88, height: 88, borderRadius: 44, backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: `${colors.errorRed}40`, alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.errorRed, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
-  },
-  heroBadge: {
-    position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
-    backgroundColor: colors.secondaryBg, borderWidth: 1, borderColor: `${colors.errorRed}30`,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88, height: 88, borderRadius: 44, backgroundColor: _tc.cardSurface,
+            borderWidth: 1, borderColor: `${_tc.errorRed}40`, alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.errorRed, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
+          },
+          heroBadge: {
+            position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
+            backgroundColor: _tc.secondaryBg, borderWidth: 1, borderColor: `${_tc.errorRed}30`,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  stepBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
-    backgroundColor: colors.elevatedSurface, borderRadius: radius.full,
-    borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: 6
-  },
-  stepBadgeText: { ...textStyles.labelSm, color: colors.gold },
+          stepBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
+            backgroundColor: _tc.elevatedSurface, borderRadius: radius.full,
+            borderWidth: 1, borderColor: _tc.border, paddingHorizontal: spacing.md, paddingVertical: 6
+          },
+          stepBadgeText: { ...textStyles.labelSm, color: _tc.gold },
 
-  errorBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
-    backgroundColor: `${colors.errorRed}18`, borderRadius: radius.full,
-    borderWidth: 1, borderColor: `${colors.errorRed}30`, paddingHorizontal: spacing.md, paddingVertical: 6
-  },
-  errorBadgeText: { ...textStyles.labelMd, color: colors.errorRed },
+          errorBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
+            backgroundColor: `${_tc.errorRed}18`, borderRadius: radius.full,
+            borderWidth: 1, borderColor: `${_tc.errorRed}30`, paddingHorizontal: spacing.md, paddingVertical: 6
+          },
+          errorBadgeText: { ...textStyles.labelMd, color: _tc.errorRed },
 
-  headline: { ...textStyles.displayMd, color: colors.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
-  subheadline: { ...textStyles.bodyMd, color: colors.textSecondary, textAlign: 'center' },
+          headline: { ...textStyles.displayMd, color: _tc.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
+          subheadline: { ...textStyles.bodyMd, color: _tc.textSecondary, textAlign: 'center' },
 
-  card: { gap: spacing.md },
-  reviewCard: { borderColor: `${colors.errorRed}20` },
-  approvedCard: { borderColor: `${colors.safetyGreen}25` },
-  cardTitle: { ...textStyles.labelMd, color: colors.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
+          card: { gap: spacing.md },
+          reviewCard: { borderColor: `${_tc.errorRed}20` },
+          approvedCard: { borderColor: `${_tc.safetyGreen}25` },
+          cardTitle: { ...textStyles.labelMd, color: _tc.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
 
-  summaryList: { gap: spacing.sm },
-  summaryRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  summaryIconWrap: {
-    width: 32, height: 32, borderRadius: 16, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  summaryLabel: { flex: 1, ...textStyles.labelMd, color: colors.textPrimary },
-  summaryStatusBadge: { borderRadius: radius.xs, paddingHorizontal: 6, paddingVertical: 3, borderWidth: 1 },
-  summaryStatusText: { ...textStyles.labelSm },
+          summaryList: { gap: spacing.sm },
+          summaryRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+          summaryIconWrap: {
+            width: 32, height: 32, borderRadius: 16, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          summaryLabel: { flex: 1, ...textStyles.labelMd, color: _tc.textPrimary },
+          summaryStatusBadge: { borderRadius: radius.xs, paddingHorizontal: 6, paddingVertical: 3, borderWidth: 1 },
+          summaryStatusText: { ...textStyles.labelSm },
 
-  requiredSubtitle: { ...textStyles.bodySm, color: colors.textSecondary, marginBottom: spacing.xs },
-  updateList: { gap: spacing.md },
-  updateRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  updateIconWrap: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: `${colors.errorRed}10`,
-    borderWidth: 1, borderColor: `${colors.errorRed}25`, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  updateContent: { flex: 1 },
-  updateLabelRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: 2 },
-  updateLabel: { ...textStyles.labelMd, color: colors.textPrimary },
-  requiredTag: {
-    backgroundColor: `${colors.errorRed}18`, borderRadius: radius.xs,
-    paddingHorizontal: 6, paddingVertical: 2
-  },
-  requiredTagText: { ...textStyles.labelSm, color: colors.errorRed },
-  updateDesc: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 16 },
+          requiredSubtitle: { ...textStyles.bodySm, color: _tc.textSecondary, marginBottom: spacing.xs },
+          updateList: { gap: spacing.md },
+          updateRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          updateIconWrap: {
+            width: 36, height: 36, borderRadius: 18, backgroundColor: `${_tc.errorRed}10`,
+            borderWidth: 1, borderColor: `${_tc.errorRed}25`, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          updateContent: { flex: 1 },
+          updateLabelRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: 2 },
+          updateLabel: { ...textStyles.labelMd, color: _tc.textPrimary },
+          requiredTag: {
+            backgroundColor: `${_tc.errorRed}18`, borderRadius: radius.xs,
+            paddingHorizontal: 6, paddingVertical: 2
+          },
+          requiredTagText: { ...textStyles.labelSm, color: _tc.errorRed },
+          updateDesc: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 16 },
 
-  currentStatusNote: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
-  currentStatusList: { gap: spacing.sm },
-  currentStatusRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  currentStatusLabel: { ...textStyles.labelMd, color: colors.safetyGreen },
+          currentStatusNote: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
+          currentStatusList: { gap: spacing.sm },
+          currentStatusRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+          currentStatusLabel: { ...textStyles.labelMd, color: _tc.safetyGreen },
 
-  noteCard: { gap: 0 },
-  noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  noteIconWrap: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  noteText: { flex: 1, ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          noteCard: { gap: 0 },
+          noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          noteIconWrap: {
+            width: 36, height: 36, borderRadius: 18, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          noteText: { flex: 1, ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  warningNote: { ...textStyles.labelSm, color: colors.textMuted, textAlign: 'center', fontStyle: 'italic' },
-  bottomPad: { height: spacing.xl },
+          warningNote: { ...textStyles.labelSm, color: _tc.textMuted, textAlign: 'center', fontStyle: 'italic' },
+          bottomPad: { height: spacing.xl },
 
-  ctaWrap: {
-    paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.xs
-  },
-  supportBtn: { marginTop: spacing.xs }
-});
+          ctaWrap: {
+            paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.border, gap: spacing.xs
+          },
+          supportBtn: { marginTop: spacing.xs }
+        });

@@ -10,7 +10,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { useAvailabilityStore } from '../../store/slices/availabilityStore';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -19,6 +19,8 @@ import { useTranslation } from "react-i18next";
 const RADIUS_OPTIONS = ["5 km", "10 km", "20 km"] as any[];
 
 export function LiveAvailabilityToggleScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const isLive = useAvailabilityStore((s) => s.isAvailable);
@@ -34,7 +36,7 @@ export function LiveAvailabilityToggleScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('availability.go_live_now')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -45,7 +47,7 @@ export function LiveAvailabilityToggleScreen(): React.JSX.Element {
           {/* Big status icon */}
           <View style={[s.heroIconCircle, isLive && s.heroIconCircleLive]}>
             <Icon name={isLive ? 'wifi-tethering' : 'wifi-tethering-off'} size={48}
-            color={isLive ? colors.safetyGreen : colors.textMuted} />
+            color={isLive ? _tc.safetyGreen : _tc.textMuted} />
           </View>
           <Text style={[s.heroStatus, isLive && s.heroStatusLive]}>
              {t('availability.currently')} {isLive ? t("content.availability.LiveAvailabilityToggleScreen.live") : t("content.availability.LiveAvailabilityToggleScreen.offline")}
@@ -60,15 +62,15 @@ export function LiveAvailabilityToggleScreen(): React.JSX.Element {
           <Switch
             value={isLive}
             onValueChange={setLiveAvailable}
-            trackColor={{ false: colors.elevatedSurface, true: 'rgba(109,214,165,0.40)' }}
-            thumbColor={isLive ? colors.safetyGreen : colors.border}
+            trackColor={{ false: _tc.elevatedSurface, true: 'rgba(109,214,165,0.40)' }}
+            thumbColor={isLive ? _tc.safetyGreen : _tc.border}
             style={s.bigSwitch} />
           
         </View>
 
         {/* Info banner */}
         <View style={s.infoBanner}>
-          <Icon name="info-outline" size={16} color={colors.gold} style={{ flexShrink: 0 }} />
+          <Icon name="info-outline" size={16} color={_tc.gold} style={{ flexShrink: 0 }} />
           <Text style={s.infoText}>
              {t('availability.turn_this_on_to_appear_on_the_live_map_customers_within')} {' '}
             <Text style={s.infoHighlight}>{liveRadius}</Text>
@@ -104,7 +106,7 @@ export function LiveAvailabilityToggleScreen(): React.JSX.Element {
           { icon: 'flash-on', label: t("content.availability.LiveAvailabilityToggleScreen.avg_response"), value: '—' }].
           map((st) =>
           <View key={st.label} style={s.statCard}>
-                <Icon name={st.icon as any} size={18} color={colors.gold} />
+                <Icon name={st.icon as any} size={18} color={_tc.gold} />
                 <Text style={s.statValue}>{st.value}</Text>
                 <Text style={s.statLabel}>{st.label}</Text>
               </View>
@@ -119,50 +121,50 @@ export function LiveAvailabilityToggleScreen(): React.JSX.Element {
 }
 export default LiveAvailabilityToggleScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  heroCard: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.08)',
-    padding: spacing.xl, alignItems: 'center', marginBottom: spacing.md },
-  heroCardLive: { borderColor: 'rgba(109,214,165,0.35)', backgroundColor: 'rgba(109,214,165,0.04)' },
-  heroIconCircle: { width: 100, height: 100, borderRadius: 50,
-    backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.10)',
-    alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
-  heroIconCircleLive: { backgroundColor: 'rgba(109,214,165,0.10)', borderColor: 'rgba(109,214,165,0.35)' },
-  heroStatus: { fontFamily: fontFamily.playfairBold, fontSize: 24, color: colors.textMuted, marginBottom: spacing.sm },
-  heroStatusLive: { color: colors.safetyGreen },
-  heroSub: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted,
-    textAlign: 'center', lineHeight: 19, marginBottom: spacing.lg },
-  bigSwitch: { transform: [{ scaleX: 1.6 }, { scaleY: 1.6 }] },
-  infoBanner: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
-    backgroundColor: 'rgba(214,168,79,0.08)', borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)',
-    padding: spacing.md, marginBottom: spacing.md },
-  infoText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary,
-    flex: 1, lineHeight: 19 },
-  infoHighlight: { fontFamily: fontFamily.interBold, color: colors.gold },
-  sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
-  settingsCard: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    padding: spacing.lg, marginBottom: spacing.md },
-  settingsCardDisabled: { opacity: 0.45 },
-  settingTitle: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary, marginBottom: 3 },
-  settingSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginBottom: spacing.md },
-  radiusPills: { flexDirection: 'row', gap: spacing.sm },
-  radiusPill: { flex: 1, alignItems: 'center', paddingVertical: 10,
-    borderRadius: radius.full, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: colors.elevatedSurface },
-  radiusPillActive: { borderColor: colors.safetyGreen, backgroundColor: 'rgba(109,214,165,0.10)' },
-  radiusPillDisabled: { opacity: 0.5 },
-  radiusPillText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textMuted },
-  radiusPillTextActive: { color: colors.safetyGreen },
-  radiusPillTextDisabled: { color: colors.textMuted },
-  statsRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
-  statCard: { flex: 1, alignItems: 'center', gap: 5, backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl, borderWidth: 1, borderColor: 'rgba(109,214,165,0.18)', padding: spacing.md },
-  statValue: { fontFamily: fontFamily.playfairBold, fontSize: 20, color: colors.textPrimary },
-  statLabel: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, textAlign: 'center' }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          heroCard: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1.5, borderColor: _tc.hairline,
+            padding: spacing.xl, alignItems: 'center', marginBottom: spacing.md },
+          heroCardLive: { borderColor: 'rgba(109,214,165,0.35)', backgroundColor: 'rgba(109,214,165,0.04)' },
+          heroIconCircle: { width: 100, height: 100, borderRadius: 50,
+            backgroundColor: _tc.subtleTint, borderWidth: 1.5, borderColor: _tc.hairline,
+            alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
+          heroIconCircleLive: { backgroundColor: 'rgba(109,214,165,0.10)', borderColor: 'rgba(109,214,165,0.35)' },
+          heroStatus: { fontFamily: fontFamily.playfairBold, fontSize: 24, color: _tc.textMuted, marginBottom: spacing.sm },
+          heroStatusLive: { color: _tc.safetyGreen },
+          heroSub: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted,
+            textAlign: 'center', lineHeight: 19, marginBottom: spacing.lg },
+          bigSwitch: { transform: [{ scaleX: 1.6 }, { scaleY: 1.6 }] },
+          infoBanner: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
+            backgroundColor: 'rgba(214,168,79,0.08)', borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)',
+            padding: spacing.md, marginBottom: spacing.md },
+          infoText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary,
+            flex: 1, lineHeight: 19 },
+          infoHighlight: { fontFamily: fontFamily.interBold, color: _tc.gold },
+          sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
+          settingsCard: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline,
+            padding: spacing.lg, marginBottom: spacing.md },
+          settingsCardDisabled: { opacity: 0.45 },
+          settingTitle: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary, marginBottom: 3 },
+          settingSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginBottom: spacing.md },
+          radiusPills: { flexDirection: 'row', gap: spacing.sm },
+          radiusPill: { flex: 1, alignItems: 'center', paddingVertical: 10,
+            borderRadius: radius.full, borderWidth: 1.5, borderColor: _tc.hairline,
+            backgroundColor: _tc.elevatedSurface },
+          radiusPillActive: { borderColor: _tc.safetyGreen, backgroundColor: 'rgba(109,214,165,0.10)' },
+          radiusPillDisabled: { opacity: 0.5 },
+          radiusPillText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textMuted },
+          radiusPillTextActive: { color: _tc.safetyGreen },
+          radiusPillTextDisabled: { color: _tc.textMuted },
+          statsRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
+          statCard: { flex: 1, alignItems: 'center', gap: 5, backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xl, borderWidth: 1, borderColor: 'rgba(109,214,165,0.18)', padding: spacing.md },
+          statValue: { fontFamily: fontFamily.playfairBold, fontSize: 20, color: _tc.textPrimary },
+          statLabel: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, textAlign: 'center' }
+        });

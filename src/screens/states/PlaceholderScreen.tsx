@@ -9,12 +9,14 @@ import React from 'react';
 import {View, Text, StyleSheet} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useRoute} from '@react-navigation/native';
-import {colors} from '../../theme/colors';
+import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import {textStyles} from '../../theme/typography';
 import {spacing} from '../../theme/spacing';
 import { useTranslation } from "react-i18next";
 
 const PlaceholderScreen: React.FC = () => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
     const { t } = useTranslation();
     
   const route = useRoute();
@@ -56,74 +58,74 @@ const PlaceholderScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.rootBg,
-  },
-  content: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.screenH,
-  },
-  brand: {
-    ...textStyles.displayMd,
-    color: colors.gold,
-    marginBottom: spacing.xs,
-  },
-  panel: {
-    ...textStyles.capsLg,
-    color: colors.textMuted,
-    letterSpacing: 2,
-    marginBottom: spacing.lg,
-  },
-  separator: {
-    width: 48,
-    height: 1,
-    backgroundColor: colors.border,
-    marginBottom: spacing.lg,
-  },
-  badge: {
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 4,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    marginBottom: spacing.md,
-  },
-  badgeText: {
-    ...textStyles.labelSm,
-    color: colors.gold,
-    letterSpacing: 1,
-  },
-  screenName: {
-    ...textStyles.headlineMd,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    marginBottom: spacing.xxl,
-  },
-  notice: {
-    backgroundColor: colors.elevatedSurface,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.borderSurface,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    alignItems: 'center',
-    maxWidth: 280,
-  },
-  noticeText: {
-    ...textStyles.labelMd,
-    color: colors.textSecondary,
-    marginBottom: spacing.xs,
-  },
-  noticeSubText: {
-    ...textStyles.bodySm,
-    color: colors.textMuted,
-    textAlign: 'center',
-  },
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          container: {
+            flex: 1,
+            backgroundColor: _tc.rootBg,
+          },
+          content: {
+            flex: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingHorizontal: spacing.screenH,
+          },
+          brand: {
+            ...textStyles.displayMd,
+            color: _tc.gold,
+            marginBottom: spacing.xs,
+          },
+          panel: {
+            ...textStyles.capsLg,
+            color: _tc.textMuted,
+            letterSpacing: 2,
+            marginBottom: spacing.lg,
+          },
+          separator: {
+            width: 48,
+            height: 1,
+            backgroundColor: _tc.border,
+            marginBottom: spacing.lg,
+          },
+          badge: {
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: 4,
+            paddingHorizontal: spacing.sm,
+            paddingVertical: spacing.xs,
+            marginBottom: spacing.md,
+          },
+          badgeText: {
+            ...textStyles.labelSm,
+            color: _tc.gold,
+            letterSpacing: 1,
+          },
+          screenName: {
+            ...textStyles.headlineMd,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            marginBottom: spacing.xxl,
+          },
+          notice: {
+            backgroundColor: _tc.elevatedSurface,
+            borderRadius: 8,
+            borderWidth: 1,
+            borderColor: _tc.borderSurface,
+            paddingHorizontal: spacing.lg,
+            paddingVertical: spacing.md,
+            alignItems: 'center',
+            maxWidth: 280,
+          },
+          noticeText: {
+            ...textStyles.labelMd,
+            color: _tc.textSecondary,
+            marginBottom: spacing.xs,
+          },
+          noticeSubText: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted,
+            textAlign: 'center',
+          },
+        });
 
 export default PlaceholderScreen;

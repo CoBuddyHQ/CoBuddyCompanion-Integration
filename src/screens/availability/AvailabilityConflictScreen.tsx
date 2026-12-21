@@ -16,7 +16,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { useSessionStore } from '../../store/slices/sessionStore';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -34,6 +34,8 @@ interface ConflictParams {
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function AvailabilityConflictScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
@@ -73,7 +75,7 @@ export function AvailabilityConflictScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('availability.schedule_conflict')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -93,19 +95,19 @@ export function AvailabilityConflictScreen(): React.JSX.Element {
         {/* Conflict card — populated from route params */}
         <View style={s.conflictCard}>
           <View style={s.conflictRow}>
-            <Icon name="event" size={16} color={colors.softWarning} />
+            <Icon name="event" size={16} color={_tc.softWarning} />
             <Text style={s.conflictTime}>{sessionTime}</Text>
           </View>
           <View style={s.conflictSep} />
           <View style={s.conflictRow}>
-            <Icon name="person" size={16} color={colors.textMuted} />
+            <Icon name="person" size={16} color={_tc.textMuted} />
             <View style={s.conflictSessionInfo}>
               <Text style={s.conflictSessionTitle}>{sessionTitle}</Text>
               <Text style={s.conflictSessionSub}> {t('availability.confirmed_booking')} {sessionVenue}</Text>
             </View>
           </View>
           <View style={s.conflictBadge}>
-            <Icon name="error-outline" size={12} color={colors.softWarning} />
+            <Icon name="error-outline" size={12} color={_tc.softWarning} />
             <Text style={s.conflictBadgeText}> {t('availability.overlapping_with_new_slot')} </Text>
           </View>
         </View>
@@ -115,14 +117,14 @@ export function AvailabilityConflictScreen(): React.JSX.Element {
         {/* Primary action — discard new slot and go back */}
         <TouchableOpacity accessibilityRole="button" style={s.discardBtn} activeOpacity={0.85}
         onPress={() => navigation.canGoBack() ? navigation.goBack() : undefined}>
-          <Icon name="close" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="close" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
           <Text style={s.discardBtnText}> {t('availability.discard_new_slot')} </Text>
         </TouchableOpacity>
 
         {/* Secondary action — cancel existing session via sessionStore */}
         <TouchableOpacity accessibilityRole="button" style={s.cancelBookingBtn} activeOpacity={0.8}
         onPress={handleCancelExisting}>
-          <Icon name="cancel" size={18} color={colors.softWarning} style={{ marginRight: 8 }} />
+          <Icon name="cancel" size={18} color={_tc.softWarning} style={{ marginRight: 8 }} />
           <Text style={s.cancelBookingText}> {t('availability.cancel_existing_booking')} </Text>
         </TouchableOpacity>
       </ScrollView>
@@ -131,38 +133,38 @@ export function AvailabilityConflictScreen(): React.JSX.Element {
 }
 export default AvailabilityConflictScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  body: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xxl, alignItems: 'center' },
-  iconCircle: { width: 96, height: 96, borderRadius: 48,
-    backgroundColor: 'rgba(245,166,35,0.12)', borderWidth: 1.5, borderColor: 'rgba(245,166,35,0.35)',
-    alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
-  heading: { fontFamily: fontFamily.playfairBold, fontSize: 22, color: colors.textPrimary,
-    textAlign: 'center', marginBottom: spacing.sm },
-  desc: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textMuted,
-    textAlign: 'center', lineHeight: 21, marginBottom: spacing.xl },
-  conflictCard: { width: '100%', backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1.5, borderColor: 'rgba(245,166,35,0.30)',
-    padding: spacing.md, marginBottom: spacing.lg },
-  conflictRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  conflictTime: { flex: 1, fontFamily: fontFamily.interBold, fontSize: 14, color: colors.softWarning },
-  conflictSep: { height: 1, backgroundColor: 'rgba(255,255,255,0.06)', marginVertical: spacing.sm },
-  conflictSessionInfo: { flex: 1 },
-  conflictSessionTitle: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary },
-  conflictSessionSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  conflictBadge: { flexDirection: 'row', alignItems: 'center', gap: 5,
-    marginTop: spacing.sm, backgroundColor: 'rgba(245,166,35,0.08)',
-    borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(245,166,35,0.25)',
-    alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4 },
-  conflictBadgeText: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: colors.softWarning },
-  resolutionLabel: { fontFamily: fontFamily.interBold, fontSize: 12, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.md, alignSelf: 'flex-start' },
-  discardBtn: { width: '100%', height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: colors.gold, borderRadius: radius.md, marginBottom: spacing.sm },
-  discardBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg },
-  cancelBookingBtn: { width: '100%', height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(217,108,108,0.40)',
-    backgroundColor: 'rgba(217,108,108,0.06)' },
-  cancelBookingText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.softWarning }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          body: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xxl, alignItems: 'center' },
+          iconCircle: { width: 96, height: 96, borderRadius: 48,
+            backgroundColor: 'rgba(245,166,35,0.12)', borderWidth: 1.5, borderColor: 'rgba(245,166,35,0.35)',
+            alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
+          heading: { fontFamily: fontFamily.playfairBold, fontSize: 22, color: _tc.textPrimary,
+            textAlign: 'center', marginBottom: spacing.sm },
+          desc: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textMuted,
+            textAlign: 'center', lineHeight: 21, marginBottom: spacing.xl },
+          conflictCard: { width: '100%', backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1.5, borderColor: 'rgba(245,166,35,0.30)',
+            padding: spacing.md, marginBottom: spacing.lg },
+          conflictRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+          conflictTime: { flex: 1, fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.softWarning },
+          conflictSep: { height: 1, backgroundColor: _tc.subtleTint, marginVertical: spacing.sm },
+          conflictSessionInfo: { flex: 1 },
+          conflictSessionTitle: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary },
+          conflictSessionSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginTop: 2 },
+          conflictBadge: { flexDirection: 'row', alignItems: 'center', gap: 5,
+            marginTop: spacing.sm, backgroundColor: 'rgba(245,166,35,0.08)',
+            borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(245,166,35,0.25)',
+            alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4 },
+          conflictBadgeText: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: _tc.softWarning },
+          resolutionLabel: { fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.md, alignSelf: 'flex-start' },
+          discardBtn: { width: '100%', height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            backgroundColor: _tc.gold, borderRadius: radius.md, marginBottom: spacing.sm },
+          discardBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg },
+          cancelBookingBtn: { width: '100%', height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(217,108,108,0.40)',
+            backgroundColor: 'rgba(217,108,108,0.06)' },
+          cancelBookingText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.softWarning }
+        });

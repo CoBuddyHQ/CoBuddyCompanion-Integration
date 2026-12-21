@@ -74,7 +74,7 @@ const SessionsStack: React.FC = () => (
       options={{headerShown: false, gestureEnabled: false, headerLeft: () => null}}
     />
     <Stack.Screen name={Routes.IN_SESSION_CHAT} component={InSessionChatScreen} options={{headerShown: false}} />
-    <Stack.Screen name={Routes.IN_SESSION_CALL} component={InSessionCallScreen} options={{headerShown: false}} />
+    <Stack.Screen name={Routes.IN_SESSION_CALL} component={InSessionCallScreen} options={{headerShown: false, gestureEnabled: false}} />
     <Stack.Screen name={Routes.LIVE_LOCATION_SHARING} component={LiveLocationSharingScreen} options={{headerShown: false}} />
     <Stack.Screen name={Routes.EXTEND_SESSION_REQUEST} component={ExtendSessionRequestScreen} options={{headerShown: false}} />
     <Stack.Screen name={Routes.EXTEND_SESSION_CONFIRMATION} component={ExtendSessionConfirmationScreen} options={{headerShown: false}} />

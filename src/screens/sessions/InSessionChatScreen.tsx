@@ -11,7 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -49,6 +49,8 @@ const Bubble: React.FC<{
   onPressImage?: (url: string) => void;
   onRetryFailed?: (msg: Message) => void;
 }> = ({ msg, onPressImage, onRetryFailed }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const isMe = msg.sender === 'companion' || msg.senderType === 'companion';
   const displayTime = msg.time || (msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Now');
   const { imageUrl, displayText } = resolveChatMedia(msg);
@@ -72,8 +74,8 @@ const Bubble: React.FC<{
               accessibilityRole="button"
               accessibilityLabel="Retry loading image"
             >
-              <Icon name="broken-image" size={24} color={isMe ? colors.rootBg : colors.gold} />
-              <Text style={[s.imageErrorText, isMe && { color: colors.rootBg }]}>
+              <Icon name="broken-image" size={24} color={isMe ? _tc.rootBg : _tc.gold} />
+              <Text style={[s.imageErrorText, isMe && { color: _tc.rootBg }]}>
                 Image unavailable · Tap to retry
               </Text>
             </TouchableOpacity>
@@ -116,7 +118,7 @@ const Bubble: React.FC<{
             <Icon
               name={msg.status === 'read' ? 'done-all' : msg.status === 'sending' ? 'schedule' : 'done'}
               size={12}
-              color={msg.status === 'read' ? colors.safetyGreen : 'rgba(0,0,0,0.40)'}
+              color={msg.status === 'read' ? _tc.safetyGreen : 'rgba(0,0,0,0.40)'}
               style={{ marginLeft: 3 }} />
           ) : null}
         </View>
@@ -128,6 +130,8 @@ const Bubble: React.FC<{
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function InSessionChatScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -268,7 +272,7 @@ export function InSessionChatScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor="#0D1B2E" />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor="#0D1B2E" />
 
       {/* ── Custom Header ── */}
       <View style={s.header}>
@@ -276,7 +280,7 @@ export function InSessionChatScreen(): React.JSX.Element {
           onPress={() => navigation.canGoBack() ? navigation.goBack() : undefined}
           style={s.backBtn}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Icon name="arrow-back" size={22} color={colors.textPrimary} />
+          <Icon name="arrow-back" size={22} color={_tc.textPrimary} />
         </TouchableOpacity>
 
         {/* Avatar */}
@@ -295,13 +299,13 @@ export function InSessionChatScreen(): React.JSX.Element {
           style={s.callBtn}
           onPress={() => navigation.navigate(Routes.IN_SESSION_CALL, { sessionId, customerName })}
           accessibilityLabel={i18next.t("accessibility.call_customer")}>
-          <Icon name="call" size={18} color={colors.gold} />
+          <Icon name="call" size={18} color={_tc.gold} />
         </TouchableOpacity>
       </View>
 
       {/* ── Safety banner ── */}
       <View style={s.safetyPill}>
-        <Icon name="lock" size={11} color={colors.gold} />
+        <Icon name="lock" size={11} color={_tc.gold} />
         <Text style={s.safetyPillText}> {i18next.t('sessions.this_chat_is_monitored_for_your_safety')} </Text>
       </View>
 
@@ -342,14 +346,14 @@ export function InSessionChatScreen(): React.JSX.Element {
               </Text>
             </View>
             {pendingUpload.status === 'uploading' ? (
-              <ActivityIndicator size="small" color={colors.gold} />
+              <ActivityIndicator size="small" color={_tc.gold} />
             ) : (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <TouchableOpacity style={s.retryBtn} onPress={() => void performPhotoUpload(pendingUpload)}>
                   <Text style={s.retryBtnText}>Retry</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => setPendingUpload(null)}>
-                  <Icon name="close" size={18} color={colors.textMuted} />
+                  <Icon name="close" size={18} color={_tc.textMuted} />
                 </TouchableOpacity>
               </View>
             )}
@@ -359,7 +363,7 @@ export function InSessionChatScreen(): React.JSX.Element {
         {/* ── Input bar ── */}
         {isTerminalSession ? (
           <View style={s.readOnlyBar}>
-            <Icon name="lock" size={14} color={colors.textMuted} />
+            <Icon name="lock" size={14} color={_tc.textMuted} />
             <Text style={s.readOnlyText}>Session ended · Messaging is closed</Text>
           </View>
         ) : (
@@ -371,9 +375,9 @@ export function InSessionChatScreen(): React.JSX.Element {
             disabled={uploading}
             accessibilityLabel={i18next.t("accessibility.attach")}>
             {uploading ? (
-              <ActivityIndicator size="small" color={colors.gold} />
+              <ActivityIndicator size="small" color={_tc.gold} />
             ) : (
-              <Icon name="add-circle-outline" size={22} color={colors.textMuted} />
+              <Icon name="add-circle-outline" size={22} color={_tc.textMuted} />
             )}
           </TouchableOpacity>
 
@@ -382,10 +386,10 @@ export function InSessionChatScreen(): React.JSX.Element {
             value={input}
             onChangeText={setInput}
             placeholder={i18next.t('sessions.type_a_message')}
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={_tc.textMuted}
             multiline
             maxLength={500}
-            selectionColor={colors.gold} />
+            selectionColor={_tc.gold} />
           
 
           <TouchableOpacity accessibilityRole="button"
@@ -393,7 +397,7 @@ export function InSessionChatScreen(): React.JSX.Element {
             onPress={handleSend}
             disabled={!input.trim() || uploading}
             accessibilityLabel={i18next.t("accessibility.send_message")}>
-            <Icon name="send" size={17} color={input.trim() && !uploading ? colors.rootBg : colors.textMuted} />
+            <Icon name="send" size={17} color={input.trim() && !uploading ? _tc.rootBg : _tc.textMuted} />
           </TouchableOpacity>
         </View>
         )}
@@ -414,13 +418,13 @@ export function InSessionChatScreen(): React.JSX.Element {
             <View style={s.attachSheetRow}>
               <TouchableOpacity style={s.attachSheetOption} onPress={() => void handlePickMode('camera')}>
                 <View style={s.attachSheetIcon}>
-                  <Icon name="photo-camera" size={24} color={colors.gold} />
+                  <Icon name="photo-camera" size={24} color={_tc.gold} />
                 </View>
                 <Text style={s.attachSheetLabel}>Camera</Text>
               </TouchableOpacity>
               <TouchableOpacity style={s.attachSheetOption} onPress={() => void handlePickMode('gallery')}>
                 <View style={s.attachSheetIcon}>
-                  <Icon name="photo-library" size={24} color={colors.gold} />
+                  <Icon name="photo-library" size={24} color={_tc.gold} />
                 </View>
                 <Text style={s.attachSheetLabel}>Gallery</Text>
               </TouchableOpacity>
@@ -454,172 +458,172 @@ export default InSessionChatScreen;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
 
-  // Header
-  header: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: '#0D1B2E',
-    paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(214,168,79,0.15)'
-  },
-  backBtn: { padding: 4, flexShrink: 0 },
-  headerAvatar: {
-    width: 38, height: 38, borderRadius: 19,
-    backgroundColor: 'rgba(214,168,79,0.18)',
-    borderWidth: 2, borderColor: colors.gold,
-    alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0, position: 'relative'
-  },
-  headerAvatarText: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.gold },
-  onlineDot: {
-    position: 'absolute', bottom: 0, right: 0,
-    width: 10, height: 10, borderRadius: 5,
-    backgroundColor: colors.safetyGreen,
-    borderWidth: 2, borderColor: '#0D1B2E'
-  },
-  headerInfo: { flex: 1 },
-  headerName: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textPrimary },
-  headerStatus: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.safetyGreen, marginTop: 1 },
-  callBtn: {
-    width: 38, height: 38, borderRadius: 19,
-    backgroundColor: 'rgba(214,168,79,0.12)',
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.30)',
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
+          // Header
+          header: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            backgroundColor: '#0D1B2E',
+            paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
+            borderBottomWidth: 1, borderBottomColor: 'rgba(214,168,79,0.15)'
+          },
+          backBtn: { padding: 4, flexShrink: 0 },
+          headerAvatar: {
+            width: 38, height: 38, borderRadius: 19,
+            backgroundColor: 'rgba(214,168,79,0.18)',
+            borderWidth: 2, borderColor: _tc.gold,
+            alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0, position: 'relative'
+          },
+          headerAvatarText: { fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.gold },
+          onlineDot: {
+            position: 'absolute', bottom: 0, right: 0,
+            width: 10, height: 10, borderRadius: 5,
+            backgroundColor: _tc.safetyGreen,
+            borderWidth: 2, borderColor: '#0D1B2E'
+          },
+          headerInfo: { flex: 1 },
+          headerName: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textPrimary },
+          headerStatus: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.safetyGreen, marginTop: 1 },
+          callBtn: {
+            width: 38, height: 38, borderRadius: 19,
+            backgroundColor: 'rgba(214,168,79,0.12)',
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.30)',
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
 
-  // Safety pill
-  safetyPill: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5,
-    backgroundColor: 'rgba(214,168,79,0.07)',
-    borderBottomWidth: 1, borderBottomColor: 'rgba(214,168,79,0.10)',
-    paddingVertical: 6
-  },
-  safetyPillText: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted },
+          // Safety pill
+          safetyPill: {
+            flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5,
+            backgroundColor: 'rgba(214,168,79,0.07)',
+            borderBottomWidth: 1, borderBottomColor: 'rgba(214,168,79,0.10)',
+            paddingVertical: 6
+          },
+          safetyPillText: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted },
 
-  // Message list
-  listContent: { paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.sm, flexGrow: 1 },
+          // Message list
+          listContent: { paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.sm, flexGrow: 1 },
 
-  // Bubbles
-  bubbleWrap: { flexDirection: 'row', alignItems: 'flex-end', marginBottom: spacing.sm },
-  bubbleWrapRight: { justifyContent: 'flex-end' },
-  customerDot: {
-    width: 6, height: 6, borderRadius: 3,
-    backgroundColor: colors.textMuted, marginRight: 6, marginBottom: 6, flexShrink: 0
-  },
-  bubble: {
-    maxWidth: '76%', borderRadius: radius.xl, paddingHorizontal: 14, paddingVertical: 10
-  },
-  bubbleThem: {
-    backgroundColor: '#162336',
-    borderBottomLeftRadius: 4,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)'
-  },
-  bubbleMe: {
-    backgroundColor: colors.gold,
-    borderBottomRightRadius: 4
-  },
-  bubbleText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textPrimary, lineHeight: 20 },
-  bubbleTextMe: { color: colors.rootBg },
-  imageWrap: { position: 'relative', borderRadius: 12, overflow: 'hidden', marginBottom: 6 },
-  attachmentImage: { width: 200, height: 150, borderRadius: 12, backgroundColor: '#0D1B2E' },
-  imageLoaderOverlay: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    backgroundColor: 'rgba(0,0,0,0.35)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  imageErrorBox: {
-    width: 200,
-    height: 108,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 12,
-    marginBottom: 6,
-    gap: 6,
-  },
-  imageErrorText: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: colors.textMuted, textAlign: 'center' },
-  pendingBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    backgroundColor: '#132238',
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(214,168,79,0.2)',
-  },
-  pendingThumb: { width: 40, height: 40, borderRadius: 8, backgroundColor: '#0D1B2E' },
-  pendingTitle: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.textPrimary },
-  pendingSub: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted },
-  retryBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, backgroundColor: colors.gold },
-  retryBtnText: { fontFamily: fontFamily.interBold, fontSize: 11, color: colors.rootBg },
-  sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
-  attachSheet: {
-    backgroundColor: '#101D30',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: 20,
-    paddingBottom: 32,
-  },
-  attachSheetTitle: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textPrimary, textAlign: 'center', marginBottom: 16 },
-  attachSheetRow: { flexDirection: 'row', justifyContent: 'space-around' },
-  attachSheetOption: { alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 20 },
-  attachSheetIcon: {
-    width: 56, height: 56, borderRadius: 28,
-    backgroundColor: 'rgba(214,168,79,0.14)', borderWidth: 1, borderColor: 'rgba(214,168,79,0.35)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  attachSheetLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary },
-  bubbleMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', marginTop: 4 },
-  bubbleTime: { fontFamily: fontFamily.interRegular, fontSize: 10, color: colors.textMuted },
-  bubbleTimeMe: { color: 'rgba(0,0,0,0.40)' },
-  readOnlyBar: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    paddingVertical: 12, backgroundColor: '#0D1B2E',
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)'
-  },
-  readOnlyText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted },
-  previewBackdrop: {
-    flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', justifyContent: 'center', alignItems: 'center', padding: 16
-  },
-  previewClose: {
-    position: 'absolute', top: 48, right: 20, zIndex: 10,
-    width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.16)',
-    alignItems: 'center', justifyContent: 'center'
-  },
-  previewFullImage: { width: '100%', height: '80%' },
+          // Bubbles
+          bubbleWrap: { flexDirection: 'row', alignItems: 'flex-end', marginBottom: spacing.sm },
+          bubbleWrapRight: { justifyContent: 'flex-end' },
+          customerDot: {
+            width: 6, height: 6, borderRadius: 3,
+            backgroundColor: _tc.textMuted, marginRight: 6, marginBottom: 6, flexShrink: 0
+          },
+          bubble: {
+            maxWidth: '76%', borderRadius: radius.xl, paddingHorizontal: 14, paddingVertical: 10
+          },
+          bubbleThem: {
+            backgroundColor: '#162336',
+            borderBottomLeftRadius: 4,
+            borderWidth: 1, borderColor: _tc.hairline
+          },
+          bubbleMe: {
+            backgroundColor: _tc.gold,
+            borderBottomRightRadius: 4
+          },
+          bubbleText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textPrimary, lineHeight: 20 },
+          bubbleTextMe: { color: _tc.rootBg },
+          imageWrap: { position: 'relative', borderRadius: 12, overflow: 'hidden', marginBottom: 6 },
+          attachmentImage: { width: 200, height: 150, borderRadius: 12, backgroundColor: '#0D1B2E' },
+          imageLoaderOverlay: {
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            backgroundColor: 'rgba(0,0,0,0.35)',
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          imageErrorBox: {
+            width: 200,
+            height: 108,
+            borderRadius: 12,
+            backgroundColor: _tc.subtleTint,
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 12,
+            marginBottom: 6,
+            gap: 6,
+          },
+          imageErrorText: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: _tc.textMuted, textAlign: 'center' },
+          pendingBanner: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            paddingHorizontal: 14,
+            paddingVertical: 8,
+            backgroundColor: '#132238',
+            borderTopWidth: 1,
+            borderTopColor: 'rgba(214,168,79,0.2)',
+          },
+          pendingThumb: { width: 40, height: 40, borderRadius: 8, backgroundColor: '#0D1B2E' },
+          pendingTitle: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.textPrimary },
+          pendingSub: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted },
+          retryBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, backgroundColor: _tc.gold },
+          retryBtnText: { fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.rootBg },
+          sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
+          attachSheet: {
+            backgroundColor: '#101D30',
+            borderTopLeftRadius: 24,
+            borderTopRightRadius: 24,
+            padding: 20,
+            paddingBottom: 32,
+          },
+          attachSheetTitle: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textPrimary, textAlign: 'center', marginBottom: 16 },
+          attachSheetRow: { flexDirection: 'row', justifyContent: 'space-around' },
+          attachSheetOption: { alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 20 },
+          attachSheetIcon: {
+            width: 56, height: 56, borderRadius: 28,
+            backgroundColor: 'rgba(214,168,79,0.14)', borderWidth: 1, borderColor: 'rgba(214,168,79,0.35)',
+            alignItems: 'center', justifyContent: 'center',
+          },
+          attachSheetLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textPrimary },
+          bubbleMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', marginTop: 4 },
+          bubbleTime: { fontFamily: fontFamily.interRegular, fontSize: 10, color: _tc.textMuted },
+          bubbleTimeMe: { color: 'rgba(0,0,0,0.40)' },
+          readOnlyBar: {
+            flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+            paddingVertical: 12, backgroundColor: '#0D1B2E',
+            borderTopWidth: 1, borderTopColor: _tc.hairline
+          },
+          readOnlyText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted },
+          previewBackdrop: {
+            flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', justifyContent: 'center', alignItems: 'center', padding: 16
+          },
+          previewClose: {
+            position: 'absolute', top: 48, right: 20, zIndex: 10,
+            width: 40, height: 40, borderRadius: 20, backgroundColor: _tc.subtleTint,
+            alignItems: 'center', justifyContent: 'center'
+          },
+          previewFullImage: { width: '100%', height: '80%' },
 
-  // Input bar
-  inputBar: {
-    flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm,
-    paddingHorizontal: spacing.sm, paddingVertical: spacing.sm,
-    backgroundColor: '#0D1B2E',
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)'
-  },
-  attachBtn: {
-    width: 38, height: 38, borderRadius: 19,
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  input: {
-    flex: 1, backgroundColor: '#162336',
-    borderRadius: radius.xxl,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.08)',
-    paddingHorizontal: spacing.md, paddingVertical: 9,
-    fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textPrimary,
-    maxHeight: 100
-  },
-  sendBtn: {
-    width: 40, height: 40, borderRadius: 20,
-    backgroundColor: colors.gold,
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  sendBtnDisabled: { backgroundColor: colors.elevatedSurface }
-});
+          // Input bar
+          inputBar: {
+            flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm,
+            paddingHorizontal: spacing.sm, paddingVertical: spacing.sm,
+            backgroundColor: '#0D1B2E',
+            borderTopWidth: 1, borderTopColor: _tc.hairline
+          },
+          attachBtn: {
+            width: 38, height: 38, borderRadius: 19,
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          input: {
+            flex: 1, backgroundColor: '#162336',
+            borderRadius: radius.xxl,
+            borderWidth: 1.5, borderColor: _tc.hairline,
+            paddingHorizontal: spacing.md, paddingVertical: 9,
+            fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textPrimary,
+            maxHeight: 100
+          },
+          sendBtn: {
+            width: 40, height: 40, borderRadius: 20,
+            backgroundColor: _tc.gold,
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          sendBtnDisabled: { backgroundColor: _tc.elevatedSurface }
+        });

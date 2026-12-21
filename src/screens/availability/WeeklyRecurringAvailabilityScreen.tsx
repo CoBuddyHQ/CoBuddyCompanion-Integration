@@ -10,7 +10,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { useAvailabilityStore } from '../../store/slices/availabilityStore';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -79,6 +79,8 @@ const DayCard: React.FC<DayCardProps> = ({
   onStartTime,
   onEndTime
 }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const {
     t
   } = useTranslation();
@@ -87,16 +89,16 @@ const DayCard: React.FC<DayCardProps> = ({
     <View style={styles.dayCardHeader}>
       <View style={styles.dayNameWrap}>
         <View style={[styles.dayDot, {
-          backgroundColor: day.active ? colors.safetyGreen : colors.border
+          backgroundColor: day.active ? _tc.safetyGreen : _tc.border
         }]} />
         <Text style={[styles.dayName, !day.active && styles.dayNameOff]}>
           {day.fullDay}
         </Text>
       </View>
       <Switch value={day.active} onValueChange={onToggle} trackColor={{
-        false: colors.elevatedSurface,
+        false: _tc.elevatedSurface,
         true: 'rgba(109,214,165,0.30)'
-      }} thumbColor={day.active ? colors.safetyGreen : colors.border} />
+      }} thumbColor={day.active ? _tc.safetyGreen : _tc.border} />
         
     </View>
 
@@ -104,27 +106,27 @@ const DayCard: React.FC<DayCardProps> = ({
     {day.active ? <View style={styles.timeRow}>
         {/* Start time */}
         <TouchableOpacity accessibilityRole="button" style={styles.timeBtn} onPress={onStartTime} activeOpacity={0.75}>
-          <Icon name="play-circle-outline" size={14} color={colors.safetyGreen} />
+          <Icon name="play-circle-outline" size={14} color={_tc.safetyGreen} />
           <View style={styles.timeBtnMid}>
             <Text style={styles.timeBtnLabel}> {i18next.t('availability.start')} </Text>
             <Text style={styles.timeBtnValue}>{day.startTime}</Text>
           </View>
-          <Icon name="expand-more" size={16} color={colors.textMuted} />
+          <Icon name="expand-more" size={16} color={_tc.textMuted} />
         </TouchableOpacity>
 
         {/* Separator arrow */}
         <View style={styles.timeArrow}>
-          <Icon name="arrow-forward" size={14} color={colors.textMuted} />
+          <Icon name="arrow-forward" size={14} color={_tc.textMuted} />
         </View>
 
         {/* End time */}
         <TouchableOpacity accessibilityRole="button" style={styles.timeBtn} onPress={onEndTime} activeOpacity={0.75}>
-          <Icon name="stop-circle" size={14} color={colors.softWarning} />
+          <Icon name="stop-circle" size={14} color={_tc.softWarning} />
           <View style={styles.timeBtnMid}>
             <Text style={styles.timeBtnLabel}> {i18next.t('availability.end')} </Text>
             <Text style={styles.timeBtnValue}>{day.endTime}</Text>
           </View>
-          <Icon name="expand-more" size={16} color={colors.textMuted} />
+          <Icon name="expand-more" size={16} color={_tc.textMuted} />
         </TouchableOpacity>
 
         {/* Duration chip */}
@@ -132,7 +134,7 @@ const DayCard: React.FC<DayCardProps> = ({
           <Text style={styles.durationText}>{calcDuration(day.startTime, day.endTime)}</Text>
         </View>
       </View> : <View style={styles.closedRow}>
-        <Icon name="do-not-disturb" size={14} color={colors.textMuted} />
+        <Icon name="do-not-disturb" size={14} color={_tc.textMuted} />
         <Text style={styles.closedText}> {i18next.t('availability.closed_tap_toggle_to_enable')} </Text>
       </View>}
   </View>;
@@ -163,6 +165,8 @@ function stateToTimesString(day: DayState): string {
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function WeeklyRecurringAvailabilityScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const {
     t
   } = useTranslation();
@@ -250,7 +254,7 @@ export function WeeklyRecurringAvailabilityScreen(): React.JSX.Element {
   };
   const activeDaysCount = days.filter((d) => d.active).length;
   return <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={i18next.t('availability.weekly_schedule')} showBack onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
       
 
@@ -260,7 +264,7 @@ export function WeeklyRecurringAvailabilityScreen(): React.JSX.Element {
                INFO BANNER
             ══════════════════════════════════════════ */}
         <View style={styles.infoBanner}>
-          <Icon name="info-outline" size={17} color={colors.gold} style={{
+          <Icon name="info-outline" size={17} color={_tc.gold} style={{
           flexShrink: 0,
           marginTop: 1
         }} />
@@ -273,7 +277,7 @@ export function WeeklyRecurringAvailabilityScreen(): React.JSX.Element {
 
         {/* Active days summary */}
         <View style={styles.summaryRow}>
-          <Icon name="event-available" size={14} color={colors.safetyGreen} />
+          <Icon name="event-available" size={14} color={_tc.safetyGreen} />
           <Text style={styles.summaryText}>
             {activeDaysCount}  {i18next.t('availability.day')} {activeDaysCount !== 1 ? 's' : ''}  {i18next.t('availability.active_this_week')} </Text>
         </View>
@@ -285,7 +289,7 @@ export function WeeklyRecurringAvailabilityScreen(): React.JSX.Element {
 
         {/* Tip */}
         <View style={styles.tipRow}>
-          <Icon name="tips-and-updates" size={13} color={colors.textMuted} />
+          <Icon name="tips-and-updates" size={13} color={_tc.textMuted} />
           <Text style={styles.tipText}>
              {i18next.t('availability.adding_weekend_slots_can_increase_your_bookings_by_up_to_40')} </Text>
         </View>
@@ -300,8 +304,8 @@ export function WeeklyRecurringAvailabilityScreen(): React.JSX.Element {
           ══════════════════════════════════════════ */}
       <View style={styles.stickyBar}>
         <TouchableOpacity accessibilityRole="button" style={[styles.saveBtn, loading && styles.saveBtnLoading]} onPress={handleSave} disabled={loading} activeOpacity={0.85} accessibilityLabel={i18next.t("accessibility.save_schedule")}>
-          {loading ? <ActivityIndicator size="small" color={colors.rootBg} /> : <>
-              <Icon name="check-circle" size={18} color={colors.rootBg} style={{
+          {loading ? <ActivityIndicator size="small" color={_tc.rootBg} /> : <>
+              <Icon name="check-circle" size={18} color={_tc.rootBg} style={{
             marginRight: 8
           }} />
               <Text style={styles.saveBtnText}> {i18next.t('availability.save_schedule')} </Text>
@@ -314,188 +318,188 @@ export default WeeklyRecurringAvailabilityScreen;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: colors.rootBg
-  },
-  scroll: {
-    flex: 1
-  },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md
-  },
-  // Info banner
-  infoBanner: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-    backgroundColor: 'rgba(214,168,79,0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(214,168,79,0.22)',
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.sm
-  },
-  infoBannerText: {
-    fontFamily: fontFamily.interRegular,
-    fontSize: 13,
-    color: colors.textSecondary,
-    lineHeight: 19,
-    flex: 1
-  },
-  infoBannerHighlight: {
-    fontFamily: fontFamily.interBold,
-    color: colors.gold
-  },
-  // Summary
-  summaryRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: spacing.md
-  },
-  summaryText: {
-    fontFamily: fontFamily.interSemiBold,
-    fontSize: 13,
-    color: colors.safetyGreen
-  },
-  // Day card
-  dayCard: {
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.07)',
-    marginBottom: spacing.sm
-  },
-  dayCardOff: {
-    opacity: 0.72
-  },
-  dayCardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.sm
-  },
-  dayNameWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8
-  },
-  dayDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4
-  },
-  dayName: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 15,
-    color: colors.textPrimary
-  },
-  dayNameOff: {
-    color: colors.textMuted
-  },
-  // Time row
-  timeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs
-  },
-  timeBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: colors.elevatedSurface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.07)',
-    paddingHorizontal: 10,
-    paddingVertical: 9
-  },
-  timeBtnMid: {
-    flex: 1
-  },
-  timeBtnLabel: {
-    fontFamily: fontFamily.interRegular,
-    fontSize: 10,
-    color: colors.textMuted
-  },
-  timeBtnValue: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 13,
-    color: colors.textPrimary
-  },
-  timeArrow: {
-    alignItems: 'center',
-    paddingHorizontal: 2
-  },
-  durationChip: {
-    backgroundColor: 'rgba(214,168,79,0.10)',
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: 'rgba(214,168,79,0.20)',
-    paddingHorizontal: 7,
-    paddingVertical: 4,
-    flexShrink: 0
-  },
-  durationText: {
-    fontFamily: fontFamily.interSemiBold,
-    fontSize: 11,
-    color: colors.gold
-  },
-  // Closed state
-  closedRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 6
-  },
-  closedText: {
-    fontFamily: fontFamily.interRegular,
-    fontSize: 12,
-    color: colors.textMuted
-  },
-  // Tip
-  tipRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 6,
-    paddingHorizontal: spacing.xs,
-    marginTop: spacing.xs
-  },
-  tipText: {
-    fontFamily: fontFamily.interRegular,
-    fontSize: 12,
-    color: colors.textMuted,
-    flex: 1,
-    lineHeight: 18
-  },
-  // Sticky bar
-  stickyBar: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    paddingBottom: spacing.xl,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.07)'
-  },
-  saveBtn: {
-    height: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.md,
-    backgroundColor: colors.gold
-  },
-  saveBtnLoading: {
-    opacity: 0.75
-  },
-  saveBtnText: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 15,
-    color: colors.rootBg
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: {
+            flex: 1,
+            backgroundColor: _tc.rootBg
+          },
+          scroll: {
+            flex: 1
+          },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.md
+          },
+          // Info banner
+          infoBanner: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.sm,
+            backgroundColor: 'rgba(214,168,79,0.08)',
+            borderWidth: 1,
+            borderColor: 'rgba(214,168,79,0.22)',
+            borderRadius: radius.md,
+            padding: spacing.md,
+            marginBottom: spacing.sm
+          },
+          infoBannerText: {
+            fontFamily: fontFamily.interRegular,
+            fontSize: 13,
+            color: _tc.textSecondary,
+            lineHeight: 19,
+            flex: 1
+          },
+          infoBannerHighlight: {
+            fontFamily: fontFamily.interBold,
+            color: _tc.gold
+          },
+          // Summary
+          summaryRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            marginBottom: spacing.md
+          },
+          summaryText: {
+            fontFamily: fontFamily.interSemiBold,
+            fontSize: 13,
+            color: _tc.safetyGreen
+          },
+          // Day card
+          dayCard: {
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xl,
+            padding: spacing.md,
+            borderWidth: 1,
+            borderColor: _tc.hairline,
+            marginBottom: spacing.sm
+          },
+          dayCardOff: {
+            opacity: 0.72
+          },
+          dayCardHeader: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: spacing.sm
+          },
+          dayNameWrap: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8
+          },
+          dayDot: {
+            width: 8,
+            height: 8,
+            borderRadius: 4
+          },
+          dayName: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 15,
+            color: _tc.textPrimary
+          },
+          dayNameOff: {
+            color: _tc.textMuted
+          },
+          // Time row
+          timeRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs
+          },
+          timeBtn: {
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            backgroundColor: _tc.elevatedSurface,
+            borderRadius: radius.md,
+            borderWidth: 1,
+            borderColor: _tc.hairline,
+            paddingHorizontal: 10,
+            paddingVertical: 9
+          },
+          timeBtnMid: {
+            flex: 1
+          },
+          timeBtnLabel: {
+            fontFamily: fontFamily.interRegular,
+            fontSize: 10,
+            color: _tc.textMuted
+          },
+          timeBtnValue: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 13,
+            color: _tc.textPrimary
+          },
+          timeArrow: {
+            alignItems: 'center',
+            paddingHorizontal: 2
+          },
+          durationChip: {
+            backgroundColor: 'rgba(214,168,79,0.10)',
+            borderRadius: radius.full,
+            borderWidth: 1,
+            borderColor: 'rgba(214,168,79,0.20)',
+            paddingHorizontal: 7,
+            paddingVertical: 4,
+            flexShrink: 0
+          },
+          durationText: {
+            fontFamily: fontFamily.interSemiBold,
+            fontSize: 11,
+            color: _tc.gold
+          },
+          // Closed state
+          closedRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            paddingVertical: 6
+          },
+          closedText: {
+            fontFamily: fontFamily.interRegular,
+            fontSize: 12,
+            color: _tc.textMuted
+          },
+          // Tip
+          tipRow: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: 6,
+            paddingHorizontal: spacing.xs,
+            marginTop: spacing.xs
+          },
+          tipText: {
+            fontFamily: fontFamily.interRegular,
+            fontSize: 12,
+            color: _tc.textMuted,
+            flex: 1,
+            lineHeight: 18
+          },
+          // Sticky bar
+          stickyBar: {
+            paddingHorizontal: spacing.lg,
+            paddingVertical: spacing.md,
+            paddingBottom: spacing.xl,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.hairline
+          },
+          saveBtn: {
+            height: 52,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: radius.md,
+            backgroundColor: _tc.gold
+          },
+          saveBtnLoading: {
+            opacity: 0.75
+          },
+          saveBtnText: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 15,
+            color: _tc.rootBg
+          }
+        });

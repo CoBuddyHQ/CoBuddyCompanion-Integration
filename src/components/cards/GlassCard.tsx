@@ -1,36 +1,19 @@
 /**
  * CoBuddy Companion App — GlassCard
- * Semi-transparent deep-blue card with subtle gold border.
- * Approximates Stitch glassmorphism: rgba(17,34,64,0.7) + backdrop blur.
- *
- * Usage:
- *   <GlassCard>…children…</GlassCard>
- *   <GlassCard goldLeftBar>…</GlassCard>       // with gold left accent bar
- *   <GlassCard borderStrength="strong">…</GlassCard> // stronger gold border
  */
-
-import React, {ReactNode} from 'react';
-import {View, StyleSheet, ViewStyle} from 'react-native';
-import {colors} from '../../theme/colors';
-import {radius} from '../../theme/radius';
-import {spacing} from '../../theme/spacing';
+import React, { ReactNode } from 'react';
+import { View, StyleSheet, ViewStyle } from 'react-native';
+import { useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
+import { radius } from '../../theme/radius';
+import { spacing } from '../../theme/spacing';
 
 interface GlassCardProps {
   children: ReactNode;
   style?: ViewStyle;
-  /** Adds a vertical gold→bronze left accent bar (used on CPN-004) */
   goldLeftBar?: boolean;
-  /** Border intensity: 'subtle' | 'normal' | 'strong' */
   borderStrength?: 'subtle' | 'normal' | 'strong';
-  /** Internal padding override */
   padding?: number;
 }
-
-const BORDER_COLORS = {
-  subtle: 'rgba(214, 168, 79, 0.12)',
-  normal: 'rgba(214, 168, 79, 0.22)',
-  strong: 'rgba(214, 168, 79, 0.35)',
-};
 
 const GlassCard: React.FC<GlassCardProps> = ({
   children,
@@ -39,14 +22,17 @@ const GlassCard: React.FC<GlassCardProps> = ({
   borderStrength = 'normal',
   padding,
 }) => {
-  const contentPad = padding !== undefined ? {padding} : {};
+  const { colors } = useThemeColors();
+  const styles = useThemedStyles(createStyles);
+  const borderColor =
+    borderStrength === 'subtle'
+      ? colors.glassBorderSubtle
+      : borderStrength === 'strong'
+        ? colors.glassBorderStrong
+        : colors.glassBorderNormal;
+  const contentPad = padding !== undefined ? { padding } : {};
   return (
-    <View
-      style={[
-        styles.card,
-        {borderColor: BORDER_COLORS[borderStrength]},
-        style,
-      ]}>
+    <View style={[styles.card, { borderColor }, style]}>
       {goldLeftBar && <View style={styles.leftBar} />}
       <View style={[goldLeftBar ? styles.contentWithBar : styles.content, contentPad]}>
         {children}
@@ -55,9 +41,9 @@ const GlassCard: React.FC<GlassCardProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
-    backgroundColor: 'rgba(17, 34, 64, 0.72)',
+    backgroundColor: colors.glassBg,
     borderWidth: 1,
     borderRadius: radius.xl,
     overflow: 'hidden',

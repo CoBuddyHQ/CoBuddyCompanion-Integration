@@ -12,7 +12,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 
 import AppHeader from '../../components/layout/AppHeader';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -37,6 +37,8 @@ interface FeatureRowProps {
 const FeatureRow: React.FC<FeatureRowProps> = ({
   icon, iconColor, iconBg, title, description, value, onValueChange, last
 }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const featureStyles = useThemedStyles(_create_featureStyles);
   const { t } = useTranslation();
   return (
     <View style={[featureStyles.row, last && featureStyles.rowLast]}>
@@ -50,34 +52,36 @@ const FeatureRow: React.FC<FeatureRowProps> = ({
     <Switch
         value={value}
         onValueChange={onValueChange}
-        trackColor={{ false: colors.elevatedSurface, true: 'rgba(109,214,165,0.30)' }}
-        thumbColor={value ? colors.safetyGreen : colors.border} />
+        trackColor={{ false: _tc.elevatedSurface, true: 'rgba(109,214,165,0.30)' }}
+        thumbColor={value ? _tc.safetyGreen : _tc.border} />
       
   </View>);
 
 };
 
-const featureStyles = StyleSheet.create({
-  row: {
-    flexDirection: 'row', alignItems: 'flex-start',
-    paddingVertical: spacing.md,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)', gap: spacing.md
-  },
-  rowLast: { borderBottomWidth: 0 },
-  iconWrap: {
-    width: 38, height: 38, borderRadius: 19,
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 2
-  },
-  mid: { flex: 1 },
-  title: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary },
-  desc: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginTop: 3, lineHeight: 18 }
-});
+const _create_featureStyles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          row: {
+            flexDirection: 'row', alignItems: 'flex-start',
+            paddingVertical: spacing.md,
+            borderBottomWidth: 1, borderBottomColor: _tc.hairline, gap: spacing.md
+          },
+          rowLast: { borderBottomWidth: 0 },
+          iconWrap: {
+            width: 38, height: 38, borderRadius: 19,
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 2
+          },
+          mid: { flex: 1 },
+          title: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary },
+          desc: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginTop: 3, lineHeight: 18 }
+        });
 
 // ─── Contact row ──────────────────────────────────────────────────────────────
 
 const ContactRow: React.FC<{contact: TrustedContact;onEdit: () => void;last?: boolean;}> = ({
   contact, onEdit, last
 }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const contactStyles = useThemedStyles(_create_contactStyles);
   const { t } = useTranslation();
   return (
     <View style={[contactStyles.row, last && contactStyles.rowLast]}>
@@ -100,42 +104,44 @@ const ContactRow: React.FC<{contact: TrustedContact;onEdit: () => void;last?: bo
       </Text>
     </View>
     <TouchableOpacity accessibilityRole="button" onPress={onEdit} style={contactStyles.editBtn}>
-      <Icon name="edit" size={16} color={colors.textMuted} />
+      <Icon name="edit" size={16} color={_tc.textMuted} />
     </TouchableOpacity>
   </View>);
 
 };
 
-const contactStyles = StyleSheet.create({
-  row: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingVertical: spacing.md,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)', gap: spacing.md
-  },
-  rowLast: { borderBottomWidth: 0 },
-  avatar: {
-    width: 40, height: 40, borderRadius: 20,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1.5, borderColor: 'rgba(109,214,165,0.30)',
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  avatarText: { fontFamily: fontFamily.interBold, fontSize: 16, color: colors.safetyGreen },
-  mid: { flex: 1 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  name: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary },
-  primaryBadge: {
-    backgroundColor: 'rgba(109,214,165,0.12)', borderRadius: radius.full,
-    borderWidth: 1, borderColor: 'rgba(109,214,165,0.25)',
-    paddingHorizontal: 7, paddingVertical: 2
-  },
-  primaryBadgeText: { fontFamily: fontFamily.interSemiBold, fontSize: 10, color: colors.safetyGreen },
-  relation: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  editBtn: { padding: 4 }
-});
+const _create_contactStyles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          row: {
+            flexDirection: 'row', alignItems: 'center',
+            paddingVertical: spacing.md,
+            borderBottomWidth: 1, borderBottomColor: _tc.hairline, gap: spacing.md
+          },
+          rowLast: { borderBottomWidth: 0 },
+          avatar: {
+            width: 40, height: 40, borderRadius: 20,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1.5, borderColor: 'rgba(109,214,165,0.30)',
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          avatarText: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.safetyGreen },
+          mid: { flex: 1 },
+          nameRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+          name: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary },
+          primaryBadge: {
+            backgroundColor: 'rgba(109,214,165,0.12)', borderRadius: radius.full,
+            borderWidth: 1, borderColor: 'rgba(109,214,165,0.25)',
+            paddingHorizontal: 7, paddingVertical: 2
+          },
+          primaryBadgeText: { fontFamily: fontFamily.interSemiBold, fontSize: 10, color: _tc.safetyGreen },
+          relation: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginTop: 2 },
+          editBtn: { padding: 4 }
+        });
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function CompanionSafetyHubScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -167,7 +173,7 @@ export function CompanionSafetyHubScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader
         title={t('safety.safety_hub')}
         showBack
@@ -187,7 +193,7 @@ export function CompanionSafetyHubScreen(): React.JSX.Element {
           <View style={styles.heroGlow} />
 
           <View style={styles.heroIconRing}>
-            <Icon name="shield" size={36} color={colors.safetyGreen} />
+            <Icon name="shield" size={36} color={_tc.safetyGreen} />
           </View>
 
           <Text style={styles.heroTitle}> {t('safety.you_are_protected')} </Text>
@@ -209,7 +215,7 @@ export function CompanionSafetyHubScreen(): React.JSX.Element {
 
           <FeatureRow
             icon="my-location"
-            iconColor={colors.safetyGreen}
+            iconColor={_tc.safetyGreen}
             iconBg="rgba(109,214,165,0.12)"
             title={t('safety.live_location_tracking')}
             description={t("content.safety.CompanionSafetyHubScreen.your_location_is_shared_securely_with_ou")}
@@ -218,7 +224,7 @@ export function CompanionSafetyHubScreen(): React.JSX.Element {
           
           <FeatureRow
             icon="notifications-active"
-            iconColor={colors.gold}
+            iconColor={_tc.gold}
             iconBg="rgba(214,168,79,0.12)"
             title={t('safety.auto_check_in_reminders')}
             description={t("content.safety.CompanionSafetyHubScreen.we_will_prompt_you_to_confirm_you_re_saf")}
@@ -243,12 +249,12 @@ export function CompanionSafetyHubScreen(): React.JSX.Element {
         <View style={styles.card}>
           <Text style={styles.sectionLabel}> {t('safety.safety_tools')} </Text>
           {[
-          { icon: 'timer', label: t("content.safety.CompanionSafetyHubScreen.safety_timer"), route: Routes.SAFETY_TIMER, color: colors.gold },
-          { icon: 'contacts', label: t("content.safety.CompanionSafetyHubScreen.trusted_contacts"), route: Routes.TRUSTED_CONTACTS, color: colors.safetyGreen },
+          { icon: 'timer', label: t("content.safety.CompanionSafetyHubScreen.safety_timer"), route: Routes.SAFETY_TIMER, color: _tc.gold },
+          { icon: 'contacts', label: t("content.safety.CompanionSafetyHubScreen.trusted_contacts"), route: Routes.TRUSTED_CONTACTS, color: _tc.safetyGreen },
           { icon: 'menu-book', label: t("content.safety.CompanionSafetyHubScreen.safety_guidelines"), route: Routes.SAFETY_GUIDELINES, color: '#8EABFF' },
-          { icon: 'place', label: t("content.safety.CompanionSafetyHubScreen.public_venue_rules"), route: Routes.PUBLIC_VENUE_RULES, color: colors.textSecondary },
-          { icon: 'quiz', label: t("content.safety.CompanionSafetyHubScreen.safety_quiz"), route: Routes.SAFETY_QUIZ, color: colors.gold },
-          { icon: 'person-add', label: t("content.safety.CompanionSafetyHubScreen.emergency_contact_setup"), route: Routes.EMERGENCY_CONTACT_SETUP, color: colors.safetyGreen }].
+          { icon: 'place', label: t("content.safety.CompanionSafetyHubScreen.public_venue_rules"), route: Routes.PUBLIC_VENUE_RULES, color: _tc.textSecondary },
+          { icon: 'quiz', label: t("content.safety.CompanionSafetyHubScreen.safety_quiz"), route: Routes.SAFETY_QUIZ, color: _tc.gold },
+          { icon: 'person-add', label: t("content.safety.CompanionSafetyHubScreen.emergency_contact_setup"), route: Routes.EMERGENCY_CONTACT_SETUP, color: _tc.safetyGreen }].
           map((item, i, arr) =>
           <TouchableOpacity accessibilityRole="button"
             key={item.label}
@@ -259,7 +265,7 @@ export function CompanionSafetyHubScreen(): React.JSX.Element {
                 <Icon name={item.icon as any} size={18} color={item.color} />
               </View>
               <Text style={styles.toolLabel}>{item.label}</Text>
-              <Icon name="chevron-right" size={18} color={colors.textMuted} />
+              <Icon name="chevron-right" size={18} color={_tc.textMuted} />
             </TouchableOpacity>
           )}
         </View>
@@ -296,7 +302,7 @@ export function CompanionSafetyHubScreen(): React.JSX.Element {
 
           {/* Add contact button */}
           <TouchableOpacity accessibilityRole="button" style={styles.addContactBtn} onPress={handleAddContact} activeOpacity={0.75}>
-            <Icon name="person-add" size={17} color={colors.gold} />
+            <Icon name="person-add" size={17} color={_tc.gold} />
             <Text style={styles.addContactText}> {t('safety.add_emergency_contact')} </Text>
           </TouchableOpacity>
         </View>
@@ -308,9 +314,9 @@ export function CompanionSafetyHubScreen(): React.JSX.Element {
           style={styles.incidentStrip}
           onPress={() => navigation.navigate(Routes.INCIDENT_REPORT)}
           activeOpacity={0.75}>
-          <Icon name="report-problem" size={16} color={colors.softWarning} />
+          <Icon name="report-problem" size={16} color={_tc.softWarning} />
           <Text style={styles.incidentText}> {t('safety.report_an_incident_from_a_past_session')} </Text>
-          <Icon name="chevron-right" size={16} color={colors.textMuted} />
+          <Icon name="chevron-right" size={16} color={_tc.textMuted} />
         </TouchableOpacity>
 
         {/* ══════════════════════════════════════════
@@ -345,129 +351,129 @@ export default CompanionSafetyHubScreen;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
 
-  // Hero card
-  heroCard: {
-    backgroundColor: 'rgba(109,214,165,0.08)',
-    borderWidth: 1, borderColor: 'rgba(109,214,165,0.25)',
-    borderRadius: radius.xxl, padding: spacing.xl,
-    alignItems: 'center', marginBottom: spacing.md,
-    overflow: 'hidden', position: 'relative'
-  },
-  heroGlow: {
-    position: 'absolute', top: -60, left: '50%', marginLeft: -80,
-    width: 160, height: 160, borderRadius: 80,
-    backgroundColor: 'rgba(109,214,165,0.10)'
-  },
-  heroIconRing: {
-    width: 76, height: 76, borderRadius: 38,
-    backgroundColor: 'rgba(109,214,165,0.14)',
-    borderWidth: 2, borderColor: 'rgba(109,214,165,0.35)',
-    alignItems: 'center', justifyContent: 'center',
-    marginBottom: spacing.md
-  },
-  heroTitle: {
-    fontFamily: fontFamily.playfairBold, fontSize: 22,
-    color: colors.safetyGreen, marginBottom: spacing.sm, textAlign: 'center'
-  },
-  heroSubtitle: {
-    fontFamily: fontFamily.interRegular, fontSize: 13,
-    color: colors.textSecondary, textAlign: 'center', lineHeight: 20,
-    maxWidth: 280, marginBottom: spacing.md
-  },
-  livePill: {
-    flexDirection: 'row', alignItems: 'center', gap: 7,
-    backgroundColor: 'rgba(109,214,165,0.15)',
-    borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(109,214,165,0.28)',
-    paddingHorizontal: 14, paddingVertical: 6
-  },
-  liveDot: {
-    width: 8, height: 8, borderRadius: 4, backgroundColor: colors.safetyGreen
-  },
-  livePillText: { fontFamily: fontFamily.interBold, fontSize: 12, color: colors.safetyGreen },
+          // Hero card
+          heroCard: {
+            backgroundColor: 'rgba(109,214,165,0.08)',
+            borderWidth: 1, borderColor: 'rgba(109,214,165,0.25)',
+            borderRadius: radius.xxl, padding: spacing.xl,
+            alignItems: 'center', marginBottom: spacing.md,
+            overflow: 'hidden', position: 'relative'
+          },
+          heroGlow: {
+            position: 'absolute', top: -60, left: '50%', marginLeft: -80,
+            width: 160, height: 160, borderRadius: 80,
+            backgroundColor: 'rgba(109,214,165,0.10)'
+          },
+          heroIconRing: {
+            width: 76, height: 76, borderRadius: 38,
+            backgroundColor: 'rgba(109,214,165,0.14)',
+            borderWidth: 2, borderColor: 'rgba(109,214,165,0.35)',
+            alignItems: 'center', justifyContent: 'center',
+            marginBottom: spacing.md
+          },
+          heroTitle: {
+            fontFamily: fontFamily.playfairBold, fontSize: 22,
+            color: _tc.safetyGreen, marginBottom: spacing.sm, textAlign: 'center'
+          },
+          heroSubtitle: {
+            fontFamily: fontFamily.interRegular, fontSize: 13,
+            color: _tc.textSecondary, textAlign: 'center', lineHeight: 20,
+            maxWidth: 280, marginBottom: spacing.md
+          },
+          livePill: {
+            flexDirection: 'row', alignItems: 'center', gap: 7,
+            backgroundColor: 'rgba(109,214,165,0.15)',
+            borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(109,214,165,0.28)',
+            paddingHorizontal: 14, paddingVertical: 6
+          },
+          liveDot: {
+            width: 8, height: 8, borderRadius: 4, backgroundColor: _tc.safetyGreen
+          },
+          livePillText: { fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.safetyGreen },
 
-  // Generic card
-  card: {
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    marginBottom: spacing.md
-  },
-  cardTitleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  cardTitleLink: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.gold },
-  sectionLabel: {
-    fontFamily: fontFamily.interSemiBold, fontSize: 11,
-    color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.8,
-    marginBottom: spacing.sm
-  },
+          // Generic card
+          card: {
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xl, padding: spacing.lg,
+            borderWidth: 1, borderColor: _tc.hairline,
+            marginBottom: spacing.md
+          },
+          cardTitleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+          cardTitleLink: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.gold },
+          sectionLabel: {
+            fontFamily: fontFamily.interSemiBold, fontSize: 11,
+            color: _tc.textMuted, textTransform: 'uppercase', letterSpacing: 0.8,
+            marginBottom: spacing.sm
+          },
 
-  // Tool rows
-  toolRow: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    paddingVertical: 11,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)'
-  },
-  toolRowLast: { borderBottomWidth: 0 },
-  toolIconWrap: {
-    width: 36, height: 36, borderRadius: 18,
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  toolLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary, flex: 1 },
+          // Tool rows
+          toolRow: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            paddingVertical: 11,
+            borderBottomWidth: 1, borderBottomColor: _tc.hairline
+          },
+          toolRowLast: { borderBottomWidth: 0 },
+          toolIconWrap: {
+            width: 36, height: 36, borderRadius: 18,
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          toolLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary, flex: 1 },
 
-  // Add contact
-  addContactBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.35)', borderStyle: 'dashed',
-    borderRadius: radius.md, paddingVertical: 12, marginTop: spacing.md
-  },
-  addContactText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.gold },
+          // Add contact
+          addContactBtn: {
+            flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+            borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.35)', borderStyle: 'dashed',
+            borderRadius: radius.md, paddingVertical: 12, marginTop: spacing.md
+          },
+          addContactText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.gold },
 
-  // Incident strip
-  incidentStrip: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: 'rgba(217,108,108,0.07)',
-    borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(217,108,108,0.18)',
-    padding: spacing.md, marginBottom: spacing.md
-  },
-  incidentText: {
-    fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, flex: 1
-  },
+          // Incident strip
+          incidentStrip: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            backgroundColor: 'rgba(217,108,108,0.07)',
+            borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(217,108,108,0.18)',
+            padding: spacing.md, marginBottom: spacing.md
+          },
+          incidentText: {
+            fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, flex: 1
+          },
 
-  // SOS section
-  sosSection: { alignItems: 'center', paddingVertical: spacing.lg },
-  sosBtn: {
-    width: 140, height: 140, borderRadius: 70,
-    alignItems: 'center', justifyContent: 'center',
-    marginBottom: spacing.md, position: 'relative'
-  },
-  sosPulse1: {
-    position: 'absolute', width: 140, height: 140, borderRadius: 70,
-    backgroundColor: 'rgba(217,108,108,0.15)',
-    borderWidth: 1.5, borderColor: 'rgba(217,108,108,0.30)'
-  },
-  sosPulse2: {
-    position: 'absolute', width: 110, height: 110, borderRadius: 55,
-    backgroundColor: 'rgba(217,108,108,0.18)',
-    borderWidth: 1.5, borderColor: 'rgba(217,108,108,0.35)'
-  },
-  sosInner: {
-    width: 90, height: 90, borderRadius: 45,
-    backgroundColor: colors.softWarning,
-    alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.softWarning, shadowOpacity: 0.5,
-    shadowRadius: 18, shadowOffset: { width: 0, height: 4 }
-  },
-  sosBtnText: { fontFamily: fontFamily.interBold, fontSize: 11, color: '#fff', marginTop: 2 },
-  sosDisclaimer: {
-    fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted,
-    textAlign: 'center', maxWidth: 280, lineHeight: 18
-  },
-  noContactsNote: {
-    fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted,
-    paddingVertical: spacing.md, textAlign: 'center'
-  }
-});
+          // SOS section
+          sosSection: { alignItems: 'center', paddingVertical: spacing.lg },
+          sosBtn: {
+            width: 140, height: 140, borderRadius: 70,
+            alignItems: 'center', justifyContent: 'center',
+            marginBottom: spacing.md, position: 'relative'
+          },
+          sosPulse1: {
+            position: 'absolute', width: 140, height: 140, borderRadius: 70,
+            backgroundColor: 'rgba(217,108,108,0.15)',
+            borderWidth: 1.5, borderColor: 'rgba(217,108,108,0.30)'
+          },
+          sosPulse2: {
+            position: 'absolute', width: 110, height: 110, borderRadius: 55,
+            backgroundColor: 'rgba(217,108,108,0.18)',
+            borderWidth: 1.5, borderColor: 'rgba(217,108,108,0.35)'
+          },
+          sosInner: {
+            width: 90, height: 90, borderRadius: 45,
+            backgroundColor: _tc.softWarning,
+            alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.softWarning, shadowOpacity: 0.5,
+            shadowRadius: 18, shadowOffset: { width: 0, height: 4 }
+          },
+          sosBtnText: { fontFamily: fontFamily.interBold, fontSize: 11, color: '#fff', marginTop: 2 },
+          sosDisclaimer: {
+            fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted,
+            textAlign: 'center', maxWidth: 280, lineHeight: 18
+          },
+          noContactsNote: {
+            fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted,
+            paddingVertical: spacing.md, textAlign: 'center'
+          }
+        });

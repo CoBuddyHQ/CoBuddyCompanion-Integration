@@ -8,7 +8,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import {useNavigation, useFocusEffect} from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import {colors} from '../../theme/colors';
+import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import {fontFamily} from '../../theme/typography';
 import {spacing} from '../../theme/spacing';
 import {radius} from '../../theme/radius';
@@ -24,6 +24,8 @@ const QUICK_HELP = [
 ];
 
 export function SupportCenterScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
    
   const navigation = useNavigation<any>();
@@ -79,7 +81,7 @@ export function SupportCenterScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('support.help_support')} showBack
         onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -87,13 +89,13 @@ export function SupportCenterScreen(): React.JSX.Element {
 
         {/* Search bar */}
         <View style={[s.searchBar, focused && s.searchBarFocused]}>
-          <Icon name="search" size={20} color={focused ? colors.gold : colors.textMuted} />
+          <Icon name="search" size={20} color={focused ? _tc.gold : _tc.textMuted} />
           <TextInput style={s.searchInput} value={query} onChangeText={setQuery}
-            placeholder={t('support.search_help_articles')} placeholderTextColor={colors.textMuted}
-            selectionColor={colors.gold} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
+            placeholder={t('support.search_help_articles')} placeholderTextColor={_tc.textMuted}
+            selectionColor={_tc.gold} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
           {query.length > 0 && (
             <TouchableOpacity accessibilityRole="button" onPress={() => setQuery('')} hitSlop={{top:8,bottom:8,left:8,right:8}}>
-              <Icon name="close" size={18} color={colors.textMuted} />
+              <Icon name="close" size={18} color={_tc.textMuted} />
             </TouchableOpacity>
           )}
         </View>
@@ -105,7 +107,7 @@ export function SupportCenterScreen(): React.JSX.Element {
             <TouchableOpacity accessibilityRole="button" key={item.label} style={s.gridCard}
               onPress={() => handleQuickHelp(item.route)} activeOpacity={0.75}>
               <View style={s.gridIconWrap}>
-                <Icon name={item.icon as any} size={26} color={colors.gold} />
+                <Icon name={item.icon as any} size={26} color={_tc.gold} />
               </View>
               <Text style={s.gridLabel}>{item.label}</Text>
             </TouchableOpacity>
@@ -117,7 +119,7 @@ export function SupportCenterScreen(): React.JSX.Element {
         <View style={s.articlesCard}>
           {filteredArticles.length === 0 ? (
             <View style={s.articleRow}>
-              <Icon name="search-off" size={18} color={colors.textMuted} />
+              <Icon name="search-off" size={18} color={_tc.textMuted} />
               <Text style={s.articleTitle}>
                 {t('support.no_matching_articles', { defaultValue: 'No matching help articles found.' })}
               </Text>
@@ -128,9 +130,9 @@ export function SupportCenterScreen(): React.JSX.Element {
                 <TouchableOpacity accessibilityRole="button" style={s.articleRow}
                   onPress={() => navigation.navigate(Routes.HELP_ARTICLE, {articleId: art.id, title: art.title})}
                   activeOpacity={0.75}>
-                  <Icon name="article" size={18} color={colors.textMuted} />
+                  <Icon name="article" size={18} color={_tc.textMuted} />
                   <Text style={s.articleTitle}>{art.title}</Text>
-                  <Icon name="chevron-right" size={18} color={colors.textMuted} />
+                  <Icon name="chevron-right" size={18} color={_tc.textMuted} />
                 </TouchableOpacity>
                 {i < filteredArticles.length - 1 && <View style={s.divider} />}
               </View>
@@ -145,12 +147,12 @@ export function SupportCenterScreen(): React.JSX.Element {
       <View style={s.bar}>
         <TouchableOpacity accessibilityRole="button" style={s.btnGold}
           onPress={() => navigation.navigate(Routes.CREATE_SUPPORT_TICKET)} activeOpacity={0.85}>
-          <Icon name="add" size={18} color={colors.rootBg} style={{marginRight: 8}} />
+          <Icon name="add" size={18} color={_tc.rootBg} style={{marginRight: 8}} />
           <Text style={s.btnGoldText}> {t('support.create_new_ticket')} </Text>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" style={s.btnOutline}
           onPress={() => navigation.navigate(Routes.LIVE_SUPPORT_CHAT)} activeOpacity={0.75}>
-          <Icon name="headset-mic" size={18} color={colors.gold} style={{marginRight: 8}} />
+          <Icon name="headset-mic" size={18} color={_tc.gold} style={{marginRight: 8}} />
           <Text style={s.btnOutlineText}> {t('support.live_chat')} </Text>
         </TouchableOpacity>
       </View>
@@ -159,38 +161,38 @@ export function SupportCenterScreen(): React.JSX.Element {
 }
 export default SupportCenterScreen;
 
-const s = StyleSheet.create({
-  root: {flex: 1, backgroundColor: colors.rootBg},
-  scroll: {flex: 1},
-  content: {paddingHorizontal: spacing.lg, paddingTop: spacing.md},
-  searchBar: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.08)',
-    paddingHorizontal: spacing.md, height: 48, marginBottom: spacing.lg},
-  searchBarFocused: {borderColor: colors.gold},
-  searchInput: {flex: 1, fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textPrimary},
-  sectionLabel: {fontFamily: fontFamily.interBold, fontSize: 11, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm},
-  grid: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.lg},
-  gridCard: {width: '47%', backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    alignItems: 'center', paddingVertical: spacing.lg, gap: spacing.sm},
-  gridIconWrap: {width: 52, height: 52, borderRadius: 26,
-    backgroundColor: 'rgba(214,168,79,0.10)', borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)',
-    alignItems: 'center', justifyContent: 'center'},
-  gridLabel: {fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textSecondary, textAlign: 'center'},
-  articlesCard: {backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', overflow: 'hidden', marginBottom: spacing.md},
-  articleRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md},
-  articleTitle: {fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textPrimary, flex: 1, lineHeight: 20},
-  divider: {height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginHorizontal: spacing.md},
-  bar: {paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)', gap: spacing.sm},
-  btnGold: {height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold},
-  btnGoldText: {fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg},
-  btnOutline: {height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.35)',
-    backgroundColor: 'rgba(214,168,79,0.06)'},
-  btnOutlineText: {fontFamily: fontFamily.interBold, fontSize: 14, color: colors.gold},
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: {flex: 1, backgroundColor: _tc.rootBg},
+          scroll: {flex: 1},
+          content: {paddingHorizontal: spacing.lg, paddingTop: spacing.md},
+          searchBar: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1.5, borderColor: _tc.hairline,
+            paddingHorizontal: spacing.md, height: 48, marginBottom: spacing.lg},
+          searchBarFocused: {borderColor: _tc.gold},
+          searchInput: {flex: 1, fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textPrimary},
+          sectionLabel: {fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm},
+          grid: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.lg},
+          gridCard: {width: '47%', backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline,
+            alignItems: 'center', paddingVertical: spacing.lg, gap: spacing.sm},
+          gridIconWrap: {width: 52, height: 52, borderRadius: 26,
+            backgroundColor: 'rgba(214,168,79,0.10)', borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)',
+            alignItems: 'center', justifyContent: 'center'},
+          gridLabel: {fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textSecondary, textAlign: 'center'},
+          articlesCard: {backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, overflow: 'hidden', marginBottom: spacing.md},
+          articleRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md},
+          articleTitle: {fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textPrimary, flex: 1, lineHeight: 20},
+          divider: {height: 1, backgroundColor: _tc.subtleTint, marginHorizontal: spacing.md},
+          bar: {paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            borderTopWidth: 1, borderTopColor: _tc.hairline, gap: spacing.sm},
+          btnGold: {height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.gold},
+          btnGoldText: {fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg},
+          btnOutline: {height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.35)',
+            backgroundColor: 'rgba(214,168,79,0.06)'},
+          btnOutlineText: {fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.gold},
+        });

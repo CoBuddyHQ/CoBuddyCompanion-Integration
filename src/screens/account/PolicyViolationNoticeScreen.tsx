@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -17,6 +17,8 @@ import { useAccountStatusStore } from '../../store/slices/accountStatusStore';
 import { Routes } from '../../navigation/routes';
 
 export function PolicyViolationNoticeScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -46,13 +48,13 @@ export function PolicyViolationNoticeScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('account.important_notice')} showBack={navigation.canGoBack()} />
       <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
 
         {/* Hero */}
         <View style={s.heroCircle}>
-          <Icon name="warning" size={60} color={colors.softWarning} />
+          <Icon name="warning" size={60} color={_tc.softWarning} />
         </View>
         <Text style={s.title}> {t('account.policy_violation_warning')} </Text>
 
@@ -67,13 +69,13 @@ export function PolicyViolationNoticeScreen(): React.JSX.Element {
             {/* Violation detail */}
             <View style={s.violationCard}>
               <View style={s.violationRow}>
-                <Icon name="report-problem" size={15} color={colors.softWarning} />
+                <Icon name="report-problem" size={15} color={_tc.softWarning} />
                 <Text style={s.violationLabel}> {t('account.violation_type')} </Text>
                 <Text style={s.violationValue}>{policyViolation.category}</Text>
               </View>
               <View style={s.sep} />
               <View style={s.violationRow}>
-                <Icon name="event" size={15} color={colors.textMuted} />
+                <Icon name="event" size={15} color={_tc.textMuted} />
                 <Text style={s.violationLabel}> {t('account.session_date')} </Text>
                 <Text style={s.violationValue}>
                   {new Date(policyViolation.issuedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
@@ -83,9 +85,9 @@ export function PolicyViolationNoticeScreen(): React.JSX.Element {
                 <>
                   <View style={s.sep} />
                   <View style={s.violationRow}>
-                    <Icon name="gavel" size={15} color={colors.textMuted} />
+                    <Icon name="gavel" size={15} color={_tc.textMuted} />
                     <Text style={s.violationLabel}>Reference</Text>
-                    <Text style={[s.violationValue, { color: colors.softWarning }]}>{policyViolation.referenceCode}</Text>
+                    <Text style={[s.violationValue, { color: _tc.softWarning }]}>{policyViolation.referenceCode}</Text>
                   </View>
                 </>
               ) : null}
@@ -94,7 +96,7 @@ export function PolicyViolationNoticeScreen(): React.JSX.Element {
             {/* Acknowledgement checkbox row */}
             <TouchableOpacity accessibilityRole="button" style={s.checkRow} onPress={() => setAcknowledged((a) => !a)} activeOpacity={0.75}>
               <View style={[s.checkbox, acknowledged && s.checkboxChecked]}>
-                {acknowledged && <Icon name="check" size={14} color={colors.rootBg} />}
+                {acknowledged && <Icon name="check" size={14} color={_tc.rootBg} />}
               </View>
               <Text style={s.checkLabel}>
                 {t('account.i_have_read_and_understood_this_notice_i_acknowledge_the_violation_and_promise_to_comply_with_cobuddy_s_community_guidelines_going_forward')}
@@ -114,10 +116,10 @@ export function PolicyViolationNoticeScreen(): React.JSX.Element {
             disabled={!acknowledged || submitting}
             activeOpacity={0.85}>
             {submitting ? (
-              <ActivityIndicator color={colors.rootBg} />
+              <ActivityIndicator color={_tc.rootBg} />
             ) : (
               <>
-                <Icon name="check-circle" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+                <Icon name="check-circle" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
                 <Text style={s.ackBtnText}> {t('account.acknowledge')} </Text>
               </>
             )}
@@ -134,7 +136,7 @@ export function PolicyViolationNoticeScreen(): React.JSX.Element {
             style={{ marginTop: 10, paddingVertical: 12, alignItems: 'center' }}
             onPress={() => navigation.navigate(Routes.ACCOUNT_REACTIVATION_REQUEST)}
           >
-            <Text style={{ color: colors.gold, fontFamily: fontFamily.interSemiBold }}>Submit Appeal</Text>
+            <Text style={{ color: _tc.gold, fontFamily: fontFamily.interSemiBold }}>Submit Appeal</Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -142,27 +144,27 @@ export function PolicyViolationNoticeScreen(): React.JSX.Element {
 }
 export default PolicyViolationNoticeScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  content: { alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.xl },
-  heroCircle: { width: 110, height: 110, borderRadius: 55, backgroundColor: 'rgba(245,166,35,0.10)', borderWidth: 1.5, borderColor: 'rgba(245,166,35,0.30)', alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
-  title: { fontFamily: fontFamily.playfairBold, fontSize: 24, color: colors.textPrimary, textAlign: 'center', marginBottom: spacing.sm },
-  message: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textMuted, textAlign: 'center', lineHeight: 22, marginBottom: spacing.xl },
-  highlight: { fontFamily: fontFamily.interBold, color: colors.softWarning },
-  violationCard: { width: '100%', backgroundColor: colors.cardSurface, borderRadius: radius.xl, borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)', padding: spacing.lg, marginBottom: spacing.md },
-  violationRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
-  violationLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted, flex: 1 },
-  violationValue: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary },
-  sep: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)' },
-  guideCard: { width: '100%', flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)', padding: spacing.md, marginBottom: spacing.lg },
-  guideText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, flex: 1, lineHeight: 19 },
-  guideLink: { fontFamily: fontFamily.interBold, color: colors.gold },
-  checkRow: { width: '100%', flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, backgroundColor: colors.cardSurface, borderRadius: radius.xl, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.10)', padding: spacing.lg },
-  checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.elevatedSurface, alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1 },
-  checkboxChecked: { backgroundColor: colors.safetyGreen, borderColor: colors.safetyGreen },
-  checkLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, flex: 1, lineHeight: 20 },
-  footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' },
-  ackBtn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.gold, borderRadius: radius.md },
-  ackBtnDisabled: { opacity: 0.38 },
-  ackBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          content: { alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.xl },
+          heroCircle: { width: 110, height: 110, borderRadius: 55, backgroundColor: 'rgba(245,166,35,0.10)', borderWidth: 1.5, borderColor: 'rgba(245,166,35,0.30)', alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
+          title: { fontFamily: fontFamily.playfairBold, fontSize: 24, color: _tc.textPrimary, textAlign: 'center', marginBottom: spacing.sm },
+          message: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textMuted, textAlign: 'center', lineHeight: 22, marginBottom: spacing.xl },
+          highlight: { fontFamily: fontFamily.interBold, color: _tc.softWarning },
+          violationCard: { width: '100%', backgroundColor: _tc.cardSurface, borderRadius: radius.xl, borderWidth: 1, borderColor: _tc.hairline, padding: spacing.lg, marginBottom: spacing.md },
+          violationRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
+          violationLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted, flex: 1 },
+          violationValue: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textPrimary },
+          sep: { height: 1, backgroundColor: _tc.subtleTint },
+          guideCard: { width: '100%', flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)', padding: spacing.md, marginBottom: spacing.lg },
+          guideText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, flex: 1, lineHeight: 19 },
+          guideLink: { fontFamily: fontFamily.interBold, color: _tc.gold },
+          checkRow: { width: '100%', flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, backgroundColor: _tc.cardSurface, borderRadius: radius.xl, borderWidth: 1.5, borderColor: _tc.hairline, padding: spacing.lg },
+          checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: _tc.border, backgroundColor: _tc.elevatedSurface, alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1 },
+          checkboxChecked: { backgroundColor: _tc.safetyGreen, borderColor: _tc.safetyGreen },
+          checkLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, flex: 1, lineHeight: 20 },
+          footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: _tc.hairline },
+          ackBtn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: _tc.gold, borderRadius: radius.md },
+          ackBtnDisabled: { opacity: 0.38 },
+          ackBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+        });

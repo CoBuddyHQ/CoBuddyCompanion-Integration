@@ -9,7 +9,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import {useNavigation} from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import {useSettingsStore} from '../../store/slices/settingsStore';
-import {colors} from '../../theme/colors';
+import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import {fontFamily} from '../../theme/typography';
 import {spacing} from '../../theme/spacing';
 import {radius} from '../../theme/radius';
@@ -24,6 +24,8 @@ const TOGGLES: ToggleDef[] = [
 ];
 
 export function PrivacyControlsScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
     const { t } = useTranslation();
   const navigation          = useNavigation<any>();  
   const storedPrivacy       = useSettingsStore(s => s.privacySettings);
@@ -60,7 +62,7 @@ export function PrivacyControlsScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('settings.privacy_controls')} showBack
         onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -76,15 +78,15 @@ export function PrivacyControlsScreen(): React.JSX.Element {
                   <Text style={s.rowSub}>{toggleItem.sub}</Text>
                 </View>
                 <Switch value={values[toggleItem.key]} onValueChange={() => toggle(toggleItem.key)}
-                  trackColor={{false: colors.elevatedSurface, true: 'rgba(214,168,79,0.45)'}}
-                  thumbColor={values[toggleItem.key] ? colors.gold : colors.textMuted} />
+                  trackColor={{false: _tc.elevatedSurface, true: 'rgba(214,168,79,0.45)'}}
+                  thumbColor={values[toggleItem.key] ? _tc.gold : _tc.textMuted} />
               </View>
             </View>
           ))}
         </View>
 
         <View style={s.banner}>
-          <Icon name="shield" size={18} color={colors.gold} style={{flexShrink: 0}} />
+          <Icon name="shield" size={18} color={_tc.gold} style={{flexShrink: 0}} />
           <Text style={s.bannerText}>
              {t('settings.your_phone_number_and_exact_location_are_always_hidden_from_customers')} </Text>
         </View>
@@ -96,7 +98,7 @@ export function PrivacyControlsScreen(): React.JSX.Element {
       <View style={s.stickyBar}>
         <TouchableOpacity accessibilityRole="button" style={[s.saveBtn, saving && { opacity: 0.6 }]} onPress={handleSave} disabled={saving} activeOpacity={0.85}
           accessibilityLabel={t("accessibility.save_privacy")}>
-          <Icon name="check-circle" size={18} color={colors.rootBg} style={{marginRight: 8}} />
+          <Icon name="check-circle" size={18} color={_tc.onGold} style={{marginRight: 8}} />
           <Text style={s.saveBtnText}> {saving ? (t('common.saving') || 'Saving...') : t('settings.save_changes')} </Text>
         </TouchableOpacity>
       </View>
@@ -105,29 +107,29 @@ export function PrivacyControlsScreen(): React.JSX.Element {
 }
 export default PrivacyControlsScreen;
 
-const s = StyleSheet.create({
-  root: {flex: 1, backgroundColor: colors.rootBg},
-  scroll: {flex: 1},
-  content: {paddingHorizontal: spacing.lg, paddingTop: spacing.md},
-  card: {backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: spacing.lg},
-  sep: {height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginHorizontal: spacing.md},
-  row: {flexDirection: 'row', alignItems: 'center', padding: spacing.md, gap: spacing.md},
-  rowText: {flex: 1},
-  rowLabel: {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary, marginBottom: 2},
-  rowSub: {fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, lineHeight: 17},
-  banner: {flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
-    backgroundColor: 'rgba(214,168,79,0.08)', borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)', padding: spacing.md},
-  bannerText: {fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, flex: 1, lineHeight: 20},
-  stickyBar: {
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)',
-  },
-  saveBtn: {
-    height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold,
-  },
-  saveBtnText: {fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg},
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: {flex: 1, backgroundColor: _tc.rootBg},
+          scroll: {flex: 1},
+          content: {paddingHorizontal: spacing.lg, paddingTop: spacing.md},
+          card: {backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, marginBottom: spacing.lg},
+          sep: {height: 1, backgroundColor: _tc.subtleTint, marginHorizontal: spacing.md},
+          row: {flexDirection: 'row', alignItems: 'center', padding: spacing.md, gap: spacing.md},
+          rowText: {flex: 1},
+          rowLabel: {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary, marginBottom: 2},
+          rowSub: {fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, lineHeight: 17},
+          banner: {flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
+            backgroundColor: 'rgba(214,168,79,0.08)', borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)', padding: spacing.md},
+          bannerText: {fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, flex: 1, lineHeight: 20},
+          stickyBar: {
+            paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1, borderTopColor: _tc.hairline,
+          },
+          saveBtn: {
+            height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.gold,
+          },
+          saveBtnText: {fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold},
+        });

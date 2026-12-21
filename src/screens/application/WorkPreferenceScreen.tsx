@@ -25,7 +25,7 @@ import { ApplicationStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
 import { navigateToMissingRequirementReturn, cancelMissingRequirementFixAndReturn } from '../../navigation/missingRequirementNavigation';
 import { navigateToNextApplicationStep } from '../../navigation/applicationFlowResolver';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -35,7 +35,9 @@ import { ProfileService } from '../../services/api/services/profile.service';
 
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.WORK_PREFERENCE>;
 
-const WorkPreferenceScreen: React.FC<Props> = ({ navigation }) => {const { t } = useTranslation();
+const WorkPreferenceScreen: React.FC<Props> = ({ navigation }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const {
     workPreference, updateWorkPreference, setCurrentStage,
     missingRequirementFixContext, completeMissingRequirementFix, clearMissingRequirementFix
@@ -111,7 +113,7 @@ const WorkPreferenceScreen: React.FC<Props> = ({ navigation }) => {const { t } =
           activeOpacity={0.75}
           
           accessibilityState={{ checked: selected }}>
-            {selected && <Icon name="check" size={13} color={colors.gold} />}
+            {selected && <Icon name="check" size={13} color={_tc.gold} />}
             <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{o.label}</Text>
             {o.sub && <Text style={styles.chipSub}>{o.sub}</Text>}
           </TouchableOpacity>);
@@ -131,14 +133,14 @@ const WorkPreferenceScreen: React.FC<Props> = ({ navigation }) => {const { t } =
 
         {/* Phase badge */}
         <View style={styles.phaseBadge}>
-          <Icon name="shield" size={13} color={colors.gold} />
+          <Icon name="shield" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t("content.application_kyc.WorkPreferenceContent.SECTION_BADGE")}</Text>
         </View>
 
         {/* Hero */}
         <View style={styles.heroWrap}>
           <View style={styles.heroCircle}>
-            <Icon name="work" size={42} color={colors.gold} />
+            <Icon name="work" size={42} color={_tc.gold} />
           </View>
         </View>
 
@@ -194,7 +196,7 @@ const WorkPreferenceScreen: React.FC<Props> = ({ navigation }) => {const { t } =
                   activeOpacity={0.75}
                   
                   accessibilityState={{ selected }}>
-                  {selected && <Icon name="check" size={13} color={colors.gold} />}
+                  {selected && <Icon name="check" size={13} color={_tc.gold} />}
                   <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{f.label}</Text>
                 </TouchableOpacity>);
 
@@ -205,7 +207,7 @@ const WorkPreferenceScreen: React.FC<Props> = ({ navigation }) => {const { t } =
         {/* Venue note */}
         <GlassCard style={styles.noteCard}>
           <View style={styles.noteRow}>
-            <Icon name="verified-user" size={16} color={colors.safetyGreen} />
+            <Icon name="verified-user" size={16} color={_tc.safetyGreen} />
             <Text style={styles.noteText}>{t("content.application_kyc.WorkPreferenceContent.VENUE_NOTE")}</Text>
           </View>
         </GlassCard>
@@ -227,129 +229,129 @@ const WorkPreferenceScreen: React.FC<Props> = ({ navigation }) => {const { t } =
 
 };
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg
-  },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.full,
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  phaseBadgeText: {
-    ...textStyles.labelSm,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1
-  },
-  heroWrap: { alignSelf: 'center' },
-  heroCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.gold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 4
-  },
-  headline: {
-    ...textStyles.displaySm,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: 'PlayfairDisplay-SemiBold'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
-  card: { gap: spacing.md },
-  cardTitle: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1.2
-  },
-  chipGroup: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.full,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  chipSelected: {
-    backgroundColor: `${colors.gold}14`,
-    borderColor: colors.gold
-  },
-  chipText: {
-    ...textStyles.labelSm,
-    color: colors.textSecondary
-  },
-  chipTextSelected: { color: colors.gold },
-  chipSub: {
-    ...textStyles.bodySm,
-    color: colors.textMuted,
-    fontSize: 11
-  },
-  dayGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  dayChip: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.md,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  dayChipSelected: {
-    backgroundColor: `${colors.gold}14`,
-    borderColor: colors.gold
-  },
-  dayChipText: {
-    ...textStyles.labelSm,
-    color: colors.textSecondary
-  },
-  dayChipTextSelected: { color: colors.gold },
-  noteCard: {},
-  noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  noteText: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    flex: 1,
-    lineHeight: 20
-  },
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.lg,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg
+          },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.xs,
+            borderRadius: radius.full,
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          phaseBadgeText: {
+            ...textStyles.labelSm,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1
+          },
+          heroWrap: { alignSelf: 'center' },
+          heroCircle: {
+            width: 80,
+            height: 80,
+            borderRadius: 40,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: _tc.gold,
+            shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.15,
+            shadowRadius: 12,
+            elevation: 4
+          },
+          headline: {
+            ...textStyles.displaySm,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            fontFamily: 'PlayfairDisplay-SemiBold'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
+          card: { gap: spacing.md },
+          cardTitle: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1.2
+          },
+          chipGroup: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+          chip: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.sm,
+            borderRadius: radius.full,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          chipSelected: {
+            backgroundColor: `${_tc.gold}14`,
+            borderColor: _tc.gold
+          },
+          chipText: {
+            ...textStyles.labelSm,
+            color: _tc.textSecondary
+          },
+          chipTextSelected: { color: _tc.gold },
+          chipSub: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted,
+            fontSize: 11
+          },
+          dayGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+          dayChip: {
+            width: 44,
+            height: 44,
+            borderRadius: radius.md,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          dayChipSelected: {
+            backgroundColor: `${_tc.gold}14`,
+            borderColor: _tc.gold
+          },
+          dayChipText: {
+            ...textStyles.labelSm,
+            color: _tc.textSecondary
+          },
+          dayChipTextSelected: { color: _tc.gold },
+          noteCard: {},
+          noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+          noteText: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            flex: 1,
+            lineHeight: 20
+          },
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.md,
+            paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border
+          }
+        });
 
 export default WorkPreferenceScreen;

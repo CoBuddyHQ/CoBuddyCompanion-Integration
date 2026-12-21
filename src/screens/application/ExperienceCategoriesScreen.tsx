@@ -25,7 +25,7 @@ import { ApplicationStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
 import { navigateToMissingRequirementReturn, cancelMissingRequirementFixAndReturn } from '../../navigation/missingRequirementNavigation';
 import { navigateToNextApplicationStep } from '../../navigation/applicationFlowResolver';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -37,7 +37,9 @@ import { MasterDataService } from '../../services/api/services/masterData.servic
 
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.EXPERIENCE_CATEGORIES>;
 
-const ExperienceCategoriesScreen: React.FC<Props> = ({ navigation }) => {const { t } = useTranslation();
+const ExperienceCategoriesScreen: React.FC<Props> = ({ navigation }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const admin = useAdminConfig();
 
   React.useEffect(() => {
@@ -92,14 +94,14 @@ const ExperienceCategoriesScreen: React.FC<Props> = ({ navigation }) => {const {
 
         {/* Phase badge */}
         <View style={styles.phaseBadge}>
-          <Icon name="shield" size={13} color={colors.gold} />
+          <Icon name="shield" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t("content.application_kyc.ExperienceCategoriesContent.SECTION_BADGE")}</Text>
         </View>
 
         {/* Hero */}
         <View style={styles.heroWrap}>
           <View style={styles.heroCircle}>
-            <Icon name="category" size={42} color={colors.gold} />
+            <Icon name="category" size={42} color={_tc.gold} />
           </View>
         </View>
 
@@ -111,7 +113,7 @@ const ExperienceCategoriesScreen: React.FC<Props> = ({ navigation }) => {const {
           <Icon
             name={count > 0 ? 'check-circle' : 'radio-button-unchecked'}
             size={14}
-            color={count > 0 ? colors.safetyGreen : colors.textMuted} />
+            color={count > 0 ? _tc.safetyGreen : _tc.textMuted} />
           
           <Text style={[styles.selectionPillText, count > 0 && styles.selectionPillTextActive]}>{count}/{MAX_SELECT} selected</Text>
         </View>
@@ -138,14 +140,14 @@ const ExperienceCategoriesScreen: React.FC<Props> = ({ navigation }) => {const {
                   accessibilityLabel={cat.label}>
                   {selected &&
                   <View style={styles.tileCheck}>
-                      <Icon name="check-circle" size={16} color={colors.gold} />
+                      <Icon name="check-circle" size={16} color={_tc.gold} />
                     </View>
                   }
                   <View style={[styles.tileIconWrap, selected && styles.tileIconWrapSelected]}>
                     <Icon
                       name={cat.icon}
                       size={24}
-                      color={selected ? colors.gold : colors.textSecondary} />
+                      color={selected ? _tc.gold : _tc.textSecondary} />
                     
                   </View>
                   <Text style={[styles.tileLabel, selected && styles.tileLabelSelected]}>
@@ -159,7 +161,7 @@ const ExperienceCategoriesScreen: React.FC<Props> = ({ navigation }) => {const {
 
         {/* Approved note */}
         <View style={styles.approvedNote}>
-          <Icon name="verified-user" size={14} color={colors.safetyGreen} />
+          <Icon name="verified-user" size={14} color={_tc.safetyGreen} />
           <Text style={styles.approvedNoteText}>{t("content.application_kyc.ExperienceCategoriesContent.APPROVED_NOTE")}</Text>
         </View>
 
@@ -183,151 +185,151 @@ const ExperienceCategoriesScreen: React.FC<Props> = ({ navigation }) => {const {
 
 };
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg
-  },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.full,
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  phaseBadgeText: {
-    ...textStyles.labelSm,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1
-  },
-  heroWrap: { alignSelf: 'center' },
-  heroCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.gold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 4
-  },
-  headline: {
-    ...textStyles.displaySm,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: 'PlayfairDisplay-SemiBold'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
-  selectionPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.full,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  selectionPillText: {
-    ...textStyles.labelSm,
-    color: colors.textMuted
-  },
-  selectionPillTextActive: { color: colors.safetyGreen },
-  gridCard: { gap: spacing.md },
-  cardTitle: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1.2
-  },
-  cardBody: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    lineHeight: 20
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm
-  },
-  tile: {
-    width: '47%',
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    gap: spacing.xs,
-    position: 'relative'
-  },
-  tileSelected: {
-    borderColor: colors.gold,
-    backgroundColor: `${colors.gold}10`
-  },
-  tileCheck: {
-    position: 'absolute',
-    top: spacing.sm,
-    right: spacing.sm
-  },
-  tileIconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.sm,
-    backgroundColor: colors.cardSurface,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  tileIconWrapSelected: { backgroundColor: `${colors.gold}15` },
-  tileLabel: {
-    ...textStyles.labelSm,
-    color: colors.textSecondary
-  },
-  tileLabelSelected: { color: colors.textPrimary },
-  approvedNote: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center'
-  },
-  approvedNoteText: {
-    ...textStyles.bodySm,
-    color: colors.textMuted
-  },
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    gap: spacing.xs
-  },
-  disabledTip: {
-    ...textStyles.bodySm,
-    color: colors.textMuted,
-    textAlign: 'center'
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.lg,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg
+          },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.xs,
+            borderRadius: radius.full,
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          phaseBadgeText: {
+            ...textStyles.labelSm,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1
+          },
+          heroWrap: { alignSelf: 'center' },
+          heroCircle: {
+            width: 80,
+            height: 80,
+            borderRadius: 40,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: _tc.gold,
+            shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.15,
+            shadowRadius: 12,
+            elevation: 4
+          },
+          headline: {
+            ...textStyles.displaySm,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            fontFamily: 'PlayfairDisplay-SemiBold'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
+          selectionPill: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.xs,
+            borderRadius: radius.full,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          selectionPillText: {
+            ...textStyles.labelSm,
+            color: _tc.textMuted
+          },
+          selectionPillTextActive: { color: _tc.safetyGreen },
+          gridCard: { gap: spacing.md },
+          cardTitle: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1.2
+          },
+          cardBody: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            lineHeight: 20
+          },
+          grid: {
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            gap: spacing.sm
+          },
+          tile: {
+            width: '47%',
+            padding: spacing.md,
+            borderRadius: radius.md,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            gap: spacing.xs,
+            position: 'relative'
+          },
+          tileSelected: {
+            borderColor: _tc.gold,
+            backgroundColor: `${_tc.gold}10`
+          },
+          tileCheck: {
+            position: 'absolute',
+            top: spacing.sm,
+            right: spacing.sm
+          },
+          tileIconWrap: {
+            width: 40,
+            height: 40,
+            borderRadius: radius.sm,
+            backgroundColor: _tc.cardSurface,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          tileIconWrapSelected: { backgroundColor: `${_tc.gold}15` },
+          tileLabel: {
+            ...textStyles.labelSm,
+            color: _tc.textSecondary
+          },
+          tileLabelSelected: { color: _tc.textPrimary },
+          approvedNote: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center'
+          },
+          approvedNoteText: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted
+          },
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.md,
+            paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border,
+            gap: spacing.xs
+          },
+          disabledTip: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted,
+            textAlign: 'center'
+          }
+        });
 
 export default ExperienceCategoriesScreen;

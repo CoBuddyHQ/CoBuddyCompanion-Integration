@@ -17,7 +17,7 @@ import { SessionsService } from '../../services/api/services/sessions.service';
 import { useFocusEffect } from '@react-navigation/native';
 import { formatCategoryLabel } from '../../config/adminValues';
 import { copyBookingIdToClipboard, formatPublicBookingId } from '../../utils/bookingRef';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -44,6 +44,8 @@ function formatShort(iso: string): string {
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function DigitalSessionPassScreen({ route, navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const sessionId: string = route.params?.sessionId ?? '';
 
@@ -73,7 +75,7 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={i18next.t('sessions.digital_pass')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -81,7 +83,7 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
 
         {/* ── Session context strip ── */}
         <View style={styles.contextStrip}>
-          <Icon name="event" size={14} color={colors.textMuted} />
+          <Icon name="event" size={14} color={_tc.textMuted} />
           <Text style={styles.contextText}>
             {[activity, dateLabel].filter(Boolean).join(` ${i18next.t("content.sessions.DigitalSessionPassScreen.text")} `)}
           </Text>
@@ -92,7 +94,7 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
           {/* Pass header */}
           <View style={styles.passHeader}>
             <View style={styles.passLogoRow}>
-              <Icon name="shield" size={20} color={colors.gold} />
+              <Icon name="shield" size={20} color={_tc.gold} />
               <Text style={styles.passLogoText}> {i18next.t('sessions.cobuddy')} </Text>
             </View>
             <View style={styles.passBadge}>
@@ -106,13 +108,13 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
           <View style={styles.qrWrap}>
             {isTerminalSession ? (
               <View style={{ alignItems: 'center', paddingVertical: 20 }}>
-                <Icon name="block" size={44} color={colors.softWarning} />
-                <Text style={{ fontFamily: fontFamily.interBold, color: colors.softWarning, marginTop: 8 }}>
+                <Icon name="block" size={44} color={_tc.softWarning} />
+                <Text style={{ fontFamily: fontFamily.interBold, color: _tc.softWarning, marginTop: 8 }}>
                   Pass Inactive ({session?.status?.replace('_', ' ').toUpperCase()})
                 </Text>
               </View>
             ) : (
-              <Icon name="confirmation-number" size={52} color={colors.gold} accessibilityElementsHidden importantForAccessibility="no" />
+              <Icon name="confirmation-number" size={52} color={_tc.gold} accessibilityElementsHidden importantForAccessibility="no" />
             )}
           </View>
 
@@ -126,7 +128,7 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
             <View style={styles.passInfoCell}>
               <Text style={styles.passInfoLabel}>BOOKING ID</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Text style={[styles.passInfoValue, publicBookingId ? { color: colors.gold } : undefined]} selectable>
+                <Text style={[styles.passInfoValue, publicBookingId ? { color: _tc.gold } : undefined]} selectable>
                   {publicBookingId || 'Unavailable'}
                 </Text>
                 {publicBookingId ? (
@@ -140,7 +142,7 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
                       }
                     }}
                   >
-                    <Icon name={copiedRef ? 'check' : 'content-copy'} size={14} color={colors.gold} />
+                    <Icon name={copiedRef ? 'check' : 'content-copy'} size={14} color={_tc.gold} />
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -165,14 +167,14 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
 
           {/* Pass footer */}
           <View style={styles.passFooter}>
-            <Icon name="verified-user" size={13} color={colors.safetyGreen} />
+            <Icon name="verified-user" size={13} color={_tc.safetyGreen} />
             <Text style={styles.passFooterText}> {i18next.t('sessions.issued_by_cobuddy_trust_safety')} </Text>
           </View>
         </View>
 
         {/* ── Instructions ── */}
         <View style={styles.instructionCard}>
-          <Icon name="info-outline" size={16} color={colors.textMuted} style={{ flexShrink: 0 }} />
+          <Icon name="info-outline" size={16} color={_tc.textMuted} style={{ flexShrink: 0 }} />
           <Text style={styles.instructionText}>
             {t('sessions.customer_code_check_in_instruction', { defaultValue: 'This screen is not a scannable venue pass. At check-in, ask the customer for their session code.' })}
           </Text>
@@ -180,7 +182,7 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
 
         {/* ── Safety reminder ── */}
         <View style={styles.safetyReminder}>
-          <Icon name="shield" size={15} color={colors.safetyGreen} />
+          <Icon name="shield" size={15} color={_tc.safetyGreen} />
           <Text style={styles.safetyReminderText}>
              {i18next.t('sessions.safety_tools_activate_automatically_once_your_session_begins')} </Text>
         </View>
@@ -195,99 +197,99 @@ export default DigitalSessionPassScreen;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  content: {
-    paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.xxxxl,
-    alignItems: 'center'
-  },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          content: {
+            paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.xxxxl,
+            alignItems: 'center'
+          },
 
-  contextStrip: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    marginBottom: spacing.lg
-  },
-  contextText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted },
+          contextStrip: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            marginBottom: spacing.lg
+          },
+          contextText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted },
 
-  // Pass card — light theme to stand out against dark bg
-  passCard: {
-    width: '100%', maxWidth: 340,
-    backgroundColor: '#F7F8FA',
-    borderRadius: radius.xxl,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOpacity: 0.25, shadowRadius: 20,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 10
-  },
+          // Pass card — light theme to stand out against dark bg
+          passCard: {
+            width: '100%', maxWidth: 340,
+            backgroundColor: '#F7F8FA',
+            borderRadius: radius.xxl,
+            overflow: 'hidden',
+            shadowColor: '#000',
+            shadowOpacity: 0.25, shadowRadius: 20,
+            shadowOffset: { width: 0, height: 6 },
+            elevation: 10
+          },
 
-  passHeader: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-    backgroundColor: '#1A2540'
-  },
-  passLogoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  passLogoText: { fontFamily: fontFamily.interBold, fontSize: 16, color: '#F7F8FA' },
-  passBadge: {
-    backgroundColor: 'rgba(214,168,79,0.18)',
-    borderRadius: radius.full,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.50)',
-    paddingHorizontal: 10, paddingVertical: 3
-  },
-  passBadgeText: { fontFamily: fontFamily.interBold, fontSize: 10, color: colors.gold, letterSpacing: 1 },
+          passHeader: {
+            flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+            paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
+            backgroundColor: _tc.elevatedSurface
+          },
+          passLogoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+          passLogoText: { fontFamily: fontFamily.interBold, fontSize: 16, color: '#F7F8FA' },
+          passBadge: {
+            backgroundColor: 'rgba(214,168,79,0.18)',
+            borderRadius: radius.full,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.50)',
+            paddingHorizontal: 10, paddingVertical: 3
+          },
+          passBadgeText: { fontFamily: fontFamily.interBold, fontSize: 10, color: _tc.gold, letterSpacing: 1 },
 
-  passDividerDashed: {
-    height: 1, marginHorizontal: 0,
-    borderStyle: 'dashed', borderWidth: 1, borderColor: '#D0D5DE'
-  },
+          passDividerDashed: {
+            height: 1, marginHorizontal: 0,
+            borderStyle: 'dashed', borderWidth: 1, borderColor: '#D0D5DE'
+          },
 
-  qrWrap: { alignItems: 'center', paddingVertical: spacing.lg },
+          qrWrap: { alignItems: 'center', paddingVertical: spacing.lg },
 
-  passCode: {
-    fontFamily: 'Courier New',
-    fontSize: 22, fontWeight: '700',
-    color: '#1A2540', textAlign: 'center',
-    letterSpacing: 4, paddingBottom: spacing.md
-  },
+          passCode: {
+            fontFamily: 'Courier New',
+            fontSize: 22, fontWeight: '700',
+            color: '#1A2540', textAlign: 'center',
+            letterSpacing: 4, paddingBottom: spacing.md
+          },
 
-  passInfoGrid: {
-    flexDirection: 'row', flexWrap: 'wrap',
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md
-  },
-  passInfoCell: { width: '50%', paddingVertical: 6 },
-  passInfoLabel: {
-    fontFamily: fontFamily.interMedium, fontSize: 9,
-    color: '#8A92A0', letterSpacing: 1.2, marginBottom: 3
-  },
-  passInfoValue: { fontFamily: fontFamily.interBold, fontSize: 12, color: '#1A2540' },
+          passInfoGrid: {
+            flexDirection: 'row', flexWrap: 'wrap',
+            paddingHorizontal: spacing.lg, paddingVertical: spacing.md
+          },
+          passInfoCell: { width: '50%', paddingVertical: 6 },
+          passInfoLabel: {
+            fontFamily: fontFamily.interMedium, fontSize: 9,
+            color: '#8A92A0', letterSpacing: 1.2, marginBottom: 3
+          },
+          passInfoValue: { fontFamily: fontFamily.interBold, fontSize: 12, color: '#1A2540' },
 
-  passFooter: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
-    backgroundColor: '#EFF1F5',
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.sm
-  },
-  passFooterText: { fontFamily: fontFamily.interRegular, fontSize: 11, color: '#6B7280' },
+          passFooter: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
+            backgroundColor: '#EFF1F5',
+            paddingHorizontal: spacing.lg, paddingVertical: spacing.sm
+          },
+          passFooterText: { fontFamily: fontFamily.interRegular, fontSize: 11, color: '#6B7280' },
 
-  // Instructions
-  instructionCard: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
-    marginTop: spacing.lg, paddingHorizontal: spacing.md
-  },
-  instructionText: {
-    fontFamily: fontFamily.interRegular, fontSize: 13,
-    color: colors.textMuted, lineHeight: 20, flex: 1, textAlign: 'center'
-  },
+          // Instructions
+          instructionCard: {
+            flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
+            marginTop: spacing.lg, paddingHorizontal: spacing.md
+          },
+          instructionText: {
+            fontFamily: fontFamily.interRegular, fontSize: 13,
+            color: _tc.textMuted, lineHeight: 20, flex: 1, textAlign: 'center'
+          },
 
-  safetyReminder: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    marginTop: spacing.md,
-    backgroundColor: 'rgba(109,214,165,0.08)',
-    borderRadius: radius.md, borderWidth: 1,
-    borderColor: 'rgba(109,214,165,0.20)',
-    paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
-    alignSelf: 'stretch'
-  },
-  safetyReminderText: {
-    fontFamily: fontFamily.interRegular, fontSize: 12,
-    color: colors.safetyGreen, lineHeight: 18, flex: 1
-  }
-});
+          safetyReminder: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            marginTop: spacing.md,
+            backgroundColor: 'rgba(109,214,165,0.08)',
+            borderRadius: radius.md, borderWidth: 1,
+            borderColor: 'rgba(109,214,165,0.20)',
+            paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
+            alignSelf: 'stretch'
+          },
+          safetyReminderText: {
+            fontFamily: fontFamily.interRegular, fontSize: 12,
+            color: _tc.safetyGreen, lineHeight: 18, flex: 1
+          }
+        });

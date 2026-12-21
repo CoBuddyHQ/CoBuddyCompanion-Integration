@@ -9,7 +9,7 @@ import { pickMedia } from '../../utils/mediaPicker';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -24,6 +24,8 @@ const PRIORITIES = ["Normal", "High", "Urgent"] as any[];
 const PRIORITY_COLORS: Record<string, string> = { Normal: colors.textMuted, High: colors.softWarning, Urgent: '#E74C3C' };
 
 export function CreateSupportTicketScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const admin = useAdminConfig();
   React.useEffect(() => {
@@ -87,7 +89,7 @@ export function CreateSupportTicketScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('support.new_support_ticket')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -98,9 +100,9 @@ export function CreateSupportTicketScreen(): React.JSX.Element {
           <TouchableOpacity accessibilityRole="button" key={cat.code}
           style={[s.catCard, category === cat.code && s.catCardActive]}
           onPress={() => setCategory(cat.code)} activeOpacity={0.75}>
-              <Icon name={((cat as any).icon ?? "help-outline") as any} size={22} color={category === cat.code ? colors.gold : colors.textMuted} />
+              <Icon name={((cat as any).icon ?? "help-outline") as any} size={22} color={category === cat.code ? _tc.gold : _tc.textMuted} />
               <Text style={[s.catText, category === cat.code && s.catTextActive]}>{cat.label}</Text>
-              {category === cat.code && <Icon name="check-circle" size={18} color={colors.gold} />}
+              {category === cat.code && <Icon name="check-circle" size={18} color={_tc.gold} />}
             </TouchableOpacity>
           )}
 
@@ -108,7 +110,7 @@ export function CreateSupportTicketScreen(): React.JSX.Element {
           <TextInput style={s.input} value={subject}
           onChangeText={(t) => setSubject(t.slice(0, 100))}
           placeholder={t('support.brief_description_of_your_issue')}
-          placeholderTextColor={colors.textMuted} selectionColor={colors.gold} returnKeyType="next" />
+          placeholderTextColor={_tc.textMuted} selectionColor={_tc.gold} returnKeyType="next" />
           <Text style={s.counter}>{subject.length}/100</Text>
 
           <Text style={s.sectionLabel}> {t('support.description')} </Text>
@@ -116,7 +118,7 @@ export function CreateSupportTicketScreen(): React.JSX.Element {
             <TextInput style={s.descInput} value={description}
             onChangeText={(t) => setDescription(t.slice(0, 1000))}
             placeholder={t('support.explain_your_issue_in_detail')}
-            placeholderTextColor={colors.textMuted} multiline selectionColor={colors.gold} textAlignVertical="top" />
+            placeholderTextColor={_tc.textMuted} multiline selectionColor={_tc.gold} textAlignVertical="top" />
             <Text style={s.charCount}>{description.length}/1000</Text>
           </View>
 
@@ -135,14 +137,14 @@ export function CreateSupportTicketScreen(): React.JSX.Element {
           disabled={uploading}
           activeOpacity={0.75}>
             {uploading ? (
-              <ActivityIndicator size="small" color={colors.gold} />
+              <ActivityIndicator size="small" color={_tc.gold} />
             ) : (
-              <Icon name={attachmentUrl ? 'check-circle' : 'attach-file'} size={18} color={attachmentUrl ? colors.safetyGreen : colors.textMuted} />
+              <Icon name={attachmentUrl ? 'check-circle' : 'attach-file'} size={18} color={attachmentUrl ? _tc.safetyGreen : _tc.textMuted} />
             )}
             <Text style={s.attachText} numberOfLines={1}>
               {attachmentName ? `Attached: ${attachmentName}` : t('support.add_attachment')}
             </Text>
-            <Icon name="chevron-right" size={18} color={colors.textMuted} />
+            <Icon name="chevron-right" size={18} color={_tc.textMuted} />
           </TouchableOpacity>
 
           <View style={{ height: 80 }} />
@@ -160,41 +162,41 @@ export function CreateSupportTicketScreen(): React.JSX.Element {
 }
 export default CreateSupportTicketScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg }, scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
-  catCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.06)', padding: spacing.md, marginBottom: spacing.sm },
-  catCardActive: { borderColor: colors.gold, backgroundColor: 'rgba(214,168,79,0.07)' },
-  catText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textSecondary, flex: 1 },
-  catTextActive: { color: colors.gold },
-  input: { backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.09)', paddingHorizontal: spacing.md, height: 50,
-    fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textPrimary },
-  counter: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted,
-    textAlign: 'right', marginBottom: spacing.md },
-  descWrap: { backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.09)', marginBottom: spacing.md, overflow: 'hidden' },
-  descInput: { padding: spacing.md, minHeight: 150,
-    fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textPrimary },
-  charCount: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted,
-    textAlign: 'right', paddingHorizontal: spacing.md, paddingBottom: spacing.sm },
-  pillsRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
-  pill: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: radius.full,
-    borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.cardSurface },
-  pillActive: { borderColor: colors.gold, backgroundColor: 'rgba(214,168,79,0.08)' },
-  pillText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textMuted },
-  attachRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', padding: spacing.md },
-  attachText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textSecondary, flex: 1 },
-  bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' },
-  btnSubmit: { height: 52, alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold },
-  btnDisabled: { opacity: 0.45 },
-  btnSubmitText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg }, scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
+          catCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1.5, borderColor: _tc.hairline, padding: spacing.md, marginBottom: spacing.sm },
+          catCardActive: { borderColor: _tc.gold, backgroundColor: 'rgba(214,168,79,0.07)' },
+          catText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textSecondary, flex: 1 },
+          catTextActive: { color: _tc.gold },
+          input: { backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1.5, borderColor: _tc.hairline, paddingHorizontal: spacing.md, height: 50,
+            fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textPrimary },
+          counter: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted,
+            textAlign: 'right', marginBottom: spacing.md },
+          descWrap: { backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1.5, borderColor: _tc.hairline, marginBottom: spacing.md, overflow: 'hidden' },
+          descInput: { padding: spacing.md, minHeight: 150,
+            fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textPrimary },
+          charCount: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted,
+            textAlign: 'right', paddingHorizontal: spacing.md, paddingBottom: spacing.sm },
+          pillsRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
+          pill: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: radius.full,
+            borderWidth: 1.5, borderColor: _tc.border, backgroundColor: _tc.cardSurface },
+          pillActive: { borderColor: _tc.gold, backgroundColor: 'rgba(214,168,79,0.08)' },
+          pillText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textMuted },
+          attachRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1, borderColor: _tc.hairline, padding: spacing.md },
+          attachText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textSecondary, flex: 1 },
+          bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            borderTopWidth: 1, borderTopColor: _tc.hairline },
+          btnSubmit: { height: 52, alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.gold },
+          btnDisabled: { opacity: 0.45 },
+          btnSubmitText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+        });

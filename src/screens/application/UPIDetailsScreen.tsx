@@ -46,7 +46,7 @@ import { useApplicationStore } from '../../store/slices/applicationStore';
 import { KycService } from '../../services/api/services/kyc.service';
 
 import { validateUPI } from '../../utils/validators';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -71,7 +71,9 @@ function maskUPI(upi: string): string {
 
 const SECURITY_RULE_ICONS = ['security', 'notifications-none', 'lock-outline'] as const;
 
-export function UPIDetailsScreen({ navigation }: Props): React.JSX.Element {const { t } = useTranslation();
+export function UPIDetailsScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const { setUPI, setUPIVerified, setCurrentStage } = useApplicationStore();
 
   const [upiRaw, setUPIRaw] = useState('');
@@ -168,16 +170,16 @@ export function UPIDetailsScreen({ navigation }: Props): React.JSX.Element {cons
           {/* ── Hero ── */}
           {/* Phase badge */}
         <View style={styles.phaseBadge}>
-          <Icon name="adjust" size={13} color={colors.gold} />
+          <Icon name="adjust" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t("content.application_kyc.UPIDetailsContent.SECTION_BADGE")}</Text>
         </View>
 
         <View style={styles.heroWrap}>
             <View style={styles.heroCircle}>
-              <Icon name="payments" size={44} color={colors.gold} />
+              <Icon name="payments" size={44} color={_tc.gold} />
             </View>
             <View style={styles.heroBadge}>
-              <Icon name="lock" size={16} color={colors.gold} />
+              <Icon name="lock" size={16} color={_tc.gold} />
             </View>
           </View>
 
@@ -189,7 +191,7 @@ export function UPIDetailsScreen({ navigation }: Props): React.JSX.Element {cons
           <GlassCard style={styles.disclaimerCard}>
             <View style={styles.disclaimerRow}>
               <View style={styles.disclaimerIconWrap}>
-                <Icon name="info" size={spacing.iconMd} color={colors.gold} />
+                <Icon name="info" size={spacing.iconMd} color={_tc.gold} />
               </View>
               <Text style={styles.disclaimerText}>{t("content.application_kyc.UPIDetailsContent.DISCLAIMER")}</Text>
             </View>
@@ -229,7 +231,7 @@ export function UPIDetailsScreen({ navigation }: Props): React.JSX.Element {cons
             {/* UPI match indicator — no emoji */}
             {upiMatch &&
             <View style={styles.matchRow}>
-                <Icon name="check-circle" size={16} color={colors.safetyGreen} />
+                <Icon name="check-circle" size={16} color={_tc.safetyGreen} />
                 <Text style={styles.matchText}>{t("application.upi_ids_match")}</Text>
               </View>
             }
@@ -273,7 +275,7 @@ export function UPIDetailsScreen({ navigation }: Props): React.JSX.Element {cons
                     <Icon
                     name={SECURITY_RULE_ICONS[i % SECURITY_RULE_ICONS.length] as any}
                     size={spacing.iconMd}
-                    color={colors.gold} />
+                    color={_tc.gold} />
                   
                   </View>
                   <Text style={styles.ruleText}>{rule.text}</Text>
@@ -300,7 +302,7 @@ export function UPIDetailsScreen({ navigation }: Props): React.JSX.Element {cons
           <GlassCard style={styles.card}>
             <View style={styles.privacyRow}>
               <View style={styles.privacyIconWrap}>
-                <Icon name="lock" size={spacing.iconMd} color={colors.gold} />
+                <Icon name="lock" size={spacing.iconMd} color={_tc.gold} />
               </View>
               <View style={styles.privacyContent}>
                 <Text style={styles.privacyTitle}>{t("application.payout_security")}</Text>
@@ -338,155 +340,155 @@ export function UPIDetailsScreen({ navigation }: Props): React.JSX.Element {cons
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  flex: { flex: 1 },
-  scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg
-  },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          flex: { flex: 1 },
+          scroll: { flex: 1 },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.xl,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg
+          },
 
-  // Hero
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88, height: 88, borderRadius: 44,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.gold, shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
-  },
-  heroBadge: {
-    position: 'absolute', bottom: -2, right: -2,
-    width: 28, height: 28, borderRadius: 14,
-    backgroundColor: colors.secondaryBg,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          // Hero
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88, height: 88, borderRadius: 44,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.gold, shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
+          },
+          heroBadge: {
+            position: 'absolute', bottom: -2, right: -2,
+            width: 28, height: 28, borderRadius: 14,
+            backgroundColor: _tc.secondaryBg,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  // Headline
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: 'PlayfairDisplay-SemiBold'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
+          // Headline
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            fontFamily: 'PlayfairDisplay-SemiBold'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
 
-  // P0 Disclaimer card
-  disclaimerCard: { borderColor: `${colors.gold}30` },
-  disclaimerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  disclaimerIconWrap: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0
-  },
-  disclaimerText: { flex: 1, ...textStyles.labelMd, color: colors.gold, lineHeight: 20 },
+          // P0 Disclaimer card
+          disclaimerCard: { borderColor: `${_tc.gold}30` },
+          disclaimerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          disclaimerIconWrap: {
+            width: 36, height: 36, borderRadius: 18,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0
+          },
+          disclaimerText: { flex: 1, ...textStyles.labelMd, color: _tc.gold, lineHeight: 20 },
 
-  optionalNote: {
-    ...textStyles.labelSm, color: colors.textMuted,
-    textAlign: 'center', fontStyle: 'italic'
-  },
+          optionalNote: {
+            ...textStyles.labelSm, color: _tc.textMuted,
+            textAlign: 'center', fontStyle: 'italic'
+          },
 
-  // Cards
-  card: { gap: spacing.md },
-  cardTitle: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1.2
-  },
+          // Cards
+          card: { gap: spacing.md },
+          cardTitle: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1.2
+          },
 
-  // UPI match
-  matchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  matchText: { ...textStyles.labelSm, color: colors.safetyGreen },
+          // UPI match
+          matchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+          matchText: { ...textStyles.labelSm, color: _tc.safetyGreen },
 
-  // Name hint
-  nameHintRow: { gap: 2 },
-  nameHintLabel: { ...textStyles.labelSm, color: colors.textSecondary },
-  nameHintText: { ...textStyles.bodySm, color: colors.textMuted, lineHeight: 16 },
+          // Name hint
+          nameHintRow: { gap: 2 },
+          nameHintLabel: { ...textStyles.labelSm, color: _tc.textSecondary },
+          nameHintText: { ...textStyles.bodySm, color: _tc.textMuted, lineHeight: 16 },
 
-  // Primary toggle
-  primaryToggleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  primaryToggleText: { flex: 1, ...textStyles.labelMd, color: colors.textPrimary },
+          // Primary toggle
+          primaryToggleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+          primaryToggleText: { flex: 1, ...textStyles.labelMd, color: _tc.textPrimary },
 
-  // Security rules
-  ruleList: { gap: spacing.md },
-  ruleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  ruleIconWrap: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0
-  },
-  ruleText: { flex: 1, ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          // Security rules
+          ruleList: { gap: spacing.md },
+          ruleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          ruleIconWrap: {
+            width: 36, height: 36, borderRadius: 18,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0
+          },
+          ruleText: { flex: 1, ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  // Confirmation
-  confirmRow: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md,
-    backgroundColor: colors.cardSurface, borderWidth: 1.5, borderColor: colors.border,
-    borderRadius: radius.md, padding: spacing.md
-  },
-  checkbox: {
-    width: 22, height: 22, borderRadius: 6,
-    borderWidth: 2, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    marginTop: 2, backgroundColor: colors.cardSurface
-  },
-  checkboxChecked: { borderColor: colors.gold, backgroundColor: colors.gold },
-  confirmLabel: { flex: 1, ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 20 },
+          // Confirmation
+          confirmRow: {
+            flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md,
+            backgroundColor: _tc.cardSurface, borderWidth: 1.5, borderColor: _tc.border,
+            borderRadius: radius.md, padding: spacing.md
+          },
+          checkbox: {
+            width: 22, height: 22, borderRadius: 6,
+            borderWidth: 2, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            marginTop: 2, backgroundColor: _tc.cardSurface
+          },
+          checkboxChecked: { borderColor: _tc.gold, backgroundColor: _tc.gold },
+          confirmLabel: { flex: 1, ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 20 },
 
-  // Privacy
-  privacyRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  privacyIconWrap: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0
-  },
-  privacyContent: { flex: 1 },
-  privacyTitle: { ...textStyles.labelMd, color: colors.textPrimary, marginBottom: 2 },
-  privacyBody: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          // Privacy
+          privacyRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          privacyIconWrap: {
+            width: 36, height: 36, borderRadius: 18,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0
+          },
+          privacyContent: { flex: 1 },
+          privacyTitle: { ...textStyles.labelMd, color: _tc.textPrimary, marginBottom: 2 },
+          privacyBody: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  bottomPad: { height: spacing.xl },
+          bottomPad: { height: spacing.xl },
 
-  // CTA footer
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    gap: spacing.xs
-  },
-  saveBtn: { marginTop: spacing.xs },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-    marginBottom: spacing.xl
-  },
-  phaseBadgeText: {
-    ...textStyles.capsSm,
-    color: colors.gold,
-    letterSpacing: 1
-  } });
+          // CTA footer
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.md,
+            paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border,
+            gap: spacing.xs
+          },
+          saveBtn: { marginTop: spacing.xs },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 5,
+            marginBottom: spacing.xl
+          },
+          phaseBadgeText: {
+            ...textStyles.capsSm,
+            color: _tc.gold,
+            letterSpacing: 1
+          } });

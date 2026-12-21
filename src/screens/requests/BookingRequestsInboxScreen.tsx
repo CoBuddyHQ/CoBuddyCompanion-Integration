@@ -17,7 +17,7 @@ import { useRequestStore, DEFAULT_FILTER } from '../../store/slices/requestStore
 import type { BookingRequest } from '../../store/types/store.types';
 import { useAdminConfig, formatCategoryLabel, formatVenueLocation } from '../../config/adminValues';
 import { formatPublicBookingId } from '../../utils/bookingRef';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -67,6 +67,8 @@ const RequestCard: React.FC<RequestCardProps> = ({
   onReview,
   onDecline
 }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const {
     t
   } = useTranslation();
@@ -77,16 +79,16 @@ const RequestCard: React.FC<RequestCardProps> = ({
       {/* ── Top row: chip + price ── */}
       <View style={styles.cardTopRow}>
         {isExpiringSoon ? <View style={[styles.chip, styles.chipRed]}>
-            <Icon name="timer" size={12} color={colors.softWarning} />
+            <Icon name="timer" size={12} color={_tc.softWarning} />
             <Text style={[styles.chipText, {
-          color: colors.softWarning
+          color: _tc.softWarning
         }]}>{i18next.t("application.expiring_in")}{' '}
             {minsLeft}{i18next.t("content.requests.BookingRequestsInboxScreen.m")}
           </Text>
           </View> : <View style={[styles.chip, styles.chipGold]}>
-            <Icon name="star" size={12} color={colors.gold} />
+            <Icon name="star" size={12} color={_tc.gold} />
             <Text style={[styles.chipText, {
-          color: colors.gold
+          color: _tc.gold
         }]}>{i18next.t("application.new_request")}</Text>
           </View>}
         <Text style={styles.price}>{i18next.t("content.requests.BookingRequestsInboxScreen.text")}{request.estimatedEarning.toLocaleString('en-IN')}</Text>
@@ -95,20 +97,20 @@ const RequestCard: React.FC<RequestCardProps> = ({
       {/* ── Activity title ── */}
       <Text style={styles.activityTitle}>{formatCategoryLabel(request.category)}</Text>
       {publicBookingId ? (
-        <Text style={{ fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.gold, marginBottom: 6 }} selectable>
+        <Text style={{ fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.gold, marginBottom: 6 }} selectable>
           Booking ID: {publicBookingId}
         </Text>
       ) : null}
 
       {/* ── Details ── */}
       <View style={styles.detailRow}>
-        <Icon name="schedule" size={14} color={colors.textMuted} />
+        <Icon name="schedule" size={14} color={_tc.textMuted} />
         <Text style={styles.detailText}>
           {formatSchedule(request.proposedStart, request.durationMinutes)}
         </Text>
       </View>
       <View style={styles.detailRow}>
-        <Icon name="place" size={14} color={colors.textMuted} />
+        <Icon name="place" size={14} color={_tc.textMuted} />
         <Text style={styles.detailText}>
           {formatVenueLocation(request.venue)}
         </Text>
@@ -131,21 +133,21 @@ const RequestCard: React.FC<RequestCardProps> = ({
       {/* ── Trust tags ── */}
       <View style={styles.tagRow}>
         {request.customer.isVerified && <View style={[styles.tag, styles.tagGreen]}>
-            <Icon name="verified-user" size={11} color={colors.safetyGreen} />
+            <Icon name="verified-user" size={11} color={_tc.safetyGreen} />
             <Text style={[styles.tagText, {
-          color: colors.safetyGreen
+          color: _tc.safetyGreen
         }]}>{i18next.t("application.verified_customer")}</Text>
           </View>}
         {request.customer.safetyConsent && <View style={[styles.tag, styles.tagGreen]}>
-            <Icon name="shield" size={11} color={colors.safetyGreen} />
+            <Icon name="shield" size={11} color={_tc.safetyGreen} />
             <Text style={[styles.tagText, {
-          color: colors.safetyGreen
+          color: _tc.safetyGreen
         }]}>{i18next.t("application.safety_checked")}</Text>
           </View>}
         <View style={[styles.tag, request.paymentStatus === 'paid' ? styles.tagGreen : { backgroundColor: 'rgba(212,175,55,0.12)', borderColor: 'rgba(212,175,55,0.35)' }]}>
-            <Icon name="payments" size={11} color={request.paymentStatus === 'paid' ? colors.safetyGreen : colors.gold} />
+            <Icon name="payments" size={11} color={request.paymentStatus === 'paid' ? _tc.safetyGreen : _tc.gold} />
             <Text style={[styles.tagText, {
-          color: request.paymentStatus === 'paid' ? colors.safetyGreen : colors.gold
+          color: request.paymentStatus === 'paid' ? _tc.safetyGreen : _tc.gold
         }]}>{request.paymentStatus === 'paid' ? 'Paid' : 'Pay Pending'}</Text>
           </View>
       </View>
@@ -172,19 +174,21 @@ const EmptyState: React.FC<{
 }> = ({
   onGoLive
 }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const {
     t
   } = useTranslation();
   return <View style={styles.emptyWrap}>
     <View style={styles.emptyIconCircle}>
-      <Icon name="inbox" size={40} color={colors.textMuted} />
+      <Icon name="inbox" size={40} color={_tc.textMuted} />
     </View>
     <Text style={styles.emptyTitle}>{i18next.t("application.no_new_requests_right_now")}</Text>
     <Text style={styles.emptySubtitle}>{i18next.t("application.when_customers_book_you_their_requests_w")}
 
       </Text>
     <TouchableOpacity accessibilityRole="button" style={styles.emptyBtnPrimary} onPress={onGoLive} activeOpacity={0.85}>
-      <Icon name="wifi-tethering" size={16} color={colors.rootBg} />
+      <Icon name="wifi-tethering" size={16} color={_tc.rootBg} />
       <Text style={styles.emptyBtnPrimaryText}>{i18next.t("application.go_live_for_instant_bookings")}</Text>
     </TouchableOpacity>
   </View>;
@@ -193,6 +197,8 @@ const EmptyState: React.FC<{
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function BookingRequestsInboxScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   useAdminConfig();
   const {
     t
@@ -290,7 +296,7 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
     >
       <View style={styles.expiredTopRow}>
         <View style={styles.expiredBadge}>
-          <Icon name="timer-off" size={12} color={colors.softWarning} />
+          <Icon name="timer-off" size={12} color={_tc.softWarning} />
           <Text style={styles.expiredBadgeText}>{i18next.t("application.expired")}</Text>
         </View>
         <Text style={styles.expiredPrice}>
@@ -301,19 +307,19 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
         {formatCategoryLabel(req.category)} {i18next.t("application.with")} {req.customer?.displayInitials || 'Customer'}
       </Text>
       <View style={styles.expiredDetailRow}>
-        <Icon name="schedule" size={13} color={colors.textMuted} />
+        <Icon name="schedule" size={13} color={_tc.textMuted} />
         <Text style={styles.expiredDetailText}>
           {formatSchedule(req.proposedStart, req.durationMinutes)} {i18next.t("application.not_accepted_in_time")}
         </Text>
       </View>
       <View style={styles.expiredDetailRow}>
-        <Icon name="place" size={13} color={colors.textMuted} />
+        <Icon name="place" size={13} color={_tc.textMuted} />
         <Text style={styles.expiredDetailText}>{formatVenueLocation(req.venue)}</Text>
       </View>
       <View style={styles.expiredFooterRow}>
-        <Icon name="info-outline" size={13} color={colors.textMuted} />
+        <Icon name="info-outline" size={13} color={_tc.textMuted} />
         <Text style={styles.expiredFooterText}>{i18next.t("application.tap_to_view_details")}</Text>
-        <Icon name="chevron-right" size={15} color={colors.textMuted} />
+        <Icon name="chevron-right" size={15} color={_tc.textMuted} />
       </View>
     </TouchableOpacity>
   );
@@ -336,7 +342,7 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
 
   const isTabRoot = Boolean((navigation.getParent()?.getState()?.routeNames || []).includes('DashboardTab'));
   return <SafeAreaView style={styles.root} edges={isTabRoot ? ['top'] : ['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader tabScreen title={i18next.t("application.requests")} subtitle={i18next.t("application.your_booking_inbox")} rightIcon="tune" showBack={false} onRightPress={() => navigation.navigate(Routes.BOOKING_REQUESTS_FILTER)} rightBadge={hasActiveFilters ? 1 : 0} />
 
       <View style={styles.filterChipsRow}>
@@ -370,8 +376,8 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={handleRefresh}
-            tintColor={colors.gold}
-            colors={[colors.gold]}
+            tintColor={_tc.gold}
+            colors={[_tc.gold]}
           />
         }
         contentContainerStyle={[styles.listContent, filteredRequests.length === 0 && styles.listContentEmpty]}
@@ -380,7 +386,7 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
           safeFilter.status === 'expired' ? (
             <View style={styles.emptyWrap}>
               <View style={styles.emptyIconCircle}>
-                <Icon name="history" size={32} color={colors.textMuted} />
+                <Icon name="history" size={32} color={_tc.textMuted} />
               </View>
               <Text style={styles.emptyTitle}>No expired requests</Text>
               <Text style={styles.emptySubtitle}>
@@ -413,7 +419,7 @@ export function BookingRequestsInboxScreen(): React.JSX.Element {
                 <Icon
                   name={showExpiredSection ? 'expand-less' : 'expand-more'}
                   size={20}
-                  color={colors.textMuted}
+                  color={_tc.textMuted}
                 />
               </TouchableOpacity>
               {showExpiredSection ? expiredRequests.map(renderExpiredCard) : null}
@@ -428,403 +434,403 @@ export default BookingRequestsInboxScreen;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: colors.rootBg
-  },
-  listContent: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: 100
-  },
-  listContentEmpty: {
-    flexGrow: 1,
-    justifyContent: 'center'
-  },
-  listHeader: {
-    fontFamily: fontFamily.interMedium,
-    fontSize: 13,
-    color: colors.textMuted,
-    marginBottom: spacing.md
-  },
-  // ── Card ────────────────────────────────────────────────────────────────────
-  card: {
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    marginBottom: spacing.lg,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.05)'
-  },
-  cardTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.sm
-  },
-  // Chips
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radius.full,
-    borderWidth: 1
-  },
-  chipGold: {
-    backgroundColor: 'rgba(214,168,79,0.10)',
-    borderColor: 'rgba(214,168,79,0.35)'
-  },
-  chipRed: {
-    backgroundColor: 'rgba(217,108,108,0.10)',
-    borderColor: 'rgba(217,108,108,0.35)'
-  },
-  chipText: {
-    fontFamily: fontFamily.interSemiBold,
-    fontSize: 12,
-    marginLeft: 5
-  },
-  price: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 20,
-    color: colors.gold
-  },
-  // Activity
-  activityTitle: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 17,
-    color: colors.textPrimary,
-    marginBottom: spacing.sm
-  },
-  // Details
-  detailRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 5
-  },
-  detailText: {
-    fontFamily: fontFamily.interRegular,
-    fontSize: 13,
-    color: colors.textSecondary,
-    marginLeft: 6,
-    flex: 1
-  },
-  // Customer
-  customerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: spacing.md
-  },
-  customerAvatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0
-  },
-  customerAvatarText: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 13,
-    color: colors.gold
-  },
-  customerInfo: {
-    marginLeft: spacing.sm,
-    flex: 1
-  },
-  customerName: {
-    fontFamily: fontFamily.interSemiBold,
-    fontSize: 14,
-    color: colors.textPrimary
-  },
-  customerMeta: {
-    fontFamily: fontFamily.interRegular,
-    fontSize: 12,
-    color: colors.textMuted,
-    marginTop: 2
-  },
-  // Tags
-  tagRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginTop: spacing.sm
-  },
-  tag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: radius.full,
-    marginRight: 6,
-    marginBottom: 4,
-    borderWidth: 1
-  },
-  tagGreen: {
-    backgroundColor: colors.safetyGreenSubtle,
-    borderColor: 'rgba(109,214,165,0.3)'
-  },
-  tagText: {
-    fontFamily: fontFamily.interMedium,
-    fontSize: 11,
-    marginLeft: 4
-  },
-  // Divider
-  divider: {
-    height: 1,
-    backgroundColor: 'rgba(255,255,255,0.07)',
-    marginVertical: spacing.md
-  },
-  // Buttons
-  actionRow: {
-    flexDirection: 'row'
-  },
-  btnDecline: {
-    flex: 1,
-    paddingVertical: 11,
-    alignItems: 'center',
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: 'rgba(184,192,204,0.25)',
-    marginRight: spacing.sm
-  },
-  btnDeclineText: {
-    fontFamily: fontFamily.interSemiBold,
-    fontSize: 14,
-    color: colors.textMuted
-  },
-  btnReview: {
-    flex: 2,
-    paddingVertical: 11,
-    alignItems: 'center',
-    borderRadius: radius.md,
-    backgroundColor: colors.gold
-  },
-  btnReviewText: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 14,
-    color: colors.rootBg
-  },
-  // ── Empty state ─────────────────────────────────────────────────────────────
-  emptyWrap: {
-    alignItems: 'center',
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xl
-  },
-  emptyIconCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.borderSurface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.lg
-  },
-  emptyTitle: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 18,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    marginBottom: spacing.sm
-  },
-  emptySubtitle: {
-    fontFamily: fontFamily.interRegular,
-    fontSize: 14,
-    color: colors.textMuted,
-    textAlign: 'center',
-    lineHeight: 21,
-    marginBottom: spacing.xl
-  },
-  emptyBtnPrimary: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    height: 50,
-    borderRadius: radius.md,
-    backgroundColor: colors.safetyGreen,
-    marginBottom: spacing.sm
-  },
-  emptyBtnPrimaryText: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 14,
-    color: colors.rootBg
-  },
-  emptyBtnSecondary: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    height: 50,
-    borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: 'rgba(214,168,79,0.40)',
-    backgroundColor: 'rgba(214,168,79,0.06)'
-  },
-  emptyBtnSecondaryText: {
-    fontFamily: fontFamily.interSemiBold,
-    fontSize: 14,
-    color: colors.gold
-  },
-  // ── Dev test strip ────────────────────────────────────────────────────────
-  devTestStrip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 8,
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.05)'
-  },
-  devTestText: {
-    fontFamily: fontFamily.interRegular,
-    fontSize: 12,
-    color: colors.textMuted,
-    flex: 1
-  },
-  // ── Filter chips & collapsible expired header ─────────────────────────────
-  filterChipsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
-  },
-  filterChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: radius.full,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.10)',
-  },
-  filterChipActive: {
-    backgroundColor: 'rgba(214,168,79,0.16)',
-    borderColor: colors.gold,
-  },
-  filterChipText: {
-    fontFamily: fontFamily.interMedium,
-    fontSize: 12,
-    color: colors.textMuted,
-  },
-  filterChipTextActive: {
-    fontFamily: fontFamily.interSemiBold,
-    color: colors.gold,
-  },
-  expiredToggleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginHorizontal: spacing.lg,
-    marginTop: spacing.md,
-    marginBottom: spacing.xs,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.lg,
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-  },
-  expiredToggleText: {
-    fontFamily: fontFamily.interSemiBold,
-    fontSize: 12,
-    color: colors.textMuted,
-    letterSpacing: 0.4,
-    textTransform: 'uppercase',
-  },
-  // ── Expired section header ─────────────────────────────────────────────────
-  expiredSectionLabel: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 11,
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.sm
-  },
-  // ── Expired request card ───────────────────────────────────────────────────
-  expiredCard: {
-    marginHorizontal: spacing.lg,
-    marginBottom: spacing.lg,
-    marginTop: spacing.xs,
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: 'rgba(217,108,108,0.22)',
-    opacity: 0.78
-  },
-  expiredTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.sm
-  },
-  expiredBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(217,108,108,0.10)',
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: 'rgba(217,108,108,0.30)',
-    paddingHorizontal: 9,
-    paddingVertical: 4
-  },
-  expiredBadgeText: {
-    fontFamily: fontFamily.interSemiBold,
-    fontSize: 12,
-    color: colors.softWarning
-  },
-  expiredPrice: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 18,
-    color: colors.textMuted,
-    textDecorationLine: 'line-through'
-  },
-  expiredTitle: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 16,
-    color: colors.textMuted,
-    marginBottom: spacing.sm
-  },
-  expiredDetailRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 4
-  },
-  expiredDetailText: {
-    fontFamily: fontFamily.interRegular,
-    fontSize: 13,
-    color: colors.textMuted,
-    flex: 1
-  },
-  expiredFooterRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: spacing.sm,
-    paddingTop: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.05)'
-  },
-  expiredFooterText: {
-    fontFamily: fontFamily.interRegular,
-    fontSize: 12,
-    color: colors.textMuted,
-    flex: 1
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: {
+            flex: 1,
+            backgroundColor: _tc.rootBg
+          },
+          listContent: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.md,
+            paddingBottom: 100
+          },
+          listContentEmpty: {
+            flexGrow: 1,
+            justifyContent: 'center'
+          },
+          listHeader: {
+            fontFamily: fontFamily.interMedium,
+            fontSize: 13,
+            color: _tc.textMuted,
+            marginBottom: spacing.md
+          },
+          // ── Card ────────────────────────────────────────────────────────────────────
+          card: {
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xl,
+            padding: spacing.lg,
+            marginBottom: spacing.lg,
+            borderWidth: 1,
+            borderColor: _tc.hairline
+          },
+          cardTopRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: spacing.sm
+          },
+          // Chips
+          chip: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingHorizontal: 10,
+            paddingVertical: 4,
+            borderRadius: radius.full,
+            borderWidth: 1
+          },
+          chipGold: {
+            backgroundColor: 'rgba(214,168,79,0.10)',
+            borderColor: 'rgba(214,168,79,0.35)'
+          },
+          chipRed: {
+            backgroundColor: 'rgba(217,108,108,0.10)',
+            borderColor: 'rgba(217,108,108,0.35)'
+          },
+          chipText: {
+            fontFamily: fontFamily.interSemiBold,
+            fontSize: 12,
+            marginLeft: 5
+          },
+          price: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 20,
+            color: _tc.gold
+          },
+          // Activity
+          activityTitle: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 17,
+            color: _tc.textPrimary,
+            marginBottom: spacing.sm
+          },
+          // Details
+          detailRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginBottom: 5
+          },
+          detailText: {
+            fontFamily: fontFamily.interRegular,
+            fontSize: 13,
+            color: _tc.textSecondary,
+            marginLeft: 6,
+            flex: 1
+          },
+          // Customer
+          customerRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginTop: spacing.md
+          },
+          customerAvatar: {
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0
+          },
+          customerAvatarText: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 13,
+            color: _tc.gold
+          },
+          customerInfo: {
+            marginLeft: spacing.sm,
+            flex: 1
+          },
+          customerName: {
+            fontFamily: fontFamily.interSemiBold,
+            fontSize: 14,
+            color: _tc.textPrimary
+          },
+          customerMeta: {
+            fontFamily: fontFamily.interRegular,
+            fontSize: 12,
+            color: _tc.textMuted,
+            marginTop: 2
+          },
+          // Tags
+          tagRow: {
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            marginTop: spacing.sm
+          },
+          tag: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingHorizontal: 8,
+            paddingVertical: 3,
+            borderRadius: radius.full,
+            marginRight: 6,
+            marginBottom: 4,
+            borderWidth: 1
+          },
+          tagGreen: {
+            backgroundColor: _tc.safetyGreenSubtle,
+            borderColor: 'rgba(109,214,165,0.3)'
+          },
+          tagText: {
+            fontFamily: fontFamily.interMedium,
+            fontSize: 11,
+            marginLeft: 4
+          },
+          // Divider
+          divider: {
+            height: 1,
+            backgroundColor: _tc.subtleTint,
+            marginVertical: spacing.md
+          },
+          // Buttons
+          actionRow: {
+            flexDirection: 'row'
+          },
+          btnDecline: {
+            flex: 1,
+            paddingVertical: 11,
+            alignItems: 'center',
+            borderRadius: radius.md,
+            borderWidth: 1,
+            borderColor: 'rgba(184,192,204,0.25)',
+            marginRight: spacing.sm
+          },
+          btnDeclineText: {
+            fontFamily: fontFamily.interSemiBold,
+            fontSize: 14,
+            color: _tc.textMuted
+          },
+          btnReview: {
+            flex: 2,
+            paddingVertical: 11,
+            alignItems: 'center',
+            borderRadius: radius.md,
+            backgroundColor: _tc.gold
+          },
+          btnReviewText: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 14,
+            color: _tc.rootBg
+          },
+          // ── Empty state ─────────────────────────────────────────────────────────────
+          emptyWrap: {
+            alignItems: 'center',
+            paddingHorizontal: spacing.xl,
+            paddingTop: spacing.xl,
+            paddingBottom: spacing.xl
+          },
+          emptyIconCircle: {
+            width: 80,
+            height: 80,
+            borderRadius: 40,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.borderSurface,
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: spacing.lg
+          },
+          emptyTitle: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 18,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            marginBottom: spacing.sm
+          },
+          emptySubtitle: {
+            fontFamily: fontFamily.interRegular,
+            fontSize: 14,
+            color: _tc.textMuted,
+            textAlign: 'center',
+            lineHeight: 21,
+            marginBottom: spacing.xl
+          },
+          emptyBtnPrimary: {
+            width: '100%',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: spacing.sm,
+            height: 50,
+            borderRadius: radius.md,
+            backgroundColor: _tc.safetyGreen,
+            marginBottom: spacing.sm
+          },
+          emptyBtnPrimaryText: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 14,
+            color: _tc.rootBg
+          },
+          emptyBtnSecondary: {
+            width: '100%',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: spacing.sm,
+            height: 50,
+            borderRadius: radius.md,
+            borderWidth: 1.5,
+            borderColor: 'rgba(214,168,79,0.40)',
+            backgroundColor: 'rgba(214,168,79,0.06)'
+          },
+          emptyBtnSecondaryText: {
+            fontFamily: fontFamily.interSemiBold,
+            fontSize: 14,
+            color: _tc.gold
+          },
+          // ── Dev test strip ────────────────────────────────────────────────────────
+          devTestStrip: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            paddingHorizontal: spacing.lg,
+            paddingVertical: 8,
+            backgroundColor: _tc.subtleTint,
+            borderBottomWidth: 1,
+            borderBottomColor: _tc.hairline
+          },
+          devTestText: {
+            fontFamily: fontFamily.interRegular,
+            fontSize: 12,
+            color: _tc.textMuted,
+            flex: 1
+          },
+          // ── Filter chips & collapsible expired header ─────────────────────────────
+          filterChipsRow: {
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            gap: 8,
+            paddingHorizontal: spacing.lg,
+            paddingVertical: spacing.sm,
+            borderBottomWidth: 1,
+            borderBottomColor: _tc.hairline,
+          },
+          filterChip: {
+            paddingHorizontal: 12,
+            paddingVertical: 6,
+            borderRadius: radius.full,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.hairline,
+          },
+          filterChipActive: {
+            backgroundColor: 'rgba(214,168,79,0.16)',
+            borderColor: _tc.gold,
+          },
+          filterChipText: {
+            fontFamily: fontFamily.interMedium,
+            fontSize: 12,
+            color: _tc.textMuted,
+          },
+          filterChipTextActive: {
+            fontFamily: fontFamily.interSemiBold,
+            color: _tc.gold,
+          },
+          expiredToggleRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginHorizontal: spacing.lg,
+            marginTop: spacing.md,
+            marginBottom: spacing.xs,
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.sm,
+            borderRadius: radius.lg,
+            backgroundColor: _tc.subtleTint,
+            borderWidth: 1,
+            borderColor: _tc.hairline,
+          },
+          expiredToggleText: {
+            fontFamily: fontFamily.interSemiBold,
+            fontSize: 12,
+            color: _tc.textMuted,
+            letterSpacing: 0.4,
+            textTransform: 'uppercase',
+          },
+          // ── Expired section header ─────────────────────────────────────────────────
+          expiredSectionLabel: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 11,
+            color: _tc.textMuted,
+            textTransform: 'uppercase',
+            letterSpacing: 0.8,
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.lg,
+            paddingBottom: spacing.sm
+          },
+          // ── Expired request card ───────────────────────────────────────────────────
+          expiredCard: {
+            marginHorizontal: spacing.lg,
+            marginBottom: spacing.lg,
+            marginTop: spacing.xs,
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xl,
+            padding: spacing.lg,
+            borderWidth: 1,
+            borderColor: 'rgba(217,108,108,0.22)',
+            opacity: 0.78
+          },
+          expiredTopRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: spacing.sm
+          },
+          expiredBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 5,
+            backgroundColor: 'rgba(217,108,108,0.10)',
+            borderRadius: radius.full,
+            borderWidth: 1,
+            borderColor: 'rgba(217,108,108,0.30)',
+            paddingHorizontal: 9,
+            paddingVertical: 4
+          },
+          expiredBadgeText: {
+            fontFamily: fontFamily.interSemiBold,
+            fontSize: 12,
+            color: _tc.softWarning
+          },
+          expiredPrice: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 18,
+            color: _tc.textMuted,
+            textDecorationLine: 'line-through'
+          },
+          expiredTitle: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 16,
+            color: _tc.textMuted,
+            marginBottom: spacing.sm
+          },
+          expiredDetailRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            marginBottom: 4
+          },
+          expiredDetailText: {
+            fontFamily: fontFamily.interRegular,
+            fontSize: 13,
+            color: _tc.textMuted,
+            flex: 1
+          },
+          expiredFooterRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            marginTop: spacing.sm,
+            paddingTop: spacing.sm,
+            borderTopWidth: 1,
+            borderTopColor: _tc.hairline
+          },
+          expiredFooterText: {
+            fontFamily: fontFamily.interRegular,
+            fontSize: 12,
+            color: _tc.textMuted,
+            flex: 1
+          }
+        });

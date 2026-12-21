@@ -35,7 +35,7 @@ import { ApplicationStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
 import { navigateToMissingRequirementReturn, cancelMissingRequirementFixAndReturn } from '../../navigation/missingRequirementNavigation';
 import { navigateToNextApplicationStep } from '../../navigation/applicationFlowResolver';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -49,6 +49,8 @@ import { MasterDataService } from '../../services/api/services/masterData.servic
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.CITY_SERVICE_AREA>;
 
 const CityServiceAreaScreen: React.FC<Props> = ({ navigation }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const admin = useAdminConfig();
 
@@ -162,14 +164,14 @@ const CityServiceAreaScreen: React.FC<Props> = ({ navigation }) => {
 
         {/* Phase badge */}
         <View style={styles.phaseBadge}>
-          <Icon name="shield" size={13} color={colors.gold} />
+          <Icon name="shield" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t('application.city_service_section_badge')}</Text>
         </View>
 
         {/* Hero */}
         <View style={styles.heroWrap}>
           <View style={styles.heroCircle}>
-            <Icon name="apartment" size={42} color={colors.gold} />
+            <Icon name="apartment" size={42} color={_tc.gold} />
           </View>
         </View>
 
@@ -192,14 +194,14 @@ const CityServiceAreaScreen: React.FC<Props> = ({ navigation }) => {
             activeOpacity={0.8}
             
             accessibilityLabel={city || t('application.city_service_city_placeholder')}>
-            <Icon name="location-on" size={20} color={city ? colors.gold : colors.textMuted} />
+            <Icon name="location-on" size={20} color={city ? _tc.gold : _tc.textMuted} />
             <Text style={[styles.cityButtonText, city ? styles.cityButtonTextSelected : null]}>
               {city || t('application.city_service_city_placeholder')}
             </Text>
             <Icon
               name={showCityPicker ? 'expand-less' : 'expand-more'}
               size={20}
-              color={colors.textMuted} />
+              color={_tc.textMuted} />
 
           </TouchableOpacity>
 
@@ -214,7 +216,7 @@ const CityServiceAreaScreen: React.FC<Props> = ({ navigation }) => {
                 
                 accessibilityState={{ selected: city === c }}>
                     <Text style={[styles.cityOptionText, city === c ? styles.cityOptionTextSelected : null]}>{c}</Text>
-                    {city === c && <Icon name="check" size={16} color={colors.gold} />}
+                    {city === c && <Icon name="check" size={16} color={_tc.gold} />}
                   </TouchableOpacity>
               )}
               </ScrollView>
@@ -257,7 +259,7 @@ const CityServiceAreaScreen: React.FC<Props> = ({ navigation }) => {
                   
                   accessibilityState={{ checked: selected, disabled }}
                   accessibilityLabel={area}>
-                    {selected && <Icon name="check" size={13} color={colors.gold} />}
+                    {selected && <Icon name="check" size={13} color={_tc.gold} />}
                     <Text style={[styles.areaChipText, selected ? styles.areaChipTextSelected : null, disabled ? styles.areaChipTextDisabled : null]}>
                       {area}
                     </Text>
@@ -269,20 +271,20 @@ const CityServiceAreaScreen: React.FC<Props> = ({ navigation }) => {
             {/* Area requirement hint */}
             {areaCount === 0 &&
           <View style={styles.areaRequiredRow}>
-                <Icon name="info" size={14} color={colors.softWarning} />
+                <Icon name="info" size={14} color={_tc.softWarning} />
                 <Text style={styles.areaRequiredText}>{t("application.select_at_least_1_area_to_continue")}</Text>
               </View>
           }
             {atMax &&
           <View style={styles.areaMaxRow}>
-                <Icon name="check-circle" size={14} color={colors.gold} />
+                <Icon name="check-circle" size={14} color={_tc.gold} />
                 <Text style={styles.areaMaxText}>{t("application.maximum")} {BROAD_AREA_MAX} {t("application.areas_reached")}</Text>
               </View>
           }
           </GlassCard> :
 
         <GlassCard style={styles.areaPlaceholder}>
-            <Icon name="apartment" size={28} color={colors.textMuted} />
+            <Icon name="apartment" size={28} color={_tc.textMuted} />
             <Text style={styles.areaPlaceholderText}>{t("application.select_your_city_first_to_choose_broad_s")}</Text>
           </GlassCard>
         }
@@ -305,7 +307,7 @@ const CityServiceAreaScreen: React.FC<Props> = ({ navigation }) => {
                   activeOpacity={0.75}
                   
                   accessibilityState={{ selected }}>
-                  {selected && <Icon name="check" size={14} color={colors.gold} />}
+                  {selected && <Icon name="check" size={14} color={_tc.gold} />}
                   <Text style={[styles.travelChipText, selected ? styles.travelChipTextSelected : null]}>{opt}</Text>
                 </TouchableOpacity>);
 
@@ -316,7 +318,7 @@ const CityServiceAreaScreen: React.FC<Props> = ({ navigation }) => {
         {/* Privacy note */}
         <GlassCard style={styles.privacyCard}>
           <View style={styles.privacyRow}>
-            <Icon name="lock" size={16} color={colors.gold} />
+            <Icon name="lock" size={16} color={_tc.gold} />
             <Text style={styles.privacyText}>{t('application.city_service_privacy_note')}</Text>
           </View>
         </GlassCard>
@@ -343,238 +345,238 @@ const CityServiceAreaScreen: React.FC<Props> = ({ navigation }) => {
 
 };
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg
-  },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.full,
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  phaseBadgeText: {
-    ...textStyles.labelSm,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1
-  },
-  heroWrap: { alignSelf: 'center' },
-  heroCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.gold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 4
-  },
-  headline: {
-    ...textStyles.displaySm,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: 'PlayfairDisplay-SemiBold'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
-  card: { gap: spacing.md },
-  cardTitle: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1.2
-  },
-  cardSubtitle: {
-    ...textStyles.bodySm,
-    color: colors.textMuted,
-    lineHeight: 18
-  },
-  cityButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.sm,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  cityButtonSelected: { borderColor: colors.border },
-  cityButtonText: {
-    ...textStyles.bodyMd,
-    color: colors.textMuted,
-    flex: 1
-  },
-  cityButtonTextSelected: { color: colors.textPrimary },
-  cityDropdown: {
-    borderRadius: radius.sm,
-    backgroundColor: colors.secondaryBg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    maxHeight: 220,
-    overflow: 'hidden'
-  },
-  cityDropdownScroll: { maxHeight: 220 },
-  cityOption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border
-  },
-  cityOptionSelected: { backgroundColor: `${colors.gold}10` },
-  cityOptionText: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary
-  },
-  cityOptionTextSelected: { color: colors.gold },
-  areaHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between'
-  },
-  areaCountPill: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-    borderRadius: radius.full,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  areaCountPillActive: {
-    backgroundColor: colors.goldSubtle,
-    borderColor: colors.border
-  },
-  areaCountText: {
-    ...textStyles.labelSm,
-    color: colors.textMuted,
-    fontSize: 11
-  },
-  areaCountTextActive: { color: colors.gold },
-  areaHint: {
-    ...textStyles.bodySm,
-    color: colors.textMuted,
-    lineHeight: 18
-  },
-  areaGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm
-  },
-  areaChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.full,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  areaChipSelected: {
-    backgroundColor: `${colors.gold}14`,
-    borderColor: colors.gold
-  },
-  areaChipDisabled: { opacity: 0.4 },
-  areaChipText: {
-    ...textStyles.labelSm,
-    color: colors.textSecondary
-  },
-  areaChipTextSelected: { color: colors.gold },
-  areaChipTextDisabled: { color: colors.textMuted },
-  areaRequiredRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6
-  },
-  areaRequiredText: {
-    ...textStyles.bodySm,
-    color: colors.softWarning
-  },
-  areaMaxRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6
-  },
-  areaMaxText: {
-    ...textStyles.bodySm,
-    color: colors.gold
-  },
-  areaPlaceholder: {
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.lg,
-    opacity: 0.6
-  },
-  areaPlaceholderText: {
-    ...textStyles.bodySm,
-    color: colors.textMuted,
-    textAlign: 'center'
-  },
-  travelOptions: { gap: spacing.sm },
-  travelChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  travelChipSelected: {
-    backgroundColor: `${colors.gold}12`,
-    borderColor: colors.border
-  },
-  travelChipText: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary
-  },
-  travelChipTextSelected: { color: colors.textPrimary },
-  privacyCard: {},
-  privacyRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  privacyText: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    flex: 1,
-    lineHeight: 20
-  },
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    gap: spacing.xs
-  },
-  disabledTip: {
-    ...textStyles.bodySm,
-    color: colors.textMuted,
-    textAlign: 'center'
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.lg,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg
+          },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.xs,
+            borderRadius: radius.full,
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          phaseBadgeText: {
+            ...textStyles.labelSm,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1
+          },
+          heroWrap: { alignSelf: 'center' },
+          heroCircle: {
+            width: 80,
+            height: 80,
+            borderRadius: 40,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: _tc.gold,
+            shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.15,
+            shadowRadius: 12,
+            elevation: 4
+          },
+          headline: {
+            ...textStyles.displaySm,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            fontFamily: 'PlayfairDisplay-SemiBold'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
+          card: { gap: spacing.md },
+          cardTitle: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1.2
+          },
+          cardSubtitle: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted,
+            lineHeight: 18
+          },
+          cityButton: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.sm,
+            padding: spacing.md,
+            borderRadius: radius.sm,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          cityButtonSelected: { borderColor: _tc.border },
+          cityButtonText: {
+            ...textStyles.bodyMd,
+            color: _tc.textMuted,
+            flex: 1
+          },
+          cityButtonTextSelected: { color: _tc.textPrimary },
+          cityDropdown: {
+            borderRadius: radius.sm,
+            backgroundColor: _tc.secondaryBg,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            maxHeight: 220,
+            overflow: 'hidden'
+          },
+          cityDropdownScroll: { maxHeight: 220 },
+          cityOption: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: spacing.md,
+            borderBottomWidth: 1,
+            borderBottomColor: _tc.border
+          },
+          cityOptionSelected: { backgroundColor: `${_tc.gold}10` },
+          cityOptionText: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary
+          },
+          cityOptionTextSelected: { color: _tc.gold },
+          areaHeader: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between'
+          },
+          areaCountPill: {
+            paddingHorizontal: spacing.sm,
+            paddingVertical: 3,
+            borderRadius: radius.full,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          areaCountPillActive: {
+            backgroundColor: _tc.goldSubtle,
+            borderColor: _tc.border
+          },
+          areaCountText: {
+            ...textStyles.labelSm,
+            color: _tc.textMuted,
+            fontSize: 11
+          },
+          areaCountTextActive: { color: _tc.gold },
+          areaHint: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted,
+            lineHeight: 18
+          },
+          areaGrid: {
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            gap: spacing.sm
+          },
+          areaChip: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 5,
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.sm,
+            borderRadius: radius.full,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          areaChipSelected: {
+            backgroundColor: `${_tc.gold}14`,
+            borderColor: _tc.gold
+          },
+          areaChipDisabled: { opacity: 0.4 },
+          areaChipText: {
+            ...textStyles.labelSm,
+            color: _tc.textSecondary
+          },
+          areaChipTextSelected: { color: _tc.gold },
+          areaChipTextDisabled: { color: _tc.textMuted },
+          areaRequiredRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6
+          },
+          areaRequiredText: {
+            ...textStyles.bodySm,
+            color: _tc.softWarning
+          },
+          areaMaxRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6
+          },
+          areaMaxText: {
+            ...textStyles.bodySm,
+            color: _tc.gold
+          },
+          areaPlaceholder: {
+            alignItems: 'center',
+            gap: spacing.sm,
+            paddingVertical: spacing.lg,
+            opacity: 0.6
+          },
+          areaPlaceholderText: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted,
+            textAlign: 'center'
+          },
+          travelOptions: { gap: spacing.sm },
+          travelChip: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.sm,
+            padding: spacing.md,
+            borderRadius: radius.md,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          travelChipSelected: {
+            backgroundColor: `${_tc.gold}12`,
+            borderColor: _tc.border
+          },
+          travelChipText: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary
+          },
+          travelChipTextSelected: { color: _tc.textPrimary },
+          privacyCard: {},
+          privacyRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+          privacyText: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            flex: 1,
+            lineHeight: 20
+          },
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.md,
+            paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border,
+            gap: spacing.xs
+          },
+          disabledTip: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted,
+            textAlign: 'center'
+          }
+        });
 
 export default CityServiceAreaScreen;

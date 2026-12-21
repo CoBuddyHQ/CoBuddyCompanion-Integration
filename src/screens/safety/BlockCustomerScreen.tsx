@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -25,6 +25,8 @@ const IMPACT_ROWS = [
 
 
 export function BlockCustomerScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const admin = useAdminConfig();
   React.useEffect(() => {
@@ -84,7 +86,7 @@ export function BlockCustomerScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('safety.block_customer')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -131,9 +133,9 @@ export function BlockCustomerScreen(): React.JSX.Element {
           value={otherText}
           onChangeText={setOtherText}
           placeholder={t('safety.please_describe_the_reason')}
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={_tc.textMuted}
           multiline
-          selectionColor={colors.gold}
+          selectionColor={_tc.gold}
           textAlignVertical="top" />
 
         }
@@ -144,7 +146,7 @@ export function BlockCustomerScreen(): React.JSX.Element {
           {IMPACT_ROWS.map((row, i) =>
           <View key={row.text}>
               <View style={s.impactRow}>
-                <Icon name={row.icon as any} size={18} color={colors.textMuted} />
+                <Icon name={row.icon as any} size={18} color={_tc.textMuted} />
                 <Text style={s.impactText}>{row.text}</Text>
               </View>
               {i < IMPACT_ROWS.length - 1 && <View style={s.impactDivider} />}
@@ -174,47 +176,47 @@ export function BlockCustomerScreen(): React.JSX.Element {
 }
 export default BlockCustomerScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  customerCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    backgroundColor: colors.cardSurface, borderRadius: radius.xl, padding: spacing.md,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: spacing.md },
-  avatar: { width: 50, height: 50, borderRadius: 25, backgroundColor: 'rgba(214,168,79,0.12)',
-    borderWidth: 2, borderColor: colors.gold, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  avatarText: { fontFamily: fontFamily.interBold, fontSize: 18, color: colors.gold },
-  customerName: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textPrimary, marginBottom: 2 },
-  customerPhone: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted },
-  warningCard: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md,
-    backgroundColor: 'rgba(231,76,60,0.07)', borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(231,76,60,0.22)',
-    padding: spacing.md, marginBottom: spacing.lg },
-  warningText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: '#E88', flex: 1, lineHeight: 20 },
-  sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
-  pillsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
-  pill: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.full,
-    borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.cardSurface },
-  pillActive: { borderColor: colors.gold, backgroundColor: 'rgba(214,168,79,0.10)' },
-  pillText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textMuted },
-  pillTextActive: { color: colors.gold },
-  otherInput: { backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.09)',
-    padding: spacing.md, minHeight: 90, marginBottom: spacing.md,
-    fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textPrimary },
-  impactCard: { backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', padding: spacing.md },
-  impactRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
-  impactText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, flex: 1 },
-  impactDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.06)' },
-  bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)', gap: spacing.sm },
-  btnBlock: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: '#C0392B' },
-  btnDisabled: { opacity: 0.45 },
-  btnBlockText: { fontFamily: fontFamily.interBold, fontSize: 15, color: '#fff' },
-  btnCancel: { height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.12)' },
-  btnCancelText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textSecondary }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          customerCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            backgroundColor: _tc.cardSurface, borderRadius: radius.xl, padding: spacing.md,
+            borderWidth: 1, borderColor: _tc.hairline, marginBottom: spacing.md },
+          avatar: { width: 50, height: 50, borderRadius: 25, backgroundColor: 'rgba(214,168,79,0.12)',
+            borderWidth: 2, borderColor: _tc.gold, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+          avatarText: { fontFamily: fontFamily.interBold, fontSize: 18, color: _tc.gold },
+          customerName: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textPrimary, marginBottom: 2 },
+          customerPhone: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted },
+          warningCard: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md,
+            backgroundColor: 'rgba(231,76,60,0.07)', borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(231,76,60,0.22)',
+            padding: spacing.md, marginBottom: spacing.lg },
+          warningText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: '#E88', flex: 1, lineHeight: 20 },
+          sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
+          pillsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
+          pill: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.full,
+            borderWidth: 1.5, borderColor: _tc.border, backgroundColor: _tc.cardSurface },
+          pillActive: { borderColor: _tc.gold, backgroundColor: 'rgba(214,168,79,0.10)' },
+          pillText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textMuted },
+          pillTextActive: { color: _tc.gold },
+          otherInput: { backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1.5, borderColor: _tc.hairline,
+            padding: spacing.md, minHeight: 90, marginBottom: spacing.md,
+            fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textPrimary },
+          impactCard: { backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1, borderColor: _tc.hairline, padding: spacing.md },
+          impactRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
+          impactText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, flex: 1 },
+          impactDivider: { height: 1, backgroundColor: _tc.subtleTint },
+          bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            borderTopWidth: 1, borderTopColor: _tc.hairline, gap: spacing.sm },
+          btnBlock: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: '#C0392B' },
+          btnDisabled: { opacity: 0.45 },
+          btnBlockText: { fontFamily: fontFamily.interBold, fontSize: 15, color: '#fff' },
+          btnCancel: { height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md,
+            borderWidth: 1.5, borderColor: _tc.hairline },
+          btnCancelText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textSecondary }
+        });

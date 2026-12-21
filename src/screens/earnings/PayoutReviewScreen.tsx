@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -22,6 +22,8 @@ function fmtINR(n: number): string {
 }
 
 export function PayoutReviewScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
@@ -97,7 +99,7 @@ export function PayoutReviewScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('earnings.review_payout')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -117,7 +119,7 @@ export function PayoutReviewScreen(): React.JSX.Element {
           <View key={row.icon}>
               <View style={s.detailRow}>
                 <View style={s.detailIcon}>
-                  <Icon name={row.icon as any} size={18} color={colors.gold} />
+                  <Icon name={row.icon as any} size={18} color={_tc.gold} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.detailLabel}>{row.label}</Text>
@@ -131,7 +133,7 @@ export function PayoutReviewScreen(): React.JSX.Element {
 
         {/* Fee note */}
         <View style={s.feeNote}>
-          <Icon name="info-outline" size={14} color={colors.textMuted} />
+          <Icon name="info-outline" size={14} color={_tc.textMuted} />
           <Text style={s.feeNoteText}> {'Confirm the linked bank account before submitting.'} </Text>
         </View>
 
@@ -141,7 +143,7 @@ export function PayoutReviewScreen(): React.JSX.Element {
       <View style={s.bar}>
         <TouchableOpacity accessibilityRole="button" style={[s.btn, loading && s.btnDisabled]}
         accessibilityLabel="Confirm payout" onPress={handleConfirm} disabled={loading || !Number.isFinite(amount) || amount <= 0} activeOpacity={0.85}>
-          <Icon name="send" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="send" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
           <Text style={s.btnText}>{loading ? t("content.earnings.PayoutReviewScreen.processing") : `Confirm ${fmtINR(amount)}`}</Text>
         </TouchableOpacity>
       </View>
@@ -150,33 +152,33 @@ export function PayoutReviewScreen(): React.JSX.Element {
 }
 export default PayoutReviewScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  amountCard: { backgroundColor: colors.gold, borderRadius: radius.xxl, padding: spacing.lg,
-    alignItems: 'center', marginBottom: spacing.md },
-  amountLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: 'rgba(10,18,32,0.65)', marginBottom: spacing.sm },
-  amountValue: { fontFamily: fontFamily.playfairBold, fontSize: 44, color: colors.rootBg, lineHeight: 52 },
-  amountSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: 'rgba(10,18,32,0.55)', marginTop: 4 },
-  sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
-  detailsCard: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: spacing.md },
-  detailRow: { flexDirection: 'row', alignItems: 'center', padding: spacing.md, gap: spacing.md },
-  detailIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(214,168,79,0.10)',
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  detailLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginBottom: 2 },
-  detailValue: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary },
-  divider: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginHorizontal: spacing.md },
-  feeNote: { flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: 'rgba(109,214,165,0.06)', borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(109,214,165,0.15)', padding: spacing.md },
-  feeNoteText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, flex: 1 },
-  bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' },
-  btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold },
-  btnDisabled: { opacity: 0.55 },
-  btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          amountCard: { backgroundColor: _tc.gold, borderRadius: radius.xxl, padding: spacing.lg,
+            alignItems: 'center', marginBottom: spacing.md },
+          amountLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: 'rgba(10,18,32,0.65)', marginBottom: spacing.sm },
+          amountValue: { fontFamily: fontFamily.playfairBold, fontSize: 44, color: _tc.rootBg, lineHeight: 52 },
+          amountSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: 'rgba(10,18,32,0.55)', marginTop: 4 },
+          sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
+          detailsCard: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, marginBottom: spacing.md },
+          detailRow: { flexDirection: 'row', alignItems: 'center', padding: spacing.md, gap: spacing.md },
+          detailIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(214,168,79,0.10)',
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+          detailLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginBottom: 2 },
+          detailValue: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary },
+          divider: { height: 1, backgroundColor: _tc.subtleTint, marginHorizontal: spacing.md },
+          feeNote: { flexDirection: 'row', alignItems: 'center', gap: 6,
+            backgroundColor: 'rgba(109,214,165,0.06)', borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(109,214,165,0.15)', padding: spacing.md },
+          feeNoteText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, flex: 1 },
+          bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            borderTopWidth: 1, borderTopColor: _tc.hairline },
+          btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.gold },
+          btnDisabled: { opacity: 0.55 },
+          btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+        });

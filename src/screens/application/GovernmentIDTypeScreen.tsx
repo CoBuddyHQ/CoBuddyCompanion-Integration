@@ -31,7 +31,7 @@ import GlassCard from '../../components/cards/GlassCard';
 import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { KycService } from '../../services/api/services/kyc.service';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -121,6 +121,8 @@ function maskPreviewId(docType: GovtIdOptionCode, rawId: string): string {
 }
 
 export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const fromProfile = Boolean((route?.params as { fromProfile?: boolean } | undefined)?.fromProfile);
@@ -400,7 +402,7 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.phaseBadge}>
-          <Icon name="verified-user" size={13} color={colors.gold} />
+          <Icon name="verified-user" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>IDENTITY VERIFICATION</Text>
         </View>
 
@@ -410,7 +412,7 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
         </Text>
         {sandboxNotice && dlStatus !== 'VERIFIED' && dlStatus !== 'VERIFIED_SANDBOX' ? (
           <View style={styles.infoBanner}>
-            <Icon name="science" size={16} color={colors.gold} />
+            <Icon name="science" size={16} color={_tc.gold} />
             <Text style={styles.infoText}>{sandboxNotice}</Text>
           </View>
         ) : null}
@@ -426,10 +428,10 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
             activeOpacity={0.8}
           >
             <View style={styles.dropdownLeft}>
-              <Icon name={activeOption.icon as any} size={20} color={colors.gold} />
+              <Icon name={activeOption.icon as any} size={20} color={_tc.gold} />
               <Text style={styles.dropdownText}>{activeOption.label}</Text>
             </View>
-            <Icon name="keyboard-arrow-down" size={22} color={colors.gold} />
+            <Icon name="keyboard-arrow-down" size={22} color={_tc.gold} />
           </TouchableOpacity>
           <Text style={styles.helperText}>{activeOption.helper}</Text>
           <View style={styles.modeSwitch} accessibilityRole="tablist">
@@ -446,7 +448,7 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
               <Icon
                 name="verified-user"
                 size={16}
-                color={verifyMode === 'digilocker' ? colors.rootBg : colors.textSecondary}
+                color={verifyMode === 'digilocker' ? _tc.rootBg : _tc.textSecondary}
               />
               <Text style={[styles.modeTabText, verifyMode === 'digilocker' && styles.modeTabTextActive]}>
                 DigiLocker
@@ -465,7 +467,7 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
               <Icon
                 name="photo-camera"
                 size={16}
-                color={verifyMode === 'upload' ? colors.rootBg : colors.textSecondary}
+                color={verifyMode === 'upload' ? _tc.rootBg : _tc.textSecondary}
               />
               <Text style={[styles.modeTabText, verifyMode === 'upload' && styles.modeTabTextActive]}>
                 Upload Photo
@@ -484,7 +486,7 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
                 : `Take or choose clear front and back photos of your ${activeOption.label}. Submitted directly to CoBuddy Admin for manual review.`}
             </Text>
             <View style={styles.infoBanner}>
-              <Icon name="lock" size={16} color={colors.gold} />
+              <Icon name="lock" size={16} color={_tc.gold} />
               <Text style={styles.infoText}>
                 Uploaded ID photos are encrypted and reviewed only by authorized CoBuddy Admin reviewers.
               </Text>
@@ -501,7 +503,7 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
                   <Icon
                     name={currentDlStatus === 'VERIFIED' ? 'verified' : 'verified-user'}
                     size={22}
-                    color={currentDlStatus === 'VERIFIED' ? colors.safetyGreen : colors.gold}
+                    color={currentDlStatus === 'VERIFIED' ? _tc.safetyGreen : _tc.gold}
                   />
                 </View>
                 <View style={styles.statusHeaderText}>
@@ -510,7 +512,7 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
                       ? `${activeOption.label} Verified`
                       : `${activeOption.label} · Test Mode Only`}
                   </Text>
-                  <Text style={[styles.statusBadgeText, { color: currentDlStatus === 'VERIFIED' ? colors.safetyGreen : colors.gold }]}>
+                  <Text style={[styles.statusBadgeText, { color: currentDlStatus === 'VERIFIED' ? _tc.safetyGreen : _tc.gold }]}>
                     {currentDlStatus === 'VERIFIED' ? 'DIGILOCKER VERIFIED' : 'TEST MODE · SANDBOX'}
                   </Text>
                 </View>
@@ -532,7 +534,7 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
                   </View>
                   <View style={styles.metaRow}>
                     <Text style={styles.metaLabel}>Status</Text>
-                    <Text style={[styles.metaValue, { color: currentDlStatus === 'VERIFIED' ? colors.safetyGreen : colors.gold }]}>
+                    <Text style={[styles.metaValue, { color: currentDlStatus === 'VERIFIED' ? _tc.safetyGreen : _tc.gold }]}>
                       {currentDlStatus === 'VERIFIED' ? 'Verified' : 'Verified (Test)'}
                     </Text>
                   </View>
@@ -541,7 +543,7 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
             </View>
           ) : currentDlStatus === 'PHOTO_MISSING' || currentDlStatus === 'DOCUMENT_MISSING' ? (
             <View style={styles.errorBanner}>
-              <Icon name="warning-amber" size={16} color={colors.softWarning} />
+              <Icon name="warning-amber" size={16} color={_tc.softWarning} />
               <Text style={styles.errorText}>
                 {activeOption.label} could not be verified from DigiLocker. Please try again.
               </Text>
@@ -565,7 +567,7 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
                 <Icon
                   name={consentAccepted ? 'check-box' : 'check-box-outline-blank'}
                   size={22}
-                  color={consentAccepted ? colors.gold : colors.textMuted}
+                  color={consentAccepted ? _tc.gold : _tc.textMuted}
                 />
                 <Text style={styles.consentText}>
                   I consent to verify my {activeOption.label} securely through DigiLocker.
@@ -597,14 +599,14 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
               }}
               accessibilityRole="button"
             >
-              <Icon name="open-in-new" size={15} color={colors.gold} />
+              <Icon name="open-in-new" size={15} color={_tc.gold} />
               <Text style={styles.linkText}>Open DigiLocker Again</Text>
             </TouchableOpacity>
           ) : null}
 
           {statusMessage && dlMatchesActive && !isCurrentDlVerified && currentDlStatus !== 'PHOTO_MISSING' && currentDlStatus !== 'DOCUMENT_MISSING' ? (
             <View style={styles.infoBanner}>
-              <Icon name="info-outline" size={16} color={colors.gold} />
+              <Icon name="info-outline" size={16} color={_tc.gold} />
               <Text style={styles.infoText}>
                 {currentDlStatus === 'PENDING'
                   ? 'Complete verification and tap Allow in DigiLocker, then return here.'
@@ -618,7 +620,7 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
               <Icon
                 name={providerUnavailable ? 'cloud-off' : 'error-outline'}
                 size={16}
-                color={colors.softWarning}
+                color={_tc.softWarning}
               />
               <Text style={styles.errorText}>{errorMessage}</Text>
             </View>
@@ -647,7 +649,7 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
           />
         ) : submitting || dlChecking ? (
           <View style={styles.loadingBtn}>
-            <ActivityIndicator size="small" color={colors.rootBg} />
+            <ActivityIndicator size="small" color={_tc.rootBg} />
             <Text style={styles.loadingBtnText}>
               {dlChecking ? 'Checking DigiLocker status...' : 'Connecting to DigiLocker...'}
             </Text>
@@ -757,15 +759,15 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
                   <Icon
                     name={opt.icon as any}
                     size={22}
-                    color={selected ? colors.gold : colors.textSecondary}
+                    color={selected ? _tc.gold : _tc.textSecondary}
                   />
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.modalOptionLabel, selected && { color: colors.gold }]}>
+                    <Text style={[styles.modalOptionLabel, selected && { color: _tc.gold }]}>
                       {opt.label}
                     </Text>
                     <Text style={styles.modalOptionSub}>{opt.helper}</Text>
                   </View>
-                  {selected ? <Icon name="check" size={20} color={colors.gold} /> : null}
+                  {selected ? <Icon name="check" size={20} color={_tc.gold} /> : null}
                 </TouchableOpacity>
               );
             })}
@@ -778,274 +780,274 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
 
 export default GovernmentIDTypeScreen;
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: radius.full,
-    backgroundColor: 'rgba(214,168,79,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(214,168,79,0.35)',
-    marginBottom: spacing.md,
-  },
-  phaseBadgeText: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    color: colors.gold,
-  },
-  headline: { ...textStyles.displayMd, color: colors.textPrimary, textAlign: 'center' },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginTop: spacing.xs,
-    marginBottom: spacing.lg,
-  },
-  card: { marginBottom: spacing.md, padding: spacing.md },
-  fieldLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.7,
-    color: colors.textMuted,
-    marginBottom: spacing.xs,
-  },
-  dropdownBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-    paddingVertical: 14,
-    borderRadius: radius.lg,
-    borderWidth: 1.5,
-    borderColor: 'rgba(214,168,79,0.45)',
-    backgroundColor: colors.elevatedSurface,
-  },
-  dropdownLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  dropdownText: { ...textStyles.bodyMd, color: colors.textPrimary, fontWeight: '600' },
-  helperText: { ...textStyles.bodySm, color: colors.textSecondary, marginTop: spacing.xs },
-  input: {
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
-    borderRadius: radius.lg,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 12,
-    color: colors.textPrimary,
-    backgroundColor: colors.elevatedSurface,
-    fontSize: 15,
-  },
-  maskedHint: { fontSize: 12, color: colors.gold, marginTop: 6 },
-  dobWrap: { marginTop: spacing.md },
-  consentRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-    marginTop: spacing.md,
-  },
-  consentText: { flex: 1, fontSize: 12, lineHeight: 18, color: colors.textSecondary },
-  otpSection: {
-    marginTop: spacing.md,
-    paddingTop: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
-  },
-  otpActionRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: spacing.sm,
-  },
-  linkText: { fontSize: 12, fontWeight: '600', color: colors.gold },
-  reopenLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: spacing.sm,
-  },
-  successBanner: {
-    backgroundColor: 'rgba(16,185,129,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(16,185,129,0.35)',
-  },
-  statusCard: {
-    width: '100%',
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    borderWidth: 1,
-    marginTop: spacing.xs,
-    gap: spacing.sm,
-  },
-  statusCardSuccess: {
-    backgroundColor: 'rgba(16,185,129,0.10)',
-    borderColor: 'rgba(16,185,129,0.35)',
-  },
-  statusCardSandbox: {
-    backgroundColor: 'rgba(214,168,79,0.10)',
-    borderColor: 'rgba(214,168,79,0.35)',
-  },
-  statusHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  statusIconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  statusIconSuccess: {
-    backgroundColor: 'rgba(16,185,129,0.16)',
-  },
-  statusIconSandbox: {
-    backgroundColor: 'rgba(214,168,79,0.16)',
-  },
-  statusHeaderText: { flex: 1, flexShrink: 1 },
-  statusTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  statusBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    marginTop: 2,
-  },
-  statusBody: {
-    fontSize: 13,
-    lineHeight: 19,
-    color: colors.textSecondary,
-  },
-  metaGrid: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(255,255,255,0.10)',
-    paddingTop: spacing.sm,
-    marginTop: spacing.xs,
-    gap: 6,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  metaLabel: { fontSize: 12, color: colors.textMuted },
-  metaValue: { fontSize: 12, fontWeight: '600', color: colors.textPrimary },
-  infoBanner: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 8,
-    marginTop: spacing.md,
-    padding: spacing.sm,
-    borderRadius: radius.md,
-    backgroundColor: 'rgba(214,168,79,0.10)',
-  },
-  infoText: { flex: 1, fontSize: 12, color: colors.gold, lineHeight: 18 },
-  errorBanner: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 8,
-    marginTop: spacing.md,
-    padding: spacing.sm,
-    borderRadius: radius.md,
-    backgroundColor: 'rgba(245,158,11,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(245,158,11,0.35)',
-  },
-  errorText: { flex: 1, fontSize: 12, color: colors.softWarning, lineHeight: 18 },
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
-    backgroundColor: colors.rootBg,
-  },
-  loadingBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 14,
-    borderRadius: radius.xl,
-    backgroundColor: colors.gold,
-  },
-  loadingBtnText: { fontSize: 15, fontWeight: '700', color: colors.rootBg },
-  ghostBtn: { marginTop: spacing.xs },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.75)',
-    justifyContent: 'flex-end',
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.xl,
-  },
-  modalSheet: {
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: 'rgba(214,168,79,0.28)',
-    gap: spacing.sm,
-  },
-  modalTitle: {
-    ...textStyles.bodyLg,
-    color: colors.textPrimary,
-    fontWeight: '700',
-    marginBottom: spacing.xs,
-  },
-  modalOption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: colors.elevatedSurface,
-  },
-  modalOptionSelected: {
-    borderColor: colors.gold,
-    backgroundColor: 'rgba(214,168,79,0.10)',
-  },
-  modalOptionLabel: { fontSize: 15, fontWeight: '700', color: colors.textPrimary },
-  modalOptionSub: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
-  modeSwitch: {
-    flexDirection: 'row',
-    backgroundColor: colors.rootBg,
-    borderRadius: radius.lg,
-    padding: 4,
-    marginTop: spacing.md,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    gap: 4,
-  },
-  modeTab: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    borderRadius: radius.md,
-  },
-  modeTabActive: {
-    backgroundColor: colors.gold,
-  },
-  modeTabText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.textSecondary,
-  },
-  modeTabTextActive: {
-    color: colors.rootBg,
-  },
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            alignSelf: 'center',
+            gap: 6,
+            paddingHorizontal: 12,
+            paddingVertical: 5,
+            borderRadius: radius.full,
+            backgroundColor: 'rgba(214,168,79,0.12)',
+            borderWidth: 1,
+            borderColor: 'rgba(214,168,79,0.35)',
+            marginBottom: spacing.md,
+          },
+          phaseBadgeText: {
+            fontSize: 11,
+            fontWeight: '700',
+            letterSpacing: 0.8,
+            color: _tc.gold,
+          },
+          headline: { ...textStyles.displayMd, color: _tc.textPrimary, textAlign: 'center' },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center',
+            marginTop: spacing.xs,
+            marginBottom: spacing.lg,
+          },
+          card: { marginBottom: spacing.md, padding: spacing.md },
+          fieldLabel: {
+            fontSize: 11,
+            fontWeight: '700',
+            letterSpacing: 0.7,
+            color: _tc.textMuted,
+            marginBottom: spacing.xs,
+          },
+          dropdownBtn: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingHorizontal: spacing.md,
+            paddingVertical: 14,
+            borderRadius: radius.lg,
+            borderWidth: 1.5,
+            borderColor: 'rgba(214,168,79,0.45)',
+            backgroundColor: _tc.elevatedSurface,
+          },
+          dropdownLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+          dropdownText: { ...textStyles.bodyMd, color: _tc.textPrimary, fontWeight: '600' },
+          helperText: { ...textStyles.bodySm, color: _tc.textSecondary, marginTop: spacing.xs },
+          input: {
+            borderWidth: 1,
+            borderColor: _tc.hairline,
+            borderRadius: radius.lg,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 12,
+            color: _tc.textPrimary,
+            backgroundColor: _tc.elevatedSurface,
+            fontSize: 15,
+          },
+          maskedHint: { fontSize: 12, color: _tc.gold, marginTop: 6 },
+          dobWrap: { marginTop: spacing.md },
+          consentRow: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.sm,
+            marginTop: spacing.md,
+          },
+          consentText: { flex: 1, fontSize: 12, lineHeight: 18, color: _tc.textSecondary },
+          otpSection: {
+            marginTop: spacing.md,
+            paddingTop: spacing.md,
+            borderTopWidth: 1,
+            borderTopColor: _tc.hairline,
+          },
+          otpActionRow: {
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            marginTop: spacing.sm,
+          },
+          linkText: { fontSize: 12, fontWeight: '600', color: _tc.gold },
+          reopenLink: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            marginTop: spacing.sm,
+          },
+          successBanner: {
+            backgroundColor: 'rgba(16,185,129,0.12)',
+            borderWidth: 1,
+            borderColor: 'rgba(16,185,129,0.35)',
+          },
+          statusCard: {
+            width: '100%',
+            borderRadius: radius.lg,
+            padding: spacing.md,
+            borderWidth: 1,
+            marginTop: spacing.xs,
+            gap: spacing.sm,
+          },
+          statusCardSuccess: {
+            backgroundColor: 'rgba(16,185,129,0.10)',
+            borderColor: 'rgba(16,185,129,0.35)',
+          },
+          statusCardSandbox: {
+            backgroundColor: 'rgba(214,168,79,0.10)',
+            borderColor: 'rgba(214,168,79,0.35)',
+          },
+          statusHeader: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.sm,
+          },
+          statusIconWrap: {
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          },
+          statusIconSuccess: {
+            backgroundColor: 'rgba(16,185,129,0.16)',
+          },
+          statusIconSandbox: {
+            backgroundColor: 'rgba(214,168,79,0.16)',
+          },
+          statusHeaderText: { flex: 1, flexShrink: 1 },
+          statusTitle: {
+            fontSize: 16,
+            fontWeight: '700',
+            color: _tc.textPrimary,
+          },
+          statusBadgeText: {
+            fontSize: 10,
+            fontWeight: '700',
+            letterSpacing: 0.8,
+            marginTop: 2,
+          },
+          statusBody: {
+            fontSize: 13,
+            lineHeight: 19,
+            color: _tc.textSecondary,
+          },
+          metaGrid: {
+            borderTopWidth: StyleSheet.hairlineWidth,
+            borderTopColor: _tc.hairline,
+            paddingTop: spacing.sm,
+            marginTop: spacing.xs,
+            gap: 6,
+          },
+          metaRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: spacing.sm,
+          },
+          metaLabel: { fontSize: 12, color: _tc.textMuted },
+          metaValue: { fontSize: 12, fontWeight: '600', color: _tc.textPrimary },
+          infoBanner: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: 8,
+            marginTop: spacing.md,
+            padding: spacing.sm,
+            borderRadius: radius.md,
+            backgroundColor: 'rgba(214,168,79,0.10)',
+          },
+          infoText: { flex: 1, fontSize: 12, color: _tc.gold, lineHeight: 18 },
+          errorBanner: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: 8,
+            marginTop: spacing.md,
+            padding: spacing.sm,
+            borderRadius: radius.md,
+            backgroundColor: 'rgba(245,158,11,0.12)',
+            borderWidth: 1,
+            borderColor: 'rgba(245,158,11,0.35)',
+          },
+          errorText: { flex: 1, fontSize: 12, color: _tc.softWarning, lineHeight: 18 },
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.sm,
+            paddingBottom: spacing.md,
+            borderTopWidth: 1,
+            borderTopColor: _tc.hairline,
+            backgroundColor: _tc.rootBg,
+          },
+          loadingBtn: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            paddingVertical: 14,
+            borderRadius: radius.xl,
+            backgroundColor: _tc.gold,
+          },
+          loadingBtnText: { fontSize: 15, fontWeight: '700', color: _tc.rootBg },
+          ghostBtn: { marginTop: spacing.xs },
+          modalBackdrop: {
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.75)',
+            justifyContent: 'flex-end',
+            paddingHorizontal: spacing.md,
+            paddingTop: spacing.xl,
+          },
+          modalSheet: {
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xl,
+            padding: spacing.lg,
+            borderWidth: 1,
+            borderColor: 'rgba(214,168,79,0.28)',
+            gap: spacing.sm,
+          },
+          modalTitle: {
+            ...textStyles.bodyLg,
+            color: _tc.textPrimary,
+            fontWeight: '700',
+            marginBottom: spacing.xs,
+          },
+          modalOption: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.md,
+            padding: spacing.md,
+            borderRadius: radius.lg,
+            borderWidth: 1,
+            borderColor: _tc.hairline,
+            backgroundColor: _tc.elevatedSurface,
+          },
+          modalOptionSelected: {
+            borderColor: _tc.gold,
+            backgroundColor: 'rgba(214,168,79,0.10)',
+          },
+          modalOptionLabel: { fontSize: 15, fontWeight: '700', color: _tc.textPrimary },
+          modalOptionSub: { fontSize: 12, color: _tc.textSecondary, marginTop: 2 },
+          modeSwitch: {
+            flexDirection: 'row',
+            backgroundColor: _tc.rootBg,
+            borderRadius: radius.lg,
+            padding: 4,
+            marginTop: spacing.md,
+            borderWidth: 1,
+            borderColor: _tc.hairline,
+            gap: 4,
+          },
+          modeTab: {
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 6,
+            paddingVertical: 10,
+            borderRadius: radius.md,
+          },
+          modeTabActive: {
+            backgroundColor: _tc.gold,
+          },
+          modeTabText: {
+            fontSize: 13,
+            fontWeight: '600',
+            color: _tc.textSecondary,
+          },
+          modeTabTextActive: {
+            color: _tc.rootBg,
+          },
+        });

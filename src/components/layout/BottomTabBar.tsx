@@ -15,7 +15,7 @@ import {
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { shadows } from '../../theme/shadows';
@@ -32,6 +32,8 @@ const TAB_CONFIG: Record<string, {icon: string;activeIcon: string;label: string;
 };
 
 const BottomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigation }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const insets = useSafeAreaInsets();
 
   // Hide Tab Bar when navigating deep into stack screens
@@ -94,7 +96,7 @@ const BottomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
                 <Icon
                   name={isFocused ? config.activeIcon : config.icon}
                   size={spacing.iconLg}
-                  color={isFocused ? colors.gold : colors.textMuted} />
+                  color={isFocused ? _tc.gold : _tc.textMuted} />
                 
               </View>
 
@@ -114,54 +116,54 @@ const BottomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
 
 };
 
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: colors.secondaryBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSurface,
-    ...shadows.md
-  },
-  bar: {
-    flexDirection: 'row',
-    height: spacing.tabBarHeight,
-    alignItems: 'center'
-  },
-  tab: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingTop: spacing.sm,
-    position: 'relative'
-  },
-  activeIndicator: {
-    position: 'absolute',
-    top: 0,
-    width: 24,
-    height: 2,
-    borderRadius: 1,
-    backgroundColor: colors.gold
-  },
-  iconWrap: {
-    width: 36,
-    height: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
-    marginBottom: spacing.xxs
-  },
-  iconWrapActive: {
-    backgroundColor: colors.goldSubtle
-  },
-  label: {
-    ...textStyles.labelXs,
-    letterSpacing: 0.3
-  },
-  labelActive: {
-    color: colors.gold
-  },
-  labelInactive: {
-    color: colors.textMuted
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          container: {
+            backgroundColor: _tc.secondaryBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.borderSurface,
+            ...shadows.md
+          },
+          bar: {
+            flexDirection: 'row',
+            height: spacing.tabBarHeight,
+            alignItems: 'center'
+          },
+          tab: {
+            flex: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingTop: spacing.sm,
+            position: 'relative'
+          },
+          activeIndicator: {
+            position: 'absolute',
+            top: 0,
+            width: 24,
+            height: 2,
+            borderRadius: 1,
+            backgroundColor: _tc.gold
+          },
+          iconWrap: {
+            width: 36,
+            height: 28,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 12,
+            marginBottom: spacing.xxs
+          },
+          iconWrapActive: {
+            backgroundColor: _tc.goldSubtle
+          },
+          label: {
+            ...textStyles.labelXs,
+            letterSpacing: 0.3
+          },
+          labelActive: {
+            color: _tc.gold
+          },
+          labelInactive: {
+            color: _tc.textMuted
+          }
+        });
 
 export default BottomTabBar;

@@ -16,7 +16,7 @@ import AppHeader from '../../components/layout/AppHeader';
 import { useProfileStore } from '../../store/slices/profileStore';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { useReviewsStore } from '../../store/slices/reviewsStore';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -38,6 +38,8 @@ function getInitials(name: string): string {
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function CompanionProfileScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -92,7 +94,7 @@ export function CompanionProfileScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
 
       <AppHeader
         tabScreen
@@ -143,13 +145,13 @@ export function CompanionProfileScreen(): React.JSX.Element {
           <View style={styles.badgesRow}>
             {isVerified &&
             <View style={styles.badgeGreen}>
-                <Icon name="verified" size={12} color={colors.safetyGreen} />
+                <Icon name="verified" size={12} color={_tc.safetyGreen} />
                 <Text style={styles.badgeGreenText}> {t('profile.verified_identity')} </Text>
               </View>
             }
             {isSuperBuddy &&
             <View style={styles.badgeGold}>
-                <Icon name="star" size={12} color={colors.gold} />
+                <Icon name="star" size={12} color={_tc.gold} />
                 <Text style={styles.badgeGoldText}> {t('profile.super_buddy')} </Text>
               </View>
             }
@@ -181,17 +183,17 @@ export function CompanionProfileScreen(): React.JSX.Element {
           <View style={styles.quickPills}>
             <TouchableOpacity accessibilityRole="button" style={styles.pill}
             onPress={() => (navigation as any).navigate(Routes.TRUST_SCORE_DASHBOARD  )}>
-              <Icon name="shield" size={14} color={colors.gold} />
+              <Icon name="shield" size={14} color={_tc.gold} />
               <Text style={styles.pillText}> {t('profile.trust_score')} </Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" style={styles.pill}
             onPress={() => (navigation as any).navigate(Routes.BADGES_ACHIEVEMENTS  )}>
-              <Icon name="emoji-events" size={14} color={colors.gold} />
+              <Icon name="emoji-events" size={14} color={_tc.gold} />
               <Text style={styles.pillText}> {t('profile.badges')} </Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" style={styles.pill}
             onPress={() => (navigation as any).navigate(Routes.PROFILE_PREVIEW  )}>
-              <Icon name="visibility" size={14} color={colors.gold} />
+              <Icon name="visibility" size={14} color={_tc.gold} />
               <Text style={styles.pillText}> {t('profile.preview')} </Text>
             </TouchableOpacity>
           </View>
@@ -210,7 +212,7 @@ export function CompanionProfileScreen(): React.JSX.Element {
 
             {/* Languages */}
             <View style={styles.tagsRow}>
-              <Icon name="translate" size={14} color={colors.textMuted} style={{ marginRight: 5 }} />
+              <Icon name="translate" size={14} color={_tc.textMuted} style={{ marginRight: 5 }} />
               {languages.map((l) =>
               <View key={l} style={styles.tagChip}>
                   <Text style={styles.tagChipText}>{l}</Text>
@@ -218,13 +220,13 @@ export function CompanionProfileScreen(): React.JSX.Element {
               )}
               <TouchableOpacity accessibilityRole="button" onPress={() => (navigation as any).navigate(Routes.EDIT_LANGUAGES  )}
               style={{ marginLeft: 4 }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                <Icon name="edit" size={13} color={colors.gold} />
+                <Icon name="edit" size={13} color={_tc.gold} />
               </TouchableOpacity>
             </View>
 
             {/* Categories */}
             <View style={[styles.tagsRow, { marginTop: 6 }]}>
-              <Icon name="category" size={14} color={colors.textMuted} style={{ marginRight: 5 }} />
+              <Icon name="category" size={14} color={_tc.textMuted} style={{ marginRight: 5 }} />
               {categories.slice(0, 3).map((c) =>
               <View key={c} style={styles.tagChipGold}>
                   <Text style={styles.tagChipGoldText}>{catLabel(c)}</Text>
@@ -232,7 +234,7 @@ export function CompanionProfileScreen(): React.JSX.Element {
               )}
               <TouchableOpacity accessibilityRole="button" onPress={() => (navigation as any).navigate(Routes.EDIT_CATEGORIES  )}
               style={{ marginLeft: 4 }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                <Icon name="edit" size={13} color={colors.gold} />
+                <Icon name="edit" size={13} color={_tc.gold} />
               </TouchableOpacity>
             </View>
           </View>
@@ -273,7 +275,7 @@ export function CompanionProfileScreen(): React.JSX.Element {
               <TouchableOpacity accessibilityRole="button"
                 style={[styles.galleryThumb, styles.galleryAddThumb]}
                 onPress={() => (navigation as any).navigate(Routes.GALLERY_PHOTO_MANAGER)}>
-                <Icon name="add-photo-alternate" size={26} color={colors.textMuted} />
+                <Icon name="add-photo-alternate" size={26} color={_tc.textMuted} />
                 <Text style={styles.galleryAddLabel}> {t('profile.manage')} </Text>
               </TouchableOpacity>
             </ScrollView>
@@ -292,7 +294,7 @@ export function CompanionProfileScreen(): React.JSX.Element {
 
             {topReviews.length === 0 ?
             <View style={styles.emptyReviews}>
-                <Icon name="rate-review" size={28} color={colors.textMuted} />
+                <Icon name="rate-review" size={28} color={_tc.textMuted} />
                 <Text style={styles.emptyReviewsText}> {t('profile.no_reviews_yet_complete_sessions_to_earn_reviews')} </Text>
               </View> :
 
@@ -319,7 +321,7 @@ export function CompanionProfileScreen(): React.JSX.Element {
                         <Text style={styles.reviewDate}>{review.date}</Text>
                       </View>
                       <View style={styles.reviewRatingBadge}>
-                        <Icon name="star" size={11} color={colors.gold} />
+                        <Icon name="star" size={11} color={_tc.gold} />
                         <Text style={styles.reviewRatingText}>{review.rating.toFixed(1)}</Text>
                       </View>
                     </View>
@@ -331,10 +333,10 @@ export function CompanionProfileScreen(): React.JSX.Element {
               <TouchableOpacity accessibilityRole="button"
                 style={styles.reviewsLink}
                 onPress={() => (navigation as any).navigate(Routes.REVIEWS_DASHBOARD  )}>
-                    <Icon name="star" size={14} color={colors.gold} />
+                    <Icon name="star" size={14} color={_tc.gold} />
                     <Text style={styles.reviewsLinkText}>
                       {rating.toFixed(1)}  {t('profile.avg_read_all')} {totalReviews}  {t('profile.reviews')} </Text>
-                    <Icon name="arrow-forward" size={14} color={colors.gold} />
+                    <Icon name="arrow-forward" size={14} color={_tc.gold} />
                   </TouchableOpacity>
               }
               </>
@@ -354,10 +356,10 @@ export function CompanionProfileScreen(): React.JSX.Element {
             <TouchableOpacity accessibilityRole="button" key={item.label} style={styles.menuRow}
             onPress={() => (navigation as any).navigate(item.route  )} activeOpacity={0.7}>
                 <View style={styles.menuIconWrap}>
-                  <Icon name={item.icon as any} size={18} color={colors.gold} />
+                  <Icon name={item.icon as any} size={18} color={_tc.gold} />
                 </View>
                 <Text style={styles.menuLabel}>{item.label}</Text>
-                <Icon name="chevron-right" size={18} color={colors.textMuted} />
+                <Icon name="chevron-right" size={18} color={_tc.textMuted} />
               </TouchableOpacity>
             )}
           </View>
@@ -378,10 +380,10 @@ export function CompanionProfileScreen(): React.JSX.Element {
             <TouchableOpacity accessibilityRole="button" key={item.label} style={styles.menuRow}
             onPress={() => (navigation as any).navigate(item.route, item.params)} activeOpacity={0.7}>
                 <View style={styles.menuIconWrap}>
-                  <Icon name={item.icon as any} size={18} color={colors.gold} />
+                  <Icon name={item.icon as any} size={18} color={_tc.gold} />
                 </View>
                 <Text style={styles.menuLabel}>{item.label}</Text>
-                <Icon name="chevron-right" size={18} color={colors.textMuted} />
+                <Icon name="chevron-right" size={18} color={_tc.textMuted} />
               </TouchableOpacity>
             )}
           </View>
@@ -392,7 +394,7 @@ export function CompanionProfileScreen(): React.JSX.Element {
             onPress={() => (navigation as any).navigate(Routes.EDIT_BASIC_PROFILE  )}
             activeOpacity={0.8}
             accessibilityLabel={t("accessibility.edit_profile")}>
-            <Icon name="edit" size={17} color={colors.gold} style={{ marginRight: 8 }} />
+            <Icon name="edit" size={17} color={_tc.gold} style={{ marginRight: 8 }} />
             <Text style={styles.btnEditProfileText}> {t('profile.edit_profile')} </Text>
           </TouchableOpacity>
 
@@ -407,7 +409,7 @@ export function CompanionProfileScreen(): React.JSX.Element {
               <Text style={styles.pricingValue}>₹{hourlyRate.toLocaleString('en-IN')}<Text style={styles.pricingUnit}> {t('profile.hr')} </Text></Text>
               <Text style={styles.pricingEarns}>You earn ₹{netHourlyEarnings.toLocaleString('en-IN')} after platform fee</Text>
             </View>
-            <Icon name="edit" size={18} color={colors.gold} />
+            <Icon name="edit" size={18} color={_tc.gold} />
           </TouchableOpacity>
 
           <View style={{ height: 100 }} />
@@ -421,243 +423,243 @@ export default CompanionProfileScreen;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
 
 
-  // Hero
-  heroSection: { alignItems: 'center' },
-  coverGradient: {
-    width: '100%', height: 130, position: 'relative', overflow: 'hidden'
-  },
-  coverDot1: {
-    position: 'absolute', width: 180, height: 180, borderRadius: 90,
-    backgroundColor: 'rgba(214,168,79,0.06)', top: -60, left: -40
-  },
-  coverDot2: {
-    position: 'absolute', width: 120, height: 120, borderRadius: 60,
-    backgroundColor: 'rgba(214,168,79,0.04)', bottom: -30, right: 20
-  },
-  coverDot3: {
-    position: 'absolute', width: 80, height: 80, borderRadius: 40,
-    backgroundColor: 'rgba(109,214,165,0.04)', top: 20, right: 80
-  },
+          // Hero
+          heroSection: { alignItems: 'center' },
+          coverGradient: {
+            width: '100%', height: 130, position: 'relative', overflow: 'hidden'
+          },
+          coverDot1: {
+            position: 'absolute', width: 180, height: 180, borderRadius: 90,
+            backgroundColor: 'rgba(214,168,79,0.06)', top: -60, left: -40
+          },
+          coverDot2: {
+            position: 'absolute', width: 120, height: 120, borderRadius: 60,
+            backgroundColor: 'rgba(214,168,79,0.04)', bottom: -30, right: 20
+          },
+          coverDot3: {
+            position: 'absolute', width: 80, height: 80, borderRadius: 40,
+            backgroundColor: 'rgba(109,214,165,0.04)', top: 20, right: 80
+          },
 
-  avatarWrap: { position: 'relative', marginTop: -48, zIndex: 10 },
-  avatar: {
-    width: 96, height: 96, borderRadius: 48,
-    backgroundColor: '#1A2540',
-    borderWidth: 3, borderColor: colors.gold,
-    alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.gold, shadowOpacity: 0.30,
-    shadowRadius: 12, shadowOffset: { width: 0, height: 0 }
-  },
-  avatarText: { fontFamily: fontFamily.interBold, fontSize: 30, color: colors.gold },
-  onlineDot: {
-    position: 'absolute', bottom: 4, right: 4,
-    width: 16, height: 16, borderRadius: 8,
-    backgroundColor: colors.safetyGreen,
-    borderWidth: 2, borderColor: colors.rootBg
-  },
+          avatarWrap: { position: 'relative', marginTop: -48, zIndex: 10 },
+          avatar: {
+            width: 96, height: 96, borderRadius: 48,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 3, borderColor: _tc.gold,
+            alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.gold, shadowOpacity: 0.30,
+            shadowRadius: 12, shadowOffset: { width: 0, height: 0 }
+          },
+          avatarText: { fontFamily: fontFamily.interBold, fontSize: 30, color: _tc.gold },
+          onlineDot: {
+            position: 'absolute', bottom: 4, right: 4,
+            width: 16, height: 16, borderRadius: 8,
+            backgroundColor: _tc.safetyGreen,
+            borderWidth: 2, borderColor: _tc.rootBg
+          },
 
-  heroName: {
-    fontFamily: fontFamily.interBold, fontSize: 22, color: colors.textPrimary,
-    marginTop: spacing.md, textAlign: 'center'
-  },
-  heroTagline: {
-    fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textMuted,
-    fontStyle: 'italic', marginTop: 4, textAlign: 'center', paddingHorizontal: spacing.xl
-  },
+          heroName: {
+            fontFamily: fontFamily.interBold, fontSize: 22, color: _tc.textPrimary,
+            marginTop: spacing.md, textAlign: 'center'
+          },
+          heroTagline: {
+            fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textMuted,
+            fontStyle: 'italic', marginTop: 4, textAlign: 'center', paddingHorizontal: spacing.xl
+          },
 
-  badgesRow: {
-    flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md, marginBottom: spacing.lg
-  },
-  badgeGreen: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: colors.safetyGreenSubtle,
-    borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(109,214,165,0.25)',
-    paddingHorizontal: 10, paddingVertical: 4
-  },
-  badgeGreenText: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: colors.safetyGreen },
-  badgeGold: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: colors.goldSubtle,
-    borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(214,168,79,0.30)',
-    paddingHorizontal: 10, paddingVertical: 4
-  },
-  badgeGoldText: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: colors.gold },
+          badgesRow: {
+            flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md, marginBottom: spacing.lg
+          },
+          badgeGreen: {
+            flexDirection: 'row', alignItems: 'center', gap: 4,
+            backgroundColor: _tc.safetyGreenSubtle,
+            borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(109,214,165,0.25)',
+            paddingHorizontal: 10, paddingVertical: 4
+          },
+          badgeGreenText: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: _tc.safetyGreen },
+          badgeGold: {
+            flexDirection: 'row', alignItems: 'center', gap: 4,
+            backgroundColor: _tc.goldSubtle,
+            borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(214,168,79,0.30)',
+            paddingHorizontal: 10, paddingVertical: 4
+          },
+          badgeGoldText: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: _tc.gold },
 
-  body: { paddingHorizontal: spacing.lg },
+          body: { paddingHorizontal: spacing.lg },
 
-  // Stats
-  statsCard: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    marginBottom: spacing.md
-  },
-  statCell: { flex: 1, alignItems: 'center' },
-  statsDivider: { width: 1, height: 36, backgroundColor: 'rgba(255,255,255,0.07)' },
-  statValue: { fontFamily: fontFamily.interBold, fontSize: 18, color: colors.textPrimary },
-  statLabel: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, marginTop: 3 },
+          // Stats
+          statsCard: {
+            flexDirection: 'row', alignItems: 'center',
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xl, padding: spacing.lg,
+            borderWidth: 1, borderColor: _tc.hairline,
+            marginBottom: spacing.md
+          },
+          statCell: { flex: 1, alignItems: 'center' },
+          statsDivider: { width: 1, height: 36, backgroundColor: _tc.subtleTint },
+          statValue: { fontFamily: fontFamily.interBold, fontSize: 18, color: _tc.textPrimary },
+          statLabel: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, marginTop: 3 },
 
-  // Quick pills
-  quickPills: {
-    flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md
-  },
-  pill: {
-    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 5,
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.lg, paddingVertical: 9,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)'
-  },
-  pillText: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: colors.gold },
+          // Quick pills
+          quickPills: {
+            flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md
+          },
+          pill: {
+            flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            gap: 5,
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.lg, paddingVertical: 9,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)'
+          },
+          pillText: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: _tc.gold },
 
-  // Section
-  section: {
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    marginBottom: spacing.md
-  },
-  sectionHeader: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    marginBottom: spacing.md
-  },
-  sectionTitle: { fontFamily: fontFamily.playfairSemiBold, fontSize: 16, color: colors.gold },
-  sectionLink: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.gold },
+          // Section
+          section: {
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.xl, padding: spacing.lg,
+            borderWidth: 1, borderColor: _tc.hairline,
+            marginBottom: spacing.md
+          },
+          sectionHeader: {
+            flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+            marginBottom: spacing.md
+          },
+          sectionTitle: { fontFamily: fontFamily.playfairSemiBold, fontSize: 16, color: _tc.gold },
+          sectionLink: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.gold },
 
-  // About
-  bioText: {
-    fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textSecondary,
-    lineHeight: 22, marginBottom: spacing.md
-  },
-  tagsRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
-  tagChip: {
-    backgroundColor: colors.elevatedSurface,
-    borderRadius: radius.full, borderWidth: 1, borderColor: colors.border,
-    paddingHorizontal: 10, paddingVertical: 3
-  },
-  tagChipText: { fontFamily: fontFamily.interMedium, fontSize: 11, color: colors.textSecondary },
-  tagChipGold: {
-    backgroundColor: colors.goldSubtle,
-    borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(214,168,79,0.25)',
-    paddingHorizontal: 10, paddingVertical: 3
-  },
-  tagChipGoldText: { fontFamily: fontFamily.interMedium, fontSize: 11, color: colors.gold },
+          // About
+          bioText: {
+            fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textSecondary,
+            lineHeight: 22, marginBottom: spacing.md
+          },
+          tagsRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
+          tagChip: {
+            backgroundColor: _tc.elevatedSurface,
+            borderRadius: radius.full, borderWidth: 1, borderColor: _tc.border,
+            paddingHorizontal: 10, paddingVertical: 3
+          },
+          tagChipText: { fontFamily: fontFamily.interMedium, fontSize: 11, color: _tc.textSecondary },
+          tagChipGold: {
+            backgroundColor: _tc.goldSubtle,
+            borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(214,168,79,0.25)',
+            paddingHorizontal: 10, paddingVertical: 3
+          },
+          tagChipGoldText: { fontFamily: fontFamily.interMedium, fontSize: 11, color: _tc.gold },
 
-  // Gallery
-  galleryScroll: { gap: spacing.sm, paddingRight: spacing.sm },
-  galleryThumb: {
-    width: 100, height: 100, borderRadius: radius.lg,
-    alignItems: 'center', justifyContent: 'center',
-    overflow: 'hidden'
-  },
-  galleryThumbLabel: {
-    fontFamily: fontFamily.interRegular, fontSize: 10, color: 'rgba(255,255,255,0.30)',
-    marginTop: 4
-  },
-  galleryAddThumb: {
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border
-  },
-  galleryAddLabel: {
-    fontFamily: fontFamily.interRegular, fontSize: 10, color: colors.textMuted, marginTop: 4
-  },
+          // Gallery
+          galleryScroll: { gap: spacing.sm, paddingRight: spacing.sm },
+          galleryThumb: {
+            width: 100, height: 100, borderRadius: radius.lg,
+            alignItems: 'center', justifyContent: 'center',
+            overflow: 'hidden'
+          },
+          galleryThumbLabel: {
+            fontFamily: fontFamily.interRegular, fontSize: 10, color: 'rgba(255,255,255,0.30)',
+            marginTop: 4
+          },
+          galleryAddThumb: {
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderStyle: 'dashed', borderColor: _tc.border
+          },
+          galleryAddLabel: {
+            fontFamily: fontFamily.interRegular, fontSize: 10, color: _tc.textMuted, marginTop: 4
+          },
 
-  // Reviews
-  reviewCard: {
-    backgroundColor: colors.elevatedSurface,
-    borderRadius: radius.lg, padding: spacing.md,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    marginBottom: spacing.md
-  },
-  reviewTop: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm },
-  reviewAvatar: {
-    width: 34, height: 34, borderRadius: 17,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  reviewAvatarText: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.gold },
-  reviewerName: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary },
-  reviewDate: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, marginTop: 2 },
-  reviewRatingBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: 3,
-    backgroundColor: colors.goldSubtle,
-    borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(214,168,79,0.28)',
-    paddingHorizontal: 8, paddingVertical: 3
-  },
-  reviewRatingText: { fontFamily: fontFamily.interBold, fontSize: 12, color: colors.gold },
-  reviewText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, lineHeight: 19 },
-  reviewsLink: {
-    flexDirection: 'row', alignItems: 'center', gap: 5, justifyContent: 'center'
-  },
-  reviewsLinkText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.gold },
-  emptyReviews: {
-    alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.lg
-  },
-  emptyReviewsText: {
-    fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted,
-    textAlign: 'center', maxWidth: 240, lineHeight: 19
-  },
+          // Reviews
+          reviewCard: {
+            backgroundColor: _tc.elevatedSurface,
+            borderRadius: radius.lg, padding: spacing.md,
+            borderWidth: 1, borderColor: _tc.hairline,
+            marginBottom: spacing.md
+          },
+          reviewTop: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm },
+          reviewAvatar: {
+            width: 34, height: 34, borderRadius: 17,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          reviewAvatarText: { fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.gold },
+          reviewerName: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textPrimary },
+          reviewDate: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, marginTop: 2 },
+          reviewRatingBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: 3,
+            backgroundColor: _tc.goldSubtle,
+            borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(214,168,79,0.28)',
+            paddingHorizontal: 8, paddingVertical: 3
+          },
+          reviewRatingText: { fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.gold },
+          reviewText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, lineHeight: 19 },
+          reviewsLink: {
+            flexDirection: 'row', alignItems: 'center', gap: 5, justifyContent: 'center'
+          },
+          reviewsLinkText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.gold },
+          emptyReviews: {
+            alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.lg
+          },
+          emptyReviewsText: {
+            fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted,
+            textAlign: 'center', maxWidth: 240, lineHeight: 19
+          },
 
-  // Menu rows
-  menuRow: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingVertical: spacing.sm, borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.05)'
-  },
-  menuIconWrap: {
-    width: 34, height: 34, borderRadius: 17,
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)',
-    alignItems: 'center', justifyContent: 'center',
-    marginRight: spacing.md, flexShrink: 0
-  },
-  menuLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary, flex: 1 },
+          // Menu rows
+          menuRow: {
+            flexDirection: 'row', alignItems: 'center',
+            paddingVertical: spacing.sm, borderBottomWidth: 1,
+            borderBottomColor: _tc.hairline
+          },
+          menuIconWrap: {
+            width: 34, height: 34, borderRadius: 17,
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)',
+            alignItems: 'center', justifyContent: 'center',
+            marginRight: spacing.md, flexShrink: 0
+          },
+          menuLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary, flex: 1 },
 
-  // Edit button
-  btnEditProfile: {
-    height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md,
-    borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.40)',
-    backgroundColor: 'rgba(214,168,79,0.07)'
-  },
-  btnEditProfileText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.gold },
+          // Edit button
+          btnEditProfile: {
+            height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md,
+            borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.40)',
+            backgroundColor: 'rgba(214,168,79,0.07)'
+          },
+          btnEditProfileText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.gold },
 
-  // Pricing card
-  pricingCard: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.25)',
-    padding: spacing.md, marginTop: spacing.sm
-  },
-  pricingLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginBottom: 2 },
-  pricingValue: { fontFamily: fontFamily.playfairBold, fontSize: 26, color: colors.gold },
-  pricingUnit: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textMuted },
-  pricingEarns: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.safetyGreen, marginTop: 2 },
+          // Pricing card
+          pricingCard: {
+            flexDirection: 'row', alignItems: 'center',
+            backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.25)',
+            padding: spacing.md, marginTop: spacing.sm
+          },
+          pricingLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginBottom: 2 },
+          pricingValue: { fontFamily: fontFamily.playfairBold, fontSize: 26, color: _tc.gold },
+          pricingUnit: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textMuted },
+          pricingEarns: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.safetyGreen, marginTop: 2 },
 
-  // Dev debug section
-  devSectionHeader: {
-    flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: spacing.sm,
-    paddingBottom: spacing.xs, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)'
-  },
-  devSectionTitle: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted },
-  devMenuRow: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingVertical: spacing.sm, borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.04)'
-  },
-  devMenuIcon: {
-    width: 30, height: 30, borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)',
-    alignItems: 'center', justifyContent: 'center',
-    marginRight: spacing.md, flexShrink: 0
-  },
-  devMenuLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted, flex: 1 }
-});
+          // Dev debug section
+          devSectionHeader: {
+            flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: spacing.sm,
+            paddingBottom: spacing.xs, borderBottomWidth: 1, borderBottomColor: _tc.hairline
+          },
+          devSectionTitle: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted },
+          devMenuRow: {
+            flexDirection: 'row', alignItems: 'center',
+            paddingVertical: spacing.sm, borderBottomWidth: 1,
+            borderBottomColor: _tc.hairline
+          },
+          devMenuIcon: {
+            width: 30, height: 30, borderRadius: 8,
+            backgroundColor: _tc.subtleTint,
+            borderWidth: 1, borderColor: _tc.hairline,
+            alignItems: 'center', justifyContent: 'center',
+            marginRight: spacing.md, flexShrink: 0
+          },
+          devMenuLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted, flex: 1 }
+        });

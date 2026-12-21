@@ -40,7 +40,7 @@ import GlassCard from '../../components/cards/GlassCard';
 import ActionButton from '../../components/actions/ActionButton';
 import { AuthStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -78,6 +78,8 @@ function maskPhone(digits: string, code: string): string {
 }
 
 const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { setMaskedPhone, sendOtp } = useAuthStore();
@@ -212,9 +214,9 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
 
   const inputBorderColor =
     errorKind === 'validation' ?
-      colors.softWarning :
+      _tc.softWarning :
       focused ?
-        colors.gold :
+        _tc.gold :
         'rgba(214, 168, 79, 0.30)';
 
   return (
@@ -234,7 +236,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
 
         {/* Badge pill */}
         <View style={styles.badgePill}>
-          <Icon name="verified-user" size={14} color={colors.gold} />
+          <Icon name="verified-user" size={14} color={_tc.gold} />
           <Text style={styles.badgePillText}>{t("content.auth_onboarding.PhoneLoginContent.SECURE_LOGIN")}</Text>
         </View>
 
@@ -253,7 +255,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
 
             {/* Input row */}
             <View style={[styles.inputRow, { borderBottomColor: inputBorderColor }]}>
-              <Icon name="call" size={20} color={focused ? colors.gold : colors.textMuted} />
+              <Icon name="call" size={20} color={focused ? _tc.gold : _tc.textMuted} />
               {/* Country selector — tappable */}
               <TouchableOpacity accessibilityRole="button"
                 style={styles.countryPart}
@@ -262,7 +264,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
                 >
                 <Text style={styles.countryFlag}>{country.flag}</Text>
                 <Text style={styles.countryCode}>{country.code}</Text>
-                <Icon name="arrow-drop-down" size={18} color={colors.textMuted} />
+                <Icon name="arrow-drop-down" size={18} color={_tc.textMuted} />
               </TouchableOpacity>
               <View style={styles.divider} />
               <TextInput
@@ -271,14 +273,14 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
                 value={displayPhone}
                 onChangeText={handlePhoneChange}
                 placeholder={t("content.auth_onboarding.PhoneLoginContent.PHONE_PLACEHOLDER")}
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor={_tc.textMuted}
                 keyboardType="phone-pad"
                 maxLength={20}
                 returnKeyType="done"
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}
                 onSubmitEditing={handleContinue}
-                selectionColor={colors.gold}
+                selectionColor={_tc.gold}
                 accessibilityLabel={t("accessibility.mobile_number_input")} />
               
             </View>
@@ -291,7 +293,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
         {/* Error */}
         {error &&
         <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.errorRow}>
-            <Icon name="error-outline" size={13} color={colors.softWarning} />
+            <Icon name="error-outline" size={13} color={_tc.softWarning} />
             <Text style={styles.errorText}>{error}</Text>
           </View>
         }
@@ -299,7 +301,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
         {/* Info card */}
         <View style={styles.infoCard}>
           <View style={styles.infoIconWrap}>
-            <Icon name="shield" size={22} color={colors.bronze} />
+            <Icon name="shield" size={22} color={_tc.bronze} />
           </View>
           <View style={styles.infoContent}>
             <Text style={styles.infoTitle}>{t("content.auth_onboarding.PhoneLoginContent.ACCOUNT_PROTECTED")}</Text>
@@ -351,7 +353,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
             <View style={styles.modalHandle} />
             <View style={styles.helpHeaderRow}>
               <View style={styles.helpHeaderIcon}>
-                <Icon name="support-agent" size={22} color={colors.gold} />
+                <Icon name="support-agent" size={22} color={_tc.gold} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.helpTitle}>{t('auth.sign_in_help_title', 'Trouble Signing In?')}</Text>
@@ -362,25 +364,25 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
                 accessibilityLabel={t('common.close', 'Close')}
                 onPress={() => setHelpOpen(false)}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                <Icon name="close" size={22} color={colors.textMuted} />
+                <Icon name="close" size={22} color={_tc.textMuted} />
               </TouchableOpacity>
             </View>
 
             <View style={styles.helpTipsCard}>
               <View style={styles.helpTipRow}>
-                <Icon name="dialpad" size={16} color={colors.gold} />
+                <Icon name="dialpad" size={16} color={_tc.gold} />
                 <Text style={styles.helpTipText}>
                   {t('auth.help_tip_number', 'Enter your 10-digit mobile number and verify the country code (+91 for India).')}
                 </Text>
               </View>
               <View style={styles.helpTipRow}>
-                <Icon name="sms" size={16} color={colors.gold} />
+                <Icon name="sms" size={16} color={_tc.gold} />
                 <Text style={styles.helpTipText}>
                   {t('auth.help_tip_sms', 'Wait up to 30 seconds for the SMS OTP and ensure spam/DND blocks are off.')}
                 </Text>
               </View>
               <View style={styles.helpTipRow}>
-                <Icon name="wifi" size={16} color={colors.gold} />
+                <Icon name="wifi" size={16} color={_tc.gold} />
                 <Text style={styles.helpTipText}>
                   {t('auth.help_tip_network', 'Check mobile data or Wi-Fi connectivity if OTP request times out.')}
                 </Text>
@@ -392,7 +394,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
                 accessibilityRole="button"
                 style={styles.helpActionBtn}
                 onPress={handleOpenSupportEmail}>
-                <Icon name="email" size={18} color={colors.gold} />
+                <Icon name="email" size={18} color={_tc.gold} />
                 <Text style={styles.helpActionText}>{t('auth.email_support', 'Email Support')}</Text>
               </TouchableOpacity>
               {supportPhone ? (
@@ -400,8 +402,8 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
                   accessibilityRole="button"
                   style={styles.helpActionBtn}
                   onPress={handleOpenSupportCall}>
-                  <Icon name="call" size={18} color={colors.safetyGreen} />
-                  <Text style={[styles.helpActionText, { color: colors.safetyGreen }]}>{t('auth.call_helpline', 'Call Helpline')}</Text>
+                  <Icon name="call" size={18} color={_tc.safetyGreen} />
+                  <Text style={[styles.helpActionText, { color: _tc.safetyGreen }]}>{t('auth.call_helpline', 'Call Helpline')}</Text>
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -445,7 +447,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
                   <Text style={styles.countryRowName}>{item.name}</Text>
                   <Text style={styles.countryRowCode}>{item.code}</Text>
                   {country.name === item.name &&
-                <Icon name="check" size={16} color={colors.gold} />
+                <Icon name="check" size={16} color={_tc.gold} />
                 }
                 </TouchableOpacity>
               } />
@@ -456,343 +458,343 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
 
 };
 
-const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.rootBg
-  },
-  comingSoonOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: spacing.lg,
-  },
-  comingSoonCard: {
-    width: '100%',
-    maxWidth: 360,
-    padding: spacing.xl,
-    alignItems: 'center',
-    borderRadius: radius.lg,
-    backgroundColor: colors.secondaryBg,
-    borderWidth: 1,
-    borderColor: 'rgba(214, 168, 79, 0.30)',
-  },
-  comingSoonIconWrap: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: 'rgba(214, 168, 79, 0.12)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: spacing.md,
-  },
-  comingSoonTitle: {
-    ...textStyles.headlineSm,
-    color: colors.gold,
-    textAlign: 'center',
-    marginBottom: spacing.sm,
-  },
-  comingSoonBody: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 20,
-    marginBottom: spacing.lg,
-  },
-  comingSoonBtn: {
-    width: '100%',
-    paddingVertical: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.gold,
-    alignItems: 'center',
-  },
-  comingSoonBtnText: {
-    ...textStyles.labelMd,
-    color: colors.rootBg,
-    fontWeight: '700',
-  },
-  topGlow: {
-    position: 'absolute',
-    top: -40,
-    left: 0,
-    right: 0,
-    height: 240,
-    backgroundColor: 'rgba(214, 168, 79, 0.06)',
-    borderBottomLeftRadius: 160,
-    borderBottomRightRadius: 160,
-    zIndex: 0
-  },
-  scroll: {
-    flex: 1
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.xl
-  },
-  badgePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-    alignSelf: 'flex-start',
-    marginBottom: spacing.sm
-  },
-  badgePillText: {
-    ...textStyles.labelSm,
-    color: colors.gold
-  },
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    marginBottom: spacing.xs,
-    lineHeight: 34
-  },
-  subBody: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    marginBottom: spacing.sm,
-    lineHeight: 20
-  },
-  phoneCard: {
-    marginBottom: spacing.xs
-  },
-  inputLabel: {
-    ...textStyles.labelSm,
-    color: colors.textMuted,
-    marginBottom: spacing.sm
-  },
-  inputRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    borderBottomWidth: 1.5,
-    paddingBottom: spacing.sm
-  },
-  countryPart: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    paddingVertical: 2
-  },
-  countryFlag: {
-    fontSize: 18,
-    marginRight: 2
-  },
-  countryCode: {
-    ...textStyles.bodyMd,
-    color: colors.textPrimary,
-    fontWeight: '600'
-  },
-  divider: {
-    width: 1,
-    height: 20,
-    backgroundColor: 'rgba(184, 192, 204, 0.25)',
-    marginHorizontal: spacing.xs
-  },
-  phoneInput: {
-    flex: 1,
-    ...textStyles.bodyLg,
-    color: colors.textPrimary,
-    paddingVertical: 0,
-    letterSpacing: 1
-  },
-  inputFooter: {
-    ...textStyles.labelXs,
-    color: 'rgba(126, 136, 150, 0.70)',
-    marginTop: spacing.md
-  },
-  errorRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.xs,
-    marginTop: spacing.xs,
-    marginBottom: spacing.md,
-    paddingHorizontal: spacing.xs
-  },
-  errorText: {
-    ...textStyles.labelXs,
-    color: colors.softWarning,
-    flex: 1,
-    lineHeight: 18
-  },
-  infoCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    backgroundColor: 'rgba(16, 27, 45, 0.50)',
-    borderWidth: 1,
-    borderColor: 'rgba(184, 192, 204, 0.12)',
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    marginBottom: spacing.lg
-  },
-  infoIconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.cardSurface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0
-  },
-  infoContent: {
-    flex: 1,
-    gap: spacing.xs
-  },
-  infoTitle: {
-    ...textStyles.labelMd,
-    color: colors.textPrimary
-  },
-  infoBody: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    lineHeight: 18
-  },
-  footer: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
-    backgroundColor: colors.rootBg,
-    gap: spacing.xs
-  },
-  helpBtn: {
-    alignItems: 'center',
-    paddingVertical: spacing.sm
-  },
-  helpText: {
-    ...textStyles.labelMd,
-    color: colors.textMuted
-  },
-  termsText: {
-    ...textStyles.labelXs,
-    color: 'rgba(126, 136, 150, 0.60)',
-    textAlign: 'center',
-    lineHeight: 18
-  },
-  termsLink: {
-    textDecorationLine: 'underline',
-    color: colors.textMuted
-  },
-  // Country picker modal
-  modalOverlay: {
-    flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end'
-  },
-  modalSheet: {
-    backgroundColor: colors.secondaryBg,
-    borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl,
-    paddingTop: spacing.sm, paddingBottom: spacing.xxxl,
-    borderTopWidth: 1, borderColor: colors.border,
-    maxHeight: '75%'
-  },
-  modalHandle: {
-    width: 36, height: 4, borderRadius: 2,
-    backgroundColor: colors.border, alignSelf: 'center', marginBottom: spacing.md
-  },
-  modalTitle: {
-    ...textStyles.labelLg, color: colors.textPrimary,
-    paddingHorizontal: spacing.lg, marginBottom: spacing.md
-  },
-  countryRow: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-    borderBottomWidth: 1, borderBottomColor: colors.borderSubtle
-  },
-  countryRowSelected: {
-    backgroundColor: `${colors.gold}10`
-  },
-  countryRowFlag: { fontSize: 22 },
-  countryRowName: { flex: 1, ...textStyles.bodyMd, color: colors.textPrimary },
-  countryRowCode: { ...textStyles.labelMd, color: colors.textMuted, minWidth: 44, textAlign: 'right' },
-  helpSheet: {
-    backgroundColor: colors.secondaryBg,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.xxxl,
-    borderTopWidth: 1,
-    borderColor: colors.border,
-  },
-  helpHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    marginBottom: spacing.md,
-  },
-  helpHeaderIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: 'rgba(214, 168, 79, 0.14)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  helpTitle: {
-    ...textStyles.headlineSm,
-    color: colors.textPrimary,
-  },
-  helpSubtitle: {
-    ...textStyles.bodySm,
-    color: colors.textMuted,
-    marginTop: 2,
-  },
-  helpTipsCard: {
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    padding: spacing.md,
-    gap: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  helpTipRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-  },
-  helpTipText: {
-    flex: 1,
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    lineHeight: 19,
-  },
-  helpActionsRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  helpActionBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    paddingVertical: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  helpActionText: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-  },
-  helpMetaText: {
-    ...textStyles.labelXs,
-    color: colors.textMuted,
-    textAlign: 'center',
-    marginBottom: spacing.md,
-  },
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          safe: {
+            flex: 1,
+            backgroundColor: _tc.rootBg
+          },
+          comingSoonOverlay: {
+            flex: 1,
+            backgroundColor: 'rgba(0, 0, 0, 0.75)',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: spacing.lg,
+          },
+          comingSoonCard: {
+            width: '100%',
+            maxWidth: 360,
+            padding: spacing.xl,
+            alignItems: 'center',
+            borderRadius: radius.lg,
+            backgroundColor: _tc.secondaryBg,
+            borderWidth: 1,
+            borderColor: 'rgba(214, 168, 79, 0.30)',
+          },
+          comingSoonIconWrap: {
+            width: 64,
+            height: 64,
+            borderRadius: 32,
+            backgroundColor: 'rgba(214, 168, 79, 0.12)',
+            justifyContent: 'center',
+            alignItems: 'center',
+            marginBottom: spacing.md,
+          },
+          comingSoonTitle: {
+            ...textStyles.headlineSm,
+            color: _tc.gold,
+            textAlign: 'center',
+            marginBottom: spacing.sm,
+          },
+          comingSoonBody: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            textAlign: 'center',
+            lineHeight: 20,
+            marginBottom: spacing.lg,
+          },
+          comingSoonBtn: {
+            width: '100%',
+            paddingVertical: spacing.md,
+            borderRadius: radius.md,
+            backgroundColor: _tc.gold,
+            alignItems: 'center',
+          },
+          comingSoonBtnText: {
+            ...textStyles.labelMd,
+            color: _tc.rootBg,
+            fontWeight: '700',
+          },
+          topGlow: {
+            position: 'absolute',
+            top: -40,
+            left: 0,
+            right: 0,
+            height: 240,
+            backgroundColor: 'rgba(214, 168, 79, 0.06)',
+            borderBottomLeftRadius: 160,
+            borderBottomRightRadius: 160,
+            zIndex: 0
+          },
+          scroll: {
+            flex: 1
+          },
+          scrollContent: {
+            flexGrow: 1,
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.sm,
+            paddingBottom: spacing.xl
+          },
+          badgePill: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.borderSubtle,
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 5,
+            alignSelf: 'flex-start',
+            marginBottom: spacing.sm
+          },
+          badgePillText: {
+            ...textStyles.labelSm,
+            color: _tc.gold
+          },
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            marginBottom: spacing.xs,
+            lineHeight: 34
+          },
+          subBody: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            marginBottom: spacing.sm,
+            lineHeight: 20
+          },
+          phoneCard: {
+            marginBottom: spacing.xs
+          },
+          inputLabel: {
+            ...textStyles.labelSm,
+            color: _tc.textMuted,
+            marginBottom: spacing.sm
+          },
+          inputRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.sm,
+            borderBottomWidth: 1.5,
+            paddingBottom: spacing.sm
+          },
+          countryPart: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 2,
+            paddingVertical: 2
+          },
+          countryFlag: {
+            fontSize: 18,
+            marginRight: 2
+          },
+          countryCode: {
+            ...textStyles.bodyMd,
+            color: _tc.textPrimary,
+            fontWeight: '600'
+          },
+          divider: {
+            width: 1,
+            height: 20,
+            backgroundColor: 'rgba(184, 192, 204, 0.25)',
+            marginHorizontal: spacing.xs
+          },
+          phoneInput: {
+            flex: 1,
+            ...textStyles.bodyLg,
+            color: _tc.textPrimary,
+            paddingVertical: 0,
+            letterSpacing: 1
+          },
+          inputFooter: {
+            ...textStyles.labelXs,
+            color: 'rgba(126, 136, 150, 0.70)',
+            marginTop: spacing.md
+          },
+          errorRow: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.xs,
+            marginTop: spacing.xs,
+            marginBottom: spacing.md,
+            paddingHorizontal: spacing.xs
+          },
+          errorText: {
+            ...textStyles.labelXs,
+            color: _tc.softWarning,
+            flex: 1,
+            lineHeight: 18
+          },
+          infoCard: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.md,
+            backgroundColor: _tc.glassBg,
+            borderWidth: 1,
+            borderColor: 'rgba(184, 192, 204, 0.12)',
+            borderRadius: radius.lg,
+            padding: spacing.lg,
+            marginBottom: spacing.lg
+          },
+          infoIconWrap: {
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            backgroundColor: _tc.cardSurface,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0
+          },
+          infoContent: {
+            flex: 1,
+            gap: spacing.xs
+          },
+          infoTitle: {
+            ...textStyles.labelMd,
+            color: _tc.textPrimary
+          },
+          infoBody: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            lineHeight: 18
+          },
+          footer: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.sm,
+            paddingBottom: spacing.md,
+            borderTopWidth: 1,
+            borderTopColor: _tc.hairline,
+            backgroundColor: _tc.rootBg,
+            gap: spacing.xs
+          },
+          helpBtn: {
+            alignItems: 'center',
+            paddingVertical: spacing.sm
+          },
+          helpText: {
+            ...textStyles.labelMd,
+            color: _tc.textMuted
+          },
+          termsText: {
+            ...textStyles.labelXs,
+            color: 'rgba(126, 136, 150, 0.60)',
+            textAlign: 'center',
+            lineHeight: 18
+          },
+          termsLink: {
+            textDecorationLine: 'underline',
+            color: _tc.textMuted
+          },
+          // Country picker modal
+          modalOverlay: {
+            flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end'
+          },
+          modalSheet: {
+            backgroundColor: _tc.secondaryBg,
+            borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl,
+            paddingTop: spacing.sm, paddingBottom: spacing.xxxl,
+            borderTopWidth: 1, borderColor: _tc.border,
+            maxHeight: '75%'
+          },
+          modalHandle: {
+            width: 36, height: 4, borderRadius: 2,
+            backgroundColor: _tc.border, alignSelf: 'center', marginBottom: spacing.md
+          },
+          modalTitle: {
+            ...textStyles.labelLg, color: _tc.textPrimary,
+            paddingHorizontal: spacing.lg, marginBottom: spacing.md
+          },
+          countryRow: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
+            borderBottomWidth: 1, borderBottomColor: _tc.borderSubtle
+          },
+          countryRowSelected: {
+            backgroundColor: `${_tc.gold}10`
+          },
+          countryRowFlag: { fontSize: 22 },
+          countryRowName: { flex: 1, ...textStyles.bodyMd, color: _tc.textPrimary },
+          countryRowCode: { ...textStyles.labelMd, color: _tc.textMuted, minWidth: 44, textAlign: 'right' },
+          helpSheet: {
+            backgroundColor: _tc.secondaryBg,
+            borderTopLeftRadius: radius.xl,
+            borderTopRightRadius: radius.xl,
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.sm,
+            paddingBottom: spacing.xxxl,
+            borderTopWidth: 1,
+            borderColor: _tc.border,
+          },
+          helpHeaderRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.md,
+            marginBottom: spacing.md,
+          },
+          helpHeaderIcon: {
+            width: 42,
+            height: 42,
+            borderRadius: 21,
+            backgroundColor: 'rgba(214, 168, 79, 0.14)',
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          helpTitle: {
+            ...textStyles.headlineSm,
+            color: _tc.textPrimary,
+          },
+          helpSubtitle: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted,
+            marginTop: 2,
+          },
+          helpTipsCard: {
+            backgroundColor: _tc.cardSurface,
+            borderRadius: radius.lg,
+            borderWidth: 1,
+            borderColor: _tc.borderSubtle,
+            padding: spacing.md,
+            gap: spacing.sm,
+            marginBottom: spacing.md,
+          },
+          helpTipRow: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.sm,
+          },
+          helpTipText: {
+            flex: 1,
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            lineHeight: 19,
+          },
+          helpActionsRow: {
+            flexDirection: 'row',
+            gap: spacing.sm,
+            marginBottom: spacing.sm,
+          },
+          helpActionBtn: {
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: spacing.xs,
+            paddingVertical: spacing.md,
+            borderRadius: radius.md,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+          },
+          helpActionText: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+          },
+          helpMetaText: {
+            ...textStyles.labelXs,
+            color: _tc.textMuted,
+            textAlign: 'center',
+            marginBottom: spacing.md,
+          },
+        });
 
 export default PhoneLoginScreen;

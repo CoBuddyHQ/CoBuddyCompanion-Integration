@@ -34,7 +34,7 @@ import GlassCard from '../../components/cards/GlassCard';
 import ActionButton from '../../components/actions/ActionButton';
 import { OnboardingStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -46,6 +46,8 @@ import OnboardingPolicyModal, { type OnboardingPolicyDocType } from '../../compo
 type Props = StackScreenProps<OnboardingStackParamList, typeof Routes.TERMS_CONSENT>;
 
 const TermsConsentScreen: React.FC<Props> = ({ navigation }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
 
   const checkboxLabels = useMemo(() => {
@@ -116,7 +118,7 @@ const TermsConsentScreen: React.FC<Props> = ({ navigation }) => {
 
         {/* Badge pill */}
         <View style={styles.badgePill}>
-          <Icon name="verified-user" size={14} color={colors.gold} />
+          <Icon name="verified-user" size={14} color={_tc.gold} />
           <Text style={styles.badgePillText}> {t('onboarding.required_before_application')} </Text>
         </View>
 
@@ -135,7 +137,7 @@ const TermsConsentScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.policyList}>
             {((Array.isArray(t("content.auth_onboarding.TermsConsentContent.POLICY_ITEMS", { returnObjects: true })) ? (t("content.auth_onboarding.TermsConsentContent.POLICY_ITEMS", { returnObjects: true }) as any[]) : [])).map((item, idx) =>
             <View key={`ui-opt-${idx}-${idx}`} style={styles.policyRow}>
-                <Icon name={item.icon} size={22} color={colors.gold} />
+                <Icon name={item.icon} size={22} color={_tc.gold} />
                 <View style={styles.policyContent}>
                   <Text style={styles.policyTitle}>{item.title}</Text>
                   <Text style={styles.policyBody}>{item.body}</Text>
@@ -158,7 +160,7 @@ const TermsConsentScreen: React.FC<Props> = ({ navigation }) => {
             accessibilityLabel={label}>
               <View style={[styles.checkbox, checked[idx] && styles.checkboxChecked]}>
                 {checked[idx] &&
-              <Icon name="check" size={14} color={colors.rootBg} />
+              <Icon name="check" size={14} color={_tc.rootBg} />
               }
               </View>
               <Text style={styles.checkLabel}>{label}</Text>
@@ -183,7 +185,7 @@ const TermsConsentScreen: React.FC<Props> = ({ navigation }) => {
 
         {/* Info note card */}
         <View style={styles.infoCard}>
-          <Icon name="lock" size={20} color={colors.textMuted} />
+          <Icon name="lock" size={20} color={_tc.textMuted} />
           <View style={styles.infoContent}>
             <Text style={styles.infoTitle}> {t('onboarding.your_information_is_protected')} </Text>
             <Text style={styles.infoBody}>
@@ -221,185 +223,185 @@ const TermsConsentScreen: React.FC<Props> = ({ navigation }) => {
 
 };
 
-const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.rootBg
-  },
-  scroll: { flex: 1 },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.massive
-  },
-  badgePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 6,
-    alignSelf: 'flex-start',
-    marginBottom: spacing.md
-  },
-  badgePillText: {
-    ...textStyles.labelSm,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5
-  },
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    marginBottom: spacing.sm,
-    lineHeight: 36
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    marginBottom: spacing.xxl,
-    lineHeight: 22
-  },
-  agreementCard: {
-    marginBottom: spacing.xxl
-  },
-  agreementTitle: {
-    ...textStyles.headlineMd,
-    color: colors.textPrimary,
-    marginBottom: spacing.sm
-  },
-  agreementBody: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    lineHeight: 18,
-    marginBottom: spacing.xl
-  },
-  policyList: {
-    gap: spacing.lg
-  },
-  policyRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.lg
-  },
-  policyContent: {
-    flex: 1,
-    gap: spacing.xs
-  },
-  policyTitle: {
-    ...textStyles.labelMd,
-    color: colors.textPrimary
-  },
-  policyBody: {
-    ...textStyles.bodyXs,
-    color: colors.textSecondary,
-    lineHeight: 16
-  },
-  checkboxSection: {
-    gap: spacing.lg,
-    marginBottom: spacing.xxl
-  },
-  checkRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md
-  },
-  checkbox: {
-    width: 20,
-    height: 20,
-    borderRadius: 4,
-    borderWidth: 2,
-    borderColor: 'rgba(184, 192, 204, 0.30)',
-    backgroundColor: 'transparent',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-    marginTop: 2
-  },
-  checkboxChecked: {
-    backgroundColor: colors.gold,
-    borderColor: colors.gold
-  },
-  checkLabel: {
-    ...textStyles.bodyMd,
-    color: colors.textPrimary,
-    flex: 1,
-    lineHeight: 22
-  },
-  linksRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
-    marginBottom: spacing.xxl
-  },
-  linkText: {
-    ...textStyles.labelSm,
-    color: colors.textMuted,
-    textDecorationLine: 'underline',
-    paddingHorizontal: 2,
-    flexShrink: 1
-  },
-  linkDot: {
-    ...textStyles.labelSm,
-    color: colors.textMuted
-  },
-  infoCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    backgroundColor: 'rgba(39, 42, 44, 0.30)',
-    borderWidth: 1,
-    borderColor: 'rgba(184, 192, 204, 0.08)',
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    marginBottom: spacing.xxl
-  },
-  infoContent: {
-    flex: 1,
-    gap: spacing.xs
-  },
-  infoTitle: {
-    ...textStyles.labelMd,
-    color: colors.textPrimary
-  },
-  infoBody: {
-    ...textStyles.bodyXs,
-    color: colors.textSecondary,
-    lineHeight: 16
-  },
-  ctaArea: {
-    gap: spacing.md,
-    alignItems: 'center'
-  },
-  disabledNote: {
-    ...textStyles.labelXs,
-    color: colors.textMuted,
-    textAlign: 'center'
-  },
-  reviewLaterBtn: {
-    width: '100%',
-    alignItems: 'center',
-    paddingVertical: spacing.md,
-    borderWidth: 1.5,
-    borderColor: colors.bronze,
-    borderRadius: radius.sm
-  },
-  reviewLaterText: {
-    ...textStyles.labelMd,
-    color: colors.bronze
-  },
-  consentNote: {
-    ...textStyles.labelXs,
-    color: 'rgba(126, 136, 150, 0.60)',
-    textAlign: 'center',
-    lineHeight: 16
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          safe: {
+            flex: 1,
+            backgroundColor: _tc.rootBg
+          },
+          scroll: { flex: 1 },
+          scrollContent: {
+            flexGrow: 1,
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.xl,
+            paddingBottom: spacing.massive
+          },
+          badgePill: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.borderSubtle,
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 6,
+            alignSelf: 'flex-start',
+            marginBottom: spacing.md
+          },
+          badgePillText: {
+            ...textStyles.labelSm,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 0.5
+          },
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            marginBottom: spacing.sm,
+            lineHeight: 36
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            marginBottom: spacing.xxl,
+            lineHeight: 22
+          },
+          agreementCard: {
+            marginBottom: spacing.xxl
+          },
+          agreementTitle: {
+            ...textStyles.headlineMd,
+            color: _tc.textPrimary,
+            marginBottom: spacing.sm
+          },
+          agreementBody: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            lineHeight: 18,
+            marginBottom: spacing.xl
+          },
+          policyList: {
+            gap: spacing.lg
+          },
+          policyRow: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.lg
+          },
+          policyContent: {
+            flex: 1,
+            gap: spacing.xs
+          },
+          policyTitle: {
+            ...textStyles.labelMd,
+            color: _tc.textPrimary
+          },
+          policyBody: {
+            ...textStyles.bodyXs,
+            color: _tc.textSecondary,
+            lineHeight: 16
+          },
+          checkboxSection: {
+            gap: spacing.lg,
+            marginBottom: spacing.xxl
+          },
+          checkRow: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.md
+          },
+          checkbox: {
+            width: 20,
+            height: 20,
+            borderRadius: 4,
+            borderWidth: 2,
+            borderColor: 'rgba(184, 192, 204, 0.30)',
+            backgroundColor: 'transparent',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            marginTop: 2
+          },
+          checkboxChecked: {
+            backgroundColor: _tc.gold,
+            borderColor: _tc.gold
+          },
+          checkLabel: {
+            ...textStyles.bodyMd,
+            color: _tc.textPrimary,
+            flex: 1,
+            lineHeight: 22
+          },
+          linksRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexWrap: 'wrap',
+            gap: spacing.xs,
+            marginBottom: spacing.xxl
+          },
+          linkText: {
+            ...textStyles.labelSm,
+            color: _tc.textMuted,
+            textDecorationLine: 'underline',
+            paddingHorizontal: 2,
+            flexShrink: 1
+          },
+          linkDot: {
+            ...textStyles.labelSm,
+            color: _tc.textMuted
+          },
+          infoCard: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.md,
+            backgroundColor: 'rgba(39, 42, 44, 0.30)',
+            borderWidth: 1,
+            borderColor: 'rgba(184, 192, 204, 0.08)',
+            borderRadius: radius.xl,
+            padding: spacing.lg,
+            marginBottom: spacing.xxl
+          },
+          infoContent: {
+            flex: 1,
+            gap: spacing.xs
+          },
+          infoTitle: {
+            ...textStyles.labelMd,
+            color: _tc.textPrimary
+          },
+          infoBody: {
+            ...textStyles.bodyXs,
+            color: _tc.textSecondary,
+            lineHeight: 16
+          },
+          ctaArea: {
+            gap: spacing.md,
+            alignItems: 'center'
+          },
+          disabledNote: {
+            ...textStyles.labelXs,
+            color: _tc.textMuted,
+            textAlign: 'center'
+          },
+          reviewLaterBtn: {
+            width: '100%',
+            alignItems: 'center',
+            paddingVertical: spacing.md,
+            borderWidth: 1.5,
+            borderColor: _tc.bronze,
+            borderRadius: radius.sm
+          },
+          reviewLaterText: {
+            ...textStyles.labelMd,
+            color: _tc.bronze
+          },
+          consentNote: {
+            ...textStyles.labelXs,
+            color: 'rgba(126, 136, 150, 0.60)',
+            textAlign: 'center',
+            lineHeight: 16
+          }
+        });
 
 export default TermsConsentScreen;

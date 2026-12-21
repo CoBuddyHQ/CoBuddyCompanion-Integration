@@ -17,7 +17,7 @@ import { useApplicationStore } from '../../store/slices/applicationStore';
 import { useAuthStore } from '../../store/slices/authStore';
 import { KycService } from '../../services/api/services/kyc.service';
 
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -47,6 +47,8 @@ const normalizeReviewStepStatus = (raw: unknown): keyof typeof STATUS_COLORS => 
 };
 
 export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const { profileReviewStatus, setProfileReviewStatus, setVerificationStatus } = useApplicationStore();
   const { setAuthStatus } = useAuthStore();
@@ -154,22 +156,22 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
           <RefreshControl
             refreshing={refreshing}
             onRefresh={() => void syncReviewStatusFromServer(true)}
-            tintColor={colors.gold}
+            tintColor={_tc.gold}
           />
         }
       >
 
         {/* ── Hero ── */}
         <View style={styles.stepBadge}>
-          <Icon name="adjust" size={14} color={colors.gold} />
+          <Icon name="adjust" size={14} color={_tc.gold} />
           <Text style={styles.stepBadgeText}>{t("content.application_kyc.ProfileReviewPendingContent.STEP_LABEL")}</Text>
         </View>
         <View style={styles.heroWrap}>
           <View style={styles.heroCircle}>
-            <Icon name="hourglass-top" size={44} color={colors.warningAmber} />
+            <Icon name="hourglass-top" size={44} color={_tc.warningAmber} />
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="admin-panel-settings" size={16} color={colors.gold} />
+            <Icon name="admin-panel-settings" size={16} color={_tc.gold} />
           </View>
         </View>
 
@@ -177,7 +179,7 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
 
         {/* ── Status badge ── */}
         <View style={styles.statusBadge}>
-          <Icon name="schedule" size={14} color={colors.warningAmber} />
+          <Icon name="schedule" size={14} color={_tc.warningAmber} />
           <Text style={styles.statusBadgeText}>
             {kycStatusLabel || t("content.application_kyc.ProfileReviewPendingContent.STATUS_BADGE")}
           </Text>
@@ -188,7 +190,7 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
 
         {statusError ? (
           <GlassCard style={styles.noteCard}>
-            <Text style={[styles.noteText, { color: colors.softWarning }]}>{statusError}</Text>
+            <Text style={[styles.noteText, { color: _tc.softWarning }]}>{statusError}</Text>
           </GlassCard>
         ) : pendingStepDetail || idVerified !== null ? (
           <GlassCard style={styles.noteCard}>
@@ -205,7 +207,7 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
           <Text style={styles.cardTitle}>{t("content.application_kyc.ProfileReviewPendingContent.STATUS_TITLE").toUpperCase()}</Text>
           <View style={styles.statusLabelRow}>
             <View style={styles.statusLabelIconWrap}>
-              <Icon name="admin-panel-settings" size={20} color={colors.gold} />
+              <Icon name="admin-panel-settings" size={20} color={_tc.gold} />
             </View>
             <View style={styles.statusLabelContent}>
               <Text style={styles.statusLabel}>{t("content.application_kyc.ProfileReviewPendingContent.STATUS_LABEL")}</Text>
@@ -215,7 +217,7 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
           <View style={styles.statusItemList}>
             {((Array.isArray(t("content.application_kyc.ProfileReviewPendingContent.STATUS_ITEMS", { returnObjects: true })) ? (t("content.application_kyc.ProfileReviewPendingContent.STATUS_ITEMS", { returnObjects: true }) as any[]) : [])).map((item, index) => {
               const s = normalizeReviewStepStatus(item?.status);
-              const labelColor = s === 'pending' ? colors.textSecondary : STATUS_COLORS[s];
+              const labelColor = s === 'pending' ? _tc.textSecondary : STATUS_COLORS[s];
               return (
                 <View key={`ui-opt-${index}-${item.label}`} style={styles.statusItemRow}>
                   <Icon name={STATUS_ICONS[s] as any} size={18} color={labelColor} style={styles.statusItemIcon} />
@@ -238,7 +240,7 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
             {((Array.isArray(t("content.application_kyc.ProfileReviewPendingContent.REVIEW_ITEMS", { returnObjects: true })) ? (t("content.application_kyc.ProfileReviewPendingContent.REVIEW_ITEMS", { returnObjects: true }) as any[]) : [])).map((item, index) =>
             <View key={`ui-opt-${index}-${item.label}`} style={styles.itemRow}>
                 <View style={styles.itemIconWrap}>
-                  <Icon name={item.icon as any} size={22} color={colors.gold} />
+                  <Icon name={item.icon as any} size={22} color={_tc.gold} />
                 </View>
                 <View style={styles.itemContent}>
                   <Text style={styles.itemLabel}>{item.label}</Text>
@@ -257,7 +259,7 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
             <React.Fragment key={`ui-opt-${i}-${step}`}>
                 <View style={styles.timelineStep}>
                   <View style={[styles.timelineDot, i === 0 && styles.timelineDotDone, i === 1 && styles.timelineDotActive]}>
-                    <Icon name={i === 0 ? 'task-alt' : i === 1 ? 'manage-search' : 'workspace-premium'} size={14} color={i === 0 ? '#fff' : i === 1 ? colors.gold : colors.textMuted} />
+                    <Icon name={i === 0 ? 'task-alt' : i === 1 ? 'manage-search' : 'workspace-premium'} size={14} color={i === 0 ? '#fff' : i === 1 ? _tc.gold : _tc.textMuted} />
                   </View>
                   <Text style={[styles.timelineLabel, i === 1 && styles.timelineLabelActive]}>{step}</Text>
                 </View>
@@ -271,7 +273,7 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
         <GlassCard style={styles.noteCard}>
           <View style={styles.noteRow}>
             <View style={styles.noteIconWrap}>
-              <Icon name="lock" size={spacing.iconMd} color={colors.gold} />
+              <Icon name="lock" size={spacing.iconMd} color={_tc.gold} />
             </View>
             <Text style={styles.noteText}>{t("content.application_kyc.ProfileReviewPendingContent.EDITING_NOTE")}</Text>
           </View>
@@ -316,94 +318,94 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
 
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88, height: 88, borderRadius: 44, backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: `${colors.warningAmber}40`, alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.warningAmber, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
-  },
-  heroBadge: {
-    position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
-    backgroundColor: colors.secondaryBg, borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88, height: 88, borderRadius: 44, backgroundColor: _tc.cardSurface,
+            borderWidth: 1, borderColor: `${_tc.warningAmber}40`, alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.warningAmber, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
+          },
+          heroBadge: {
+            position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
+            backgroundColor: _tc.secondaryBg, borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  stepBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
-    backgroundColor: colors.elevatedSurface, borderRadius: radius.full,
-    borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: 6
-  },
-  stepBadgeText: { ...textStyles.labelSm, color: colors.gold },
-  statusBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
-    backgroundColor: colors.warningAmberSubtle, borderRadius: radius.full,
-    borderWidth: 1, borderColor: `${colors.warningAmber}30`, paddingHorizontal: spacing.md, paddingVertical: 6
-  },
-  statusBadgeText: { ...textStyles.labelMd, color: colors.warningAmber },
+          stepBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
+            backgroundColor: _tc.elevatedSurface, borderRadius: radius.full,
+            borderWidth: 1, borderColor: _tc.border, paddingHorizontal: spacing.md, paddingVertical: 6
+          },
+          stepBadgeText: { ...textStyles.labelSm, color: _tc.gold },
+          statusBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
+            backgroundColor: _tc.warningAmberSubtle, borderRadius: radius.full,
+            borderWidth: 1, borderColor: `${_tc.warningAmber}30`, paddingHorizontal: spacing.md, paddingVertical: 6
+          },
+          statusBadgeText: { ...textStyles.labelMd, color: _tc.warningAmber },
 
-  headline: { ...textStyles.displayMd, color: colors.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
-  subheadline: { ...textStyles.bodyMd, color: colors.textSecondary, textAlign: 'center' },
+          headline: { ...textStyles.displayMd, color: _tc.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
+          subheadline: { ...textStyles.bodyMd, color: _tc.textSecondary, textAlign: 'center' },
 
-  card: { gap: spacing.md },
-  cardTitle: { ...textStyles.labelMd, color: colors.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
+          card: { gap: spacing.md },
+          cardTitle: { ...textStyles.labelMd, color: _tc.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
 
-  statusLabelRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  statusLabelIconWrap: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  statusLabelContent: { flex: 1, minWidth: 0 },
-  statusLabel: { ...textStyles.labelMd, color: colors.textPrimary, marginBottom: 2 },
-  statusDesc: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 16 },
+          statusLabelRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          statusLabelIconWrap: {
+            width: 36, height: 36, borderRadius: 18, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          statusLabelContent: { flex: 1, minWidth: 0 },
+          statusLabel: { ...textStyles.labelMd, color: _tc.textPrimary, marginBottom: 2 },
+          statusDesc: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 16 },
 
-  statusItemList: { gap: spacing.md, marginTop: spacing.xs },
-  statusItemRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  statusItemIcon: { marginTop: 2, flexShrink: 0 },
-  statusItemContent: { flex: 1, minWidth: 0, gap: 2 },
-  statusItemLabel: { ...textStyles.labelMd },
-  statusItemDetail: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 17 },
+          statusItemList: { gap: spacing.md, marginTop: spacing.xs },
+          statusItemRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+          statusItemIcon: { marginTop: 2, flexShrink: 0 },
+          statusItemContent: { flex: 1, minWidth: 0, gap: 2 },
+          statusItemLabel: { ...textStyles.labelMd },
+          statusItemDetail: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 17 },
 
-  itemList: { gap: spacing.md },
-  itemRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  itemIconWrap: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  itemContent: { flex: 1 },
-  itemLabel: { ...textStyles.labelMd, color: colors.textPrimary, marginBottom: 2 },
-  itemDesc: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 16 },
+          itemList: { gap: spacing.md },
+          itemRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          itemIconWrap: {
+            width: 36, height: 36, borderRadius: 18, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          itemContent: { flex: 1 },
+          itemLabel: { ...textStyles.labelMd, color: _tc.textPrimary, marginBottom: 2 },
+          itemDesc: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 16 },
 
-  timelineRow: { flexDirection: 'row', alignItems: 'center' },
-  timelineStep: { alignItems: 'center', gap: spacing.xs, flex: 1 },
-  timelineDot: {
-    width: 30, height: 30, borderRadius: 15, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center'
-  },
-  timelineDotDone: { backgroundColor: colors.safetyGreen, borderColor: colors.safetyGreen },
-  timelineDotActive: { borderColor: colors.gold },
-  timelineLabel: { ...textStyles.labelSm, color: colors.textSecondary, textAlign: 'center' },
-  timelineLabelActive: { color: colors.gold },
-  timelineConnector: { height: 1, flex: 0.3, backgroundColor: colors.border },
+          timelineRow: { flexDirection: 'row', alignItems: 'center' },
+          timelineStep: { alignItems: 'center', gap: spacing.xs, flex: 1 },
+          timelineDot: {
+            width: 30, height: 30, borderRadius: 15, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center'
+          },
+          timelineDotDone: { backgroundColor: _tc.safetyGreen, borderColor: _tc.safetyGreen },
+          timelineDotActive: { borderColor: _tc.gold },
+          timelineLabel: { ...textStyles.labelSm, color: _tc.textSecondary, textAlign: 'center' },
+          timelineLabelActive: { color: _tc.gold },
+          timelineConnector: { height: 1, flex: 0.3, backgroundColor: _tc.border },
 
-  noteCard: { gap: 0 },
-  noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  noteIconWrap: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  noteText: { flex: 1, ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          noteCard: { gap: 0 },
+          noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          noteIconWrap: {
+            width: 36, height: 36, borderRadius: 18, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          noteText: { flex: 1, ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  notPublicNote: { ...textStyles.labelSm, color: colors.textMuted, textAlign: 'center', fontStyle: 'italic' },
-  bottomPad: { height: spacing.xl },
+          notPublicNote: { ...textStyles.labelSm, color: _tc.textMuted, textAlign: 'center', fontStyle: 'italic' },
+          bottomPad: { height: spacing.xl },
 
-  ctaWrap: {
-    paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.xs
-  },
-  supportBtn: { marginTop: spacing.xs },
-});
+          ctaWrap: {
+            paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.border, gap: spacing.xs
+          },
+          supportBtn: { marginTop: spacing.xs },
+        });

@@ -17,7 +17,7 @@ import GlassCard from '../../components/cards/GlassCard';
 import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -27,7 +27,9 @@ import { navigateToNextApplicationStep } from '../../navigation/applicationFlowR
 
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.PROFILE_SETUP_INTRO>;
 
-export function ProfileSetupIntroScreen({ navigation }: Props): React.JSX.Element {const { t } = useTranslation();
+export function ProfileSetupIntroScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const { setProfileSetupStarted, setCurrentStage, setApplicationResumeTarget, setDraftSaved } = useApplicationStore();
 
   const handleStart = useCallback(() => {
@@ -50,15 +52,15 @@ export function ProfileSetupIntroScreen({ navigation }: Props): React.JSX.Elemen
 
         {/* ── Hero ── */}
         <View style={styles.setupBadge}>
-          <Icon name="edit-note" size={14} color={colors.gold} />
+          <Icon name="edit-note" size={14} color={_tc.gold} />
           <Text style={styles.setupBadgeText}>{t("content.application_kyc.ProfileSetupIntroContent.SETUP_BADGE")}</Text>
         </View>
         <View style={styles.heroWrap}>
           <View style={styles.heroCircle}>
-            <Icon name="badge" size={44} color={colors.gold} />
+            <Icon name="badge" size={44} color={_tc.gold} />
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="person" size={16} color={colors.gold} />
+            <Icon name="person" size={16} color={_tc.gold} />
           </View>
         </View>
 
@@ -76,7 +78,7 @@ export function ProfileSetupIntroScreen({ navigation }: Props): React.JSX.Elemen
             {((Array.isArray(t("content.application_kyc.ProfileSetupIntroContent.SETUP_STEPS", { returnObjects: true })) ? (t("content.application_kyc.ProfileSetupIntroContent.SETUP_STEPS", { returnObjects: true }) as any[]) : [])).map((step, i) =>
             <View key={`ui-opt-${i}-${step.label}`} style={styles.stepRow}>
                 <View style={styles.stepIconWrap}>
-                  <Icon name={step.icon as any} size={22} color={colors.gold} />
+                  <Icon name={step.icon as any} size={22} color={_tc.gold} />
                 </View>
                 <View style={styles.stepContent}>
                   <Text style={styles.stepLabel}>{step.label}</Text>
@@ -91,7 +93,7 @@ export function ProfileSetupIntroScreen({ navigation }: Props): React.JSX.Elemen
         <GlassCard style={styles.noteCard}>
           <View style={styles.noteRow}>
             <View style={styles.noteIconWrap}>
-              <Icon name="workspace-premium" size={spacing.iconMd} color={colors.gold} />
+              <Icon name="workspace-premium" size={spacing.iconMd} color={_tc.gold} />
             </View>
             <Text style={styles.noteText}>{t("content.application_kyc.ProfileSetupIntroContent.REVIEW_NOTE")}</Text>
           </View>
@@ -101,7 +103,7 @@ export function ProfileSetupIntroScreen({ navigation }: Props): React.JSX.Elemen
         <GlassCard style={styles.noteCard}>
           <View style={styles.noteRow}>
             <View style={styles.noteIconWrap}>
-              <Icon name="shield" size={spacing.iconMd} color={colors.gold} />
+              <Icon name="shield" size={spacing.iconMd} color={_tc.gold} />
             </View>
             <Text style={styles.noteText}>{t("content.application_kyc.ProfileSetupIntroContent.STANDARDS_NOTE")}</Text>
           </View>
@@ -132,62 +134,62 @@ export function ProfileSetupIntroScreen({ navigation }: Props): React.JSX.Elemen
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
 
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88, height: 88, borderRadius: 44,
-    backgroundColor: colors.cardSurface, borderWidth: 1, borderColor: `${colors.gold}30`,
-    alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.gold, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
-  },
-  heroBadge: {
-    position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
-    backgroundColor: colors.secondaryBg, borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88, height: 88, borderRadius: 44,
+            backgroundColor: _tc.cardSurface, borderWidth: 1, borderColor: `${_tc.gold}30`,
+            alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.gold, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
+          },
+          heroBadge: {
+            position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
+            backgroundColor: _tc.secondaryBg, borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  setupBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
-    alignSelf: 'center', backgroundColor: `${colors.gold}15`,
-    borderRadius: radius.full, borderWidth: 1, borderColor: `${colors.gold}30`,
-    paddingHorizontal: spacing.md, paddingVertical: 6
-  },
-  setupBadgeText: { ...textStyles.labelMd, color: colors.gold },
+          setupBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
+            alignSelf: 'center', backgroundColor: `${_tc.gold}15`,
+            borderRadius: radius.full, borderWidth: 1, borderColor: `${_tc.gold}30`,
+            paddingHorizontal: spacing.md, paddingVertical: 6
+          },
+          setupBadgeText: { ...textStyles.labelMd, color: _tc.gold },
 
-  headline: { ...textStyles.displayMd, color: colors.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
-  subheadline: { ...textStyles.bodyMd, color: colors.textSecondary, textAlign: 'center' },
+          headline: { ...textStyles.displayMd, color: _tc.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
+          subheadline: { ...textStyles.bodyMd, color: _tc.textSecondary, textAlign: 'center' },
 
-  card: { gap: spacing.md },
-  cardTitle: { ...textStyles.labelMd, color: colors.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
-  cardNote: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          card: { gap: spacing.md },
+          cardTitle: { ...textStyles.labelMd, color: _tc.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
+          cardNote: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  stepList: { gap: spacing.md },
-  stepRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  stepIconWrap: {
-    width: 40, height: 40, borderRadius: 20, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  stepContent: { flex: 1 },
-  stepLabel: { ...textStyles.labelMd, color: colors.textPrimary, marginBottom: 2 },
-  stepDesc: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 16 },
+          stepList: { gap: spacing.md },
+          stepRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+          stepIconWrap: {
+            width: 40, height: 40, borderRadius: 20, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          stepContent: { flex: 1 },
+          stepLabel: { ...textStyles.labelMd, color: _tc.textPrimary, marginBottom: 2 },
+          stepDesc: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 16 },
 
-  noteCard: { gap: 0 },
-  noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  noteIconWrap: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  noteText: { flex: 1, ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          noteCard: { gap: 0 },
+          noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          noteIconWrap: {
+            width: 36, height: 36, borderRadius: 18, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          noteText: { flex: 1, ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  bottomPad: { height: spacing.xl },
-  ctaWrap: {
-    paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.xs
-  },
-  laterBtn: { marginTop: spacing.xs },
-  laterNote: { ...textStyles.labelSm, color: colors.textMuted, textAlign: 'center', fontStyle: 'italic' }
-});
+          bottomPad: { height: spacing.xl },
+          ctaWrap: {
+            paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.border, gap: spacing.xs
+          },
+          laterBtn: { marginTop: spacing.xs },
+          laterNote: { ...textStyles.labelSm, color: _tc.textMuted, textAlign: 'center', fontStyle: 'italic' }
+        });

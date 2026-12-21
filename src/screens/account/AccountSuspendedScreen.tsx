@@ -7,7 +7,7 @@ import { View, Text, TouchableOpacity, StyleSheet, StatusBar, ScrollView } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -17,6 +17,8 @@ import { useAccountStatusStore } from '../../store/slices/accountStatusStore';
 import { useAuthStore } from '../../store/slices/authStore';
 
 export function AccountSuspendedScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -35,7 +37,7 @@ export function AccountSuspendedScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
 
         {/* Hero */}
@@ -51,7 +53,7 @@ export function AccountSuspendedScreen(): React.JSX.Element {
         {reason ? (
           <View style={s.reasonCard}>
             <View style={s.reasonHeader}>
-              <Icon name="report-problem" size={16} color={colors.softWarning} />
+              <Icon name="report-problem" size={16} color={_tc.softWarning} />
               <Text style={s.reasonHeaderText}> {t('account.violation_reason')} </Text>
             </View>
             <Text style={s.reasonBody}>{reason}</Text>
@@ -62,7 +64,7 @@ export function AccountSuspendedScreen(): React.JSX.Element {
         {(latestAppeal || reviewStatus) ? (
           <View style={s.timelineCard}>
             <View style={s.timelineRow}>
-              <Icon name="gavel" size={15} color={colors.textMuted} />
+              <Icon name="gavel" size={15} color={_tc.textMuted} />
               <Text style={s.timelineLabel}>Review Status</Text>
               <Text style={s.timelineValue}>{latestAppeal?.status || reviewStatus || 'Restricted'}</Text>
             </View>
@@ -70,7 +72,7 @@ export function AccountSuspendedScreen(): React.JSX.Element {
               <>
                 <View style={s.sep} />
                 <View style={s.timelineRow}>
-                  <Icon name="confirmation-number" size={15} color={colors.textMuted} />
+                  <Icon name="confirmation-number" size={15} color={_tc.textMuted} />
                   <Text style={s.timelineLabel}>Reference ID</Text>
                   <Text style={s.timelineValue}>{latestAppeal.referenceCode}</Text>
                 </View>
@@ -80,7 +82,7 @@ export function AccountSuspendedScreen(): React.JSX.Element {
               <>
                 <View style={s.sep} />
                 <View style={s.timelineRow}>
-                  <Icon name="notes" size={15} color={colors.textMuted} />
+                  <Icon name="notes" size={15} color={_tc.textMuted} />
                   <Text style={s.timelineLabel}>Note</Text>
                   <Text style={[s.timelineValue, { flex: 1, textAlign: 'right' }]}>{latestAppeal.reviewNote}</Text>
                 </View>
@@ -91,10 +93,10 @@ export function AccountSuspendedScreen(): React.JSX.Element {
 
         {/* CTAs */}
         {policyViolation ? (
-          <TouchableOpacity accessibilityRole="button" style={[s.appealBtn, { borderColor: colors.softWarning, marginBottom: spacing.md }]} activeOpacity={0.85}
+          <TouchableOpacity accessibilityRole="button" style={[s.appealBtn, { borderColor: _tc.softWarning, marginBottom: spacing.md }]} activeOpacity={0.85}
           onPress={() => navigation.navigate(Routes.POLICY_VIOLATION_NOTICE)}>
-            <Icon name="warning" size={17} color={colors.softWarning} style={{ marginRight: 8 }} />
-            <Text style={[s.appealBtnText, { color: colors.softWarning }]}>View Violation Notice</Text>
+            <Icon name="warning" size={17} color={_tc.softWarning} style={{ marginRight: 8 }} />
+            <Text style={[s.appealBtnText, { color: _tc.softWarning }]}>View Violation Notice</Text>
           </TouchableOpacity>
         ) : null}
 
@@ -125,31 +127,31 @@ export function AccountSuspendedScreen(): React.JSX.Element {
 }
 export default AccountSuspendedScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  content: { alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.xxxxl },
-  heroCircle: { width: 110, height: 110, borderRadius: 55,
-    backgroundColor: 'rgba(217,108,108,0.10)', borderWidth: 1.5, borderColor: 'rgba(217,108,108,0.30)',
-    alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
-  title: { fontFamily: fontFamily.playfairBold, fontSize: 26, color: colors.textPrimary, textAlign: 'center', marginBottom: spacing.sm },
-  message: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textMuted, textAlign: 'center', lineHeight: 22, marginBottom: spacing.xl },
-  reasonCard: { width: '100%', backgroundColor: 'rgba(217,108,108,0.06)', borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(217,108,108,0.22)', padding: spacing.lg, marginBottom: spacing.md },
-  reasonHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: spacing.sm },
-  reasonHeaderText: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.softWarning },
-  reasonBody: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, lineHeight: 20 },
-  timelineCard: { width: '100%', backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)', padding: spacing.lg, marginBottom: spacing.xl },
-  timelineRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
-  timelineLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted, flex: 1 },
-  timelineValue: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary },
-  sep: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginVertical: 2 },
-  appealBtn: { width: '100%', height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(217,108,108,0.50)',
-    backgroundColor: 'rgba(217,108,108,0.08)', marginBottom: spacing.sm },
-  appealBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: '#D96C6C' },
-  logoutBtn: { width: '100%', height: 48, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
-  logoutBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textMuted },
-  footerNote: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, textAlign: 'center' },
-  footerEmail: { fontFamily: fontFamily.interBold, color: colors.gold }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          content: { alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.xxxxl },
+          heroCircle: { width: 110, height: 110, borderRadius: 55,
+            backgroundColor: 'rgba(217,108,108,0.10)', borderWidth: 1.5, borderColor: 'rgba(217,108,108,0.30)',
+            alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
+          title: { fontFamily: fontFamily.playfairBold, fontSize: 26, color: _tc.textPrimary, textAlign: 'center', marginBottom: spacing.sm },
+          message: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textMuted, textAlign: 'center', lineHeight: 22, marginBottom: spacing.xl },
+          reasonCard: { width: '100%', backgroundColor: 'rgba(217,108,108,0.06)', borderRadius: radius.xl,
+            borderWidth: 1, borderColor: 'rgba(217,108,108,0.22)', padding: spacing.lg, marginBottom: spacing.md },
+          reasonHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: spacing.sm },
+          reasonHeaderText: { fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.softWarning },
+          reasonBody: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, lineHeight: 20 },
+          timelineCard: { width: '100%', backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, padding: spacing.lg, marginBottom: spacing.xl },
+          timelineRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
+          timelineLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted, flex: 1 },
+          timelineValue: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textPrimary },
+          sep: { height: 1, backgroundColor: _tc.subtleTint, marginVertical: 2 },
+          appealBtn: { width: '100%', height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(217,108,108,0.50)',
+            backgroundColor: 'rgba(217,108,108,0.08)', marginBottom: spacing.sm },
+          appealBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: '#D96C6C' },
+          logoutBtn: { width: '100%', height: 48, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
+          logoutBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textMuted },
+          footerNote: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, textAlign: 'center' },
+          footerEmail: { fontFamily: fontFamily.interBold, color: _tc.gold }
+        });

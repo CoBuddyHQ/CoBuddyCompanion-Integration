@@ -21,7 +21,7 @@ import ScreenTopBar from '../../components/layout/ScreenTopBar';
 import ActionButton from '../../components/actions/ActionButton';
 import { AuthStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -37,6 +37,8 @@ import { useTranslation } from "react-i18next";
 type Props = StackScreenProps<AuthStackParamList, typeof Routes.BIOMETRIC_SETUP>;
 
 const BiometricSetupScreen: React.FC<Props> = ({ navigation: _navigation }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const pulseAnim = useRef(new Animated.Value(0.85)).current;
   const { setAuthStatus } = useAuthStore();
@@ -116,22 +118,28 @@ const BiometricSetupScreen: React.FC<Props> = ({ navigation: _navigation }) => {
           
           {/* Main circle */}
           <View style={styles.heroCircle}>
-            <Icon name="fingerprint" size={60} color={colors.gold} />
+            <Icon name="fingerprint" size={60} color={_tc.gold} />
           </View>
         </View>
 
         {/* Heading */}
         <Text style={styles.headline}>
-          {availability?.available
-            ? t('auth.biometric_ready_title', 'Enable Fingerprint Lock')
-            : t('auth.biometric_unavailable_title', 'Biometric sign-in unavailable')}
+          {availability === null
+            ? 'Checking Device Lock...'
+            : availability.available
+              ? t('auth.biometric_ready_title', 'Enable Fingerprint Lock')
+              : availability.status === 'NONE_ENROLLED'
+                ? 'Phone Lock Not Set Up'
+                : t('auth.biometric_unavailable_title', 'Biometric sign-in unavailable')}
         </Text>
         <Text style={styles.subheadline}>
-          {availability?.available
-            ? t('auth.biometric_ready_body', 'Lock your Companion workspace with your fingerprint, face, or phone screen lock.')
-            : availability?.status === 'NONE_ENROLLED'
-              ? 'No fingerprint or screen lock is set up on this phone yet. Add one in Phone Settings or continue with PIN.'
-              : t('auth.biometric_unavailable_body', 'Biometric sign-in is not available in this app yet. You can continue with your PIN.')}
+          {availability === null
+            ? 'Checking fingerprint, face lock, or screen lock availability on this phone.'
+            : availability.available
+              ? t('auth.biometric_ready_body', 'Lock your Companion workspace with your fingerprint, face, or phone screen lock.')
+              : availability.status === 'NONE_ENROLLED'
+                ? 'No fingerprint or screen lock is set up on this phone yet. Add one in Phone Settings or continue with PIN.'
+                : 'Device biometric prompt is unavailable on this hardware. You can continue with your PIN.'}
         </Text>
 
         {/* CTA */}
@@ -156,172 +164,172 @@ const BiometricSetupScreen: React.FC<Props> = ({ navigation: _navigation }) => {
 
 };
 
-const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.rootBg
-  },
-  ambientGlow: {
-    position: 'absolute',
-    top: 80,
-    left: '50%',
-    marginLeft: -150,
-    width: 300,
-    height: 300,
-    borderRadius: 150,
-    backgroundColor: 'rgba(175, 141, 17, 0.08)',
-    zIndex: 0
-  },
-  scroll: { flex: 1, zIndex: 1 },
-  scrollContent: {
-    flexGrow: 1,
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xxxl
-  },
-  heroWrap: {
-    width: 128,
-    height: 128,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.xxl,
-    marginTop: spacing.md
-  },
-  pulseRing: {
-    position: 'absolute',
-    width: 148,
-    height: 148,
-    borderRadius: 74,
-    borderWidth: 2,
-    borderColor: colors.gold
-  },
-  heroCircle: {
-    width: 128,
-    height: 128,
-    borderRadius: 64,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: 'rgba(214, 168, 79, 0.30)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.gold,
-    shadowOpacity: 0.18,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 8
-  },
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    marginBottom: spacing.md,
-    lineHeight: 36
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginBottom: spacing.lg,
-    lineHeight: 22,
-    maxWidth: 320
-  },
-  badgePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: 'rgba(184, 192, 204, 0.15)',
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 6,
-    marginBottom: spacing.xxl
-  },
-  badgePillText: {
-    ...textStyles.labelSm,
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8
-  },
-  featureCard: {
-    width: '100%',
-    marginBottom: spacing.md
-  },
-  cardSectionLabel: {
-    ...textStyles.capsSm,
-    color: colors.gold,
-    letterSpacing: 1.5,
-    marginBottom: spacing.lg
-  },
-  featureList: {
-    gap: spacing.lg
-  },
-  featureRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md
-  },
-  featureIconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.elevatedSurface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0
-  },
-  featureText: {
-    ...textStyles.bodyMd,
-    color: colors.textPrimary,
-    flex: 1
-  },
-  privacyCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    backgroundColor: 'rgba(16, 27, 45, 0.40)',
-    borderWidth: 1,
-    borderColor: 'rgba(184, 192, 204, 0.10)',
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    marginBottom: spacing.xxxl,
-    width: '100%'
-  },
-  privacyContent: {
-    flex: 1,
-    gap: spacing.xs
-  },
-  privacyTitle: {
-    ...textStyles.labelMd,
-    color: colors.textPrimary
-  },
-  privacyBody: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    lineHeight: 18
-  },
-  ctaArea: {
-    width: '100%',
-    gap: spacing.md,
-    marginBottom: spacing.xl
-  },
-  primaryBtn: {
-    borderRadius: radius.xl
-  },
-  skipBtn: {
-    alignItems: 'center',
-    paddingVertical: spacing.md
-  },
-  skipText: {
-    ...textStyles.labelMd,
-    color: colors.textMuted
-  },
-  footerNote: {
-    ...textStyles.labelXs,
-    color: 'rgba(126, 136, 150, 0.60)',
-    textAlign: 'center'
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          safe: {
+            flex: 1,
+            backgroundColor: _tc.rootBg
+          },
+          ambientGlow: {
+            position: 'absolute',
+            top: 80,
+            left: '50%',
+            marginLeft: -150,
+            width: 300,
+            height: 300,
+            borderRadius: 150,
+            backgroundColor: 'rgba(175, 141, 17, 0.08)',
+            zIndex: 0
+          },
+          scroll: { flex: 1, zIndex: 1 },
+          scrollContent: {
+            flexGrow: 1,
+            alignItems: 'center',
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.lg,
+            paddingBottom: spacing.xxxl
+          },
+          heroWrap: {
+            width: 128,
+            height: 128,
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: spacing.xxl,
+            marginTop: spacing.md
+          },
+          pulseRing: {
+            position: 'absolute',
+            width: 148,
+            height: 148,
+            borderRadius: 74,
+            borderWidth: 2,
+            borderColor: _tc.gold
+          },
+          heroCircle: {
+            width: 128,
+            height: 128,
+            borderRadius: 64,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: 'rgba(214, 168, 79, 0.30)',
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: _tc.gold,
+            shadowOpacity: 0.18,
+            shadowRadius: 24,
+            shadowOffset: { width: 0, height: 0 },
+            elevation: 8
+          },
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            marginBottom: spacing.md,
+            lineHeight: 36
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center',
+            marginBottom: spacing.lg,
+            lineHeight: 22,
+            maxWidth: 320
+          },
+          badgePill: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: 'rgba(184, 192, 204, 0.15)',
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 6,
+            marginBottom: spacing.xxl
+          },
+          badgePillText: {
+            ...textStyles.labelSm,
+            color: _tc.textMuted,
+            textTransform: 'uppercase',
+            letterSpacing: 0.8
+          },
+          featureCard: {
+            width: '100%',
+            marginBottom: spacing.md
+          },
+          cardSectionLabel: {
+            ...textStyles.capsSm,
+            color: _tc.gold,
+            letterSpacing: 1.5,
+            marginBottom: spacing.lg
+          },
+          featureList: {
+            gap: spacing.lg
+          },
+          featureRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.md
+          },
+          featureIconCircle: {
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            backgroundColor: _tc.elevatedSurface,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0
+          },
+          featureText: {
+            ...textStyles.bodyMd,
+            color: _tc.textPrimary,
+            flex: 1
+          },
+          privacyCard: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.md,
+            backgroundColor: 'rgba(16, 27, 45, 0.40)',
+            borderWidth: 1,
+            borderColor: 'rgba(184, 192, 204, 0.10)',
+            borderRadius: radius.xl,
+            padding: spacing.lg,
+            marginBottom: spacing.xxxl,
+            width: '100%'
+          },
+          privacyContent: {
+            flex: 1,
+            gap: spacing.xs
+          },
+          privacyTitle: {
+            ...textStyles.labelMd,
+            color: _tc.textPrimary
+          },
+          privacyBody: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            lineHeight: 18
+          },
+          ctaArea: {
+            width: '100%',
+            gap: spacing.md,
+            marginBottom: spacing.xl
+          },
+          primaryBtn: {
+            borderRadius: radius.xl
+          },
+          skipBtn: {
+            alignItems: 'center',
+            paddingVertical: spacing.md
+          },
+          skipText: {
+            ...textStyles.labelMd,
+            color: _tc.textMuted
+          },
+          footerNote: {
+            ...textStyles.labelXs,
+            color: 'rgba(126, 136, 150, 0.60)',
+            textAlign: 'center'
+          }
+        });
 
 export default BiometricSetupScreen;

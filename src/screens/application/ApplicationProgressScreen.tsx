@@ -17,7 +17,7 @@ import { useApplicationStore } from '../../store/slices/applicationStore';
 import { useShallow } from 'zustand/react/shallow';
 import { getApplicationReadiness } from '../../store/selectors/applicationReadinessSelector';
 
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -28,7 +28,9 @@ import { KycService } from '../../services/api/services/kyc.service';
 
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.APPLICATION_PROGRESS>;
 
-export function ApplicationProgressScreen({ navigation }: Props): React.JSX.Element {const { t } = useTranslation();
+export function ApplicationProgressScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   // -- Actions (stable refs, narrowed subscription � useShallow prevents re-render on unrelated store changes) --
   const { setCurrentStage, setApplicationResumeTarget, setDraftSaved, startMissingRequirementFix, clearMissingRequirementFix } =
   useApplicationStore(
@@ -110,15 +112,15 @@ export function ApplicationProgressScreen({ navigation }: Props): React.JSX.Elem
 
         {/* -- Hero -- */}
         <View style={styles.stepBadge}>
-          <Icon name="adjust" size={14} color={colors.gold} />
+          <Icon name="adjust" size={14} color={_tc.gold} />
           <Text style={styles.stepBadgeText}>{t("content.application_kyc.ApplicationProgressContent.STEP_LABEL")}</Text>
         </View>
         <View style={styles.heroWrap}>
           <View style={styles.heroCircle}>
-            <Icon name="task-alt" size={44} color={colors.gold} />
+            <Icon name="task-alt" size={44} color={_tc.gold} />
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="trending-up" size={16} color={colors.gold} />
+            <Icon name="trending-up" size={16} color={_tc.gold} />
           </View>
         </View>
 
@@ -148,7 +150,7 @@ export function ApplicationProgressScreen({ navigation }: Props): React.JSX.Elem
         <GlassCard style={styles.noteCard}>
           <View style={styles.noteRow}>
             <View style={styles.noteIconWrap}>
-              <Icon name="info" size={spacing.iconMd} color={colors.gold} />
+              <Icon name="info" size={spacing.iconMd} color={_tc.gold} />
             </View>
             <Text style={styles.noteText}>{t("content.application_kyc.ApplicationProgressContent.NEXT_STEP_NOTE")}</Text>
           </View>
@@ -160,7 +162,7 @@ export function ApplicationProgressScreen({ navigation }: Props): React.JSX.Elem
           return (
             <GlassCard key={`ui-opt-${index}-${mod.title}`} style={styles.card}>
               <View style={styles.modHeader}>
-                <Icon name={mod.icon as any} size={18} color={modComplete ? colors.safetyGreen : colors.gold} />
+                <Icon name={mod.icon as any} size={18} color={modComplete ? _tc.safetyGreen : _tc.gold} />
                 <Text style={styles.cardTitle}>{mod.title}</Text>
                 <Text style={[styles.modCount, modComplete && styles.modCountDone]}>
                   {mod.completedCount}/{mod.totalCount}
@@ -172,7 +174,7 @@ export function ApplicationProgressScreen({ navigation }: Props): React.JSX.Elem
                     // Completed � non-tappable
                     return (
                       <View key={`ui-opt-${index}-${item.key}`} style={styles.stepRow}>
-                        <Icon name="check-circle" size={16} color={colors.safetyGreen} />
+                        <Icon name="check-circle" size={16} color={_tc.safetyGreen} />
                         <Text style={[styles.stepLabel, styles.stepLabelDone]}>
                           {item.label}{item.optional ? t("content.application.ApplicationProgressScreen.optional") : ''}
                         </Text>
@@ -194,11 +196,11 @@ export function ApplicationProgressScreen({ navigation }: Props): React.JSX.Elem
                       }}
                       
                       accessibilityLabel={t("accessibility.fix_missing", { item: item.label })}>
-                      <Icon name="radio-button-unchecked" size={16} color={colors.warningAmber} />
+                      <Icon name="radio-button-unchecked" size={16} color={_tc.warningAmber} />
                       <Text style={[styles.stepLabel, styles.stepLabelMissing]}>
                         {item.label}{item.optional ? t("content.application.ApplicationProgressScreen.optional") : ''}
                       </Text>
-                      <Icon name="chevron-right" size={16} color={colors.textMuted} />
+                      <Icon name="chevron-right" size={16} color={_tc.textMuted} />
                     </TouchableOpacity>);
 
                 })}
@@ -215,10 +217,10 @@ export function ApplicationProgressScreen({ navigation }: Props): React.JSX.Elem
             {((Array.isArray(t("content.application_kyc.ApplicationProgressContent.COMPLETED_STEPS", { returnObjects: true })) ? (t("content.application_kyc.ApplicationProgressContent.COMPLETED_STEPS", { returnObjects: true }) as any[]) : [])).map((step, index) =>
             <View key={`ui-opt-${index}-${step.label}`} style={styles.stepRow}>
                 <View style={styles.stepIconWrap}>
-                  <Icon name={step.icon as any} size={22} color={colors.safetyGreen} />
+                  <Icon name={step.icon as any} size={22} color={_tc.safetyGreen} />
                 </View>
                 <Text style={styles.stepLabel}>{step.label}</Text>
-                <Icon name="check-circle" size={18} color={colors.safetyGreen} />
+                <Icon name="check-circle" size={18} color={_tc.safetyGreen} />
               </View>
             )}
           </View>
@@ -256,75 +258,75 @@ export function ApplicationProgressScreen({ navigation }: Props): React.JSX.Elem
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xl, gap: spacing.lg },
 
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88, height: 88, borderRadius: 44, backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.gold, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
-  },
-  heroBadge: {
-    position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
-    backgroundColor: colors.secondaryBg, borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88, height: 88, borderRadius: 44, backgroundColor: _tc.cardSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.gold, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
+          },
+          heroBadge: {
+            position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
+            backgroundColor: _tc.secondaryBg, borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  stepBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
-    backgroundColor: colors.elevatedSurface, borderRadius: radius.full,
-    borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: 6
-  },
-  stepBadgeText: { ...textStyles.labelSm, color: colors.gold },
+          stepBadge: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center',
+            backgroundColor: _tc.elevatedSurface, borderRadius: radius.full,
+            borderWidth: 1, borderColor: _tc.border, paddingHorizontal: spacing.md, paddingVertical: 6
+          },
+          stepBadgeText: { ...textStyles.labelSm, color: _tc.gold },
 
-  headline: { ...textStyles.displayMd, color: colors.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
-  subheadline: { ...textStyles.bodyMd, color: colors.textSecondary, textAlign: 'center' },
+          headline: { ...textStyles.displayMd, color: _tc.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
+          subheadline: { ...textStyles.bodyMd, color: _tc.textSecondary, textAlign: 'center' },
 
-  card: { gap: spacing.md },
-  cardTitle: { ...textStyles.labelMd, color: colors.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
+          card: { gap: spacing.md },
+          cardTitle: { ...textStyles.labelMd, color: _tc.gold, textTransform: 'uppercase', letterSpacing: 1.2 },
 
-  progressHeader: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.md },
-  progressPct: { fontSize: 28, fontFamily: 'Inter-Bold', color: colors.gold },
-  progressSub: { ...textStyles.bodySm, color: colors.textSecondary, flex: 1, lineHeight: 18 },
-  progressBarBg: { height: 6, backgroundColor: colors.elevatedSurface, borderRadius: radius.full, overflow: 'hidden' },
-  progressBarFill: { height: 6, backgroundColor: colors.gold, borderRadius: radius.full },
+          progressHeader: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.md },
+          progressPct: { fontSize: 28, fontFamily: 'Inter-Bold', color: _tc.gold },
+          progressSub: { ...textStyles.bodySm, color: _tc.textSecondary, flex: 1, lineHeight: 18 },
+          progressBarBg: { height: 6, backgroundColor: _tc.elevatedSurface, borderRadius: radius.full, overflow: 'hidden' },
+          progressBarFill: { height: 6, backgroundColor: _tc.gold, borderRadius: radius.full },
 
-  noteCard: { gap: 0 },
-  noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  noteIconWrap: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  noteText: { flex: 1, ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          noteCard: { gap: 0 },
+          noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          noteIconWrap: {
+            width: 36, height: 36, borderRadius: 18, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          noteText: { flex: 1, ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  stepList: { gap: spacing.md },
-  stepRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  stepRowTappable: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    paddingVertical: spacing.xs, paddingHorizontal: spacing.sm,
-    marginHorizontal: -spacing.sm,
-    borderRadius: radius.md,
-    backgroundColor: `${colors.warningAmber}08`
-  },
-  stepIconWrap: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
-  },
-  stepLabel: { flex: 1, ...textStyles.labelMd, color: colors.textPrimary },
-  stepLabelDone: { color: colors.safetyGreen },
-  stepLabelMissing: { color: colors.warningAmber },
-  progressDetail: { ...textStyles.bodySm, color: colors.textSecondary, marginTop: spacing.xs },
-  modHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
-  modCount: { ...textStyles.labelSm, color: colors.textMuted, marginLeft: 'auto' },
-  modCountDone: { color: colors.safetyGreen },
+          stepList: { gap: spacing.md },
+          stepRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+          stepRowTappable: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            paddingVertical: spacing.xs, paddingHorizontal: spacing.sm,
+            marginHorizontal: -spacing.sm,
+            borderRadius: radius.md,
+            backgroundColor: `${_tc.warningAmber}08`
+          },
+          stepIconWrap: {
+            width: 36, height: 36, borderRadius: 18, backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', flexShrink: 0
+          },
+          stepLabel: { flex: 1, ...textStyles.labelMd, color: _tc.textPrimary },
+          stepLabelDone: { color: _tc.safetyGreen },
+          stepLabelMissing: { color: _tc.warningAmber },
+          progressDetail: { ...textStyles.bodySm, color: _tc.textSecondary, marginTop: spacing.xs },
+          modHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
+          modCount: { ...textStyles.labelSm, color: _tc.textMuted, marginLeft: 'auto' },
+          modCountDone: { color: _tc.safetyGreen },
 
-  bottomPad: { height: spacing.xl },
-  ctaWrap: {
-    paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.xs
-  },
-  exitBtn: { marginTop: spacing.xs }
-});
+          bottomPad: { height: spacing.xl },
+          ctaWrap: {
+            paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.border, gap: spacing.xs
+          },
+          exitBtn: { marginTop: spacing.xs }
+        });

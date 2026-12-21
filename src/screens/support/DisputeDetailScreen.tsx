@@ -8,7 +8,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import {colors} from '../../theme/colors';
+import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import {fontFamily} from '../../theme/typography';
 import {spacing} from '../../theme/spacing';
 import {radius} from '../../theme/radius';
@@ -19,6 +19,8 @@ import { useTranslation } from "react-i18next";
 const DISPUTE_CATS = ['Payment not received', 'Unfair cancellation', 'False review', 'Other'];
 
 export function DisputeDetailScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
     const { t } = useTranslation();
    
   const navigation = useNavigation<any>();
@@ -45,7 +47,7 @@ export function DisputeDetailScreen(): React.JSX.Element {
   if (isNew) {
     return (
       <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-        <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+        <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
         <AppHeader title={t('support.file_new_dispute')} showBack
           onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
         <KeyboardAvoidingView style={{flex: 1}} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -63,7 +65,7 @@ export function DisputeDetailScreen(): React.JSX.Element {
             <View style={s.descWrap}>
               <TextInput style={s.descInput} value={description}
                 onChangeText={setDescription} placeholder={t('support.explain_your_dispute_in_detail')}
-                placeholderTextColor={colors.textMuted} multiline selectionColor={colors.gold} textAlignVertical="top" />
+                placeholderTextColor={_tc.textMuted} multiline selectionColor={_tc.gold} textAlignVertical="top" />
             </View>
             <View style={{height: 80}} />
           </ScrollView>
@@ -81,14 +83,14 @@ export function DisputeDetailScreen(): React.JSX.Element {
   // Detail view
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={`Dispute #${disputeId}`} showBack
         onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
       <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
 
         {/* Status */}
         <View style={s.statusCard}>
-          <Icon name="gavel" size={20} color={colors.softWarning} />
+          <Icon name="gavel" size={20} color={_tc.softWarning} />
           <View style={{flex: 1}}>
             <Text style={s.statusTitle}> {t('support.under_review')} </Text>
             <Text style={s.statusSub}> {t('support.safety_team_is_reviewing_your_case')} </Text>
@@ -128,9 +130,9 @@ export function DisputeDetailScreen(): React.JSX.Element {
         {/* Evidence link */}
         <TouchableOpacity accessibilityRole="button" style={s.evidenceRow}
           onPress={() => navigation.navigate(Routes.INCIDENT_EVIDENCE_UPLOAD)} activeOpacity={0.75}>
-          <Icon name="attach-file" size={18} color={colors.gold} />
+          <Icon name="attach-file" size={18} color={_tc.gold} />
           <Text style={s.evidenceText}> {t('support.add_more_evidence')} </Text>
-          <Icon name="chevron-right" size={18} color={colors.textMuted} />
+          <Icon name="chevron-right" size={18} color={_tc.textMuted} />
         </TouchableOpacity>
 
         {/* Appeal link */}
@@ -146,50 +148,50 @@ export function DisputeDetailScreen(): React.JSX.Element {
 }
 export default DisputeDetailScreen;
 
-const s = StyleSheet.create({
-  root: {flex: 1, backgroundColor: colors.rootBg}, scroll: {flex: 1},
-  content: {paddingHorizontal: spacing.lg, paddingTop: spacing.md},
-  sectionLabel: {fontFamily: fontFamily.interBold, fontSize: 11, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm},
-  pillsWrap: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md},
-  pill: {paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.full,
-    borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.cardSurface},
-  pillActive: {borderColor: colors.gold, backgroundColor: 'rgba(214,168,79,0.10)'},
-  pillText: {fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textMuted},
-  pillTextActive: {color: colors.gold},
-  descWrap: {backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.09)', overflow: 'hidden'},
-  descInput: {padding: spacing.md, minHeight: 150,
-    fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textPrimary},
-  bar: {paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)'},
-  btnGold: {height: 52, alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold},
-  btnDisabled: {opacity: 0.45},
-  btnGoldText: {fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg},
-  statusCard: {flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    backgroundColor: 'rgba(255,171,64,0.07)', borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,171,64,0.22)', padding: spacing.md, marginBottom: spacing.lg},
-  statusTitle: {fontFamily: fontFamily.interBold, fontSize: 15, color: colors.softWarning},
-  statusSub: {fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginTop: 2},
-  amberBadge: {backgroundColor: 'rgba(255,171,64,0.15)', borderRadius: radius.full,
-    paddingHorizontal: 10, paddingVertical: 4},
-  amberBadgeText: {fontFamily: fontFamily.interBold, fontSize: 11, color: colors.softWarning},
-  infoCard: {backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', padding: spacing.md, gap: spacing.sm},
-  infoRow: {flexDirection: 'row', justifyContent: 'space-between'},
-  infoKey: {fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted},
-  infoVal: {fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary},
-  timelineCard: {backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', padding: spacing.md, gap: spacing.sm},
-  timelineRow: {flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md},
-  timelineDot: {width: 10, height: 10, borderRadius: 5, backgroundColor: colors.gold, marginTop: 4, flexShrink: 0},
-  timelineDate: {fontFamily: fontFamily.interBold, fontSize: 12, color: colors.textMuted},
-  timelineDesc: {fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, lineHeight: 19},
-  evidenceRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)', padding: spacing.md, marginTop: spacing.md},
-  evidenceText: {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.gold, flex: 1},
-  appealLink: {alignItems: 'center', paddingVertical: spacing.md, marginTop: spacing.sm},
-  appealLinkText: {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textMuted},
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: {flex: 1, backgroundColor: _tc.rootBg}, scroll: {flex: 1},
+          content: {paddingHorizontal: spacing.lg, paddingTop: spacing.md},
+          sectionLabel: {fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm},
+          pillsWrap: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md},
+          pill: {paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.full,
+            borderWidth: 1.5, borderColor: _tc.border, backgroundColor: _tc.cardSurface},
+          pillActive: {borderColor: _tc.gold, backgroundColor: 'rgba(214,168,79,0.10)'},
+          pillText: {fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textMuted},
+          pillTextActive: {color: _tc.gold},
+          descWrap: {backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1.5, borderColor: _tc.hairline, overflow: 'hidden'},
+          descInput: {padding: spacing.md, minHeight: 150,
+            fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textPrimary},
+          bar: {paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            borderTopWidth: 1, borderTopColor: _tc.hairline},
+          btnGold: {height: 52, alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.gold},
+          btnDisabled: {opacity: 0.45},
+          btnGoldText: {fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg},
+          statusCard: {flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            backgroundColor: 'rgba(255,171,64,0.07)', borderRadius: radius.xl,
+            borderWidth: 1, borderColor: 'rgba(255,171,64,0.22)', padding: spacing.md, marginBottom: spacing.lg},
+          statusTitle: {fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.softWarning},
+          statusSub: {fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginTop: 2},
+          amberBadge: {backgroundColor: 'rgba(255,171,64,0.15)', borderRadius: radius.full,
+            paddingHorizontal: 10, paddingVertical: 4},
+          amberBadgeText: {fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.softWarning},
+          infoCard: {backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, padding: spacing.md, gap: spacing.sm},
+          infoRow: {flexDirection: 'row', justifyContent: 'space-between'},
+          infoKey: {fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted},
+          infoVal: {fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textPrimary},
+          timelineCard: {backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, padding: spacing.md, gap: spacing.sm},
+          timelineRow: {flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md},
+          timelineDot: {width: 10, height: 10, borderRadius: 5, backgroundColor: _tc.gold, marginTop: 4, flexShrink: 0},
+          timelineDate: {fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.textMuted},
+          timelineDesc: {fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, lineHeight: 19},
+          evidenceRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)', padding: spacing.md, marginTop: spacing.md},
+          evidenceText: {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.gold, flex: 1},
+          appealLink: {alignItems: 'center', paddingVertical: spacing.md, marginTop: spacing.sm},
+          appealLinkText: {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textMuted},
+        });

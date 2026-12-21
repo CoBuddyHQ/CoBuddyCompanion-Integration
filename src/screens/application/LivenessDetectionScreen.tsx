@@ -40,7 +40,7 @@ import { KycService } from '../../services/api/services/kyc.service';
 import { pickMedia } from '../../utils/mediaPicker';
 import { Alert } from 'react-native';
 
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -60,6 +60,8 @@ const LIVENESS_INSTRUCTIONS = [
 const;
 
 export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const {
     setSelfieCaptureComplete, setLivenessComplete, setCurrentStage,
@@ -179,12 +181,12 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
             : 'verified-user';
   const heroIconColor =
     state === 'verified'
-      ? colors.safetyGreen
+      ? _tc.safetyGreen
       : state === 'retake_required'
-        ? colors.softWarning
+        ? _tc.softWarning
         : state === 'selfie_received'
-          ? colors.warningAmber
-          : colors.gold;
+          ? _tc.warningAmber
+          : _tc.gold;
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
@@ -201,7 +203,7 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
         {/* ── Hero (state-aware) ── */}
         {/* Phase badge */}
         <View style={styles.phaseBadge}>
-          <Icon name="adjust" size={13} color={colors.gold} />
+          <Icon name="adjust" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t("content.application_kyc.LivenessDetectionContent.SECTION_BADGE")}</Text>
         </View>
 
@@ -213,7 +215,7 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
             <Icon name={heroIcon} size={44} color={heroIconColor} />
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="shield" size={16} color={colors.gold} />
+            <Icon name="shield" size={16} color={_tc.gold} />
           </View>
         </View>
 
@@ -225,7 +227,7 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
         {state === 'checking' &&
         <GlassCard style={styles.checkingCard}>
             <View style={styles.checkingRow}>
-              <Icon name="hourglass-empty" size={spacing.iconMd} color={colors.gold} />
+              <Icon name="hourglass-empty" size={spacing.iconMd} color={_tc.gold} />
               <Text style={styles.checkingText}>{t("application.checking_liveness")}</Text>
             </View>
             <Text style={styles.checkingHint}>{t("application.turn_your_head_slightly_left_keep_your_f")}
@@ -238,9 +240,9 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
         {state === 'selfie_received' && (
           <GlassCard style={styles.checkingCard}>
             <View style={styles.completeIconRow}>
-              <Icon name="pending-actions" size={40} color={colors.warningAmber} />
+              <Icon name="pending-actions" size={40} color={_tc.warningAmber} />
             </View>
-            <Text style={[styles.completeTitle, { color: colors.warningAmber }]}>
+            <Text style={[styles.completeTitle, { color: _tc.warningAmber }]}>
               Selfie Received · Under Review
             </Text>
             <Text style={styles.completeNote}>
@@ -252,7 +254,7 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
         {state === 'verified' && (
           <GlassCard style={styles.completeCard}>
             <View style={styles.completeIconRow}>
-              <Icon name="check-circle" size={40} color={colors.safetyGreen} />
+              <Icon name="check-circle" size={40} color={_tc.safetyGreen} />
             </View>
             <Text style={styles.completeTitle}>Liveness Verified</Text>
             <Text style={styles.completeNote}>
@@ -264,9 +266,9 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
         {state === 'retake_required' && (
           <GlassCard style={styles.checkingCard}>
             <View style={styles.completeIconRow}>
-              <Icon name="error-outline" size={40} color={colors.softWarning} />
+              <Icon name="error-outline" size={40} color={_tc.softWarning} />
             </View>
-            <Text style={[styles.completeTitle, { color: colors.softWarning }]}>
+            <Text style={[styles.completeTitle, { color: _tc.softWarning }]}>
               Retake Required
             </Text>
             <Text style={styles.completeNote}>
@@ -283,7 +285,7 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
               {LIVENESS_INSTRUCTIONS.map((inst) =>
             <View key={inst.label} style={styles.instrRow}>
                   <View style={styles.instrIconWrap}>
-                    <Icon name={inst.icon as any} size={spacing.iconMd} color={colors.gold} />
+                    <Icon name={inst.icon as any} size={spacing.iconMd} color={_tc.gold} />
                   </View>
                   <View style={styles.instrContent}>
                     <Text style={styles.instrLabel}>{inst.label}</Text>
@@ -299,7 +301,7 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
         <GlassCard style={styles.card}>
           <View style={styles.securityRow}>
             <View style={styles.securityIconWrap}>
-              <Icon name="shield" size={spacing.iconMd} color={colors.gold} />
+              <Icon name="shield" size={spacing.iconMd} color={_tc.gold} />
             </View>
             <View style={styles.securityContent}>
               <Text style={styles.securityTitle}>{t("content.application_kyc.LivenessDetectionContent.SECURITY_TITLE")}</Text>
@@ -310,7 +312,7 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
 
         {/* ── Privacy note ── */}
         <View style={styles.privacyRow}>
-          <Icon name="lock" size={14} color={colors.textMuted} />
+          <Icon name="lock" size={14} color={_tc.textMuted} />
           <Text style={styles.privacyText}>{t("content.application_kyc.LivenessDetectionContent.PRIVACY_NOTE")}</Text>
         </View>
 
@@ -358,143 +360,143 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg
-  },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.xl,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg
+          },
 
-  // Hero
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88, height: 88, borderRadius: 44,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    shadowColor: colors.gold, shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
-  },
-  heroCircleComplete: {
-    shadowColor: colors.safetyGreen,
-    borderColor: `${colors.safetyGreen}30`,
-    backgroundColor: colors.safetyGreenSubtle
-  },
-  heroBadge: {
-    position: 'absolute', bottom: -2, right: -2,
-    width: 28, height: 28, borderRadius: 14,
-    backgroundColor: colors.secondaryBg,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center'
-  },
+          // Hero
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88, height: 88, borderRadius: 44,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            shadowColor: _tc.gold, shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
+          },
+          heroCircleComplete: {
+            shadowColor: _tc.safetyGreen,
+            borderColor: `${_tc.safetyGreen}30`,
+            backgroundColor: _tc.safetyGreenSubtle
+          },
+          heroBadge: {
+            position: 'absolute', bottom: -2, right: -2,
+            width: 28, height: 28, borderRadius: 14,
+            backgroundColor: _tc.secondaryBg,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center'
+          },
 
-  // Headline
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: 'PlayfairDisplay-SemiBold'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
+          // Headline
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            fontFamily: 'PlayfairDisplay-SemiBold'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
 
-  // State cards
-  checkingCard: { gap: spacing.sm, alignItems: 'center' },
-  checkingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  checkingText: { ...textStyles.labelMd, color: colors.gold },
-  checkingHint: {
-    ...textStyles.bodySm, color: colors.textSecondary,
-    textAlign: 'center', lineHeight: 18
-  },
-  completeCard: { gap: spacing.sm, alignItems: 'center' },
-  completeIconRow: { alignItems: 'center' },
-  completeTitle: {
-    ...textStyles.labelMd, color: colors.safetyGreen,
-    fontSize: 16
-  },
-  completeNote: {
-    ...textStyles.bodySm, color: colors.textSecondary,
-    textAlign: 'center', lineHeight: 18
-  },
+          // State cards
+          checkingCard: { gap: spacing.sm, alignItems: 'center' },
+          checkingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+          checkingText: { ...textStyles.labelMd, color: _tc.gold },
+          checkingHint: {
+            ...textStyles.bodySm, color: _tc.textSecondary,
+            textAlign: 'center', lineHeight: 18
+          },
+          completeCard: { gap: spacing.sm, alignItems: 'center' },
+          completeIconRow: { alignItems: 'center' },
+          completeTitle: {
+            ...textStyles.labelMd, color: _tc.safetyGreen,
+            fontSize: 16
+          },
+          completeNote: {
+            ...textStyles.bodySm, color: _tc.textSecondary,
+            textAlign: 'center', lineHeight: 18
+          },
 
-  // Cards
-  card: { gap: spacing.md },
-  cardTitle: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1.2
-  },
+          // Cards
+          card: { gap: spacing.md },
+          cardTitle: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1.2
+          },
 
-  // Instructions
-  instrList: { gap: spacing.md },
-  instrRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  instrIconWrap: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0
-  },
-  instrContent: { flex: 1 },
-  instrLabel: { ...textStyles.labelMd, color: colors.textPrimary, marginBottom: 2 },
-  instrBody: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 18 },
+          // Instructions
+          instrList: { gap: spacing.md },
+          instrRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          instrIconWrap: {
+            width: 36, height: 36, borderRadius: 18,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0
+          },
+          instrContent: { flex: 1 },
+          instrLabel: { ...textStyles.labelMd, color: _tc.textPrimary, marginBottom: 2 },
+          instrBody: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
 
-  // Security
-  securityRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  securityIconWrap: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0
-  },
-  securityContent: { flex: 1 },
-  securityTitle: { ...textStyles.labelMd, color: colors.textPrimary, marginBottom: 4 },
-  securityBody: { ...textStyles.bodySm, color: colors.textSecondary, lineHeight: 20 },
+          // Security
+          securityRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+          securityIconWrap: {
+            width: 36, height: 36, borderRadius: 18,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1, borderColor: _tc.border,
+            alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0
+          },
+          securityContent: { flex: 1 },
+          securityTitle: { ...textStyles.labelMd, color: _tc.textPrimary, marginBottom: 4 },
+          securityBody: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 20 },
 
-  // Privacy row
-  privacyRow: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
-    alignSelf: 'center'
-  },
-  privacyText: { ...textStyles.labelSm, color: colors.textMuted, textAlign: 'center' },
+          // Privacy row
+          privacyRow: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
+            alignSelf: 'center'
+          },
+          privacyText: { ...textStyles.labelSm, color: _tc.textMuted, textAlign: 'center' },
 
-  bottomPad: { height: spacing.xl },
+          bottomPad: { height: spacing.xl },
 
-  // CTA footer
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    gap: spacing.xs
-  },
-  retakeBtn: { marginTop: spacing.xs },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-    marginBottom: spacing.xl
-  },
-  phaseBadgeText: {
-    ...textStyles.capsSm,
-    color: colors.gold,
-    letterSpacing: 1
-  }
-});
+          // CTA footer
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.md,
+            paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border,
+            gap: spacing.xs
+          },
+          retakeBtn: { marginTop: spacing.xs },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 5,
+            marginBottom: spacing.xl
+          },
+          phaseBadgeText: {
+            ...textStyles.capsSm,
+            color: _tc.gold,
+            letterSpacing: 1
+          }
+        });

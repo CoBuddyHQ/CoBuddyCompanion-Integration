@@ -31,7 +31,7 @@ import { ApplicationStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
 import { navigateToMissingRequirementReturn, cancelMissingRequirementFixAndReturn } from '../../navigation/missingRequirementNavigation';
 import { navigateToNextApplicationStep } from '../../navigation/applicationFlowResolver';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -41,7 +41,9 @@ import { ProfileService } from '../../services/api/services/profile.service';
 
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.BOUNDARIES_SAFETY>;
 
-const BoundariesSafetyScreen: React.FC<Props> = ({ navigation }) => {const { t } = useTranslation();
+const BoundariesSafetyScreen: React.FC<Props> = ({ navigation }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const {
     boundariesAccepted, setBoundariesAccepted, setCurrentStage, recalculateCompletion,
     missingRequirementFixContext, completeMissingRequirementFix, clearMissingRequirementFix
@@ -74,17 +76,17 @@ const BoundariesSafetyScreen: React.FC<Props> = ({ navigation }) => {const { t }
 
         {/* Phase badge */}
         <View style={styles.phaseBadge}>
-          <Icon name="shield" size={13} color={colors.gold} />
+          <Icon name="shield" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t("content.application_kyc.BoundariesSafetyContent.SECTION_BADGE")}</Text>
         </View>
 
         {/* Hero */}
         <View style={styles.heroWrap}>
           <View style={styles.heroCircle}>
-            <Icon name="local-hospital" size={42} color={colors.gold} />
+            <Icon name="local-hospital" size={42} color={_tc.gold} />
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="verified-user" size={14} color={colors.gold} />
+            <Icon name="verified-user" size={14} color={_tc.gold} />
           </View>
         </View>
 
@@ -98,18 +100,18 @@ const BoundariesSafetyScreen: React.FC<Props> = ({ navigation }) => {const { t }
               <Text style={styles.cardTitle}>{t("content.application_kyc.BoundariesSafetyContent.PLATFORM_RULES_TITLE")}</Text>
               <Text style={styles.cardSubtitle}>{t("content.application_kyc.BoundariesSafetyContent.PLATFORM_RULES_SUBTITLE")}</Text>
             </View>
-            <Icon name="lock" size={18} color={colors.textMuted} />
+            <Icon name="lock" size={18} color={_tc.textMuted} />
           </View>
           <View style={styles.ruleList}>
             {((Array.isArray(t("content.application_kyc.BoundariesSafetyContent.PLATFORM_RULES", { returnObjects: true })) ? (t("content.application_kyc.BoundariesSafetyContent.PLATFORM_RULES", { returnObjects: true }) as any[]) : [])).map((rule, index) =>
             <View key={`ui-opt-${index}-${rule.label}`} style={styles.ruleRow}>
                 <View style={styles.ruleIconWrap}>
-                  <Icon name={rule.icon} size={18} color={colors.textMuted} />
+                  <Icon name={rule.icon} size={18} color={_tc.textMuted} />
                 </View>
                 <Text style={styles.ruleText}>{rule.label}</Text>
                 {/* Locked toggle indicator */}
                 <View style={styles.lockedToggle}>
-                  <Icon name="lock" size={12} color={colors.gold} />
+                  <Icon name="lock" size={12} color={_tc.gold} />
                 </View>
               </View>
             )}
@@ -124,7 +126,7 @@ const BoundariesSafetyScreen: React.FC<Props> = ({ navigation }) => {const { t }
             {((Array.isArray(t("content.application_kyc.BoundariesSafetyContent.COMPANION_RIGHTS", { returnObjects: true })) ? (t("content.application_kyc.BoundariesSafetyContent.COMPANION_RIGHTS", { returnObjects: true }) as any[]) : [])).map((right, index) =>
             <View key={`ui-opt-${index}-${right.label}`} style={styles.rightRow}>
                 <View style={styles.rightIconWrap}>
-                  <Icon name={right.icon} size={18} color={colors.safetyGreen} />
+                  <Icon name={right.icon} size={18} color={_tc.safetyGreen} />
                 </View>
                 <Text style={styles.rightText}>{right.label}</Text>
               </View>
@@ -141,7 +143,7 @@ const BoundariesSafetyScreen: React.FC<Props> = ({ navigation }) => {const { t }
           accessibilityState={{ checked: boundariesAccepted }}
           accessibilityLabel={t("accessibility.accept_boundaries_and_safety_rules")}>
           <View style={[styles.acceptCheck, boundariesAccepted && styles.acceptCheckChecked]}>
-            {boundariesAccepted && <Icon name="check" size={16} color={colors.rootBg} />}
+            {boundariesAccepted && <Icon name="check" size={16} color={_tc.rootBg} />}
           </View>
           <Text style={[styles.acceptLabel, boundariesAccepted && styles.acceptLabelChecked]}>
             {t("content.application_kyc.BoundariesSafetyContent.ACCEPTANCE_LABEL")}
@@ -151,7 +153,7 @@ const BoundariesSafetyScreen: React.FC<Props> = ({ navigation }) => {const { t }
         {/* Legal note */}
         <GlassCard style={styles.legalCard}>
           <View style={styles.legalRow}>
-            <Icon name="info" size={16} color={colors.gold} />
+            <Icon name="info" size={16} color={_tc.gold} />
             <Text style={styles.legalText}>{t("content.application_kyc.BoundariesSafetyContent.LEGAL_NOTE")}</Text>
           </View>
         </GlassCard>
@@ -176,218 +178,218 @@ const BoundariesSafetyScreen: React.FC<Props> = ({ navigation }) => {const { t }
 
 };
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg
-  },
-  safetyBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.full,
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  safetyBadgeText: {
-    ...textStyles.labelSm,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1
-  },
-  heroWrap: { alignSelf: 'center', position: 'relative' },
-  heroCircle: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.gold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.2,
-    shadowRadius: 16,
-    elevation: 6
-  },
-  heroBadge: {
-    position: 'absolute',
-    bottom: -2,
-    right: -2,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.secondaryBg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  headline: {
-    ...textStyles.displaySm,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: 'PlayfairDisplay-SemiBold'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
-  card: { gap: spacing.md },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: spacing.sm
-  },
-  cardHeaderText: { gap: 2, flex: 1 },
-  cardTitle: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1.2
-  },
-  cardSubtitle: {
-    ...textStyles.bodySm,
-    color: colors.textMuted
-  },
-  ruleList: { gap: spacing.sm },
-  ruleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    opacity: 0.8
-  },
-  ruleIconWrap: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: colors.elevatedSurface,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  ruleText: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    flex: 1,
-    lineHeight: 20
-  },
-  lockedToggle: {
-    width: 38,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: colors.gold,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  rightsCard: { gap: spacing.md },
-  rightsList: { gap: spacing.sm },
-  rightRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm
-  },
-  rightIconWrap: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: `${colors.safetyGreen}15`,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0
-  },
-  rightText: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    flex: 1,
-    lineHeight: 22
-  },
-  acceptRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1.5,
-    borderColor: colors.border
-  },
-  acceptRowChecked: {
-    borderColor: colors.gold,
-    backgroundColor: `${colors.gold}10`
-  },
-  acceptCheck: {
-    width: 24,
-    height: 24,
-    borderRadius: 4,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-    marginTop: 1
-  },
-  acceptCheckChecked: {
-    backgroundColor: colors.gold,
-    borderColor: colors.gold
-  },
-  acceptLabel: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    flex: 1,
-    lineHeight: 22
-  },
-  acceptLabelChecked: { color: colors.textPrimary },
-  legalCard: {},
-  legalRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  legalText: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    flex: 1,
-    lineHeight: 20
-  },
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    gap: spacing.xs
-  },
-  disabledTip: {
-    ...textStyles.bodySm,
-    color: colors.textMuted,
-    textAlign: 'center'
-  },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-    marginBottom: spacing.xl
-  },
-  phaseBadgeText: {
-    ...textStyles.capsSm,
-    color: colors.gold,
-    letterSpacing: 1
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.lg,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg
+          },
+          safetyBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.xs,
+            borderRadius: radius.full,
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          safetyBadgeText: {
+            ...textStyles.labelSm,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1
+          },
+          heroWrap: { alignSelf: 'center', position: 'relative' },
+          heroCircle: {
+            width: 88,
+            height: 88,
+            borderRadius: 44,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: _tc.gold,
+            shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.2,
+            shadowRadius: 16,
+            elevation: 6
+          },
+          heroBadge: {
+            position: 'absolute',
+            bottom: -2,
+            right: -2,
+            width: 28,
+            height: 28,
+            borderRadius: 14,
+            backgroundColor: _tc.secondaryBg,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          headline: {
+            ...textStyles.displaySm,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            fontFamily: 'PlayfairDisplay-SemiBold'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
+          card: { gap: spacing.md },
+          cardHeader: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: spacing.sm
+          },
+          cardHeaderText: { gap: 2, flex: 1 },
+          cardTitle: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1.2
+          },
+          cardSubtitle: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted
+          },
+          ruleList: { gap: spacing.sm },
+          ruleRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.sm,
+            opacity: 0.8
+          },
+          ruleIconWrap: {
+            width: 32,
+            height: 32,
+            borderRadius: 16,
+            backgroundColor: _tc.elevatedSurface,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          ruleText: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            flex: 1,
+            lineHeight: 20
+          },
+          lockedToggle: {
+            width: 38,
+            height: 22,
+            borderRadius: 11,
+            backgroundColor: _tc.gold,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          rightsCard: { gap: spacing.md },
+          rightsList: { gap: spacing.sm },
+          rightRow: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.sm
+          },
+          rightIconWrap: {
+            width: 32,
+            height: 32,
+            borderRadius: 16,
+            backgroundColor: `${_tc.safetyGreen}15`,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0
+          },
+          rightText: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            flex: 1,
+            lineHeight: 22
+          },
+          acceptRow: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.md,
+            padding: spacing.md,
+            borderRadius: radius.md,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1.5,
+            borderColor: _tc.border
+          },
+          acceptRowChecked: {
+            borderColor: _tc.gold,
+            backgroundColor: `${_tc.gold}10`
+          },
+          acceptCheck: {
+            width: 24,
+            height: 24,
+            borderRadius: 4,
+            borderWidth: 1.5,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            marginTop: 1
+          },
+          acceptCheckChecked: {
+            backgroundColor: _tc.gold,
+            borderColor: _tc.gold
+          },
+          acceptLabel: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            flex: 1,
+            lineHeight: 22
+          },
+          acceptLabelChecked: { color: _tc.textPrimary },
+          legalCard: {},
+          legalRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+          legalText: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            flex: 1,
+            lineHeight: 20
+          },
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.md,
+            paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border,
+            gap: spacing.xs
+          },
+          disabledTip: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted,
+            textAlign: 'center'
+          },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 5,
+            marginBottom: spacing.xl
+          },
+          phaseBadgeText: {
+            ...textStyles.capsSm,
+            color: _tc.gold,
+            letterSpacing: 1
+          }
+        });
 
 export default BoundariesSafetyScreen;

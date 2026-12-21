@@ -12,7 +12,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSessionStore } from '../../store/slices/sessionStore';
 import { SessionsService } from '../../services/api/services/sessions.service';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -24,6 +24,8 @@ import { MasterDataService } from '../../services/api/services/masterData.servic
 const STAR_LABELS = ["", "Very Poor", "Poor", "Okay", "Good", "Excellent!"] as any[];
 
 export function CustomerRatingFeedbackScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const admin = useAdminConfig();
   React.useEffect(() => {
@@ -88,7 +90,7 @@ export function CustomerRatingFeedbackScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
 
       <ScrollView style={s.scroll} contentContainerStyle={s.content}
       showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -108,7 +110,7 @@ export function CustomerRatingFeedbackScreen(): React.JSX.Element {
             <Text style={s.customerMeta}>{activityLabel} • {t('sessions.today')}</Text>
           </View>
           <View style={s.sessionBadge}>
-            <Icon name="check-circle" size={14} color={colors.safetyGreen} />
+            <Icon name="check-circle" size={14} color={_tc.safetyGreen} />
             <Text style={s.sessionBadgeText}> {t('sessions.completed')} </Text>
           </View>
         </View>
@@ -126,7 +128,7 @@ export function CustomerRatingFeedbackScreen(): React.JSX.Element {
                 <Icon
                 name={star <= rating ? 'star' : 'star-border'}
                 size={48}
-                color={star <= rating ? colors.gold : colors.border} />
+                color={star <= rating ? _tc.gold : _tc.border} />
               
               </TouchableOpacity>
             )}
@@ -177,9 +179,9 @@ export function CustomerRatingFeedbackScreen(): React.JSX.Element {
           value={comment}
           onChangeText={(t) => setComment(t.slice(0, 200))}
           placeholder={t('sessions.anything_else_you_d_like_to_share')}
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={_tc.textMuted}
           multiline maxLength={200}
-          selectionColor={colors.gold}
+          selectionColor={_tc.gold}
           textAlignVertical="top" />
         
         <Text style={s.charCount}>{comment.length}/200</Text>
@@ -209,7 +211,7 @@ export function CustomerRatingFeedbackScreen(): React.JSX.Element {
           disabled={!rating || submitting}
           activeOpacity={0.85}
           accessibilityLabel={t("accessibility.submit_rating")}>
-          <Icon name="star" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="star" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
           <Text style={s.btnSubmitText}>{submitting ? t("content.sessions.CustomerRatingFeedbackScreen.submitting") : t("content.sessions.CustomerRatingFeedbackScreen.submit_rating")}</Text>
         </TouchableOpacity>
       </View>
@@ -218,63 +220,63 @@ export function CustomerRatingFeedbackScreen(): React.JSX.Element {
 }
 export default CustomerRatingFeedbackScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl },
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl },
 
-  title: { fontFamily: fontFamily.playfairBold, fontSize: 26, color: colors.gold,
-    textAlign: 'center', marginBottom: spacing.sm },
-  subtitle: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textSecondary,
-    textAlign: 'center', lineHeight: 20, marginBottom: spacing.xl },
+          title: { fontFamily: fontFamily.playfairBold, fontSize: 26, color: _tc.gold,
+            textAlign: 'center', marginBottom: spacing.sm },
+          subtitle: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textSecondary,
+            textAlign: 'center', lineHeight: 20, marginBottom: spacing.xl },
 
-  customerCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    padding: spacing.md, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: spacing.xl },
-  avatar: { width: 48, height: 48, borderRadius: 24,
-    backgroundColor: 'rgba(214,168,79,0.15)',
-    borderWidth: 2, borderColor: colors.gold,
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  avatarText: { fontFamily: fontFamily.interBold, fontSize: 16, color: colors.gold },
-  customerInfo: { flex: 1 },
-  customerName: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textPrimary },
-  customerMeta: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  sessionBadge: { flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: 'rgba(109,214,165,0.10)', borderRadius: radius.full,
-    paddingHorizontal: 8, paddingVertical: 3 },
-  sessionBadgeText: { fontFamily: fontFamily.interSemiBold, fontSize: 10, color: colors.safetyGreen },
+          customerCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            padding: spacing.md, borderWidth: 1, borderColor: _tc.hairline, marginBottom: spacing.xl },
+          avatar: { width: 48, height: 48, borderRadius: 24,
+            backgroundColor: 'rgba(214,168,79,0.15)',
+            borderWidth: 2, borderColor: _tc.gold,
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+          avatarText: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.gold },
+          customerInfo: { flex: 1 },
+          customerName: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textPrimary },
+          customerMeta: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginTop: 2 },
+          sessionBadge: { flexDirection: 'row', alignItems: 'center', gap: 4,
+            backgroundColor: 'rgba(109,214,165,0.10)', borderRadius: radius.full,
+            paddingHorizontal: 8, paddingVertical: 3 },
+          sessionBadgeText: { fontFamily: fontFamily.interSemiBold, fontSize: 10, color: _tc.safetyGreen },
 
-  starsSection: { alignItems: 'center', marginBottom: spacing.xl },
-  starsRow: { flexDirection: 'row', gap: spacing.sm },
-  starLabel: { fontFamily: fontFamily.interBold, fontSize: 16, color: colors.textMuted, marginTop: spacing.sm },
-  starLabelGood: { color: colors.safetyGreen },
-  starLabelBad: { color: colors.softWarning },
+          starsSection: { alignItems: 'center', marginBottom: spacing.xl },
+          starsRow: { flexDirection: 'row', gap: spacing.sm },
+          starLabel: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.textMuted, marginTop: spacing.sm },
+          starLabelGood: { color: _tc.safetyGreen },
+          starLabelBad: { color: _tc.softWarning },
 
-  sectionTitle: { fontFamily: fontFamily.interBold, fontSize: 12, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
-  tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.lg },
-  tag: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.full,
-    borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.cardSurface },
-  tagActiveGold: { borderColor: colors.gold, backgroundColor: 'rgba(214,168,79,0.10)' },
-  tagActiveRed: { borderColor: colors.softWarning, backgroundColor: 'rgba(200,40,40,0.08)' },
-  tagText: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.textMuted },
-  tagTextGold: { color: colors.gold },
-  tagTextRed: { color: colors.softWarning },
+          sectionTitle: { fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
+          tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.lg },
+          tag: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.full,
+            borderWidth: 1.5, borderColor: _tc.border, backgroundColor: _tc.cardSurface },
+          tagActiveGold: { borderColor: _tc.gold, backgroundColor: 'rgba(214,168,79,0.10)' },
+          tagActiveRed: { borderColor: _tc.softWarning, backgroundColor: 'rgba(200,40,40,0.08)' },
+          tagText: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.textMuted },
+          tagTextGold: { color: _tc.gold },
+          tagTextRed: { color: _tc.softWarning },
 
-  commentInput: { backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.09)',
-    padding: spacing.md, minHeight: 100,
-    fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textPrimary },
-  charCount: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted,
-    textAlign: 'right', marginTop: 4, marginBottom: spacing.sm },
+          commentInput: { backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1.5, borderColor: _tc.hairline,
+            padding: spacing.md, minHeight: 100,
+            fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textPrimary },
+          charCount: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted,
+            textAlign: 'right', marginTop: 4, marginBottom: spacing.sm },
 
-  skipLink: { alignItems: 'center', paddingVertical: spacing.sm },
-  skipText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted },
+          skipLink: { alignItems: 'center', paddingVertical: spacing.sm },
+          skipText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted },
 
-  bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' },
-  btnSubmit: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold },
-  btnDisabled: { opacity: 0.45 },
-  btnSubmitText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg }
-});
+          bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            borderTopWidth: 1, borderTopColor: _tc.hairline },
+          btnSubmit: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.gold },
+          btnDisabled: { opacity: 0.45 },
+          btnSubmitText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+        });

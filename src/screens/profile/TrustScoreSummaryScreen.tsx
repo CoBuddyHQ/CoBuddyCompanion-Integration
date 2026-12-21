@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -16,6 +16,8 @@ import { useProfileStore } from '../../store/slices/profileStore';
 import { useTranslation } from "react-i18next";
 
 export function TrustScoreSummaryScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const { score, cancellationRate } = useTrustStore((s) => s);
@@ -40,7 +42,7 @@ export function TrustScoreSummaryScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('profile.score_summary')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -66,7 +68,7 @@ export function TrustScoreSummaryScreen(): React.JSX.Element {
               <View style={s.row}>
                 <View style={[s.iconWrap, item.positive ? s.iconWrapPos : s.iconWrapNeg]}>
                   <Icon name={item.icon as any} size={18}
-                color={item.positive ? colors.safetyGreen : '#E74C3C'} />
+                color={item.positive ? _tc.safetyGreen : '#E74C3C'} />
                 </View>
                 <Text style={s.rowLabel}>{t(item.label)}</Text>
                 <Text style={[s.pts, item.positive ? s.ptsPos : s.ptsNeg]}>
@@ -84,7 +86,7 @@ export function TrustScoreSummaryScreen(): React.JSX.Element {
 
         {/* Footer note */}
         <View style={s.footerNote}>
-          <Icon name="schedule" size={13} color={colors.textMuted} />
+          <Icon name="schedule" size={13} color={_tc.textMuted} />
           <Text style={s.footerText}> {t('profile.trust_scores_are_updated_every_monday')} </Text>
         </View>
 
@@ -95,38 +97,38 @@ export function TrustScoreSummaryScreen(): React.JSX.Element {
 }
 export default TrustScoreSummaryScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  heroCard: { backgroundColor: '#1A2D45', borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.28)',
-    padding: spacing.lg, alignItems: 'center', marginBottom: spacing.lg, gap: 4 },
-  heroLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textMuted },
-  heroScore: { fontFamily: fontFamily.playfairBold, fontSize: 64, color: colors.gold, lineHeight: 72 },
-  heroMax: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, marginBottom: spacing.sm },
-  barTrack: { width: '100%', height: 8, backgroundColor: colors.elevatedSurface,
-    borderRadius: 4, overflow: 'hidden' },
-  barFill: { height: '100%', backgroundColor: colors.gold, borderRadius: 4 },
-  sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
-  card: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: spacing.sm },
-  sep: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginHorizontal: spacing.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
-  iconWrap: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  iconWrapPos: { backgroundColor: 'rgba(109,214,165,0.10)', borderWidth: 1, borderColor: 'rgba(109,214,165,0.25)' },
-  iconWrapNeg: { backgroundColor: 'rgba(231,76,60,0.10)', borderWidth: 1, borderColor: 'rgba(231,76,60,0.25)' },
-  rowLabel: { flex: 1, fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textSecondary },
-  pts: { fontFamily: fontFamily.interBold, fontSize: 14 },
-  ptsPos: { color: colors.safetyGreen },
-  ptsNeg: { color: '#E74C3C' },
-  netRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: 'rgba(214,168,79,0.08)', borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)',
-    padding: spacing.md, marginBottom: spacing.md },
-  netLabel: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary },
-  netValue: { fontFamily: fontFamily.playfairBold, fontSize: 20, color: colors.gold },
-  footerNote: { flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'center' },
-  footerText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          heroCard: { backgroundColor: '#1A2D45', borderRadius: radius.xl,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.28)',
+            padding: spacing.lg, alignItems: 'center', marginBottom: spacing.lg, gap: 4 },
+          heroLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textMuted },
+          heroScore: { fontFamily: fontFamily.playfairBold, fontSize: 64, color: _tc.gold, lineHeight: 72 },
+          heroMax: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, marginBottom: spacing.sm },
+          barTrack: { width: '100%', height: 8, backgroundColor: _tc.elevatedSurface,
+            borderRadius: 4, overflow: 'hidden' },
+          barFill: { height: '100%', backgroundColor: _tc.gold, borderRadius: 4 },
+          sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
+            textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
+          card: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, marginBottom: spacing.sm },
+          sep: { height: 1, backgroundColor: _tc.subtleTint, marginHorizontal: spacing.md },
+          row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
+          iconWrap: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+          iconWrapPos: { backgroundColor: 'rgba(109,214,165,0.10)', borderWidth: 1, borderColor: 'rgba(109,214,165,0.25)' },
+          iconWrapNeg: { backgroundColor: 'rgba(231,76,60,0.10)', borderWidth: 1, borderColor: 'rgba(231,76,60,0.25)' },
+          rowLabel: { flex: 1, fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textSecondary },
+          pts: { fontFamily: fontFamily.interBold, fontSize: 14 },
+          ptsPos: { color: _tc.safetyGreen },
+          ptsNeg: { color: '#E74C3C' },
+          netRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+            backgroundColor: 'rgba(214,168,79,0.08)', borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)',
+            padding: spacing.md, marginBottom: spacing.md },
+          netLabel: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary },
+          netValue: { fontFamily: fontFamily.playfairBold, fontSize: 20, color: _tc.gold },
+          footerNote: { flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'center' },
+          footerText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted }
+        });

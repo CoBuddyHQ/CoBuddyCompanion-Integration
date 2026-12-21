@@ -14,7 +14,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { useRequestStore } from '../../store/slices/requestStore';
 import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -44,7 +44,9 @@ function formatExpiredAt(isoStr?: string): string {
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
-export function ExpiredBookingRequestScreen(): React.JSX.Element {const { t } = useTranslation();
+export function ExpiredBookingRequestScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);const { t } = useTranslation();
   useAdminConfig();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const navigation = useNavigation<any>();
@@ -61,11 +63,11 @@ export function ExpiredBookingRequestScreen(): React.JSX.Element {const { t } = 
   if (!request) {
     return (
       <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-        <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+        <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
         <AppHeader title={t("application.request_expired")} showBack
         onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
         <View style={s.notFound}>
-          <Icon name="timer-off" size={48} color={colors.textMuted} />
+          <Icon name="timer-off" size={48} color={_tc.textMuted} />
           <Text style={s.notFoundTitle}>{t("application.request_not_found")}</Text>
           <Text style={s.notFoundSub}>{t("application.this_request_may_have_been_cleared_from")}</Text>
           <TouchableOpacity accessibilityRole="button" style={s.backLinkBtn} onPress={() => navigation.canGoBack() ? navigation.goBack() : undefined}>
@@ -117,14 +119,14 @@ export function ExpiredBookingRequestScreen(): React.JSX.Element {const { t } = 
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t("application.request_expired")} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
       <ScrollView contentContainerStyle={s.body} showsVerticalScrollIndicator={false}>
         {/* Hero icon */}
         <View style={s.iconCircle}>
-          <Icon name="timer-off" size={56} color={colors.softWarning} />
+          <Icon name="timer-off" size={56} color={_tc.softWarning} />
         </View>
 
         <Text style={s.title}>{t("application.booking_request_expired")}</Text>
@@ -137,7 +139,7 @@ export function ExpiredBookingRequestScreen(): React.JSX.Element {const { t } = 
           {detailRows.map((row, i, arr) =>
           <View key={t(row.label)}>
               <View style={s.detailRow}>
-                <Icon name={row.icon as any} size={15} color={colors.textMuted} />
+                <Icon name={row.icon as any} size={15} color={_tc.textMuted} />
                 <Text style={s.detailLabel}>{t(row.label)}</Text>
                 <Text style={s.detailValue}>{row.value}</Text>
               </View>
@@ -148,7 +150,7 @@ export function ExpiredBookingRequestScreen(): React.JSX.Element {const { t } = 
 
         {/* Tip */}
         <View style={s.tipCard}>
-          <Icon name="tips-and-updates" size={14} color={colors.gold} style={{ flexShrink: 0 }} />
+          <Icon name="tips-and-updates" size={14} color={_tc.gold} style={{ flexShrink: 0 }} />
           <Text style={s.tipText}>
             {tipParts.prefix}{' '}
             <Text style={s.tipBold}>{tipParts.highlight}</Text>{' '}
@@ -163,7 +165,7 @@ export function ExpiredBookingRequestScreen(): React.JSX.Element {const { t } = 
         onPress={() => Alert.alert(t("alerts.chat_unavailable"), t("alerts.in_app_chat_is_not_available_for_expired"),
         [{ text: t("alerts.ok") }]
         )}>
-          <Icon name="chat" size={18} color={colors.textMuted} style={{ marginRight: 8 }} />
+          <Icon name="chat" size={18} color={_tc.textMuted} style={{ marginRight: 8 }} />
           <Text style={s.msgBtnTextDisabled}>{t("application.message_unavailable")}</Text>
         </TouchableOpacity>
 
@@ -177,46 +179,46 @@ export function ExpiredBookingRequestScreen(): React.JSX.Element {const { t } = 
 }
 export default ExpiredBookingRequestScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  body: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xxl, alignItems: 'center' },
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          body: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xxl, alignItems: 'center' },
 
-  // Not found
-  notFound: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
-  notFoundTitle: { fontFamily: fontFamily.interBold, fontSize: 18, color: colors.textPrimary, marginTop: spacing.lg },
-  notFoundSub: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textMuted, textAlign: 'center', marginTop: spacing.sm, lineHeight: 21 },
-  backLinkBtn: { marginTop: spacing.xl, paddingHorizontal: spacing.xl, paddingVertical: spacing.sm, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border },
-  backLinkText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary },
+          // Not found
+          notFound: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
+          notFoundTitle: { fontFamily: fontFamily.interBold, fontSize: 18, color: _tc.textPrimary, marginTop: spacing.lg },
+          notFoundSub: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textMuted, textAlign: 'center', marginTop: spacing.sm, lineHeight: 21 },
+          backLinkBtn: { marginTop: spacing.xl, paddingHorizontal: spacing.xl, paddingVertical: spacing.sm, borderRadius: radius.full, borderWidth: 1, borderColor: _tc.border },
+          backLinkText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary },
 
-  iconCircle: { width: 104, height: 104, borderRadius: 52,
-    backgroundColor: 'rgba(217,108,108,0.10)', borderWidth: 1.5, borderColor: 'rgba(217,108,108,0.30)',
-    alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
-  title: { fontFamily: fontFamily.playfairBold, fontSize: 22, color: colors.textPrimary, textAlign: 'center', marginBottom: spacing.sm },
-  desc: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textMuted, textAlign: 'center', lineHeight: 21, marginBottom: spacing.xl },
-  detailCard: { width: '100%', backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)', padding: spacing.md, marginBottom: spacing.md },
-  detailRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
-  detailLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted, flex: 1, marginLeft: 2, marginRight: spacing.sm },
-  detailValue: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary, textAlign: 'right', flexShrink: 1 },
-  rowSep: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)' },
-  tipCard: { width: '100%', flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
-    backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)', padding: spacing.md, marginBottom: spacing.lg },
-  tipText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textSecondary, flex: 1, lineHeight: 18 },
-  tipBold: { fontFamily: fontFamily.interBold, color: colors.gold },
-  msgBtn: { width: '100%', height: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.18)',
-    backgroundColor: colors.elevatedSurface, marginBottom: spacing.xs },
-  msgBtnDisabled: { opacity: 0.5 },
-  msgBtnTextDisabled: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textMuted },
-  doneBtn: { width: '100%', height: 48, alignItems: 'center', justifyContent: 'center' },
-  doneBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textMuted },
-  footer: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.md,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.06)',
-  }
-});
+          iconCircle: { width: 104, height: 104, borderRadius: 52,
+            backgroundColor: 'rgba(217,108,108,0.10)', borderWidth: 1.5, borderColor: 'rgba(217,108,108,0.30)',
+            alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
+          title: { fontFamily: fontFamily.playfairBold, fontSize: 22, color: _tc.textPrimary, textAlign: 'center', marginBottom: spacing.sm },
+          desc: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textMuted, textAlign: 'center', lineHeight: 21, marginBottom: spacing.xl },
+          detailCard: { width: '100%', backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, padding: spacing.md, marginBottom: spacing.md },
+          detailRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
+          detailLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted, flex: 1, marginLeft: 2, marginRight: spacing.sm },
+          detailValue: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textPrimary, textAlign: 'right', flexShrink: 1 },
+          rowSep: { height: 1, backgroundColor: _tc.subtleTint },
+          tipCard: { width: '100%', flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
+            backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)', padding: spacing.md, marginBottom: spacing.lg },
+          tipText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textSecondary, flex: 1, lineHeight: 18 },
+          tipBold: { fontFamily: fontFamily.interBold, color: _tc.gold },
+          msgBtn: { width: '100%', height: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, borderWidth: 1.5, borderColor: _tc.hairline,
+            backgroundColor: _tc.elevatedSurface, marginBottom: spacing.xs },
+          msgBtnDisabled: { opacity: 0.5 },
+          msgBtnTextDisabled: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textMuted },
+          doneBtn: { width: '100%', height: 48, alignItems: 'center', justifyContent: 'center' },
+          doneBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textMuted },
+          footer: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.sm,
+            paddingBottom: spacing.md,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.hairline,
+          }
+        });

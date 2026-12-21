@@ -9,7 +9,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { useAvailabilityStore } from '../../store/slices/availabilityStore';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -36,23 +36,25 @@ const CycleRow: React.FC<{
   icon: string;label: string;value: string;
   options: string[];onChange: (v: string) => void;
 }> = ({ icon, label, value, options, onChange }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const idx = options.indexOf(value);
   const next = () => onChange(options[(idx + 1) % options.length]);
   const prev = () => onChange(options[(idx - 1 + options.length) % options.length]);
   return (
     <View style={s.fieldRow}>
       <View style={s.fieldIconWrap}>
-        <Icon name={icon as any} size={18} color={colors.gold} />
+        <Icon name={icon as any} size={18} color={_tc.gold} />
       </View>
       <View style={s.fieldBody}>
         <Text style={s.fieldLabel}>{label}</Text>
         <View style={s.cycleWrap}>
           <TouchableOpacity accessibilityRole="button" onPress={prev} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Icon name="chevron-left" size={22} color={colors.textMuted} />
+            <Icon name="chevron-left" size={22} color={_tc.textMuted} />
           </TouchableOpacity>
           <Text style={s.cycleValue}>{value}</Text>
           <TouchableOpacity accessibilityRole="button" onPress={next} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Icon name="chevron-right" size={22} color={colors.textMuted} />
+            <Icon name="chevron-right" size={22} color={_tc.textMuted} />
           </TouchableOpacity>
         </View>
       </View>
@@ -63,6 +65,8 @@ const CycleRow: React.FC<{
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function AddAvailabilitySlotScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const addSlot = useAvailabilityStore((s) => s.addSlot);
@@ -96,7 +100,7 @@ export function AddAvailabilitySlotScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('availability.add_new_slot')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -117,7 +121,7 @@ export function AddAvailabilitySlotScreen(): React.JSX.Element {
         <View style={s.toggleCard}>
           <View style={s.toggleLeft}>
             <View style={s.toggleIconWrap}>
-              <Icon name="repeat" size={18} color={colors.gold} />
+              <Icon name="repeat" size={18} color={_tc.gold} />
             </View>
             <View>
               <Text style={s.toggleLabel}> {t('availability.repeat_weekly')} </Text>
@@ -125,13 +129,13 @@ export function AddAvailabilitySlotScreen(): React.JSX.Element {
             </View>
           </View>
           <Switch value={repeat} onValueChange={setRepeat}
-          trackColor={{ false: colors.elevatedSurface, true: 'rgba(214,168,79,0.35)' }}
-          thumbColor={repeat ? colors.gold : colors.border} />
+          trackColor={{ false: _tc.elevatedSurface, true: 'rgba(214,168,79,0.35)' }}
+          thumbColor={repeat ? _tc.gold : _tc.border} />
         </View>
 
         {/* Summary preview */}
         <View style={s.previewCard}>
-          <Icon name="event-available" size={16} color={colors.safetyGreen} />
+          <Icon name="event-available" size={16} color={_tc.safetyGreen} />
           <Text style={s.previewText}>
             <Text style={s.previewBold}>{date}</Text>
             {' '} {t('availability.from')} {' '}
@@ -147,7 +151,7 @@ export function AddAvailabilitySlotScreen(): React.JSX.Element {
 
       <View style={s.footer}>
         <TouchableOpacity accessibilityRole="button" style={s.saveBtn} onPress={handleSave} activeOpacity={0.85}>
-          <Icon name="check" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="check" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
           <Text style={s.saveBtnText}> {t('availability.save_availability_slot')} </Text>
         </TouchableOpacity>
       </View>
@@ -156,41 +160,41 @@ export function AddAvailabilitySlotScreen(): React.JSX.Element {
 }
 export default AddAvailabilitySlotScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  subtitle: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted, marginBottom: spacing.md },
-  card: { backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: spacing.md },
-  sep: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginHorizontal: spacing.md },
-  fieldRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
-  fieldIconWrap: { width: 36, height: 36, borderRadius: 18,
-    backgroundColor: 'rgba(214,168,79,0.10)', borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)',
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  fieldBody: { flex: 1 },
-  fieldLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginBottom: 4 },
-  cycleWrap: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  cycleValue: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textPrimary },
-  toggleCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    padding: spacing.md, marginBottom: spacing.md },
-  toggleLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flex: 1 },
-  toggleIconWrap: { width: 36, height: 36, borderRadius: 18,
-    backgroundColor: 'rgba(214,168,79,0.10)', borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)',
-    alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  toggleLabel: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary },
-  toggleSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  previewCard: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
-    backgroundColor: 'rgba(109,214,165,0.07)', borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(109,214,165,0.22)', padding: spacing.md },
-  previewText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary,
-    flex: 1, lineHeight: 19 },
-  previewBold: { fontFamily: fontFamily.interBold, color: colors.textPrimary },
-  footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' },
-  saveBtn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: colors.gold, borderRadius: radius.md },
-  saveBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg }
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+          subtitle: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted, marginBottom: spacing.md },
+          card: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, marginBottom: spacing.md },
+          sep: { height: 1, backgroundColor: _tc.subtleTint, marginHorizontal: spacing.md },
+          fieldRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
+          fieldIconWrap: { width: 36, height: 36, borderRadius: 18,
+            backgroundColor: 'rgba(214,168,79,0.10)', borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)',
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+          fieldBody: { flex: 1 },
+          fieldLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginBottom: 4 },
+          cycleWrap: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+          cycleValue: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textPrimary },
+          toggleCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+            backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline,
+            padding: spacing.md, marginBottom: spacing.md },
+          toggleLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flex: 1 },
+          toggleIconWrap: { width: 36, height: 36, borderRadius: 18,
+            backgroundColor: 'rgba(214,168,79,0.10)', borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)',
+            alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+          toggleLabel: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary },
+          toggleSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginTop: 2 },
+          previewCard: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
+            backgroundColor: 'rgba(109,214,165,0.07)', borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(109,214,165,0.22)', padding: spacing.md },
+          previewText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary,
+            flex: 1, lineHeight: 19 },
+          previewBold: { fontFamily: fontFamily.interBold, color: _tc.textPrimary },
+          footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm,
+            borderTopWidth: 1, borderTopColor: _tc.hairline },
+          saveBtn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            backgroundColor: _tc.gold, borderRadius: radius.md },
+          saveBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+        });

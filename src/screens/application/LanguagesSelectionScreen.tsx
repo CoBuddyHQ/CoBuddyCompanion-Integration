@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
  * Visual system: matches CPN-021 to CPN-032
  *   - ScreenTopBar (shared, consistent)
  *   - ApplicationPhaseProgress: "Financial Setup"
- *   - Hero circle: 88×88, cardSurface bg, colors.border, gold glow, 44px icon
+ *   - Hero circle: 88×88, cardSurface bg, _tc.border, gold glow, 44px icon
  *   - Headline: textStyles.displayMd (Playfair SemiBold), centered
  *   - Cards: GlassCard
  *   - Primary CTA: ActionButton variant="primary"
@@ -40,7 +40,7 @@ import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { ProfileService } from '../../services/api/services/profile.service';
 
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -59,6 +59,8 @@ type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.LANGUAGES
 const DEFAULT_LANGUAGES = ['Hindi', 'English', 'Hinglish', 'Bengali', 'Marathi', 'Telugu', 'Tamil', 'Gujarati', 'Urdu', 'Kannada', 'Odia', 'Malayalam', 'Punjabi'];
 
 export function LanguagesSelectionScreen({ navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const admin = useAdminConfig();
   React.useEffect(() => {
@@ -183,17 +185,17 @@ export function LanguagesSelectionScreen({ navigation }: Props): React.JSX.Eleme
 
         {/* ── Phase badge ── */}
         <View style={styles.phaseBadge}>
-          <Icon name="adjust" size={13} color={colors.gold} />
+          <Icon name="adjust" size={13} color={_tc.gold} />
           <Text style={styles.phaseBadgeText}>{t('application.languages_section_badge')}</Text>
         </View>
 
         {/* ── Hero ── */}
         <View style={styles.heroWrap}>
           <View style={styles.heroCircle}>
-            <Icon name="translate" size={44} color={colors.gold} />
+            <Icon name="translate" size={44} color={_tc.gold} />
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="verified-user" size={16} color={colors.gold} />
+            <Icon name="verified-user" size={16} color={_tc.gold} />
           </View>
         </View>
 
@@ -233,7 +235,7 @@ export function LanguagesSelectionScreen({ navigation }: Props): React.JSX.Eleme
                   accessibilityState={{ checked: isSelected }}>
                   {isSelected &&
                   <View style={styles.langCheckBadge}>
-                      <Icon name="check" size={10} color={colors.rootBg} />
+                      <Icon name="check" size={10} color={_tc.rootBg} />
                     </View>
                   }
                   <Text style={styles.langChipScript}>
@@ -291,8 +293,8 @@ export function LanguagesSelectionScreen({ navigation }: Props): React.JSX.Eleme
                 <Switch
                 value={comfort[idx] ?? false}
                 onValueChange={() => toggleComfort(idx)}
-                trackColor={{ false: colors.borderSurface, true: colors.gold }}
-                thumbColor={colors.white}
+                trackColor={{ false: _tc.borderSurface, true: _tc.gold }}
+                thumbColor={_tc.white}
                 accessibilityLabel={label} />
               
               </View>
@@ -304,7 +306,7 @@ export function LanguagesSelectionScreen({ navigation }: Props): React.JSX.Eleme
         {/* ── Review Note ── */}
         <GlassCard style={styles.card}>
           <View style={styles.reviewRow}>
-            <Icon name="lock" size={spacing.iconLg} color={colors.gold} />
+            <Icon name="lock" size={spacing.iconLg} color={_tc.gold} />
             <Text style={styles.reviewText}>{t('application.languages_review_note')}</Text>
           </View>
         </GlassCard>
@@ -338,216 +340,216 @@ export function LanguagesSelectionScreen({ navigation }: Props): React.JSX.Eleme
 
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg
-  },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          scroll: { flex: 1 },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.xl,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg
+          },
 
-  // Hero
-  heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-  heroCircle: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.gold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.2,
-    shadowRadius: 16,
-    elevation: 6
-  },
-  heroBadge: {
-    position: 'absolute',
-    bottom: -2,
-    right: -2,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.secondaryBg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
+          // Hero
+          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
+          heroCircle: {
+            width: 88,
+            height: 88,
+            borderRadius: 44,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: _tc.gold,
+            shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.2,
+            shadowRadius: 16,
+            elevation: 6
+          },
+          heroBadge: {
+            position: 'absolute',
+            bottom: -2,
+            right: -2,
+            width: 28,
+            height: 28,
+            borderRadius: 14,
+            backgroundColor: _tc.secondaryBg,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
 
-  // Headline
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: 'PlayfairDisplay-SemiBold'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
+          // Headline
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            fontFamily: 'PlayfairDisplay-SemiBold'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
 
-  // Cards
-  card: { gap: spacing.md },
-  cardTitle: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1.2
-  },
-  cardBody: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    lineHeight: 20
-  },
+          // Cards
+          card: { gap: spacing.md },
+          cardTitle: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1.2
+          },
+          cardBody: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            lineHeight: 20
+          },
 
-  // Language chip grid
-  chipGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    rowGap: spacing.md,
-    marginTop: spacing.sm
-  },
-  langChip: {
-    width: '31.5%',
-    minHeight: 72,
-    borderRadius: radius.md,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.sm,
-    position: 'relative'
-  },
-  langChipSelected: {
-    borderColor: colors.gold,
-    borderWidth: 1.5,
-    backgroundColor: 'rgba(214, 168, 79, 0.08)'
-  },
-  langCheckBadge: {
-    position: 'absolute',
-    top: 6,
-    right: 6,
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: colors.gold,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  langChipScript: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: colors.textPrimary,
-    textAlign: 'center',
-    lineHeight: 28
-  },
-  langChipText: {
-    ...textStyles.labelSm,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
-  langChipTextSelected: {
-    color: colors.gold
-  },
+          // Language chip grid
+          chipGrid: {
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            rowGap: spacing.md,
+            marginTop: spacing.sm
+          },
+          langChip: {
+            width: '31.5%',
+            minHeight: 72,
+            borderRadius: radius.md,
+            backgroundColor: _tc.elevatedSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: spacing.sm,
+            position: 'relative'
+          },
+          langChipSelected: {
+            borderColor: _tc.gold,
+            borderWidth: 1.5,
+            backgroundColor: 'rgba(214, 168, 79, 0.08)'
+          },
+          langCheckBadge: {
+            position: 'absolute',
+            top: 6,
+            right: 6,
+            width: 16,
+            height: 16,
+            borderRadius: 8,
+            backgroundColor: _tc.gold,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          langChipScript: {
+            fontSize: 22,
+            fontWeight: '700',
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            lineHeight: 28
+          },
+          langChipText: {
+            ...textStyles.labelSm,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
+          langChipTextSelected: {
+            color: _tc.gold
+          },
 
-  // Primary language radio
-  radioList: { gap: spacing.xs },
-  radioRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.borderSurface,
-    backgroundColor: colors.elevatedSurface
-  },
-  radioRowSelected: {
-    borderColor: colors.border,
-    backgroundColor: colors.goldSubtle
-  },
-  radioLabel: { ...textStyles.bodyMd, color: colors.textPrimary },
-  radioLabelSelected: { color: colors.gold, fontFamily: 'Inter-SemiBold' },
-  radioCircle: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    borderColor: colors.textMuted,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  radioCircleSel: { borderColor: colors.gold },
-  radioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.gold },
+          // Primary language radio
+          radioList: { gap: spacing.xs },
+          radioRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingVertical: spacing.md,
+            paddingHorizontal: spacing.sm,
+            borderRadius: radius.md,
+            borderWidth: 1,
+            borderColor: _tc.borderSurface,
+            backgroundColor: _tc.elevatedSurface
+          },
+          radioRowSelected: {
+            borderColor: _tc.border,
+            backgroundColor: _tc.goldSubtle
+          },
+          radioLabel: { ...textStyles.bodyMd, color: _tc.textPrimary },
+          radioLabelSelected: { color: _tc.gold, fontFamily: 'Inter-SemiBold' },
+          radioCircle: {
+            width: 20,
+            height: 20,
+            borderRadius: 10,
+            borderWidth: 1.5,
+            borderColor: _tc.textMuted,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          radioCircleSel: { borderColor: _tc.gold },
+          radioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: _tc.gold },
 
-  // Comfort
-  comfortRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: spacing.sm
-  },
-  comfortLabel: {
-    ...textStyles.bodyMd,
-    color: colors.textPrimary,
-    flex: 1,
-    paddingRight: spacing.md
-  },
-  comfortDivider: { height: 1, backgroundColor: colors.borderSurface },
+          // Comfort
+          comfortRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingVertical: spacing.sm
+          },
+          comfortLabel: {
+            ...textStyles.bodyMd,
+            color: _tc.textPrimary,
+            flex: 1,
+            paddingRight: spacing.md
+          },
+          comfortDivider: { height: 1, backgroundColor: _tc.borderSurface },
 
-  // Review note
-  reviewRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  reviewText: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    flex: 1,
-    lineHeight: 20
-  },
+          // Review note
+          reviewRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+          reviewText: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            flex: 1,
+            lineHeight: 20
+          },
 
-  bottomPad: { height: spacing.xl },
+          bottomPad: { height: spacing.xl },
 
-  // CTA footer
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    gap: spacing.xs
-  },
-  draftBtn: { marginTop: spacing.xs },
-  draftNote: {
-    ...textStyles.labelXs,
-    color: colors.textMuted,
-    textAlign: 'center',
-    paddingTop: spacing.xs
-  },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: spacing.huge,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 5,
-    marginBottom: spacing.xl
-  },
-  phaseBadgeText: {
-    ...textStyles.capsSm,
-    color: colors.gold,
-    letterSpacing: 1
-  }
-});
+          // CTA footer
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.md,
+            paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border,
+            gap: spacing.xs
+          },
+          draftBtn: { marginTop: spacing.xs },
+          draftNote: {
+            ...textStyles.labelXs,
+            color: _tc.textMuted,
+            textAlign: 'center',
+            paddingTop: spacing.xs
+          },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: spacing.huge,
+            paddingHorizontal: spacing.md,
+            paddingVertical: 5,
+            marginBottom: spacing.xl
+          },
+          phaseBadgeText: {
+            ...textStyles.capsSm,
+            color: _tc.gold,
+            letterSpacing: 1
+          }
+        });

@@ -32,7 +32,7 @@ import GlassCard from '../../components/cards/GlassCard';
 import ActionButton from '../../components/actions/ActionButton';
 import { OnboardingStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -44,6 +44,8 @@ import OnboardingPolicyModal from '../../components/feedback/OnboardingPolicyMod
 type Props = StackScreenProps<OnboardingStackParamList, typeof Routes.ROLE_CONFIRMATION>;
 
 const RoleConfirmationScreen: React.FC<Props> = ({ navigation }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const logout = useAuthStore((s) => s.logout);
   const [showGuidelines, setShowGuidelines] = useState(false);
@@ -88,7 +90,7 @@ const RoleConfirmationScreen: React.FC<Props> = ({ navigation }) => {
           {/* Card header: icon + title */}
           <View style={styles.roleCardHeader}>
             <View style={styles.roleIconCircle}>
-              <Icon name="verified-user" size={24} color={colors.gold} />
+              <Icon name="verified-user" size={24} color={_tc.gold} />
             </View>
             <View style={styles.roleTitleGroup}>
               <Text style={styles.roleTitle}>{t("content.auth_onboarding.RoleConfirmContent.ROLE_TITLE")}</Text>
@@ -105,7 +107,7 @@ const RoleConfirmationScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.commitmentList}>
             {commitments.map((c, idx) =>
             <View key={idx} style={styles.commitRow}>
-                <Icon name={c.icon} size={20} color={colors.textMuted} />
+                <Icon name={c.icon} size={20} color={_tc.textMuted} />
                 <Text style={styles.commitText}>{c.text}</Text>
               </View>
             )}
@@ -136,7 +138,7 @@ const RoleConfirmationScreen: React.FC<Props> = ({ navigation }) => {
 
         {/* Footer */}
         <View style={styles.guidelinesRow}>
-          <Icon name="menu-book" size={14} color={colors.gold} />
+          <Icon name="menu-book" size={14} color={_tc.gold} />
           <TouchableOpacity accessibilityRole="button" onPress={() => setShowGuidelines(true)}>
             <Text style={styles.guidelinesLink}>{t("content.auth_onboarding.RoleConfirmContent.CTA_SECONDARY")}</Text>
           </TouchableOpacity>
@@ -155,139 +157,139 @@ const RoleConfirmationScreen: React.FC<Props> = ({ navigation }) => {
 
 };
 
-const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.rootBg
-  },
-  ambientGlow: {
-    position: 'absolute',
-    top: -40,
-    left: '50%',
-    marginLeft: -400,
-    width: 800,
-    height: 800,
-    borderRadius: 400,
-    backgroundColor: colors.gold,
-    opacity: 0.04,
-    zIndex: 0
-  },
-  scroll: { flex: 1, zIndex: 1 },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xxxl
-  },
-  headline: {
-    ...textStyles.displayMd,
-    color: colors.textPrimary,
-    marginBottom: spacing.sm,
-    lineHeight: 36
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    marginBottom: spacing.xxl,
-    lineHeight: 22
-  },
-  roleCard: {
-    marginBottom: spacing.md
-  },
-  roleCardHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    marginBottom: spacing.lg
-  },
-  roleIconCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.goldSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0
-  },
-  roleTitleGroup: {
-    flex: 1,
-    gap: spacing.xs
-  },
-  roleTitle: {
-    ...textStyles.headlineMd,
-    color: colors.textPrimary
-  },
-  roleSubtitle: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    lineHeight: 18
-  },
-  cardDivider: {
-    height: 1,
-    backgroundColor: 'rgba(184, 192, 204, 0.12)',
-    marginBottom: spacing.lg
-  },
-  commitmentList: {
-    gap: spacing.lg
-  },
-  commitRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md
-  },
-  commitText: {
-    ...textStyles.bodyMd,
-    color: colors.textPrimary,
-    flex: 1,
-    lineHeight: 22
-  },
-  trustCard: {
-    backgroundColor: '#112240',
-    borderWidth: 1,
-    borderColor: 'rgba(184, 192, 204, 0.20)',
-    borderRadius: radius.md,
-    padding: spacing.lg,
-    marginBottom: spacing.xxxl,
-    gap: spacing.xs
-  },
-  trustCardLabel: {
-    ...textStyles.labelMd,
-    color: colors.textPrimary
-  },
-  trustCardBody: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    lineHeight: 18
-  },
-  ctaArea: {
-    gap: spacing.md,
-    marginBottom: spacing.lg
-  },
-  ghostBtn: {
-    alignItems: 'center',
-    paddingVertical: spacing.md
-  },
-  ghostBtnText: {
-    ...textStyles.labelMd,
-    color: colors.textMuted
-  },
-  guidelinesRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    marginBottom: spacing.md
-  },
-  guidelinesLink: {
-    ...textStyles.labelMd,
-    color: colors.gold
-  },
-  disclaimer: {
-    ...textStyles.labelXs,
-    color: 'rgba(126, 136, 150, 0.55)',
-    textAlign: 'center',
-    lineHeight: 18
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          safe: {
+            flex: 1,
+            backgroundColor: _tc.rootBg
+          },
+          ambientGlow: {
+            position: 'absolute',
+            top: -40,
+            left: '50%',
+            marginLeft: -400,
+            width: 800,
+            height: 800,
+            borderRadius: 400,
+            backgroundColor: _tc.gold,
+            opacity: 0.04,
+            zIndex: 0
+          },
+          scroll: { flex: 1, zIndex: 1 },
+          scrollContent: {
+            flexGrow: 1,
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.xl,
+            paddingBottom: spacing.xxxl
+          },
+          headline: {
+            ...textStyles.displayMd,
+            color: _tc.textPrimary,
+            marginBottom: spacing.sm,
+            lineHeight: 36
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            marginBottom: spacing.xxl,
+            lineHeight: 22
+          },
+          roleCard: {
+            marginBottom: spacing.md
+          },
+          roleCardHeader: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.md,
+            marginBottom: spacing.lg
+          },
+          roleIconCircle: {
+            width: 48,
+            height: 48,
+            borderRadius: 24,
+            backgroundColor: _tc.goldSubtle,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0
+          },
+          roleTitleGroup: {
+            flex: 1,
+            gap: spacing.xs
+          },
+          roleTitle: {
+            ...textStyles.headlineMd,
+            color: _tc.textPrimary
+          },
+          roleSubtitle: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            lineHeight: 18
+          },
+          cardDivider: {
+            height: 1,
+            backgroundColor: 'rgba(184, 192, 204, 0.12)',
+            marginBottom: spacing.lg
+          },
+          commitmentList: {
+            gap: spacing.lg
+          },
+          commitRow: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: spacing.md
+          },
+          commitText: {
+            ...textStyles.bodyMd,
+            color: _tc.textPrimary,
+            flex: 1,
+            lineHeight: 22
+          },
+          trustCard: {
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: 'rgba(184, 192, 204, 0.20)',
+            borderRadius: radius.md,
+            padding: spacing.lg,
+            marginBottom: spacing.xxxl,
+            gap: spacing.xs
+          },
+          trustCardLabel: {
+            ...textStyles.labelMd,
+            color: _tc.textPrimary
+          },
+          trustCardBody: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            lineHeight: 18
+          },
+          ctaArea: {
+            gap: spacing.md,
+            marginBottom: spacing.lg
+          },
+          ghostBtn: {
+            alignItems: 'center',
+            paddingVertical: spacing.md
+          },
+          ghostBtnText: {
+            ...textStyles.labelMd,
+            color: _tc.textMuted
+          },
+          guidelinesRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: spacing.xs,
+            marginBottom: spacing.md
+          },
+          guidelinesLink: {
+            ...textStyles.labelMd,
+            color: _tc.gold
+          },
+          disclaimer: {
+            ...textStyles.labelXs,
+            color: 'rgba(126, 136, 150, 0.55)',
+            textAlign: 'center',
+            lineHeight: 18
+          }
+        });
 
 export default RoleConfirmationScreen;

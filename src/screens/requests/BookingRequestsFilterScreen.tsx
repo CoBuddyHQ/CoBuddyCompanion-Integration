@@ -18,10 +18,12 @@ import { useShallow } from 'zustand/react/shallow';
 
 import AppHeader from '../../components/layout/AppHeader';
 import { useRequestStore, FilterState, DEFAULT_FILTER } from '../../store/slices/requestStore';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 
-export function BookingRequestsFilterScreen() {const { t } = useTranslation();
+export function BookingRequestsFilterScreen() {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const navigation = useNavigation();
   const admin = useAdminConfig();
   React.useEffect(() => {
@@ -72,7 +74,7 @@ export function BookingRequestsFilterScreen() {const { t } = useTranslation();
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       
       <AppHeader
         title={t("application.filter_requests")}
@@ -110,13 +112,13 @@ export function BookingRequestsFilterScreen() {const { t } = useTranslation();
                 activeOpacity={0.7}>
                 
                 <View style={styles.radioLeft}>
-                  <Icon name={iconName} size={20} color={colors.textMuted} />
+                  <Icon name={iconName} size={20} color={_tc.textMuted} />
                   <Text style={[styles.radioLabel, isSelected && styles.radioLabelSelected]}>
                     {label}
                   </Text>
                 </View>
                 <View style={[styles.radioCircle, isSelected && styles.radioCircleSelected]}>
-                  {isSelected && <Icon name="check" size={14} color={colors.rootBg} />}
+                  {isSelected && <Icon name="check" size={14} color={_tc.rootBg} />}
                 </View>
               </TouchableOpacity>);
 
@@ -153,13 +155,13 @@ export function BookingRequestsFilterScreen() {const { t } = useTranslation();
                 activeOpacity={0.7}>
                 
                 <View style={styles.radioLeft}>
-                  <Icon name={iconName} size={20} color={colors.textMuted} />
+                  <Icon name={iconName} size={20} color={_tc.textMuted} />
                   <Text style={[styles.radioLabel, isSelected && styles.radioLabelSelected]}>
                     {label}
                   </Text>
                 </View>
                 <View style={[styles.radioCircle, isSelected && styles.radioCircleSelected]}>
-                  {isSelected && <Icon name="check" size={14} color={colors.rootBg} />}
+                  {isSelected && <Icon name="check" size={14} color={_tc.rootBg} />}
                 </View>
               </TouchableOpacity>);
 
@@ -181,7 +183,7 @@ export function BookingRequestsFilterScreen() {const { t } = useTranslation();
                 <Icon
                   name={cat.icon}
                   size={24}
-                  color={isSelected ? colors.gold : colors.textMuted} />
+                  color={isSelected ? _tc.gold : _tc.textMuted} />
                 
                 <Text style={[styles.cardText, isSelected && styles.cardTextSelected]}>
                   {cat.label}
@@ -201,7 +203,7 @@ export function BookingRequestsFilterScreen() {const { t } = useTranslation();
             style={styles.earningInput}
             keyboardType="numeric"
             placeholder={t("application.enter_amount")}
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={_tc.textMuted}
             value={localFilter.minEarning ? localFilter.minEarning.toString() : ''}
             onChangeText={(text) => {
               const num = parseInt(text.replace(/[^0-9]/g, ''), 10);
@@ -249,154 +251,154 @@ export function BookingRequestsFilterScreen() {const { t } = useTranslation();
 
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: colors.rootBg
-  },
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingBottom: 24
-  },
-  sectionLabel: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 11,
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 1.2,
-    marginTop: 28,
-    marginBottom: 12
-  },
-  radioGroup: {
-    marginBottom: 8
-  },
-  radioRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.05)'
-  },
-  radioLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12
-  },
-  radioLabel: {
-    fontFamily: fontFamily.interMedium,
-    fontSize: 15,
-    color: colors.textPrimary
-  },
-  radioLabelSelected: {
-    color: colors.gold,
-    fontFamily: fontFamily.interSemiBold
-  },
-  radioCircle: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 2,
-    borderColor: colors.textMuted,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  radioCircleSelected: {
-    borderColor: colors.gold,
-    backgroundColor: colors.gold
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12
-  },
-  card: {
-    width: '48%',
-    backgroundColor: colors.elevatedSurface || '#1A1A1A', // fallback if elevatedSurface missing
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'transparent',
-    padding: 16,
-    alignItems: 'center',
-    gap: 8
-  },
-  cardSelected: {
-    backgroundColor: 'rgba(214,168,79,0.08)',
-    borderColor: colors.gold
-  },
-  cardText: {
-    fontFamily: fontFamily.interMedium,
-    fontSize: 14,
-    color: colors.textPrimary
-  },
-  cardTextSelected: {
-    fontFamily: fontFamily.interBold,
-    color: colors.gold
-  },
-  earningInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderWidth: 1,
-    borderColor: 'rgba(214,168,79,0.3)',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    height: 64,
-    marginBottom: 16
-  },
-  earningPrefix: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 24,
-    color: colors.gold,
-    marginRight: 8
-  },
-  earningInput: {
-    flex: 1,
-    fontFamily: fontFamily.interBold,
-    fontSize: 24,
-    color: colors.gold
-  },
-  earningQuickBar: {
-    paddingRight: 20,
-    gap: 8
-  },
-  earningPill: {
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.05)'
-  },
-  earningPillSelected: {
-    backgroundColor: 'rgba(214,168,79,0.15)',
-    borderWidth: 1,
-    borderColor: colors.gold
-  },
-  earningPillText: {
-    fontFamily: fontFamily.interMedium,
-    fontSize: 14,
-    color: colors.textMuted
-  },
-  earningPillTextSelected: {
-    fontFamily: fontFamily.interBold,
-    color: colors.gold
-  },
-  bottomBar: {
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.07)',
-    paddingHorizontal: 20,
-    paddingVertical: 16
-  },
-  applyBtn: {
-    height: 52,
-    borderRadius: 12,
-    backgroundColor: colors.gold,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  applyBtnText: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 16,
-    color: colors.rootBg
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: {
+            flex: 1,
+            backgroundColor: _tc.rootBg
+          },
+          scrollContent: {
+            paddingHorizontal: 20,
+            paddingBottom: 24
+          },
+          sectionLabel: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 11,
+            color: _tc.textMuted,
+            textTransform: 'uppercase',
+            letterSpacing: 1.2,
+            marginTop: 28,
+            marginBottom: 12
+          },
+          radioGroup: {
+            marginBottom: 8
+          },
+          radioRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingVertical: 14,
+            borderBottomWidth: 1,
+            borderBottomColor: _tc.hairline
+          },
+          radioLeft: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12
+          },
+          radioLabel: {
+            fontFamily: fontFamily.interMedium,
+            fontSize: 15,
+            color: _tc.textPrimary
+          },
+          radioLabelSelected: {
+            color: _tc.gold,
+            fontFamily: fontFamily.interSemiBold
+          },
+          radioCircle: {
+            width: 22,
+            height: 22,
+            borderRadius: 11,
+            borderWidth: 2,
+            borderColor: _tc.textMuted,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          radioCircleSelected: {
+            borderColor: _tc.gold,
+            backgroundColor: _tc.gold
+          },
+          grid: {
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            gap: 12
+          },
+          card: {
+            width: '48%',
+            backgroundColor: _tc.elevatedSurface || '#1A1A1A', // fallback if elevatedSurface missing
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: 'transparent',
+            padding: 16,
+            alignItems: 'center',
+            gap: 8
+          },
+          cardSelected: {
+            backgroundColor: 'rgba(214,168,79,0.08)',
+            borderColor: _tc.gold
+          },
+          cardText: {
+            fontFamily: fontFamily.interMedium,
+            fontSize: 14,
+            color: _tc.textPrimary
+          },
+          cardTextSelected: {
+            fontFamily: fontFamily.interBold,
+            color: _tc.gold
+          },
+          earningInputContainer: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            backgroundColor: _tc.subtleTint,
+            borderWidth: 1,
+            borderColor: 'rgba(214,168,79,0.3)',
+            borderRadius: 12,
+            paddingHorizontal: 16,
+            height: 64,
+            marginBottom: 16
+          },
+          earningPrefix: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 24,
+            color: _tc.gold,
+            marginRight: 8
+          },
+          earningInput: {
+            flex: 1,
+            fontFamily: fontFamily.interBold,
+            fontSize: 24,
+            color: _tc.gold
+          },
+          earningQuickBar: {
+            paddingRight: 20,
+            gap: 8
+          },
+          earningPill: {
+            paddingHorizontal: 20,
+            paddingVertical: 12,
+            borderRadius: 8,
+            backgroundColor: _tc.subtleTint
+          },
+          earningPillSelected: {
+            backgroundColor: 'rgba(214,168,79,0.15)',
+            borderWidth: 1,
+            borderColor: _tc.gold
+          },
+          earningPillText: {
+            fontFamily: fontFamily.interMedium,
+            fontSize: 14,
+            color: _tc.textMuted
+          },
+          earningPillTextSelected: {
+            fontFamily: fontFamily.interBold,
+            color: _tc.gold
+          },
+          bottomBar: {
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.hairline,
+            paddingHorizontal: 20,
+            paddingVertical: 16
+          },
+          applyBtn: {
+            height: 52,
+            borderRadius: 12,
+            backgroundColor: _tc.gold,
+            alignItems: 'center',
+            justifyContent: 'center'
+          },
+          applyBtnText: {
+            fontFamily: fontFamily.interBold,
+            fontSize: 16,
+            color: _tc.rootBg
+          }
+        });

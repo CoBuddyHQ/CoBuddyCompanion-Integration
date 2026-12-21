@@ -8,7 +8,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import {useNavigation} from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import {colors} from '../../theme/colors';
+import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import {fontFamily} from '../../theme/typography';
 import {spacing} from '../../theme/spacing';
 import {radius} from '../../theme/radius';
@@ -45,6 +45,8 @@ const FAQS = [
 ];
 
 const FAQItem: React.FC<{item: {q: string; a: string}}> = ({item}) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const [open, setOpen] = useState(false);
 
   const toggle = () => {
@@ -56,7 +58,7 @@ const FAQItem: React.FC<{item: {q: string; a: string}}> = ({item}) => {
     <TouchableOpacity accessibilityRole="button" style={s.faqItem} onPress={toggle} activeOpacity={0.75}>
       <View style={s.faqHeader}>
         <Text style={s.faqQ}>{item.q}</Text>
-        <Icon name={open ? 'expand-less' : 'expand-more'} size={20} color={colors.textMuted} />
+        <Icon name={open ? 'expand-less' : 'expand-more'} size={20} color={_tc.textMuted} />
       </View>
       {open && <Text style={s.faqA}>{item.a}</Text>}
     </TouchableOpacity>
@@ -64,13 +66,15 @@ const FAQItem: React.FC<{item: {q: string; a: string}}> = ({item}) => {
 };
 
 export function PublicVenueRulesScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
     const { t } = useTranslation();
    
   const navigation = useNavigation<any>();
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('safety.venue_rules')} showBack
         onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -78,7 +82,7 @@ export function PublicVenueRulesScreen(): React.JSX.Element {
 
         {/* Intro */}
         <View style={s.introCard}>
-          <Icon name="place" size={18} color={colors.gold} />
+          <Icon name="place" size={18} color={_tc.gold} />
           <Text style={s.introText}>
              {t('safety.all_cobuddy_sessions_must_take_place_at')} <Text style={s.introBold}> {t('safety.approved_public_venues')} </Text>  {t('safety.only')} </Text>
         </View>
@@ -98,7 +102,7 @@ export function PublicVenueRulesScreen(): React.JSX.Element {
         <Text style={[s.sectionTitle, {marginTop: spacing.lg}]}> {t('safety.not_allowed')} </Text>
         {NOT_ALLOWED.map((item, idx) => (
           <View key={idx} style={s.notAllowedCard}>
-            <Icon name="cancel" size={16} color={colors.softWarning} />
+            <Icon name="cancel" size={16} color={_tc.softWarning} />
             <Text style={s.notAllowedText}>{item}</Text>
           </View>
         ))}
@@ -121,40 +125,40 @@ export function PublicVenueRulesScreen(): React.JSX.Element {
 }
 export default PublicVenueRulesScreen;
 
-const s = StyleSheet.create({
-  root:    {flex: 1, backgroundColor: colors.rootBg},
-  scroll:  {flex: 1},
-  content: {paddingHorizontal: spacing.lg, paddingTop: spacing.md},
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root:    {flex: 1, backgroundColor: _tc.rootBg},
+          scroll:  {flex: 1},
+          content: {paddingHorizontal: spacing.lg, paddingTop: spacing.md},
 
-  introCard: {flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
-    backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.md,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.18)', padding: spacing.md, marginBottom: spacing.lg},
-  introText: {fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textSecondary, flex: 1, lineHeight: 20},
-  introBold: {fontFamily: fontFamily.interBold, color: colors.gold},
+          introCard: {flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
+            backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.md,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.18)', padding: spacing.md, marginBottom: spacing.lg},
+          introText: {fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textSecondary, flex: 1, lineHeight: 20},
+          introBold: {fontFamily: fontFamily.interBold, color: _tc.gold},
 
-  sectionTitle: {fontFamily: fontFamily.interBold, fontSize: 13, color: colors.textPrimary,
-    marginBottom: spacing.sm},
+          sectionTitle: {fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.textPrimary,
+            marginBottom: spacing.sm},
 
-  approvedGrid: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
-  approvedTile: {width: '47%', flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(109,214,165,0.15)',
-    padding: spacing.md},
-  approvedEmoji:{fontSize: 20},
-  approvedName: {fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.textPrimary, flex: 1},
+          approvedGrid: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
+          approvedTile: {width: '47%', flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(109,214,165,0.15)',
+            padding: spacing.md},
+          approvedEmoji:{fontSize: 20},
+          approvedName: {fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.textPrimary, flex: 1},
 
-  notAllowedCard: {flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    backgroundColor: 'rgba(200,40,40,0.07)', borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(200,40,40,0.20)',
-    padding: spacing.md, marginBottom: spacing.sm},
-  notAllowedText: {fontFamily: fontFamily.interSemiBold, fontSize: 13, color: 'rgba(255,100,100,0.85)'},
+          notAllowedCard: {flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            backgroundColor: 'rgba(200,40,40,0.07)', borderRadius: radius.lg,
+            borderWidth: 1, borderColor: 'rgba(200,40,40,0.20)',
+            padding: spacing.md, marginBottom: spacing.sm},
+          notAllowedText: {fontFamily: fontFamily.interSemiBold, fontSize: 13, color: 'rgba(255,100,100,0.85)'},
 
-  faqCard:    {backgroundColor: colors.cardSurface, borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', overflow: 'hidden'},
-  faqItem:    {padding: spacing.md},
-  faqHeader:  {flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm},
-  faqQ:       {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary, flex: 1, lineHeight: 20},
-  faqA:       {fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary,
-    marginTop: spacing.sm, lineHeight: 19},
-  faqDivider: {height: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginHorizontal: spacing.md},
-});
+          faqCard:    {backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+            borderWidth: 1, borderColor: _tc.hairline, overflow: 'hidden'},
+          faqItem:    {padding: spacing.md},
+          faqHeader:  {flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm},
+          faqQ:       {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary, flex: 1, lineHeight: 20},
+          faqA:       {fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary,
+            marginTop: spacing.sm, lineHeight: 19},
+          faqDivider: {height: 1, backgroundColor: _tc.subtleTint, marginHorizontal: spacing.md},
+        });

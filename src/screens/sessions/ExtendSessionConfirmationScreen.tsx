@@ -7,7 +7,7 @@ import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Animated } from 'r
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -16,6 +16,8 @@ import { useTranslation } from "react-i18next";
 import { useSessionStore } from '../../store/slices/sessionStore';
 
 export function ExtendSessionConfirmationScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -39,12 +41,12 @@ export function ExtendSessionConfirmationScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
 
       <View style={s.body}>
         {/* Icon */}
         <View style={s.iconCircle}>
-          <Icon name="hourglass-top" size={46} color={colors.gold} />
+          <Icon name="hourglass-top" size={46} color={_tc.gold} />
         </View>
 
         {/* Title */}
@@ -67,7 +69,7 @@ export function ExtendSessionConfirmationScreen(): React.JSX.Element {
 
         {/* Info */}
         <View style={s.infoCard}>
-          <Icon name="info-outline" size={15} color={colors.textMuted} style={{ flexShrink: 0, marginTop: 1 }} />
+          <Icon name="info-outline" size={15} color={_tc.textMuted} style={{ flexShrink: 0, marginTop: 1 }} />
           <Text style={s.infoText}>
              {t('sessions.continue_your_session_normally_the_extension_will_be_applied_automatically_once_confirmed')} </Text>
         </View>
@@ -77,9 +79,9 @@ export function ExtendSessionConfirmationScreen(): React.JSX.Element {
       <View style={s.bar}>
         {isReceiving ? (
           <View style={{ flexDirection: 'row', gap: spacing.md }}>
-            <TouchableOpacity style={[s.btn, { flex: 1, backgroundColor: colors.cardSurface, borderWidth: 1, borderColor: colors.border }]}
+            <TouchableOpacity style={[s.btn, { flex: 1, backgroundColor: _tc.cardSurface, borderWidth: 1, borderColor: _tc.border }]}
               onPress={() => navigation.navigate(Routes.ACTIVE_SESSION, { sessionId })}>
-              <Text style={[s.btnText, { color: colors.textPrimary }]}> {t('alerts.cancel')} </Text>
+              <Text style={[s.btnText, { color: _tc.textPrimary }]}> {t('alerts.cancel')} </Text>
             </TouchableOpacity>
             <TouchableOpacity style={[s.btn, { flex: 1 }]}
               onPress={async () => {
@@ -99,7 +101,7 @@ export function ExtendSessionConfirmationScreen(): React.JSX.Element {
           }}
           activeOpacity={0.85}
           accessibilityLabel={t("accessibility.back_to_session")}>
-            <Icon name="arrow-back" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+            <Icon name="arrow-back" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
             <Text style={s.btnText}> {t('sessions.back_to_session')} </Text>
           </TouchableOpacity>
         )}
@@ -109,48 +111,48 @@ export function ExtendSessionConfirmationScreen(): React.JSX.Element {
 }
 export default ExtendSessionConfirmationScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  body: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          body: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
 
-  iconCircle: {
-    width: 100, height: 100, borderRadius: 50,
-    backgroundColor: 'rgba(214,168,79,0.10)',
-    borderWidth: 2, borderColor: 'rgba(214,168,79,0.30)',
-    alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xl
-  },
-  title: { fontFamily: fontFamily.playfairBold, fontSize: 24, color: colors.gold,
-    textAlign: 'center', marginBottom: spacing.sm },
-  subtitle: { fontFamily: fontFamily.interRegular, fontSize: 15, color: colors.textSecondary,
-    textAlign: 'center', lineHeight: 22, marginBottom: spacing.xl },
-  subtitleBold: { fontFamily: fontFamily.interBold, color: colors.gold },
+          iconCircle: {
+            width: 100, height: 100, borderRadius: 50,
+            backgroundColor: 'rgba(214,168,79,0.10)',
+            borderWidth: 2, borderColor: 'rgba(214,168,79,0.30)',
+            alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xl
+          },
+          title: { fontFamily: fontFamily.playfairBold, fontSize: 24, color: _tc.gold,
+            textAlign: 'center', marginBottom: spacing.sm },
+          subtitle: { fontFamily: fontFamily.interRegular, fontSize: 15, color: _tc.textSecondary,
+            textAlign: 'center', lineHeight: 22, marginBottom: spacing.xl },
+          subtitleBold: { fontFamily: fontFamily.interBold, color: _tc.gold },
 
-  statusCard: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    backgroundColor: 'rgba(255,171,64,0.08)',
-    borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1, borderColor: 'rgba(255,171,64,0.25)',
-    width: '100%', marginBottom: spacing.md
-  },
-  pendingDot: {
-    width: 12, height: 12, borderRadius: 6,
-    backgroundColor: colors.softWarning, flexShrink: 0
-  },
-  statusMid: { flex: 1 },
-  statusTitle: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.softWarning },
-  statusSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginTop: 2 },
+          statusCard: {
+            flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+            backgroundColor: 'rgba(255,171,64,0.08)',
+            borderRadius: radius.xl, padding: spacing.lg,
+            borderWidth: 1, borderColor: 'rgba(255,171,64,0.25)',
+            width: '100%', marginBottom: spacing.md
+          },
+          pendingDot: {
+            width: 12, height: 12, borderRadius: 6,
+            backgroundColor: _tc.softWarning, flexShrink: 0
+          },
+          statusMid: { flex: 1 },
+          statusTitle: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.softWarning },
+          statusSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginTop: 2 },
 
-  infoCard: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
-    backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    padding: spacing.md, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
-    width: '100%'
-  },
-  infoText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted, flex: 1, lineHeight: 19 },
+          infoCard: {
+            flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
+            backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+            padding: spacing.md, borderWidth: 1, borderColor: _tc.hairline,
+            width: '100%'
+          },
+          infoText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted, flex: 1, lineHeight: 19 },
 
-  bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' },
-  btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold },
-  btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg }
-});
+          bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.hairline },
+          btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.gold },
+          btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+        });

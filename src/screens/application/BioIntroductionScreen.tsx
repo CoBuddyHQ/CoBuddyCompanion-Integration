@@ -27,7 +27,7 @@ import { ApplicationStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
 import { navigateToMissingRequirementReturn, cancelMissingRequirementFixAndReturn } from '../../navigation/missingRequirementNavigation';
 import { navigateToNextApplicationStep } from '../../navigation/applicationFlowResolver';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -38,7 +38,9 @@ import { validateBio } from '../../utils/validators';
 
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.BIO_INTRODUCTION>;
 
-const BioIntroductionScreen: React.FC<Props> = ({ navigation }) => {const { t } = useTranslation();
+const BioIntroductionScreen: React.FC<Props> = ({ navigation }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const {
     professionalBio, setProfessionalBio, setCurrentStage,
     profileCorrectionContext, completeProfileCorrection,
@@ -95,14 +97,14 @@ const BioIntroductionScreen: React.FC<Props> = ({ navigation }) => {const { t } 
 
           {/* Phase badge */}
           <View style={styles.phaseBadge}>
-            <Icon name="badge" size={13} color={colors.gold} />
+            <Icon name="badge" size={13} color={_tc.gold} />
             <Text style={styles.phaseBadgeText}>{t("content.application_kyc.BioIntroContent.SECTION_BADGE")}</Text>
           </View>
 
           {/* Hero */}
           <View style={styles.heroWrap}>
             <View style={styles.heroCircle}>
-              <Icon name="edit" size={42} color={colors.gold} />
+              <Icon name="edit" size={42} color={_tc.gold} />
             </View>
           </View>
 
@@ -126,7 +128,7 @@ const BioIntroductionScreen: React.FC<Props> = ({ navigation }) => {const { t } 
                   setBioError(validateBio(professionalBio));
                 }}
                 placeholder={t("content.application_kyc.BioIntroContent.BIO_PLACEHOLDER")}
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor={_tc.textMuted}
                 multiline
                 maxLength={500}
                 returnKeyType="default"
@@ -159,7 +161,7 @@ const BioIntroductionScreen: React.FC<Props> = ({ navigation }) => {const { t } 
                     <Icon
                       name={isDo ? 'check-circle' : 'cancel'}
                       size={18}
-                      color={isDo ? colors.safetyGreen : colors.softWarning} />
+                      color={isDo ? _tc.safetyGreen : _tc.softWarning} />
                     
                     <Text style={[styles.guideText, !isDo && styles.guideTextDont]}>{g.text}</Text>
                   </View>);
@@ -187,122 +189,122 @@ const BioIntroductionScreen: React.FC<Props> = ({ navigation }) => {const { t } 
 
 };
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
-  flex: { flex: 1 },
-  scroll: { flex: 1 },
-  content: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg
-  },
-  phaseBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.full,
-    backgroundColor: colors.goldSubtle,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  phaseBadgeText: {
-    ...textStyles.labelSm,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1
-  },
-  heroWrap: { alignSelf: 'center' },
-  heroCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: colors.cardSurface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.gold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 4
-  },
-  headline: {
-    ...textStyles.displaySm,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: 'PlayfairDisplay-SemiBold'
-  },
-  subheadline: {
-    ...textStyles.bodyMd,
-    color: colors.textSecondary,
-    textAlign: 'center'
-  },
-  card: { gap: spacing.sm },
-  fieldLabel: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1
-  },
-  textAreaWrap: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.sm,
-    backgroundColor: colors.elevatedSurface,
-    padding: spacing.md,
-    minHeight: 160
-  },
-  textAreaFocused: { borderColor: colors.gold },
-  textAreaError: { borderColor: colors.softWarning },
-  textArea: {
-    ...textStyles.bodyMd,
-    color: colors.textPrimary,
-    flex: 1,
-    minHeight: 136,
-    lineHeight: 24
-  },
-  charRow: { marginTop: 2 },
-  charHintOk: {
-    ...textStyles.bodySm,
-    color: colors.textMuted
-  },
-  charHintWarn: {
-    ...textStyles.bodySm,
-    color: colors.gold
-  },
-  errorText: {
-    ...textStyles.bodySm,
-    color: colors.softWarning,
-    lineHeight: 18
-  },
-  guideTitle: {
-    ...textStyles.labelMd,
-    color: colors.gold,
-    textTransform: 'uppercase',
-    letterSpacing: 1
-  },
-  guideList: { gap: spacing.sm },
-  guideRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  guideText: {
-    ...textStyles.bodySm,
-    color: colors.textSecondary,
-    flex: 1,
-    lineHeight: 18
-  },
-  guideTextDont: { color: colors.textMuted },
-  ctaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border
-  }
-});
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: { flex: 1, backgroundColor: _tc.rootBg },
+          flex: { flex: 1 },
+          scroll: { flex: 1 },
+          content: {
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.lg,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg
+          },
+          phaseBadge: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            alignSelf: 'center',
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.xs,
+            borderRadius: radius.full,
+            backgroundColor: _tc.goldSubtle,
+            borderWidth: 1,
+            borderColor: _tc.border
+          },
+          phaseBadgeText: {
+            ...textStyles.labelSm,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1
+          },
+          heroWrap: { alignSelf: 'center' },
+          heroCircle: {
+            width: 80,
+            height: 80,
+            borderRadius: 40,
+            backgroundColor: _tc.cardSurface,
+            borderWidth: 1,
+            borderColor: _tc.border,
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: _tc.gold,
+            shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.15,
+            shadowRadius: 12,
+            elevation: 4
+          },
+          headline: {
+            ...textStyles.displaySm,
+            color: _tc.textPrimary,
+            textAlign: 'center',
+            fontFamily: 'PlayfairDisplay-SemiBold'
+          },
+          subheadline: {
+            ...textStyles.bodyMd,
+            color: _tc.textSecondary,
+            textAlign: 'center'
+          },
+          card: { gap: spacing.sm },
+          fieldLabel: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1
+          },
+          textAreaWrap: {
+            borderWidth: 1,
+            borderColor: _tc.border,
+            borderRadius: radius.sm,
+            backgroundColor: _tc.elevatedSurface,
+            padding: spacing.md,
+            minHeight: 160
+          },
+          textAreaFocused: { borderColor: _tc.gold },
+          textAreaError: { borderColor: _tc.softWarning },
+          textArea: {
+            ...textStyles.bodyMd,
+            color: _tc.textPrimary,
+            flex: 1,
+            minHeight: 136,
+            lineHeight: 24
+          },
+          charRow: { marginTop: 2 },
+          charHintOk: {
+            ...textStyles.bodySm,
+            color: _tc.textMuted
+          },
+          charHintWarn: {
+            ...textStyles.bodySm,
+            color: _tc.gold
+          },
+          errorText: {
+            ...textStyles.bodySm,
+            color: _tc.softWarning,
+            lineHeight: 18
+          },
+          guideTitle: {
+            ...textStyles.labelMd,
+            color: _tc.gold,
+            textTransform: 'uppercase',
+            letterSpacing: 1
+          },
+          guideList: { gap: spacing.sm },
+          guideRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+          guideText: {
+            ...textStyles.bodySm,
+            color: _tc.textSecondary,
+            flex: 1,
+            lineHeight: 18
+          },
+          guideTextDont: { color: _tc.textMuted },
+          ctaWrap: {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.md,
+            paddingTop: spacing.sm,
+            backgroundColor: _tc.rootBg,
+            borderTopWidth: 1,
+            borderTopColor: _tc.border
+          }
+        });
 
 export default BioIntroductionScreen;

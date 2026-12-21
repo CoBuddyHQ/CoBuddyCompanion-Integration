@@ -9,7 +9,7 @@ import {
   LayoutChangeEvent,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import {
   computeVisibleTiles,
@@ -43,6 +43,8 @@ export function InteractiveSlippyMap({
   onZoomChange,
   onRecenterPress,
 }: InteractiveSlippyMapProps): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const [size, setSize] = useState({ width: 360, height: 420 });
   const [failedTiles, setFailedTiles] = useState<Record<string, boolean>>({});
   const panStartPxRef = useRef<{ x: number; y: number } | null>(null);
@@ -203,7 +205,7 @@ export function InteractiveSlippyMap({
           <Icon
             name={pin ? 'location-on' : 'add-location-alt'}
             size={36}
-            color={pin ? colors.gold : colors.textMuted}
+            color={pin ? _tc.gold : _tc.textMuted}
           />
         </View>
       </View>
@@ -217,7 +219,7 @@ export function InteractiveSlippyMap({
           onPress={() => onZoomChange(Math.min(MAX_MAP_ZOOM, safeZoom + 1))}
           disabled={safeZoom >= MAX_MAP_ZOOM}
         >
-          <Icon name="add" size={20} color={safeZoom >= MAX_MAP_ZOOM ? colors.textMuted : colors.textPrimary} />
+          <Icon name="add" size={20} color={safeZoom >= MAX_MAP_ZOOM ? _tc.textMuted : _tc.textPrimary} />
         </TouchableOpacity>
         <TouchableOpacity
           accessibilityRole="button"
@@ -226,7 +228,7 @@ export function InteractiveSlippyMap({
           onPress={() => onZoomChange(Math.max(MIN_MAP_ZOOM, safeZoom - 1))}
           disabled={safeZoom <= MIN_MAP_ZOOM}
         >
-          <Icon name="remove" size={20} color={safeZoom <= MIN_MAP_ZOOM ? colors.textMuted : colors.textPrimary} />
+          <Icon name="remove" size={20} color={safeZoom <= MIN_MAP_ZOOM ? _tc.textMuted : _tc.textPrimary} />
         </TouchableOpacity>
         <TouchableOpacity
           accessibilityRole="button"
@@ -234,7 +236,7 @@ export function InteractiveSlippyMap({
           style={[s.ctrlBtn, s.recenterBtn]}
           onPress={onRecenterPress}
         >
-          <Icon name="my-location" size={18} color={colors.gold} />
+          <Icon name="my-location" size={18} color={_tc.gold} />
         </TouchableOpacity>
       </View>
 
@@ -250,85 +252,85 @@ export function InteractiveSlippyMap({
   );
 }
 
-const s = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#0F172A',
-    overflow: 'hidden',
-    position: 'relative',
-  },
-  gridUnderlay: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-  },
-  gridH: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    height: 1,
-    backgroundColor: 'rgba(212,175,55,0.06)',
-  },
-  gridV: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    width: 1,
-    backgroundColor: 'rgba(212,175,55,0.06)',
-  },
-  coverageCircle: {
-    position: 'absolute',
-    backgroundColor: 'rgba(212,175,55,0.16)',
-    borderWidth: 2,
-    borderColor: 'rgba(212,175,55,0.85)',
-  },
-  pinWrap: {
-    position: 'absolute',
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-  },
-  controlsCol: {
-    position: 'absolute',
-    right: 12,
-    top: 112,
-    gap: 8,
-    zIndex: 20,
-  },
-  ctrlBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: 'rgba(15,23,42,0.9)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  recenterBtn: {
-    borderColor: 'rgba(212,175,55,0.45)',
-    marginTop: 4,
-  },
-  hintPill: {
-    position: 'absolute',
-    bottom: 12,
-    left: 16,
-    right: 16,
-    backgroundColor: 'rgba(15,23,42,0.86)',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.10)',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    alignItems: 'center',
-  },
-  hintText: {
-    fontFamily: fontFamily.interMedium,
-    fontSize: 12,
-    color: colors.textSecondary,
-    textAlign: 'center',
-  },
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          container: {
+            flex: 1,
+            backgroundColor: '#0F172A',
+            overflow: 'hidden',
+            position: 'relative',
+          },
+          gridUnderlay: {
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+          },
+          gridH: {
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            height: 1,
+            backgroundColor: 'rgba(212,175,55,0.06)',
+          },
+          gridV: {
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            width: 1,
+            backgroundColor: 'rgba(212,175,55,0.06)',
+          },
+          coverageCircle: {
+            position: 'absolute',
+            backgroundColor: 'rgba(212,175,55,0.16)',
+            borderWidth: 2,
+            borderColor: 'rgba(212,175,55,0.85)',
+          },
+          pinWrap: {
+            position: 'absolute',
+            width: 36,
+            height: 36,
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+          },
+          controlsCol: {
+            position: 'absolute',
+            right: 12,
+            top: 112,
+            gap: 8,
+            zIndex: 20,
+          },
+          ctrlBtn: {
+            width: 40,
+            height: 40,
+            borderRadius: 12,
+            backgroundColor: _tc.glassBg,
+            borderWidth: 1,
+            borderColor: _tc.hairline,
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          recenterBtn: {
+            borderColor: 'rgba(212,175,55,0.45)',
+            marginTop: 4,
+          },
+          hintPill: {
+            position: 'absolute',
+            bottom: 12,
+            left: 16,
+            right: 16,
+            backgroundColor: _tc.glassBg,
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: _tc.hairline,
+            paddingHorizontal: 12,
+            paddingVertical: 8,
+            alignItems: 'center',
+          },
+          hintText: {
+            fontFamily: fontFamily.interMedium,
+            fontSize: 12,
+            color: _tc.textSecondary,
+            textAlign: 'center',
+          },
+        });

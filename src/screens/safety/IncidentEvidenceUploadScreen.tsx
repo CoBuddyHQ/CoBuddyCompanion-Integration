@@ -8,7 +8,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import {useNavigation} from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import {colors} from '../../theme/colors';
+import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import {fontFamily} from '../../theme/typography';
 import {spacing} from '../../theme/spacing';
 import {radius} from '../../theme/radius';
@@ -32,6 +32,8 @@ const INITIAL_SLOTS: FileSlot[] = [
 ];
 
 export function IncidentEvidenceUploadScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const [slots, setSlots] = useState<FileSlot[]>(INITIAL_SLOTS);
@@ -78,14 +80,14 @@ export function IncidentEvidenceUploadScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('safety.add_evidence')} showBack
         onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
       <View style={s.body}>
         {/* Info banner */}
         <View style={s.infoBanner}>
-          <Icon name="info" size={16} color={colors.gold} />
+          <Icon name="info" size={16} color={_tc.gold} />
           <Text style={s.infoText}>
              {t('safety.upload_photos_or_screenshots_to_support_your_report')} </Text>
         </View>
@@ -114,9 +116,9 @@ export function IncidentEvidenceUploadScreen(): React.JSX.Element {
                 /* Empty slot */
                 <TouchableOpacity accessibilityRole="button" style={s.emptyCell} onPress={() => handleAdd(slot.id)} disabled={Boolean(uploadingSlotId)} activeOpacity={0.7}>
                   {uploadingSlotId === slot.id ? (
-                    <ActivityIndicator size="small" color={colors.gold} />
+                    <ActivityIndicator size="small" color={_tc.gold} />
                   ) : (
-                    <Icon name="add-circle-outline" size={30} color={colors.gold} />
+                    <Icon name="add-circle-outline" size={30} color={_tc.gold} />
                   )}
                 </TouchableOpacity>
               )}
@@ -126,7 +128,7 @@ export function IncidentEvidenceUploadScreen(): React.JSX.Element {
 
         {/* File type strip */}
         <View style={s.fileTypeRow}>
-          <Icon name="description" size={14} color={colors.textMuted} />
+          <Icon name="description" size={14} color={_tc.textMuted} />
           <Text style={s.fileTypeText}> {t('safety.jpg_png_pdf_up_to_10mb_each')} </Text>
         </View>
       </View>
@@ -136,7 +138,7 @@ export function IncidentEvidenceUploadScreen(): React.JSX.Element {
         <TouchableOpacity accessibilityRole="button" style={s.btnDone}
           onPress={() => navigation.canGoBack() ? navigation.goBack() : undefined}
           activeOpacity={0.85}>
-          <Icon name="check" size={18} color={colors.rootBg} style={{marginRight: 8}} />
+          <Icon name="check" size={18} color={_tc.rootBg} style={{marginRight: 8}} />
           <Text style={s.btnDoneText}>{t('common.done')}</Text>
         </TouchableOpacity>
       </View>
@@ -145,32 +147,32 @@ export function IncidentEvidenceUploadScreen(): React.JSX.Element {
 }
 export default IncidentEvidenceUploadScreen;
 
-const s = StyleSheet.create({
-  root: {flex: 1, backgroundColor: colors.rootBg},
-  body: {flex: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.md},
-  infoBanner: {flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
-    backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.md,
-    borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)', padding: spacing.md, marginBottom: spacing.lg},
-  infoText: {fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, flex: 1, lineHeight: 19},
-  counter: {fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.textMuted,
-    marginBottom: spacing.md},
-  grid: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
-  cell: {width: '31%', aspectRatio: 1},
-  filledCell: {flex: 1, backgroundColor: colors.elevatedSurface, borderRadius: radius.lg,
-    alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden'},
-  previewImg: {width: '100%', height: '100%', borderRadius: radius.lg},
-  removeBtn: {position: 'absolute', top: -6, right: -6,
-    backgroundColor: colors.rootBg, borderRadius: 10},
-  emptyCell: {flex: 1, borderRadius: radius.lg,
-    borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.35)',
-    borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(214,168,79,0.03)'},
-  fileTypeRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    marginTop: spacing.lg},
-  fileTypeText: {fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted},
-  bar: {paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)'},
-  btnDone: {height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold},
-  btnDoneText: {fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg},
-});
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+          root: {flex: 1, backgroundColor: _tc.rootBg},
+          body: {flex: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.md},
+          infoBanner: {flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
+            backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.md,
+            borderWidth: 1, borderColor: 'rgba(214,168,79,0.22)', padding: spacing.md, marginBottom: spacing.lg},
+          infoText: {fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, flex: 1, lineHeight: 19},
+          counter: {fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.textMuted,
+            marginBottom: spacing.md},
+          grid: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
+          cell: {width: '31%', aspectRatio: 1},
+          filledCell: {flex: 1, backgroundColor: _tc.elevatedSurface, borderRadius: radius.lg,
+            alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden'},
+          previewImg: {width: '100%', height: '100%', borderRadius: radius.lg},
+          removeBtn: {position: 'absolute', top: -6, right: -6,
+            backgroundColor: _tc.rootBg, borderRadius: 10},
+          emptyCell: {flex: 1, borderRadius: radius.lg,
+            borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.35)',
+            borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center',
+            backgroundColor: 'rgba(214,168,79,0.03)'},
+          fileTypeRow: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+            marginTop: spacing.lg},
+          fileTypeText: {fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted},
+          bar: {paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
+            borderTopWidth: 1, borderTopColor: _tc.hairline},
+          btnDone: {height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+            borderRadius: radius.md, backgroundColor: _tc.gold},
+          btnDoneText: {fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg},
+        });

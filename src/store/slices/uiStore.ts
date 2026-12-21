@@ -39,10 +39,12 @@ interface UIState {
   activeModal:   string | null;
 
   // ─── Display Preferences ──────────────────────────────────────────────────
+  hydrated:      boolean;
   isDarkMode:    boolean;
   language:      AppLanguage;
   textSize:      TextSize;
   highContrast:  boolean;
+  hydrate:       () => Promise<void>;
 
   // Actions — system
   setLoading:       (val: boolean, message?: string) => void;
@@ -68,10 +70,29 @@ export const useUIStore = create<UIState>(set => ({
   activeModal:    null,
 
   // Display preferences — defaults
+  hydrated:     false,
   isDarkMode:   true,      // App is dark-first
   language:     'en',
   textSize:     'Default',
   highContrast: false,
+
+  hydrate: async () => {
+    try {
+      const raw = await AsyncStorage?.getItem?.(UI_PREFS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        set({
+          hydrated: true,
+          ...(typeof parsed.isDarkMode === 'boolean' ? {isDarkMode: parsed.isDarkMode} : {}),
+          ...(parsed.language ? {language: parsed.language} : {}),
+          ...(parsed.textSize ? {textSize: parsed.textSize} : {}),
+          ...(typeof parsed.highContrast === 'boolean' ? {highContrast: parsed.highContrast} : {}),
+        });
+        return;
+      }
+    } catch {}
+    set({hydrated: true});
+  },
 
   setLoading: (val, message = '') => set({isLoading: val, loadingMessage: message}),
 
