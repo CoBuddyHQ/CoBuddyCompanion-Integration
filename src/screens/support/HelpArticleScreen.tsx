@@ -120,5 +120,5 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
             borderTopWidth: 1, borderTopColor: _tc.hairline },
           btnContact: { height: 52, alignItems: 'center', justifyContent: 'center',
             borderRadius: radius.md, backgroundColor: _tc.gold },
-          btnContactText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+          btnContactText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold }
         });

@@ -50,7 +50,7 @@ export function LiveSupportChatScreen(): React.JSX.Element {
           onPress={() => navigation.navigate(Routes.CREATE_SUPPORT_TICKET)}
           activeOpacity={0.85}
         >
-          <Icon name="add-circle-outline" size={18} color={_tc.rootBg} />
+          <Icon name="add-circle-outline" size={18} color={_tc.onGold} />
           <Text style={s.primaryBtnText}>
             {t('support.create_ticket', { defaultValue: 'Create Support Ticket' })}
           </Text>
@@ -118,7 +118,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           primaryBtnText: {
             fontFamily: fontFamily.interBold,
             fontSize: 15,
-            color: _tc.rootBg,
+            color: _tc.onGold,
           },
           secondaryBtn: {
             width: '100%',

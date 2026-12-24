@@ -107,10 +107,10 @@ export function NetworkErrorScreen(): React.JSX.Element {
         onPress={handleRetry} disabled={retrying} activeOpacity={0.85}>
           {retrying ?
           <Animated.View style={{ transform: [{ rotate }], marginRight: 8 }}>
-              <Icon name="refresh" size={18} color={_tc.rootBg} />
+              <Icon name="refresh" size={18} color={_tc.onGold} />
             </Animated.View> :
 
-          <Icon name="refresh" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="refresh" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
           }
           <Text style={s.retryBtnText}>{retrying ? t("content.system.NetworkErrorScreen.checking") : t("content.system.NetworkErrorScreen.retry_connection")}</Text>
         </TouchableOpacity>
@@ -135,6 +135,6 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           tipText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, flex: 1, lineHeight: 19 },
           retryBtn: { width: '100%', height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: _tc.gold, borderRadius: radius.md, marginBottom: spacing.md },
           retryBtnLoading: { opacity: 0.75 },
-          retryBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg },
+          retryBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold },
           footerNote: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, textAlign: 'center' }
         });

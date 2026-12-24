@@ -448,7 +448,7 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
               <Icon
                 name="verified-user"
                 size={16}
-                color={verifyMode === 'digilocker' ? _tc.rootBg : _tc.textSecondary}
+                color={verifyMode === 'digilocker' ? _tc.onGold : _tc.textSecondary}
               />
               <Text style={[styles.modeTabText, verifyMode === 'digilocker' && styles.modeTabTextActive]}>
                 DigiLocker
@@ -467,7 +467,7 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
               <Icon
                 name="photo-camera"
                 size={16}
-                color={verifyMode === 'upload' ? _tc.rootBg : _tc.textSecondary}
+                color={verifyMode === 'upload' ? _tc.onGold : _tc.textSecondary}
               />
               <Text style={[styles.modeTabText, verifyMode === 'upload' && styles.modeTabTextActive]}>
                 Upload Photo
@@ -649,7 +649,7 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
           />
         ) : submitting || dlChecking ? (
           <View style={styles.loadingBtn}>
-            <ActivityIndicator size="small" color={_tc.rootBg} />
+            <ActivityIndicator size="small" color={_tc.onGold} />
             <Text style={styles.loadingBtnText}>
               {dlChecking ? 'Checking DigiLocker status...' : 'Connecting to DigiLocker...'}
             </Text>
@@ -720,8 +720,9 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
               navigation.navigate(Routes.APPLICATION_SAVED_DRAFT);
             }
           }}
-          variant="ghost"
+          variant={errorMessage ? 'gold-outline' : 'ghost'}
           style={styles.ghostBtn}
+          labelStyle={errorMessage ? undefined : { color: _tc.textSecondary, fontWeight: '600' }}
           accessibilityLabel={errorMessage ? 'Retry verification' : 'Cancel'}
         />
       </View>
@@ -959,11 +960,11 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             marginTop: spacing.md,
             padding: spacing.sm,
             borderRadius: radius.md,
-            backgroundColor: 'rgba(245,158,11,0.12)',
+            backgroundColor: _tc.warningAmberSubtle,
             borderWidth: 1,
-            borderColor: 'rgba(245,158,11,0.35)',
+            borderColor: _tc.warningAmber,
           },
-          errorText: { flex: 1, fontSize: 12, color: _tc.softWarning, lineHeight: 18 },
+          errorText: { flex: 1, fontSize: 13, fontWeight: '500', color: _tc.errorRed, lineHeight: 19 },
           ctaWrap: {
             paddingHorizontal: spacing.lg,
             paddingTop: spacing.sm,
@@ -981,7 +982,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             borderRadius: radius.xl,
             backgroundColor: _tc.gold,
           },
-          loadingBtnText: { fontSize: 15, fontWeight: '700', color: _tc.rootBg },
+          loadingBtnText: { fontSize: 15, fontWeight: '700', color: _tc.onGold },
           ghostBtn: { marginTop: spacing.xs },
           modalBackdrop: {
             flex: 1,
@@ -1048,6 +1049,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             color: _tc.textSecondary,
           },
           modeTabTextActive: {
-            color: _tc.rootBg,
+            color: _tc.onGold,
+            fontWeight: '700',
           },
         });

@@ -134,7 +134,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl, borderTopWidth: 1, borderTopColor: _tc.hairline, gap: 4 },
           btn: { height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: _tc.gold },
           btnDisabled: { opacity: 0.45 },
-          btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg },
+          btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold },
           skipBtn: { alignItems: 'center', paddingVertical: spacing.sm },
           skipText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted }
         });

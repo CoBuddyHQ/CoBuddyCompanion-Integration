@@ -398,10 +398,10 @@ export function BankDetailsScreen(): React.JSX.Element {
           activeOpacity={0.85}
           accessibilityLabel={t("accessibility.verify_and_save_bank_account")}>
           {loading ?
-          <ActivityIndicator size="small" color={_tc.rootBg} /> :
+          <ActivityIndicator size="small" color={_tc.onGold} /> :
 
           <>
-              <Icon name="verified-user" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+              <Icon name="verified-user" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
               <Text style={styles.saveBtnText}> {t('settings.verify_save_account')} </Text>
             </>
           }
@@ -506,5 +506,5 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             borderRadius: radius.md, backgroundColor: _tc.gold
           },
           saveBtnDisabled: { opacity: 0.45 },
-          saveBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+          saveBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold }
         });

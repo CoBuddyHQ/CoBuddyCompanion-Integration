@@ -124,7 +124,7 @@ const BackgroundDeclarationScreen: React.FC<Props> = ({ navigation }) => {
                     <Icon
                       name={checked ? 'check' : item.icon}
                       size={18}
-                      color={checked ? _tc.rootBg : _tc.gold} />
+                      color={checked ? _tc.onGold : _tc.gold} />
                     
                   </View>
                   <Text style={[styles.declLabel, checked && styles.declLabelChecked]}>

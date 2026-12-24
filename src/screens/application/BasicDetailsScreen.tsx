@@ -465,7 +465,7 @@ const _create_modalSt = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.creat
           },
           confirmText: {
             ...textStyles.labelMd,
-            color: _tc.rootBg,
+            color: _tc.onGold,
             fontWeight: '700'
           }
         });

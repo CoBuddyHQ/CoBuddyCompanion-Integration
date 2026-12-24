@@ -188,7 +188,7 @@ const EmptyState: React.FC<{
 
       </Text>
     <TouchableOpacity accessibilityRole="button" style={styles.emptyBtnPrimary} onPress={onGoLive} activeOpacity={0.85}>
-      <Icon name="wifi-tethering" size={16} color={_tc.rootBg} />
+      <Icon name="wifi-tethering" size={16} color={_tc.onGold} />
       <Text style={styles.emptyBtnPrimaryText}>{i18next.t("application.go_live_for_instant_bookings")}</Text>
     </TouchableOpacity>
   </View>;
@@ -614,7 +614,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           btnReviewText: {
             fontFamily: fontFamily.interBold,
             fontSize: 14,
-            color: _tc.rootBg
+            color: _tc.onGold
           },
           // ── Empty state ─────────────────────────────────────────────────────────────
           emptyWrap: {
@@ -663,7 +663,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           emptyBtnPrimaryText: {
             fontFamily: fontFamily.interBold,
             fontSize: 14,
-            color: _tc.rootBg
+            color: _tc.onGold
           },
           emptyBtnSecondary: {
             width: '100%',

@@ -18,7 +18,13 @@ import ScreenTopBar from '../../components/layout/ScreenTopBar';
 import GlassCard from '../../components/cards/GlassCard';
 import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
-import { captureFrontSelfie, PickedMedia } from '../../utils/mediaPicker';
+import { NativeModules } from 'react-native';
+import { type PickedMedia } from '../../utils/mediaPicker';
+import {
+  LiveSelfieCameraModal,
+  type LiveSelfieCaptureAsset,
+} from '../../components/kyc/LiveSelfieCameraModal';
+import type { LivenessChallengeId } from '../../utils/livenessGuide';
 import { useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -43,6 +49,8 @@ export function SelfieCaptureScreen({ navigation }: Props): React.JSX.Element {
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [capturedFile, setCapturedFile] = useState<PickedMedia | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [cameraModalVisible, setCameraModalVisible] = useState(false);
+  const selfieChallenges: LivenessChallengeId[] = ['look_straight', 'hold_center'];
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s) => {
@@ -51,29 +59,34 @@ export function SelfieCaptureScreen({ navigation }: Props): React.JSX.Element {
     return () => sub.remove();
   }, []);
 
-  const handleCapture = useCallback(async () => {
+  const handleCapture = useCallback(() => {
     if (!consentAccepted) return;
     setCameraError(null);
-    // Strictly open front-facing camera — rear camera fallback is disabled.
-    const result = await captureFrontSelfie({ quality: 0.9 });
-    if (result.cancelled) return;
-    if (!result.asset) {
-      setSelfieCaptureComplete(false);
-      setCameraError(
-        result.error ||
-          'Front-facing camera is unavailable. Rear camera fallback is disabled for KYC verification.',
-      );
-      return;
-    }
-    setCapturedFile(result.asset);
-    setSelfieCaptureComplete(true);
-  }, [consentAccepted, setSelfieCaptureComplete]);
+    setCameraModalVisible(true);
+  }, [consentAccepted]);
+
+  const handleCameraCaptured = useCallback(
+    (asset: LiveSelfieCaptureAsset) => {
+      setCameraModalVisible(false);
+      setCapturedFile({
+        uri: asset.uri,
+        type: asset.type,
+        name: asset.name,
+        fileSize: asset.fileSize,
+      });
+      setSelfieCaptureComplete(true);
+    },
+    [setSelfieCaptureComplete],
+  );
 
   const handleRetake = useCallback(() => {
+    if (capturedFile?.uri) {
+      void NativeModules.CoBuddyLivenessCamera?.deleteTempFile?.(capturedFile.uri).catch(() => {});
+    }
     setCapturedFile(null);
     setCameraError(null);
     setSelfieCaptureComplete(false);
-  }, [setSelfieCaptureComplete]);
+  }, [capturedFile?.uri, setSelfieCaptureComplete]);
 
   const handleContinue = useCallback(() => {
     if (!capturedFile) return;
@@ -181,6 +194,13 @@ export function SelfieCaptureScreen({ navigation }: Props): React.JSX.Element {
           />
         )}
       </View>
+
+      <LiveSelfieCameraModal
+        visible={cameraModalVisible}
+        challenges={selfieChallenges}
+        onCancel={() => setCameraModalVisible(false)}
+        onCaptured={handleCameraCaptured}
+      />
     </SafeAreaView>
   );
 }

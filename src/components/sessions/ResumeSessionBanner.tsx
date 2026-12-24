@@ -110,7 +110,7 @@ export const ResumeSessionBanner: React.FC = () => {
       </View>
       <View style={styles.cta}>
         <Text style={styles.ctaText}>{awaitingCode ? 'Enter Code' : 'Resume Session'}</Text>
-        <Icon name="arrow-forward" size={14} color={_tc.rootBg} />
+        <Icon name="arrow-forward" size={14} color={_tc.onGold} />
       </View>
     </TouchableOpacity>
   );
@@ -172,6 +172,6 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           ctaText: {
             fontFamily: fontFamily.interBold,
             fontSize: 12,
-            color: _tc.rootBg,
+            color: _tc.onGold,
           },
         });

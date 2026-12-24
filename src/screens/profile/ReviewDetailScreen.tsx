@@ -136,7 +136,7 @@ export function ReviewDetailScreen(): React.JSX.Element {
           {!posted &&
           <TouchableOpacity accessibilityRole="button" style={[s.postBtn, !reply.trim() && s.postBtnDisabled]}
           onPress={handlePost} disabled={!reply.trim()} activeOpacity={0.85}>
-              <Icon name="send" size={16} color={reply.trim() ? _tc.rootBg : _tc.textMuted}
+              <Icon name="send" size={16} color={reply.trim() ? _tc.onGold : _tc.textMuted}
             style={{ marginRight: 8 }} />
               <Text style={[s.postBtnText, !reply.trim() && s.postBtnTextDisabled]}> {t('profile.post_reply')} </Text>
             </TouchableOpacity>
@@ -201,7 +201,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           postBtn: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             borderRadius: radius.md, backgroundColor: _tc.gold, marginBottom: spacing.xl },
           postBtnDisabled: { backgroundColor: _tc.cardSurface, borderWidth: 1, borderColor: _tc.hairline },
-          postBtnText: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.rootBg },
+          postBtnText: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.onGold },
           postBtnTextDisabled: { color: _tc.textMuted },
           reportLink: { flexDirection: 'row', alignItems: 'center', gap: 5, justifyContent: 'center' },
           reportLinkText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted }

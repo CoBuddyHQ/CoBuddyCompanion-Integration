@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -31,20 +31,26 @@ const DURING = ["Stay in public areas at all times", "Trust your instincts \u201
 
 
 const GuidelineCard: React.FC<{text: string;}> = ({ text }) =>
-<View style={s.guideCard}>
-    <View style={s.goldBar} />
-    <Text style={s.guideText}>{text}</Text>
-  </View>;
+{
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
+      return (<View style={s.guideCard}>
+        <View style={s.goldBar} />
+        <Text style={s.guideText}>{text}</Text>
+      </View>);
+    };
 
 
 export function SafetyGuidelinesScreen(): React.JSX.Element {
+    const s = useThemedStyles(_create_s);
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('safety.safety_guidelines')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -59,18 +65,18 @@ export function SafetyGuidelinesScreen(): React.JSX.Element {
 
         {/* Section 2 */}
         <View style={[s.sectionHeader, { marginTop: spacing.lg }]}>
-          <View style={[s.sectionDot, { backgroundColor: colors.safetyGreen }]} />
+          <View style={[s.sectionDot, { backgroundColor: _tc.safetyGreen }]} />
           <Text style={s.sectionTitle}> {t('safety.during_your_session')} </Text>
         </View>
         {DURING.map((t) => <GuidelineCard key={t} text={t} />)}
 
         {/* Section 3 — Emergency */}
         <View style={[s.sectionHeader, { marginTop: spacing.lg }]}>
-          <View style={[s.sectionDot, { backgroundColor: colors.softWarning }]} />
+          <View style={[s.sectionDot, { backgroundColor: _tc.softWarning }]} />
           <Text style={s.sectionTitle}> {t('safety.emergency_actions')} </Text>
         </View>
         <View style={s.emergencyCard}>
-          <Icon name="emergency" size={20} color={colors.softWarning} />
+          <Icon name="emergency" size={20} color={_tc.softWarning} />
           <Text style={s.emergencyText}>
              {t('safety.use_the')} <Text style={s.emergencyBold}> {t('safety.sos_button')} </Text>  {t('safety.for_immediate_help_cobuddy_support_and_your_emergency_contacts_will_be_alerted_instantly')} </Text>
         </View>
@@ -78,7 +84,7 @@ export function SafetyGuidelinesScreen(): React.JSX.Element {
         <TouchableOpacity accessibilityRole="button" style={s.sosBtn}
         onPress={() => navigation.navigate(Routes.SOS)}
         activeOpacity={0.85} accessibilityLabel={t("accessibility.view_sos_button")}>
-          <Icon name="sos" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="sos" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
           <Text style={s.sosBtnText}> {t('safety.view_sos_screen')} </Text>
         </TouchableOpacity>
 
@@ -89,21 +95,21 @@ export function SafetyGuidelinesScreen(): React.JSX.Element {
 }
 export default SafetyGuidelinesScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: _tc.rootBg },
   scroll: { flex: 1 },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
 
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
-  sectionDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.gold },
-  sectionTitle: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary },
+  sectionDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: _tc.gold },
+  sectionTitle: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary },
 
   guideCard: { flexDirection: 'row', gap: spacing.md,
-    backgroundColor: colors.cardSurface, borderRadius: radius.lg,
+    backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
     marginBottom: spacing.sm, overflow: 'hidden',
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
-  goldBar: { width: 4, backgroundColor: colors.gold, borderRadius: 4 },
-  guideText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textSecondary,
+    borderWidth: 1, borderColor: _tc.borderSurface },
+  goldBar: { width: 4, backgroundColor: _tc.gold, borderRadius: 4 },
+  guideText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textSecondary,
     paddingVertical: spacing.md, paddingRight: spacing.md, flex: 1, lineHeight: 21 },
 
   emergencyCard: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md,
@@ -114,6 +120,6 @@ const s = StyleSheet.create({
   emergencyBold: { fontFamily: fontFamily.interBold },
 
   sosBtn: { height: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.softWarning, marginBottom: spacing.md },
-  sosBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg }
+    borderRadius: radius.md, backgroundColor: _tc.softWarning, marginBottom: spacing.md },
+  sosBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold }
 });

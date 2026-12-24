@@ -21,7 +21,7 @@ import { useAdminConfig } from "../../config/adminValues";
 import { MasterDataService } from "../../services/api/services/masterData.service";
 
 const PRIORITIES = ["Normal", "High", "Urgent"] as any[];
-const PRIORITY_COLORS: Record<string, string> = { Normal: colors.textMuted, High: colors.softWarning, Urgent: '#E74C3C' };
+const PRIORITY_COLORS: Record<string, string> = { Normal: '#6B7280', High: '#D97706', Urgent: '#DC2626' };
 
 export function CreateSupportTicketScreen(): React.JSX.Element {
     const { colors: _tc, isDark: _isDark } = useThemeColors();
@@ -198,5 +198,5 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           btnSubmit: { height: 52, alignItems: 'center', justifyContent: 'center',
             borderRadius: radius.md, backgroundColor: _tc.gold },
           btnDisabled: { opacity: 0.45 },
-          btnSubmitText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+          btnSubmitText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold }
         });

@@ -93,7 +93,7 @@ const _create_inputStyles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.c
           wrap: { marginBottom: spacing.lg },
           label: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textSecondary, marginBottom: 7 },
           inputWrap: {
-            backgroundColor: '#0D1B2E',
+            backgroundColor: _tc.inputBg,
             borderRadius: radius.md,
             borderWidth: 1.5, borderColor: _tc.border,
             paddingHorizontal: spacing.md
@@ -464,10 +464,10 @@ export function EditBasicProfileScreen(): React.JSX.Element {
           activeOpacity={0.85}
           accessibilityLabel={t("accessibility.save_changes")}>
           {loading ?
-          <ActivityIndicator size="small" color={_tc.rootBg} /> :
+          <ActivityIndicator size="small" color={_tc.onGold} /> :
 
           <>
-              <Icon name="check" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+              <Icon name="check" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
               <Text style={styles.saveBtnText}> {t('profile.save_changes')} </Text>
             </>
           }
@@ -575,5 +575,5 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             borderRadius: radius.md, backgroundColor: _tc.gold
           },
           saveBtnDisabled: { opacity: 0.55 },
-          saveBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+          saveBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold }
         });

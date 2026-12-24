@@ -17,7 +17,7 @@ import AppHeader from '../../components/layout/AppHeader';
 import GlassCard from '../../components/cards/GlassCard';
 import { useRequestStore } from '../../store/slices/requestStore';
 import { useAdminConfig, formatCategoryLabel, formatVenueLocation } from '../../config/adminValues';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -52,22 +52,28 @@ function formatDateTime(isoStart: string, isoEnd: string): string {
 const CheckRow: React.FC<{label: string;checked: boolean;onToggle: () => void;}> = (
 { label, checked, onToggle }) =>
 
-<TouchableOpacity
-  style={styles.checkRow}
-  onPress={onToggle}
-  activeOpacity={0.7}
-  accessibilityRole="checkbox"
-  accessibilityState={{ checked }}>
-    <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
-      {checked && <Icon name="check" size={13} color={colors.rootBg} />}
-    </View>
-    <Text style={styles.checkLabel}>{label}</Text>
-  </TouchableOpacity>;
+{
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
+      return (<TouchableOpacity
+      style={styles.checkRow}
+      onPress={onToggle}
+      activeOpacity={0.7}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked }}>
+        <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
+          {checked && <Icon name="check" size={13} color={_tc.onGold} />}
+        </View>
+        <Text style={styles.checkLabel}>{label}</Text>
+      </TouchableOpacity>);
+    };
 
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
-export function BookingAcceptConfirmationScreen({ route, navigation }: Props): React.JSX.Element {const { t } = useTranslation();
+export function BookingAcceptConfirmationScreen({ route, navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const { requestId } = route.params;
 
   const updateRequestStatus = useRequestStore((s) => s.updateRequestStatus);
@@ -134,10 +140,10 @@ export function BookingAcceptConfirmationScreen({ route, navigation }: Props): R
   if (!request) {
     return (
       <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-        <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+        <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
         <AppHeader title={i18next.t("application.confirm_booking")} showBack />
         <View style={styles.centeredMsg}>
-          <Icon name="search-off" size={44} color={colors.textMuted} />
+          <Icon name="search-off" size={44} color={_tc.textMuted} />
           <Text style={styles.centeredTitle}>{i18next.t("application.request_not_found")}</Text>
           <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backBtn}>
             <Text style={styles.backBtnText}>{i18next.t("application.go_back")}</Text>
@@ -151,7 +157,7 @@ export function BookingAcceptConfirmationScreen({ route, navigation }: Props): R
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={i18next.t("application.confirm_booking")} showBack />
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}
@@ -159,7 +165,7 @@ export function BookingAcceptConfirmationScreen({ route, navigation }: Props): R
 
         {/* ── Commitment banner ── */}
         <View style={styles.banner}>
-          <Icon name="info" size={16} color={colors.gold} style={{ flexShrink: 0 }} />
+          <Icon name="info" size={16} color={_tc.gold} style={{ flexShrink: 0 }} />
           <Text style={styles.bannerText}>
             {i18next.t("application.by_accepting_you_commit_to_this_session").replace(/\s+/g, ' ').trim()}
           </Text>
@@ -175,7 +181,7 @@ export function BookingAcceptConfirmationScreen({ route, navigation }: Props): R
           { icon: 'storefront', label: i18next.t("content.requests.BookingAcceptConfirmationScreen.venue"), value: venue.name }].
           map((row) =>
           <View key={row.label} style={styles.summaryRow}>
-              <Icon name={row.icon as any} size={15} color={colors.textMuted} />
+              <Icon name={row.icon as any} size={15} color={_tc.textMuted} />
               <Text style={styles.summaryLabel}>{row.label}</Text>
               <Text style={styles.summaryValue}>{row.value}</Text>
             </View>
@@ -203,7 +209,7 @@ export function BookingAcceptConfirmationScreen({ route, navigation }: Props): R
           </View>
           {customer.isVerified &&
           <View style={styles.verifiedBadge}>
-              <Icon name="verified" size={13} color={colors.safetyGreen} />
+              <Icon name="verified" size={13} color={_tc.safetyGreen} />
               <Text style={styles.verifiedText}>{i18next.t("application.verified")}</Text>
             </View>
           }
@@ -241,11 +247,11 @@ export function BookingAcceptConfirmationScreen({ route, navigation }: Props): R
           activeOpacity={0.82}
           accessibilityLabel={i18next.t("accessibility.confirm_and_accept_booking")}>
           {loading ?
-          <ActivityIndicator size="small" color={colors.rootBg} /> :
+          <ActivityIndicator size="small" color={_tc.onGold} /> :
 
           <>
               <Icon name="check-circle" size={18}
-            color={canConfirm ? colors.rootBg : colors.textMuted}
+            color={canConfirm ? _tc.onGold : _tc.textMuted}
             style={{ marginRight: 8 }} />
               <Text style={[styles.btnConfirmText, !canConfirm && styles.btnDisabledText]}>{i18next.t("application.confirm_accept")}
 
@@ -262,8 +268,8 @@ export default BookingAcceptConfirmationScreen;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: _tc.rootBg },
   scroll: { flex: 1 },
   scrollContent: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: 24 },
 
@@ -274,82 +280,82 @@ const styles = StyleSheet.create({
     borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md, gap: spacing.sm
   },
   bannerText: {
-    fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.gold,
+    fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.gold,
     lineHeight: 19, flex: 1
   },
 
   card: { marginBottom: spacing.md },
 
   summaryHeading: {
-    fontFamily: fontFamily.playfairSemiBold, fontSize: 15, color: colors.gold,
+    fontFamily: fontFamily.playfairSemiBold, fontSize: 15, color: _tc.gold,
     marginBottom: spacing.md
   },
   summaryRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: spacing.sm },
   summaryLabel: {
-    fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted,
+    fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted,
     width: 90, marginLeft: spacing.sm
   },
   summaryValue: {
-    fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary, flex: 1
+    fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textPrimary, flex: 1
   },
-  separator: { height: 1, backgroundColor: 'rgba(255,255,255,0.07)', marginVertical: spacing.md },
+  separator: { height: 1, backgroundColor: _tc.subtleTint, marginVertical: spacing.md },
   earningsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  earningsLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 15, color: colors.textPrimary },
-  earningsValue: { fontFamily: fontFamily.interBold, fontSize: 20, color: colors.gold },
+  earningsLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 15, color: _tc.textPrimary },
+  earningsValue: { fontFamily: fontFamily.interBold, fontSize: 20, color: _tc.gold },
 
   customerChip: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: colors.cardSurface, borderRadius: radius.lg,
+    backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
     padding: spacing.md, marginBottom: spacing.md, gap: spacing.md
   },
   customerAvatar: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border,
+    backgroundColor: _tc.elevatedSurface,
+    borderWidth: 1, borderColor: _tc.border,
     alignItems: 'center', justifyContent: 'center'
   },
-  customerAvatarText: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.gold },
-  customerName: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary },
-  customerMeta: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginTop: 2 },
+  customerAvatarText: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.gold },
+  customerName: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary },
+  customerMeta: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginTop: 2 },
   verifiedBadge: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: colors.safetyGreenSubtle,
+    backgroundColor: _tc.safetyGreenSubtle,
     borderRadius: radius.full, paddingHorizontal: 8, paddingVertical: 3, gap: 4
   },
-  verifiedText: { fontFamily: fontFamily.interMedium, fontSize: 11, color: colors.safetyGreen },
+  verifiedText: { fontFamily: fontFamily.interMedium, fontSize: 11, color: _tc.safetyGreen },
 
-  checklistTitle: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary, marginBottom: spacing.md },
+  checklistTitle: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary, marginBottom: spacing.md },
   checkRow: { flexDirection: 'row', alignItems: 'flex-start' },
   checkbox: {
     width: 22, height: 22, borderRadius: 6,
-    borderWidth: 1.5, borderColor: colors.border,
+    borderWidth: 1.5, borderColor: _tc.border,
     alignItems: 'center', justifyContent: 'center',
     marginRight: spacing.sm, flexShrink: 0, marginTop: 1
   },
-  checkboxChecked: { backgroundColor: colors.gold, borderColor: colors.gold },
+  checkboxChecked: { backgroundColor: _tc.gold, borderColor: _tc.gold },
   checkLabel: {
-    fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary,
+    fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary,
     lineHeight: 19, flex: 1
   },
   checkHint: {
-    fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted,
+    fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted,
     textAlign: 'center', marginTop: -spacing.sm, fontStyle: 'italic'
   },
 
   footer: {
     paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    backgroundColor: colors.rootBg, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)'
+    backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.hairline
   },
   btnConfirm: {
     height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold
+    borderRadius: radius.md, backgroundColor: _tc.gold
   },
-  btnConfirmText: { fontFamily: fontFamily.interBold, fontSize: 16, color: colors.rootBg },
-  btnDisabled: { backgroundColor: colors.elevatedSurface },
-  btnDisabledText: { color: colors.textMuted },
+  btnConfirmText: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.onGold },
+  btnDisabled: { backgroundColor: _tc.elevatedSurface },
+  btnDisabledText: { color: _tc.textMuted },
 
   centeredMsg: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
-  centeredTitle: { fontFamily: fontFamily.interBold, fontSize: 18, color: colors.textPrimary, marginTop: spacing.md },
-  backBtn: { marginTop: spacing.lg, paddingHorizontal: spacing.xl, paddingVertical: spacing.sm, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border },
-  backBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary }
+  centeredTitle: { fontFamily: fontFamily.interBold, fontSize: 18, color: _tc.textPrimary, marginTop: spacing.md },
+  backBtn: { marginTop: spacing.lg, paddingHorizontal: spacing.xl, paddingVertical: spacing.sm, borderRadius: radius.full, borderWidth: 1, borderColor: _tc.border },
+  backBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary }
 });

@@ -280,8 +280,8 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
         </Text>
         {Number.isFinite(Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat)) && Number.isFinite(Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng)) && (
           <TouchableOpacity accessibilityRole="button" onPress={() => { const u = buildGoogleMapsDirectionsUrl({ latitude: Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat), longitude: Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng), address: session?.venue?.name }); if (u) Linking.openURL(u).catch(() => {}); }} style={{ marginTop: 8, alignSelf: 'center', backgroundColor: _tc.gold, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Icon name="directions" size={16} color={_tc.rootBg} />
-            <Text style={{ color: _tc.rootBg, fontFamily: fontFamily.interBold, fontSize: 12 }}>Navigate in Google Maps</Text>
+            <Icon name="directions" size={16} color={_tc.onGold} />
+            <Text style={{ color: _tc.onGold, fontFamily: fontFamily.interBold, fontSize: 12 }}>Navigate in Google Maps</Text>
           </TouchableOpacity>
         )}
 
@@ -394,7 +394,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
 
           mapCard: {
             height: 300, borderRadius: radius.xl, overflow: 'hidden',
-            backgroundColor: '#0B1726',
+            backgroundColor: _tc.cardSurface,
             borderWidth: 1, borderColor: _tc.hairline,
             marginBottom: spacing.md, position: 'relative',
             alignItems: 'center', justifyContent: 'center'

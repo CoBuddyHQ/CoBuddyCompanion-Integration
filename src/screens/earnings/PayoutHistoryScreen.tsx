@@ -45,9 +45,9 @@ const TX_ICONS: Record<string, string> = {
   pending: 'access-time'
 };
 const TX_ICON_COLORS: Record<string, string> = {
-  credit: colors.safetyGreen,
-  debit: colors.softWarning,
-  pending: colors.gold
+  credit: '#059669',
+  debit: '#DC2626',
+  pending: '#B08520'
 };
 const TX_BG: Record<string, string> = {
   credit: 'rgba(109,214,165,0.10)',

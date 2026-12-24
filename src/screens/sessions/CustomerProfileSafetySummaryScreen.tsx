@@ -155,7 +155,7 @@ export function CustomerProfileSafetySummaryScreen({ route, navigation }: Props)
       <View style={styles.footer}>
         <TouchableOpacity accessibilityRole="button" style={styles.btnBack} onPress={() => navigation.goBack()}
         activeOpacity={0.8} accessibilityLabel={t("accessibility.go_back")}>
-          <Icon name="arrow-back" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="arrow-back" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
           <Text style={styles.btnBackText}> {t('sessions.go_back')} </Text>
         </TouchableOpacity>
       </View>
@@ -249,5 +249,5 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             borderRadius: radius.md, backgroundColor: _tc.gold
           },
-          btnBackText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+          btnBackText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold }
         });

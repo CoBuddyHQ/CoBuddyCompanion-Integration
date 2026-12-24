@@ -201,7 +201,7 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
           <Text style={styles.btnDetailsText}>
             {isTerminal ? 'View Summary' : i18next.t("content.sessions.UpcomingSessionsScreen.session_details")}
           </Text>
-          <Icon name="arrow-forward" size={15} color={_tc.rootBg} style={{ marginLeft: 5 }} />
+          <Icon name="arrow-forward" size={15} color={_tc.onGold} style={{ marginLeft: 5 }} />
         </TouchableOpacity>
       </View>
     </View>);
@@ -516,7 +516,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             backgroundColor: _tc.gold
           },
           btnDetailsText: {
-            fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.rootBg
+            fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.onGold
           },
 
           // Empty state

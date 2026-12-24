@@ -27,18 +27,18 @@ import { useTranslation } from "react-i18next";
 
 function iconForCategory(cat: AppNotification['category']): {name: string;color: string;bg: string;} {
   switch (cat) {
-    case 'request':return { name: 'event', color: colors.gold, bg: 'rgba(214,168,79,0.12)' };
-    case 'payout':return { name: 'account-balance-wallet', color: colors.safetyGreen, bg: 'rgba(109,214,165,0.10)' };
+    case 'request':return { name: 'event', color: '#B08520', bg: 'rgba(176,133,32,0.14)' };
+    case 'payout':return { name: 'account-balance-wallet', color: '#059669', bg: 'rgba(5,150,105,0.12)' };
     case 'safety':return { name: 'shield', color: '#E74C3C', bg: 'rgba(231,76,60,0.12)' };
     case 'session':return { name: 'schedule', color: '#74B9FF', bg: 'rgba(116,185,255,0.10)' };
     case 'system':return { name: 'campaign', color: '#FDCB6E', bg: 'rgba(253,203,110,0.10)' };
     case 'support':return { name: 'headset-mic', color: '#A29BFE', bg: 'rgba(162,155,254,0.10)' };
     case 'policy':return { name: 'gavel', color: '#FD79A8', bg: 'rgba(253,121,168,0.10)' };
     case 'training':return { name: 'school', color: '#55EFC4', bg: 'rgba(85,239,196,0.10)' };
-    case 'wallet':return { name: 'account-balance-wallet', color: colors.gold, bg: 'rgba(214,168,79,0.10)' };
+    case 'wallet':return { name: 'account-balance-wallet', color: '#B08520', bg: 'rgba(176,133,32,0.14)' };
     case 'promotion':return { name: 'local-offer', color: '#FF9FF3', bg: 'rgba(255,159,243,0.10)' };
     case 'reminder':return { name: 'access-alarm', color: '#00CEC9', bg: 'rgba(0,206,201,0.10)' };
-    default:return { name: 'notifications', color: colors.textMuted, bg: 'rgba(255,255,255,0.06)' };
+    default:return { name: 'notifications', color: '#6B7280', bg: 'rgba(107,114,128,0.12)' };
   }
 }
 
@@ -248,7 +248,7 @@ export function NotificationCenterScreen(): React.JSX.Element {
               onPress={() => fetchNotifications(true)}
               style={{ marginTop: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.lg, backgroundColor: _tc.gold }}
             >
-              <Text style={{ fontFamily: fontFamily.interSemiBold, color: _tc.rootBg }}>Retry</Text>
+              <Text style={{ fontFamily: fontFamily.interSemiBold, color: _tc.onGold }}>Retry</Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -300,7 +300,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
             paddingVertical: 8,
             borderRadius: radius.lg,
           },
-          permBtnText: { fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.rootBg },
+          permBtnText: { fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.onGold },
           actionErrorCard: {
             flexDirection: 'row',
             alignItems: 'center',

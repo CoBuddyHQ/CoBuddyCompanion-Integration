@@ -196,7 +196,7 @@ export function InSessionCallScreen(): React.JSX.Element {
               <Icon
                 name={muted ? 'mic-off' : 'mic'}
                 size={24}
-                color={muted ? _tc.rootBg : _tc.textPrimary}
+                color={muted ? _tc.onGold : _tc.textPrimary}
               />
             </TouchableOpacity>
             <Text style={s.ctrlLabel}>

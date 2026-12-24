@@ -326,7 +326,7 @@ export function InteractiveSlippyMap({
 const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           container: {
             flex: 1,
-            backgroundColor: '#0F172A',
+            backgroundColor: _tc.secondaryBg,
             overflow: 'hidden',
             position: 'relative',
           },

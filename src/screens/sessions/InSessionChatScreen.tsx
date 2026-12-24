@@ -90,8 +90,8 @@ const Bubble: React.FC<{
               accessibilityRole="button"
               accessibilityLabel="Retry loading image"
             >
-              <Icon name="broken-image" size={24} color={isMe ? _tc.rootBg : _tc.gold} />
-              <Text style={[s.imageErrorText, isMe && { color: _tc.rootBg }]}>
+              <Icon name="broken-image" size={24} color={isMe ? _tc.onGold : _tc.gold} />
+              <Text style={[s.imageErrorText, isMe && { color: _tc.onGold }]}>
                 Image unavailable · Tap to retry
               </Text>
             </TouchableOpacity>
@@ -484,7 +484,7 @@ export function InSessionChatScreen(): React.JSX.Element {
             onPress={handleSend}
             disabled={!input.trim() || uploading}
             accessibilityLabel={i18next.t("accessibility.send_message")}>
-            <Icon name="send" size={17} color={input.trim() && !uploading ? _tc.rootBg : _tc.textMuted} />
+            <Icon name="send" size={17} color={input.trim() && !uploading ? _tc.onGold : _tc.textMuted} />
           </TouchableOpacity>
         </View>
         )}
@@ -682,7 +682,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
             position: 'absolute', bottom: 0, right: 0,
             width: 10, height: 10, borderRadius: 5,
             backgroundColor: _tc.safetyGreen,
-            borderWidth: 2, borderColor: '#0D1B2E'
+            borderWidth: 2, borderColor: _tc.secondaryBg
           },
           headerInfo: { flex: 1 },
           headerName: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textPrimary },
@@ -717,7 +717,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
             maxWidth: '76%', borderRadius: radius.xl, paddingHorizontal: 14, paddingVertical: 10
           },
           bubbleThem: {
-            backgroundColor: '#162336',
+            backgroundColor: _tc.cardSurface,
             borderBottomLeftRadius: 4,
             borderWidth: 1, borderColor: _tc.hairline
           },
@@ -726,9 +726,9 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
             borderBottomRightRadius: 4
           },
           bubbleText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textPrimary, lineHeight: 20 },
-          bubbleTextMe: { color: _tc.rootBg },
+          bubbleTextMe: { color: _tc.onGold },
           imageWrap: { position: 'relative', borderRadius: 12, overflow: 'hidden', marginBottom: 6 },
-          attachmentImage: { width: 200, height: 150, borderRadius: 12, backgroundColor: '#0D1B2E' },
+          attachmentImage: { width: 200, height: 150, borderRadius: 12, backgroundColor: _tc.secondaryBg },
           imageLoaderOverlay: {
             position: 'absolute',
             top: 0,
@@ -757,18 +757,18 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
             gap: 10,
             paddingHorizontal: 14,
             paddingVertical: 8,
-            backgroundColor: '#132238',
+            backgroundColor: _tc.elevatedSurface,
             borderTopWidth: 1,
-            borderTopColor: 'rgba(214,168,79,0.2)',
+            borderTopColor: _tc.border,
           },
-          pendingThumb: { width: 40, height: 40, borderRadius: 8, backgroundColor: '#0D1B2E' },
+          pendingThumb: { width: 40, height: 40, borderRadius: 8, backgroundColor: _tc.secondaryBg },
           pendingTitle: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.textPrimary },
           pendingSub: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted },
           retryBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, backgroundColor: _tc.gold },
-          retryBtnText: { fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.rootBg },
+          retryBtnText: { fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.onGold },
           sheetOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
           attachSheet: {
-            backgroundColor: '#101D30',
+            backgroundColor: _tc.cardSurface,
             borderTopLeftRadius: 24,
             borderTopRightRadius: 24,
             padding: 20,
@@ -788,7 +788,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           bubbleTimeMe: { color: 'rgba(0,0,0,0.40)' },
           readOnlyBar: {
             flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-            paddingVertical: 12, backgroundColor: '#0D1B2E',
+            paddingVertical: 12, backgroundColor: _tc.secondaryBg,
             borderTopWidth: 1, borderTopColor: _tc.hairline
           },
           readOnlyText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted },
@@ -806,7 +806,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           inputBar: {
             flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm,
             paddingHorizontal: spacing.sm, paddingVertical: spacing.sm,
-            backgroundColor: '#0D1B2E',
+            backgroundColor: _tc.secondaryBg,
             borderTopWidth: 1, borderTopColor: _tc.hairline
           },
           attachBtn: {
@@ -814,7 +814,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
             alignItems: 'center', justifyContent: 'center', flexShrink: 0
           },
           input: {
-            flex: 1, backgroundColor: '#162336',
+            flex: 1, backgroundColor: _tc.inputBg,
             borderRadius: radius.xxl,
             borderWidth: 1.5, borderColor: _tc.hairline,
             paddingHorizontal: spacing.md, paddingVertical: 9,

@@ -118,7 +118,7 @@ export function BookingRequestsFilterScreen() {
                   </Text>
                 </View>
                 <View style={[styles.radioCircle, isSelected && styles.radioCircleSelected]}>
-                  {isSelected && <Icon name="check" size={14} color={_tc.rootBg} />}
+                  {isSelected && <Icon name="check" size={14} color={_tc.onGold} />}
                 </View>
               </TouchableOpacity>);
 
@@ -161,7 +161,7 @@ export function BookingRequestsFilterScreen() {
                   </Text>
                 </View>
                 <View style={[styles.radioCircle, isSelected && styles.radioCircleSelected]}>
-                  {isSelected && <Icon name="check" size={14} color={_tc.rootBg} />}
+                  {isSelected && <Icon name="check" size={14} color={_tc.onGold} />}
                 </View>
               </TouchableOpacity>);
 
@@ -399,6 +399,6 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           applyBtnText: {
             fontFamily: fontFamily.interBold,
             fontSize: 16,
-            color: _tc.rootBg
+            color: _tc.onGold
           }
         });

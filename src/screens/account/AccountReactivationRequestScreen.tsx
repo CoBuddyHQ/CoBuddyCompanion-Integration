@@ -116,7 +116,7 @@ export function AccountReactivationRequestScreen(): React.JSX.Element {
         <View style={s.footer}>
           <TouchableOpacity accessibilityRole="button" style={[s.submitBtn, (!message.trim() || loading) && s.submitBtnDisabled]}
           onPress={() => void handleSubmit()} disabled={!message.trim() || loading} activeOpacity={0.85}>
-            <Icon name="send" size={17} color={_tc.rootBg} style={{ marginRight: 8 }} />
+            <Icon name="send" size={17} color={_tc.onGold} style={{ marginRight: 8 }} />
             <Text style={s.submitBtnText}>{loading ? t('account.submitting') : t('account.submit_appeal_btn')}</Text>
           </TouchableOpacity>
         </View>
@@ -143,5 +143,5 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: _tc.hairline },
           submitBtn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: _tc.gold, borderRadius: radius.md },
           submitBtnDisabled: { opacity: 0.45 },
-          submitBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+          submitBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold }
         });

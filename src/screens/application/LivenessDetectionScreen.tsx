@@ -20,12 +20,16 @@ import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { UploadsService } from '../../services/api/services/uploads.service';
 import { KycService } from '../../services/api/services/kyc.service';
-import { captureFrontSelfie } from '../../utils/mediaPicker';
+import { NativeModules } from 'react-native';
 import {
   resolveBackendLivenessOutcome,
   type LivenessChallengeId,
 } from '../../utils/livenessGuide';
 import { LivenessOverlay } from '../../components/kyc/LivenessOverlay';
+import {
+  LiveSelfieCameraModal,
+  type LiveSelfieCaptureAsset,
+} from '../../components/kyc/LiveSelfieCameraModal';
 import { useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -64,6 +68,8 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
   const [statusMessage, setStatusMessage] = useState('');
   const [isSandbox, setIsSandbox] = useState(false);
   const [ageInfo, setAgeInfo] = useState<string | null>(null);
+  const [cameraModalVisible, setCameraModalVisible] = useState(false);
+  const [activeSession, setActiveSession] = useState<{ sessionId: string; nonce: string } | null>(null);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (nextState) => {
@@ -88,88 +94,101 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
         setChallenges(session.challenges);
         setStepIdx(0);
       }
-
-      // 2. Strictly open the front-facing camera (rear camera fallback disabled).
-      const capture = await captureFrontSelfie({ quality: 0.9 });
-      if (capture.cancelled) {
-        setStatus('idle');
-        return;
-      }
-      if (!capture.asset?.uri) {
-        setSelfieCaptureComplete(false);
-        setLivenessComplete(false);
-        setStatusMessage(
-          capture.error ||
-            'Front-facing camera is unavailable. Rear camera fallback is disabled for KYC verification.',
-        );
-        setStatus('retake');
-        return;
-      }
-
-      setPreviewUri(capture.asset.uri);
-      setStepIdx(Math.max((session.challenges?.length || 1) - 1, 0));
-      setStatus('submitting');
-
-      // 3. Upload single selfie image privately, then verify strictly via server nonce + provider.
-      const uploadRes = await UploadsService.uploadKycSelfie({
-        uri: capture.asset.uri,
-        type: capture.asset.type || 'image/jpeg',
-        name: capture.asset.name || `selfie_${Date.now()}.jpg`,
-      });
-      const fileUrl = uploadRes?.url || uploadRes?.photoUrl;
-      if (!fileUrl) {
-        throw new Error('Server did not return a stored URL for your selfie capture. Please retry.');
-      }
-
-      const verifyRes = await KycService.verifyLivenessSession({
-        sessionId: session.sessionId,
-        nonce: session.nonce,
-        imageUrl: fileUrl,
-        consentAccepted: true,
-      });
-
-      const outcome = resolveBackendLivenessOutcome(verifyRes);
-      setIsSandbox(Boolean(verifyRes.isSandbox));
-      if (verifyRes.ageCheck?.source === 'verified_id_dob') {
-        setAgeInfo(
-          verifyRes.ageCheck.eligible18Plus
-            ? 'Age 18+ verified from ID date of birth.'
-            : 'Age eligibility check failed (must be 18+ per verified ID DOB).',
-        );
-      }
-
-      if (outcome === 'verified') {
-        setSelfieCaptureComplete(true);
-        setLivenessComplete(true);
-        setStatusMessage(verifyRes.message || 'Live selfie passed server verification.');
-        setStatus('verified');
-      } else if (outcome === 'retake_required') {
-        setSelfieCaptureComplete(false);
-        setLivenessComplete(false);
-        setStatusMessage(
-          verifyRes.message ||
-            'Retake required: ensure one clear face, good lighting, and no screen or printed photo.',
-        );
-        setStatus('retake');
-      } else {
-        // Unconfigured or sandbox result MUST NOT mark livenessComplete true.
-        setSelfieCaptureComplete(true);
-        setLivenessComplete(false);
-        setStatusMessage(
-          verifyRes.message ||
-            'Selfie received and bound to this session. Pending provider/manual liveness review.',
-        );
-        setStatus('manual_review');
-      }
+      setActiveSession({ sessionId: session.sessionId, nonce: session.nonce });
+      // 2. Open custom in-app front-facing camera with ML Kit live pose/blink/quality guidance.
+      setCameraModalVisible(true);
     } catch (e: any) {
       setSelfieCaptureComplete(false);
       setLivenessComplete(false);
-      const msg = e?.message || 'Could not complete liveness verification. Please retry.';
+      const msg = e?.message || 'Could not start liveness verification. Please retry.';
       setStatusMessage(msg);
       setStatus('retake');
       Alert.alert(t('alerts.error'), msg);
     }
   }, [consentAccepted, setLivenessComplete, setSelfieCaptureComplete, t]);
+
+  const handleCameraCancel = useCallback(() => {
+    setCameraModalVisible(false);
+    setActiveSession(null);
+    setStatus('idle');
+  }, []);
+
+  const handleCameraCaptured = useCallback(
+    async (asset: LiveSelfieCaptureAsset) => {
+      setCameraModalVisible(false);
+      if (!activeSession) {
+        setStatusMessage('Liveness session expired. Please retry.');
+        setStatus('retake');
+        return;
+      }
+      setPreviewUri(asset.uri);
+      setStepIdx(Math.max(challenges.length - 1, 0));
+      setStatus('submitting');
+      try {
+        const uploadRes = await UploadsService.uploadKycSelfie({
+          uri: asset.uri,
+          type: asset.type || 'image/jpeg',
+          name: asset.name || `selfie_${Date.now()}.jpg`,
+        });
+        const fileUrl = uploadRes?.url || uploadRes?.photoUrl;
+        if (!fileUrl) {
+          throw new Error('Server did not return a stored URL for your selfie capture. Please retry.');
+        }
+
+        const verifyRes = await KycService.verifyLivenessSession({
+          sessionId: activeSession.sessionId,
+          nonce: activeSession.nonce,
+          imageUrl: fileUrl,
+          consentAccepted: true,
+        });
+
+        const outcome = resolveBackendLivenessOutcome(verifyRes);
+        setIsSandbox(Boolean(verifyRes.isSandbox));
+        if (verifyRes.ageCheck?.source === 'verified_id_dob') {
+          setAgeInfo(
+            verifyRes.ageCheck.eligible18Plus
+              ? 'Age 18+ verified from ID date of birth.'
+              : 'Age eligibility check failed (must be 18+ per verified ID DOB).',
+          );
+        }
+
+        if (outcome === 'verified') {
+          setSelfieCaptureComplete(true);
+          setLivenessComplete(true);
+          setStatusMessage(verifyRes.message || 'Live selfie passed server verification.');
+          setStatus('verified');
+        } else if (outcome === 'retake_required') {
+          setSelfieCaptureComplete(false);
+          setLivenessComplete(false);
+          setStatusMessage(
+            verifyRes.message ||
+              'Retake required: ensure one clear face, good lighting, and no screen or printed photo.',
+          );
+          setStatus('retake');
+        } else {
+          // Unconfigured or sandbox result MUST NOT mark livenessComplete true.
+          setSelfieCaptureComplete(true);
+          setLivenessComplete(false);
+          setStatusMessage(
+            verifyRes.message ||
+              'Selfie received and bound to this session. Pending provider/manual liveness review.',
+          );
+          setStatus('manual_review');
+        }
+      } catch (e: any) {
+        setSelfieCaptureComplete(false);
+        setLivenessComplete(false);
+        const msg = e?.message || 'Could not complete liveness verification. Please retry.';
+        setStatusMessage(msg);
+        setStatus('retake');
+        Alert.alert(t('alerts.error'), msg);
+      } finally {
+        setActiveSession(null);
+        void NativeModules.CoBuddyLivenessCamera?.deleteTempFile?.(asset.uri).catch(() => {});
+      }
+    },
+    [activeSession, challenges.length, setLivenessComplete, setSelfieCaptureComplete, t],
+  );
 
   const handleContinue = useCallback(() => {
     setCurrentStage('liveness_detection');
@@ -298,6 +317,14 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
         )}
         <ActionButton label="Reset / Retake" onPress={handleRetake} variant="ghost" />
       </View>
+
+      <LiveSelfieCameraModal
+        visible={cameraModalVisible}
+        challenges={challenges}
+        isSandbox={isSandbox}
+        onCancel={handleCameraCancel}
+        onCaptured={(asset) => void handleCameraCaptured(asset)}
+      />
     </SafeAreaView>
   );
 }
@@ -311,7 +338,7 @@ const _create_styles = (_tc: ThemeColors) =>
     phaseBadgeText: { ...textStyles.capsSm, color: _tc.gold, letterSpacing: 1 },
     headline: { ...textStyles.displayMd, color: _tc.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
     subheadline: { ...textStyles.bodyMd, color: _tc.textSecondary, textAlign: 'center' },
-    sandboxBadge: { alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: 'rgba(245,158,11,0.14)', borderWidth: 1, borderColor: 'rgba(245,158,11,0.35)' },
+    sandboxBadge: { alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: _tc.warningAmberSubtle, borderWidth: 1, borderColor: _tc.warningAmber },
     sandboxText: { fontSize: 11, fontWeight: '700', color: _tc.warningAmber },
     consentBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, borderRadius: radius.lg, borderWidth: 1, borderColor: _tc.border, backgroundColor: _tc.cardSurface },
     consentBoxActive: { borderColor: _tc.gold, backgroundColor: _tc.goldSubtle },

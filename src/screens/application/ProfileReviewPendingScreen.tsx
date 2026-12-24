@@ -28,9 +28,9 @@ import { Routes } from '../../navigation/routes';
 type Props = StackScreenProps<VerificationStackParamList, typeof Routes.PROFILE_REVIEW_PENDING>;
 
 const STATUS_COLORS = {
-  completed: colors.safetyGreen,
-  active: colors.gold,
-  pending: colors.textMuted
+  completed: '#059669',
+  active: '#B08520',
+  pending: '#6B7280'
 };
 
 const STATUS_ICONS = {

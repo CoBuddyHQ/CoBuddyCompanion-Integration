@@ -17,7 +17,7 @@ import { routeNotificationTap } from '../../services/notifications/notificationR
 function getVisuals(category?: string): { icon: string; accent: string; label: string } {
   const key = String(category || '').toLowerCase();
   if (key.includes('request') || key.includes('booking')) {
-    return { icon: 'event-available', accent: colors.gold, label: 'BOOKING' };
+    return { icon: 'event-available', accent: '#B08520', label: 'BOOKING' };
   }
   if (key.includes('chat') || key.includes('message')) {
     return { icon: 'chat', accent: '#60A5FA', label: 'MESSAGE' };
@@ -32,9 +32,9 @@ function getVisuals(category?: string): { icon: string; accent: string; label: s
     return { icon: 'account-balance-wallet', accent: '#22C55E', label: 'PAYOUT' };
   }
   if (key.includes('kyc') || key.includes('verif')) {
-    return { icon: 'verified-user', accent: colors.gold, label: 'KYC' };
+    return { icon: 'verified-user', accent: '#B08520', label: 'KYC' };
   }
-  return { icon: 'notifications-active', accent: colors.gold, label: 'COBUDDY' };
+  return { icon: 'notifications-active', accent: '#B08520', label: 'COBUDDY' };
 }
 
 export const NotificationBannerHost: React.FC = () => {
@@ -166,10 +166,10 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             gap: 12,
             paddingHorizontal: 14,
             paddingVertical: 12,
-            backgroundColor: '#121B2E',
+            backgroundColor: _tc.cardSurface,
             borderRadius: radius.lg,
             borderWidth: 1,
-            borderColor: 'rgba(214, 168, 79, 0.30)',
+            borderColor: _tc.border,
             borderLeftWidth: 4,
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 8 },

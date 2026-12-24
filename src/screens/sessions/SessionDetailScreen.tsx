@@ -18,7 +18,7 @@ import GlassCard from '../../components/cards/GlassCard';
 import { isTerminalSessionStatus, resolveSessionFromStore, useSessionStore } from '../../store/slices/sessionStore';
 import { useAdminConfig, formatCategoryLabel, formatVenueLocation } from '../../config/adminValues';
 import { copyBookingIdToClipboard, formatPublicBookingId } from '../../utils/bookingRef';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -48,6 +48,8 @@ function formatDateRange(isoStart: string, isoEnd: string): string {
 // ─── Pulsing dot ─────────────────────────────────────────────────────────────
 
 const PulsingDot: React.FC = () => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const opacity = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     Animated.loop(Animated.sequence([
@@ -61,18 +63,24 @@ const PulsingDot: React.FC = () => {
 // ─── Nav row ─────────────────────────────────────────────────────────────────
 
 const NavRow: React.FC<{icon: string;label: string;onPress: () => void;}> = ({ icon, label, onPress }) =>
-<TouchableOpacity accessibilityRole="button" style={styles.navRow} onPress={onPress} activeOpacity={0.75}>
-    <View style={styles.navRowLeft}>
-      <Icon name={icon as any} size={18} color={colors.gold} />
-      <Text style={styles.navRowLabel}>{label}</Text>
-    </View>
-    <Icon name="chevron-right" size={20} color={colors.textMuted} />
-  </TouchableOpacity>;
+{
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
+      return (<TouchableOpacity accessibilityRole="button" style={styles.navRow} onPress={onPress} activeOpacity={0.75}>
+        <View style={styles.navRowLeft}>
+          <Icon name={icon as any} size={18} color={_tc.gold} />
+          <Text style={styles.navRowLabel}>{label}</Text>
+        </View>
+        <Icon name="chevron-right" size={20} color={_tc.textMuted} />
+      </TouchableOpacity>);
+    };
 
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   useAdminConfig();
   const sessionId = route.params?.sessionId ?? '';
 
@@ -109,21 +117,21 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
   if (!session) {
     return (
       <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-        <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+        <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
         <AppHeader title={i18next.t('sessions.session_details')} showBack />
         <View style={styles.centeredMsg}>
           {loadingRemote ? (
             <>
-              <ActivityIndicator size="large" color={colors.gold} />
+              <ActivityIndicator size="large" color={_tc.gold} />
               <Text style={styles.centeredTitle}>Loading session...</Text>
             </>
           ) : (
             <>
-              <Icon name="search-off" size={44} color={colors.textMuted} />
+              <Icon name="search-off" size={44} color={_tc.textMuted} />
               <Text style={styles.centeredTitle}> {i18next.t('sessions.session_not_found_1')} </Text>
               <TouchableOpacity
                 accessibilityRole="button"
-                style={[styles.backBtn, { marginBottom: spacing.sm, borderColor: colors.gold }]}
+                style={[styles.backBtn, { marginBottom: spacing.sm, borderColor: _tc.gold }]}
                 onPress={() => {
                   if (!sessionId) return;
                   setLoadingRemote(true);
@@ -132,7 +140,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
                     .catch(() => {})
                     .finally(() => setLoadingRemote(false));
                 }}>
-                <Text style={[styles.backBtnText, { color: colors.gold }]}>Retry</Text>
+                <Text style={[styles.backBtnText, { color: _tc.gold }]}>Retry</Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" style={styles.backBtn} onPress={() => navigation.goBack()}>
                 <Text style={styles.backBtnText}> {i18next.t('sessions.go_back_1')} </Text>
@@ -157,7 +165,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={i18next.t('sessions.session_details')} showBack />
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}
@@ -173,12 +181,12 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
           </View>
         ) : isCompleted ? (
           <View style={styles.bannerGreen}>
-            <Icon name="check-circle" size={16} color={colors.safetyGreen} />
+            <Icon name="check-circle" size={16} color={_tc.safetyGreen} />
             <Text style={styles.bannerGreenText}> Session Completed </Text>
           </View>
         ) : isCancelled ? (
           <View style={styles.bannerRed}>
-            <Icon name="cancel" size={16} color={colors.softWarning} />
+            <Icon name="cancel" size={16} color={_tc.softWarning} />
             <Text style={styles.bannerRedText}>
               {status === 'no_show'
                 ? 'Customer No-Show'
@@ -189,7 +197,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
           </View>
         ) : (
           <View style={styles.bannerGold}>
-            <Icon name="event" size={15} color={colors.gold} />
+            <Icon name="event" size={15} color={_tc.gold} />
             <Text style={styles.bannerGoldText}> {awaitingCode ? 'Awaiting customer code' : i18next.t('sessions.upcoming_session')} </Text>
           </View>
         )}
@@ -211,13 +219,13 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
               <View style={styles.tagsRow}>
                 {customer.isVerified &&
                 <View style={styles.tagGreen}>
-                    <Icon name="verified" size={11} color={colors.safetyGreen} />
+                    <Icon name="verified" size={11} color={_tc.safetyGreen} />
                     <Text style={styles.tagGreenText}> {i18next.t('sessions.verified')} </Text>
                   </View>
                 }
                 {customer.safetyConsent &&
                 <View style={styles.tagGreen}>
-                    <Icon name="shield" size={11} color={colors.safetyGreen} />
+                    <Icon name="shield" size={11} color={_tc.safetyGreen} />
                     <Text style={styles.tagGreenText}> {i18next.t('sessions.safety_ok')} </Text>
                   </View>
                 }
@@ -230,14 +238,14 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
                 disabled={!canContact}
                 onPress={() => (navigation as any).navigate(Routes.IN_SESSION_CHAT, { sessionId, customerName: customer.displayInitials || 'Customer' })}
                 accessibilityLabel={i18next.t("accessibility.chat")}>
-                <Icon name="chat" size={18} color={canContact ? colors.gold : colors.textMuted} />
+                <Icon name="chat" size={18} color={canContact ? _tc.gold : _tc.textMuted} />
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button"
                 style={[styles.iconBtn, !canContact && styles.iconBtnMuted]}
                 disabled={!canContact}
                 onPress={() => (navigation as any).navigate(Routes.IN_SESSION_CALL, { sessionId, customerName: customer.displayInitials || 'Customer' })}
                 accessibilityLabel={i18next.t("accessibility.call")}>
-                <Icon name="call" size={18} color={canContact ? colors.gold : colors.textMuted} />
+                <Icon name="call" size={18} color={canContact ? _tc.gold : _tc.textMuted} />
               </TouchableOpacity>
             </View>
           </View>
@@ -252,10 +260,10 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
             const publicBookingId = formatPublicBookingId(session.bookingRef);
             return (
               <View style={styles.detailRow}>
-                <Icon name="confirmation-number" size={15} color={colors.gold} />
+                <Icon name="confirmation-number" size={15} color={_tc.gold} />
                 <Text style={styles.detailLabel}>Booking ID</Text>
                 <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
-                  <Text style={[styles.detailValue, publicBookingId ? { color: colors.gold, fontFamily: fontFamily.interSemiBold } : undefined]} selectable>
+                  <Text style={[styles.detailValue, publicBookingId ? { color: _tc.gold, fontFamily: fontFamily.interSemiBold } : undefined]} selectable>
                     {publicBookingId || 'Unavailable'}
                   </Text>
                   {publicBookingId ? (
@@ -268,10 +276,10 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
                           setTimeout(() => setCopiedBookingRef(false), 2000);
                         }
                       }}
-                      style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, borderWidth: 1, borderColor: colors.goldDim }}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, borderWidth: 1, borderColor: _tc.goldDim }}
                     >
-                      <Icon name={copiedBookingRef ? 'check' : 'content-copy'} size={13} color={colors.gold} />
-                      <Text style={{ fontSize: 11, fontFamily: fontFamily.interSemiBold, color: colors.gold }}>
+                      <Icon name={copiedBookingRef ? 'check' : 'content-copy'} size={13} color={_tc.gold} />
+                      <Text style={{ fontSize: 11, fontFamily: fontFamily.interSemiBold, color: _tc.gold }}>
                         {copiedBookingRef ? 'Copied' : 'Copy'}
                       </Text>
                     </TouchableOpacity>
@@ -287,7 +295,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
           { icon: 'timer', label: i18next.t("content.sessions.SessionDetailScreen.duration"), value: `${durationMinutes} minutes` }].
           map((row) =>
           <View key={row.label} style={styles.detailRow}>
-              <Icon name={row.icon as any} size={15} color={colors.textMuted} />
+              <Icon name={row.icon as any} size={15} color={_tc.textMuted} />
               <Text style={styles.detailLabel}>{row.label}</Text>
               <Text style={styles.detailValue}>{row.value}</Text>
             </View>
@@ -297,19 +305,19 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
 
           {/* Venue */}
           <View style={styles.detailRow}>
-            <Icon name="storefront" size={15} color={colors.textMuted} />
+            <Icon name="storefront" size={15} color={_tc.textMuted} />
             <Text style={styles.detailLabel}> {i18next.t('sessions.venue_1')} </Text>
             <Text style={styles.detailValue}>{venue.name}</Text>
           </View>
           <View style={styles.detailRow}>
-            <Icon name="place" size={15} color={colors.textMuted} />
+            <Icon name="place" size={15} color={_tc.textMuted} />
             <Text style={styles.detailLabel}> {i18next.t('sessions.area')} </Text>
             <Text style={styles.detailValue}>{formatVenueLocation(venue)}</Text>
           </View>
 
           {/* Meeting point with navigate link */}
           <View style={styles.detailRow}>
-            <Icon name="meeting-room" size={15} color={colors.textMuted} />
+            <Icon name="meeting-room" size={15} color={_tc.textMuted} />
             <Text style={styles.detailLabel}> {i18next.t('sessions.meet_at')} </Text>
             <View style={styles.meetRow}>
               <Text style={[styles.detailValue, { flex: 1 }]}>{venue.meetingPoint}</Text>
@@ -318,7 +326,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
                   style={styles.navigateLink}
                   onPress={() => (navigation as any).navigate(Routes.NAVIGATION_TO_VENUE, { sessionId: resolvedSessionId })}
                   accessibilityLabel={i18next.t("accessibility.navigate_to_venue")}>
-                  <Icon name="navigation" size={13} color={colors.gold} />
+                  <Icon name="navigation" size={13} color={_tc.gold} />
                   <Text style={styles.navigateLinkText}> {i18next.t('sessions.navigate')} </Text>
                 </TouchableOpacity>
               )}
@@ -339,14 +347,14 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
           {session.bonusEarning > 0 &&
           <View style={[styles.earningsRow, { marginTop: 4 }]}>
               <Text style={styles.baseLabel}> {i18next.t('sessions.safety_bonus_1')} </Text>
-              <Text style={[styles.baseValue, { color: colors.safetyGreen }]}>{i18next.t("content.sessions.SessionDetailScreen.text_3")}
+              <Text style={[styles.baseValue, { color: _tc.safetyGreen }]}>{i18next.t("content.sessions.SessionDetailScreen.text_3")}
               {session.bonusEarning.toLocaleString('en-IN')}
               </Text>
             </View>
           }
           <View style={[styles.earningsRow, { marginTop: 8 }]}>
             <Text style={styles.baseLabel}>Customer Payment</Text>
-            <Text style={[styles.baseValue, { color: session.paymentStatus === 'paid' ? colors.safetyGreen : colors.gold, fontFamily: fontFamily.interSemiBold }]}>
+            <Text style={[styles.baseValue, { color: session.paymentStatus === 'paid' ? _tc.safetyGreen : _tc.gold, fontFamily: fontFamily.interSemiBold }]}>
               {session.paymentStatus === 'paid' ? 'Paid' : 'Pending'}
             </Text>
           </View>
@@ -355,7 +363,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
         {/* ── Session Pass Code ── */}
         {sessionPassCode && !isTerminal &&
         <View style={styles.passCodeCard}>
-            <Icon name="vpn-key" size={16} color={colors.gold} />
+            <Icon name="vpn-key" size={16} color={_tc.gold} />
             <Text style={styles.passCodeLabel}> {i18next.t('sessions.session_pass_code')} </Text>
             <Text style={styles.passCodeValue}>{sessionPassCode}</Text>
           </View>
@@ -447,13 +455,13 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
             onPress={() => (navigation as any).navigate(Routes.DIGITAL_SESSION_PASS, { sessionId: resolvedSessionId })}
             activeOpacity={0.8}>
             <View style={styles.passIconWrap}>
-              <Icon name="qr-code" size={28} color={colors.gold} />
+              <Icon name="qr-code" size={28} color={_tc.gold} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.passCardTitle}> {i18next.t('sessions.digital_session_pass')} </Text>
               <Text style={styles.passCardSub}> {i18next.t('sessions.required_for_entry_at_premium_venues')} </Text>
             </View>
-            <Icon name="arrow-forward-ios" size={14} color={colors.textMuted} />
+            <Icon name="arrow-forward-ios" size={14} color={_tc.textMuted} />
           </TouchableOpacity>
         )}
 
@@ -478,7 +486,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
               activeOpacity={0.85}
               accessibilityLabel="Resume live session timer"
             >
-              <Icon name="play-circle-filled" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+              <Icon name="play-circle-filled" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
               <Text style={styles.btnGoldText}>Resume Live Session</Text>
             </TouchableOpacity>
             <TouchableOpacity accessibilityRole="button"
@@ -514,7 +522,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
               }}
               activeOpacity={0.85}
               accessibilityLabel={i18next.t("accessibility.end_session")}>
-              <Icon name="stop-circle" size={18} color={colors.white} style={{ marginRight: 8 }} />
+              <Icon name="stop-circle" size={18} color={_tc.white} style={{ marginRight: 8 }} />
               <Text style={styles.btnRedText}> {i18next.t('sessions.end_session')} </Text>
             </TouchableOpacity>
           </>
@@ -526,7 +534,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
                 style={[styles.btnGold, { marginBottom: spacing.sm }]}
                 onPress={() => (navigation as any).navigate(Routes.CUSTOMER_RATING_FEEDBACK, { sessionId: resolvedSessionId })}
                 activeOpacity={0.85}>
-                <Icon name="star" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+                <Icon name="star" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
                 <Text style={styles.btnGoldText}>Rate Customer & Summary</Text>
               </TouchableOpacity>
             )}
@@ -546,7 +554,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
             onPress={() => (navigation as any).navigate(Routes.NAVIGATION_TO_VENUE, { sessionId: resolvedSessionId })}
             activeOpacity={0.8}
             accessibilityLabel={i18next.t("accessibility.get_directions_to_venue")}>
-              <Icon name="navigation" size={17} color={colors.gold} style={{ marginRight: 8 }} />
+              <Icon name="navigation" size={17} color={_tc.gold} style={{ marginRight: 8 }} />
               <Text style={styles.btnOutlineText}> {i18next.t('sessions.get_directions')} </Text>
             </TouchableOpacity>
 
@@ -556,7 +564,7 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
             onPress={() => (navigation as any).navigate(Routes.PRE_ARRIVAL, { sessionId: resolvedSessionId })}
             activeOpacity={0.85}
             accessibilityLabel={i18next.t("accessibility.arrived_at_venue")}>
-              <Icon name="location-on" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+              <Icon name="location-on" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
               <Text style={styles.btnGoldText}> {i18next.t('sessions.i_ve_arrived_at_venue')} </Text>
             </TouchableOpacity>
 
@@ -578,8 +586,8 @@ export default SessionDetailScreen;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: _tc.rootBg },
   scroll: { flex: 1 },
   scrollContent: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: 24 },
 
@@ -590,28 +598,28 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(214,168,79,0.30)',
     borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md
   },
-  bannerGoldText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.gold },
+  bannerGoldText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.gold },
   bannerGreen: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
     backgroundColor: 'rgba(109,214,165,0.10)',
     borderWidth: 1, borderColor: 'rgba(109,214,165,0.30)',
     borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md
   },
-  bannerGreenText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.safetyGreen },
+  bannerGreenText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.safetyGreen },
   bannerRed: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
     backgroundColor: 'rgba(217,108,108,0.12)',
     borderWidth: 1, borderColor: 'rgba(217,108,108,0.35)',
     borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.md
   },
-  bannerRedText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.softWarning },
+  bannerRedText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.softWarning },
   pulseDot: {
-    width: 9, height: 9, borderRadius: 5, backgroundColor: colors.safetyGreen
+    width: 9, height: 9, borderRadius: 5, backgroundColor: _tc.safetyGreen
   },
 
   card: { marginBottom: spacing.md },
   sectionHeader: {
-    fontFamily: fontFamily.playfairSemiBold, fontSize: 15, color: colors.gold,
+    fontFamily: fontFamily.playfairSemiBold, fontSize: 15, color: _tc.gold,
     marginBottom: spacing.md
   },
 
@@ -619,26 +627,26 @@ const styles = StyleSheet.create({
   customerRow: { flexDirection: 'row', alignItems: 'flex-start' },
   avatar: {
     width: 48, height: 48, borderRadius: 24,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1.5, borderColor: colors.border,
+    backgroundColor: _tc.elevatedSurface,
+    borderWidth: 1.5, borderColor: _tc.border,
     alignItems: 'center', justifyContent: 'center', flexShrink: 0
   },
-  avatarText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.gold },
-  customerName: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textPrimary },
-  customerMeta: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.gold, marginTop: 2 },
+  avatarText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.gold },
+  customerName: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textPrimary },
+  customerMeta: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.gold, marginTop: 2 },
   tagsRow: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 5, gap: 5 },
   tagGreen: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: colors.safetyGreenSubtle,
+    backgroundColor: _tc.safetyGreenSubtle,
     borderRadius: radius.full, paddingHorizontal: 7, paddingVertical: 2,
     borderWidth: 1, borderColor: 'rgba(109,214,165,0.25)', gap: 3
   },
-  tagGreenText: { fontFamily: fontFamily.interMedium, fontSize: 10, color: colors.safetyGreen },
+  tagGreenText: { fontFamily: fontFamily.interMedium, fontSize: 10, color: _tc.safetyGreen },
   contactBtns: { flexDirection: 'row', gap: spacing.xs, marginLeft: spacing.sm },
   iconBtn: {
     width: 38, height: 38, borderRadius: 19,
-    backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: colors.border,
+    backgroundColor: _tc.elevatedSurface,
+    borderWidth: 1, borderColor: _tc.border,
     alignItems: 'center', justifyContent: 'center'
   },
   iconBtnMuted: { opacity: 0.4 },
@@ -646,13 +654,13 @@ const styles = StyleSheet.create({
   // Detail rows
   detailRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: spacing.sm },
   detailLabel: {
-    fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted,
+    fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted,
     width: 80, marginLeft: spacing.sm, paddingTop: 1
   },
   detailValue: {
-    fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary, flex: 1
+    fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textPrimary, flex: 1
   },
-  rowDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.06)', marginVertical: spacing.md },
+  rowDivider: { height: 1, backgroundColor: _tc.subtleTint, marginVertical: spacing.md },
 
   meetRow: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   navigateLink: {
@@ -661,30 +669,30 @@ const styles = StyleSheet.create({
     borderRadius: radius.full, paddingHorizontal: 8, paddingVertical: 3,
     borderWidth: 1, borderColor: 'rgba(214,168,79,0.25)', gap: 3, marginLeft: 6
   },
-  navigateLinkText: { fontFamily: fontFamily.interMedium, fontSize: 11, color: colors.gold },
+  navigateLinkText: { fontFamily: fontFamily.interMedium, fontSize: 11, color: _tc.gold },
 
   earningsRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  earningsLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary },
-  earningsValue: { fontFamily: fontFamily.interBold, fontSize: 18, color: colors.gold },
-  baseLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted },
-  baseValue: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textSecondary },
+  earningsLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary },
+  earningsValue: { fontFamily: fontFamily.interBold, fontSize: 18, color: _tc.gold },
+  baseLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted },
+  baseValue: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textSecondary },
 
   // Pass code row
   passCodeCard: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: colors.cardSurface,
+    backgroundColor: _tc.cardSurface,
     borderRadius: radius.lg, padding: spacing.md,
     borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)',
     marginBottom: spacing.md
   },
-  passCodeLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted },
-  passCodeValue: { fontFamily: fontFamily.interBold, fontSize: 16, color: colors.gold, marginLeft: 'auto' },
+  passCodeLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted },
+  passCodeValue: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.gold, marginLeft: 'auto' },
 
   // Nav rows
   navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10 },
   navRowLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  navRowLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary },
-  navDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)' },
+  navRowLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary },
+  navDivider: { height: 1, backgroundColor: _tc.subtleTint },
 
   // Digital pass card
   passCard: {
@@ -700,27 +708,27 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(214,168,79,0.25)',
     alignItems: 'center', justifyContent: 'center', flexShrink: 0
   },
-  passCardTitle: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary },
-  passCardSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginTop: 3 },
+  passCardTitle: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary },
+  passCardSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginTop: 3 },
 
   // Footer
   footer: {
     paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)'
+    backgroundColor: _tc.rootBg,
+    borderTopWidth: 1, borderTopColor: _tc.hairline
   },
   btnGold: {
     height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold
+    borderRadius: radius.md, backgroundColor: _tc.gold
   },
-  btnGoldText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg },
+  btnGoldText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold },
   btnRed: {
     height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.softWarning
+    borderRadius: radius.md, backgroundColor: _tc.softWarning
   },
-  btnRedText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.white },
+  btnRedText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.white },
   cancelLink: { alignItems: 'center', marginTop: spacing.md },
-  cancelLinkText: { fontFamily: fontFamily.interMedium, fontSize: 13, color: colors.softWarning },
+  cancelLinkText: { fontFamily: fontFamily.interMedium, fontSize: 13, color: _tc.softWarning },
 
   btnOutline: {
     height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
@@ -728,11 +736,11 @@ const styles = StyleSheet.create({
     borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.50)',
     backgroundColor: 'rgba(214,168,79,0.07)'
   },
-  btnOutlineText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.gold },
+  btnOutlineText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.gold },
 
   // Error state
   centeredMsg: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
-  centeredTitle: { fontFamily: fontFamily.interBold, fontSize: 18, color: colors.textPrimary, marginTop: spacing.md },
-  backBtn: { marginTop: spacing.lg, paddingHorizontal: spacing.xl, paddingVertical: spacing.sm, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border },
-  backBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.textPrimary }
+  centeredTitle: { fontFamily: fontFamily.interBold, fontSize: 18, color: _tc.textPrimary, marginTop: spacing.md },
+  backBtn: { marginTop: spacing.lg, paddingHorizontal: spacing.xl, paddingVertical: spacing.sm, borderRadius: radius.full, borderWidth: 1, borderColor: _tc.border },
+  backBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary }
 });

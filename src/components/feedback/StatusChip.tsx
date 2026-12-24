@@ -7,7 +7,7 @@
 import React from 'react';
 import {View, Text, StyleSheet, ViewStyle} from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
+import {useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import {textStyles} from '../../theme/typography';
 import {spacing} from '../../theme/spacing';
 import {radius} from '../../theme/radius';
@@ -31,17 +31,19 @@ interface StatusChipProps {
   style?: ViewStyle;
 }
 
-const VARIANT_COLORS: Record<ChipVariant, {bg: string; text: string; border: string}> = {
-  active:   {bg: colors.safetyGreenSubtle,  text: colors.safetyGreen,  border: 'rgba(109,214,165,0.25)'},
-  pending:  {bg: colors.goldSubtle,         text: colors.gold,          border: colors.border},
-  success:  {bg: colors.safetyGreenSubtle,  text: colors.safetyGreen,  border: 'rgba(109,214,165,0.25)'},
-  warning:  {bg: colors.warningAmberSubtle, text: colors.warningAmber,  border: 'rgba(230,168,23,0.25)'},
-  error:    {bg: colors.softWarningSubtle,  text: colors.softWarning,   border: 'rgba(217,108,108,0.25)'},
-  neutral:  {bg: colors.elevatedSurface,    text: colors.textMuted,     border: colors.borderSurface},
-  info:     {bg: colors.infoBlueSubtle,     text: colors.infoBlue,      border: 'rgba(91,155,213,0.25)'},
-  verified: {bg: colors.goldSubtle,         text: colors.gold,          border: colors.border},
-  draft:    {bg: colors.elevatedSurface,    text: colors.textMuted,     border: colors.borderSurface},
-};
+function getVariantColors(tc: ThemeColors): Record<ChipVariant, {bg: string; text: string; border: string}> {
+  return {
+    active:   {bg: tc.safetyGreenSubtle,  text: tc.safetyGreen,  border: tc.safetyGreen},
+    pending:  {bg: tc.goldSubtle,         text: tc.gold,         border: tc.border},
+    success:  {bg: tc.safetyGreenSubtle,  text: tc.safetyGreen,  border: tc.safetyGreen},
+    warning:  {bg: tc.warningAmberSubtle, text: tc.warningAmber, border: tc.warningAmber},
+    error:    {bg: tc.softWarningSubtle,  text: tc.softWarning,  border: tc.softWarning},
+    neutral:  {bg: tc.elevatedSurface,    text: tc.textMuted,    border: tc.borderSurface},
+    info:     {bg: tc.infoBlueSubtle,     text: tc.infoBlue,     border: tc.infoBlue},
+    verified: {bg: tc.goldSubtle,         text: tc.gold,         border: tc.border},
+    draft:    {bg: tc.elevatedSurface,    text: tc.textMuted,    border: tc.borderSurface},
+  };
+}
 
 const StatusChip: React.FC<StatusChipProps> = ({
   label,
@@ -50,9 +52,9 @@ const StatusChip: React.FC<StatusChipProps> = ({
   size = 'sm',
   style,
 }) => {
-    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const { colors: _tc } = useThemeColors();
     const styles = useThemedStyles(_create_styles);
-  const c = VARIANT_COLORS[variant];
+  const c = getVariantColors(_tc)[variant];
 
   return (
     <View

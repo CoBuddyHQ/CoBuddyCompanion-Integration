@@ -23,12 +23,14 @@ export const textStyles: Record<string, TextStyle> = {
   // ─── Display (Playfair — splash, hero only) ────────────────────────────────
   displayLg: {
     fontFamily: fontFamily.playfairBold,
+    fontWeight: '700',
     fontSize: 36,
     lineHeight: 44,
     letterSpacing: -0.5,
   },
   displayMd: {
     fontFamily: fontFamily.playfairSemiBold,
+    fontWeight: '600',
     fontSize: 30,
     lineHeight: 38,
     letterSpacing: -0.3,
@@ -37,16 +39,19 @@ export const textStyles: Record<string, TextStyle> = {
   // ─── Headlines (Playfair — screen titles, profile names) ──────────────────
   headlineLg: {
     fontFamily: fontFamily.playfairSemiBold,
+    fontWeight: '600',
     fontSize: 26,
     lineHeight: 34,
   },
   headlineMd: {
     fontFamily: fontFamily.playfairMedium,
+    fontWeight: '500',
     fontSize: 22,
     lineHeight: 30,
   },
   headlineSm: {
     fontFamily: fontFamily.playfairMedium,
+    fontWeight: '500',
     fontSize: 18,
     lineHeight: 26,
   },
@@ -76,24 +81,28 @@ export const textStyles: Record<string, TextStyle> = {
   // ─── Labels (Inter) ────────────────────────────────────────────────────────
   labelLg: {
     fontFamily: fontFamily.interSemiBold,
+    fontWeight: '600',
     fontSize: 15,
     lineHeight: 20,
     letterSpacing: 0.2,
   },
   labelMd: {
     fontFamily: fontFamily.interSemiBold,
+    fontWeight: '600',
     fontSize: 13,
     lineHeight: 18,
     letterSpacing: 0.3,
   },
   labelSm: {
     fontFamily: fontFamily.interMedium,
+    fontWeight: '500',
     fontSize: 12,
     lineHeight: 16,
     letterSpacing: 0.4,
   },
   labelXs: {
     fontFamily: fontFamily.interMedium,
+    fontWeight: '500',
     fontSize: 11,
     lineHeight: 14,
     letterSpacing: 0.6,
@@ -137,18 +146,21 @@ export const textStyles: Record<string, TextStyle> = {
   // ─── Button text ──────────────────────────────────────────────────────────
   buttonLg: {
     fontFamily: fontFamily.interSemiBold,
+    fontWeight: '700',
     fontSize: 16,
     lineHeight: 24,
     letterSpacing: 0.2,
   },
   buttonMd: {
     fontFamily: fontFamily.interSemiBold,
+    fontWeight: '600',
     fontSize: 14,
     lineHeight: 20,
     letterSpacing: 0.2,
   },
   buttonSm: {
     fontFamily: fontFamily.interMedium,
+    fontWeight: '600',
     fontSize: 13,
     lineHeight: 18,
   },

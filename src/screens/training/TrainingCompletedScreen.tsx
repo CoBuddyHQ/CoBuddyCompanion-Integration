@@ -60,7 +60,7 @@ export function TrainingCompletedScreen(): React.JSX.Element {
       <View style={s.bar}>
         <TouchableOpacity accessibilityRole="button" style={s.btnHub}
         onPress={() => navigation.goBack()} activeOpacity={0.85}>
-          <Icon name="school" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="school" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
           <Text style={s.btnHubText}> {t('training.return_to_hub')} </Text>
         </TouchableOpacity>
       </View>
@@ -85,5 +85,5 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
             borderTopWidth: 1, borderTopColor: _tc.hairline },
           btnHub: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             borderRadius: radius.md, backgroundColor: _tc.gold },
-          btnHubText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+          btnHubText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold }
         });

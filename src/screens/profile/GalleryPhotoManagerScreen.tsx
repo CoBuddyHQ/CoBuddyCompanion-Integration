@@ -34,7 +34,7 @@ const MAX_PHOTOS = 9;
 
 // ─── Placeholder colors for mock tiles ───────────────────────────────────────
 
-const TILE_COLORS = ["#1A2D48", "#162638", "#1E3350", "#15243A", "#1B3044", "#122033", "#192C44", "#13223A", "#1D3252"] as any[];
+const TILE_COLORS = ["#334155", "#475569", "#3B4A62", "#2C3A4E", "#42536A", "#37475E", "#2F3E52", "#4B5B73", "#38475C"] as any[];
 
 // ─── Photo Tile ───────────────────────────────────────────────────────────────
 
@@ -83,7 +83,7 @@ const PhotoTile: React.FC<PhotoTileProps> = ({ index, photoRef, matchStatus, onD
       {/* Cover badge */}
       {isCover &&
       <View style={styles.coverBadge}>
-          <Icon name="star" size={9} color={_tc.rootBg} />
+          <Icon name="star" size={9} color={_tc.onGold} />
           <Text style={styles.coverBadgeText}> {t('profile.cover')} </Text>
         </View>
       }
@@ -488,7 +488,7 @@ export function GalleryPhotoManagerScreen(): React.JSX.Element {
                 style={styles.retryBtn}
                 onPress={() => void runUploadBatch(failedUploads.map((f) => f.media))}
               >
-                <Icon name="refresh" size={15} color={_tc.rootBg} />
+                <Icon name="refresh" size={15} color={_tc.onGold} />
                 <Text style={styles.retryBtnText}>Retry Failed ({failedUploads.length})</Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -590,7 +590,7 @@ export function GalleryPhotoManagerScreen(): React.JSX.Element {
         {photos.length > 0 &&
         <View style={styles.coverTipRow}>
             <View style={styles.coverBadgeLarge}>
-              <Icon name="star" size={12} color={_tc.rootBg} />
+              <Icon name="star" size={12} color={_tc.onGold} />
               <Text style={styles.coverBadgeTextLarge}> {t('profile.cover')} </Text>
             </View>
             <Text style={styles.coverTipText}>
@@ -612,7 +612,7 @@ export function GalleryPhotoManagerScreen(): React.JSX.Element {
           disabled={isProcessing}
           activeOpacity={0.85}
           accessibilityLabel={t("accessibility.save_gallery_changes")}>
-          <Icon name="check-circle" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="check-circle" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
           <Text style={styles.saveBtnText}>
             {isProcessing ? t("alerts.processing") : t("profile.done")}
           </Text>
@@ -685,7 +685,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             backgroundColor: _tc.gold, borderRadius: radius.full,
             paddingHorizontal: 6, paddingVertical: 2
           },
-          coverBadgeText: { fontFamily: fontFamily.interBold, fontSize: 8, color: _tc.rootBg },
+          coverBadgeText: { fontFamily: fontFamily.interBold, fontSize: 8, color: _tc.onGold },
 
           // Delete button
           deleteBtn: {
@@ -703,7 +703,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           matchPillReview: { backgroundColor: 'rgba(214,168,79,0.88)' },
           matchPillRetry: { backgroundColor: 'rgba(239,68,68,0.88)' },
           matchPillText: {
-            fontFamily: fontFamily.interBold, fontSize: 9, color: '#0A0E17',
+            fontFamily: fontFamily.interBold, fontSize: 9, color: _tc.onGold,
           },
           matchCard: {
             backgroundColor: _tc.cardSurface,
@@ -775,7 +775,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             backgroundColor: _tc.gold, borderRadius: radius.md,
             paddingHorizontal: 12, paddingVertical: 8,
           },
-          retryBtnText: { fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.rootBg },
+          retryBtnText: { fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.onGold },
           discardBtn: { paddingHorizontal: 10, paddingVertical: 8 },
           discardBtnText: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.textMuted },
 
@@ -810,7 +810,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             backgroundColor: _tc.gold, borderRadius: radius.full,
             paddingHorizontal: 8, paddingVertical: 3
           },
-          coverBadgeTextLarge: { fontFamily: fontFamily.interBold, fontSize: 10, color: _tc.rootBg },
+          coverBadgeTextLarge: { fontFamily: fontFamily.interBold, fontSize: 10, color: _tc.onGold },
           coverTipText: {
             fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textSecondary, flex: 1
           },
@@ -830,5 +830,5 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             borderRadius: radius.md, backgroundColor: _tc.gold
           },
           saveBtnDisabled: { opacity: 0.45 },
-          saveBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+          saveBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold }
         });

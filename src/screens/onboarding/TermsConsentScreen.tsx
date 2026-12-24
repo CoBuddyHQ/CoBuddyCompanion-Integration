@@ -160,7 +160,7 @@ const TermsConsentScreen: React.FC<Props> = ({ navigation }) => {
             accessibilityLabel={label}>
               <View style={[styles.checkbox, checked[idx] && styles.checkboxChecked]}>
                 {checked[idx] &&
-              <Icon name="check" size={14} color={_tc.rootBg} />
+              <Icon name="check" size={14} color={_tc.onGold} />
               }
               </View>
               <Text style={styles.checkLabel}>{label}</Text>

@@ -15,7 +15,7 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { useEarningsStore } from '../../store/slices/earningsStore';
 import type { Transaction } from '../../store/types/store.types';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -36,21 +36,23 @@ const TX_ICONS: Record<string, string> = {
   debit: 'arrow-upward',
   pending: 'access-time'
 };
-const TX_ICON_COLORS: Record<string, string> = {
-  credit: colors.safetyGreen,
-  debit: colors.softWarning,
-  pending: colors.gold
-};
-const TX_BG: Record<string, string> = {
-  credit: 'rgba(109,214,165,0.10)',
-  debit: 'rgba(217,108,108,0.10)',
-  pending: 'rgba(214,168,79,0.10)'
-};
+const getTxIconColors = (tc: ThemeColors): Record<string, string> => ({
+  credit: tc.safetyGreen,
+  debit: tc.softWarning,
+  pending: tc.gold
+});
+const getTxBg = (tc: ThemeColors): Record<string, string> => ({
+  credit: tc.safetyGreenSubtle,
+  debit: tc.softWarningSubtle,
+  pending: tc.goldSubtle
+});
 
 const TransactionRow: React.FC<{tx: Transaction;onPress: () => void;}> = ({ tx, onPress }) => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const iconType = getIconType(tx);
-  const iconColor = TX_ICON_COLORS[iconType];
-  const bgColor = TX_BG[iconType];
+  const iconColor = getTxIconColors(_tc)[iconType];
+  const bgColor = getTxBg(_tc)[iconType];
   const isDebit = tx.amount < 0;
   const isPending = tx.status === 'pending_review';
   const amountStr = `${isDebit ? '-' : '+'}₹${Math.abs(tx.amount).toLocaleString('en-IN')}`;
@@ -72,7 +74,7 @@ const TransactionRow: React.FC<{tx: Transaction;onPress: () => void;}> = ({ tx, 
         {amountStr}
         {isPending ? ' *' : ''}
       </Text>
-      <Icon name="chevron-right" size={16} color={colors.textMuted} style={{ marginLeft: 4 }} />
+      <Icon name="chevron-right" size={16} color={_tc.textMuted} style={{ marginLeft: 4 }} />
     </TouchableOpacity>);
 
 };
@@ -80,18 +82,24 @@ const TransactionRow: React.FC<{tx: Transaction;onPress: () => void;}> = ({ tx, 
 // ─── Stat Cell ────────────────────────────────────────────────────────────────
 
 const StatCell: React.FC<{label: string;value: string;icon: string;}> = ({ label, value, icon }) =>
-<View style={styles.statCell}>
-    <View style={styles.statIconWrap}>
-      <Icon name={icon as any} size={16} color={colors.gold} />
-    </View>
-    <Text style={styles.statValue}>{value}</Text>
-    <Text style={styles.statLabel}>{label}</Text>
-  </View>;
+{
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
+      return (<View style={styles.statCell}>
+        <View style={styles.statIconWrap}>
+          <Icon name={icon as any} size={16} color={_tc.gold} />
+        </View>
+        <Text style={styles.statValue}>{value}</Text>
+        <Text style={styles.statLabel}>{label}</Text>
+      </View>);
+    };
 
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function EarningsDashboardScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -132,7 +140,7 @@ export function EarningsDashboardScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader
         tabScreen
         title={t('earnings.earnings')}
@@ -146,7 +154,7 @@ export function EarningsDashboardScreen(): React.JSX.Element {
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.gold} />}>
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={_tc.gold} />}>
 
         {/* ══════════════════════════════════════════
                TOP BALANCE CARD
@@ -157,7 +165,7 @@ export function EarningsDashboardScreen(): React.JSX.Element {
 
           <View style={styles.balanceIconRow}>
             <View style={styles.balanceIconWrap}>
-              <Icon name="account-balance-wallet" size={22} color={colors.gold} />
+              <Icon name="account-balance-wallet" size={22} color={_tc.gold} />
             </View>
             <Text style={styles.balanceIconLabel}> {t('earnings.cobuddy_wallet')} </Text>
           </View>
@@ -168,7 +176,7 @@ export function EarningsDashboardScreen(): React.JSX.Element {
           </Text>
 
           <View style={styles.pendingRow}>
-            <Icon name="access-time" size={13} color={colors.textMuted} />
+            <Icon name="access-time" size={13} color={_tc.textMuted} />
             <Text style={styles.pendingText}>
                {t('earnings.pending_clearance')} {' '}
               <Text style={styles.pendingHighlight}>{t("content.earnings.EarningsDashboardScreen.text")}
@@ -182,7 +190,7 @@ export function EarningsDashboardScreen(): React.JSX.Element {
             onPress={() => navigation.navigate(Routes.PAYOUT_REQUEST)}
             activeOpacity={0.85}
             accessibilityLabel={t("accessibility.withdraw_funds")}>
-            <Icon name="send" size={16} color={colors.rootBg} style={{ marginRight: 8 }} />
+            <Icon name="send" size={16} color={_tc.onGold} style={{ marginRight: 8 }} />
             <Text style={styles.withdrawBtnText}> {t('earnings.withdraw_funds')} </Text>
           </TouchableOpacity>
 
@@ -190,9 +198,9 @@ export function EarningsDashboardScreen(): React.JSX.Element {
           <TouchableOpacity accessibilityRole="button" style={styles.breakdownLink}
           onPress={() => navigation.navigate(Routes.DAILY_EARNINGS_BREAKDOWN)}
           activeOpacity={0.7}>
-            <Icon name="today" size={14} color={colors.gold} />
+            <Icon name="today" size={14} color={_tc.gold} />
             <Text style={styles.breakdownLinkText}> {t('earnings.view_today_s_breakdown')} </Text>
-            <Icon name="chevron-right" size={14} color={colors.textMuted} />
+            <Icon name="chevron-right" size={14} color={_tc.textMuted} />
           </TouchableOpacity>
         </View>
 
@@ -248,9 +256,9 @@ export function EarningsDashboardScreen(): React.JSX.Element {
         <TouchableOpacity accessibilityRole="button" style={styles.payoutsLink}
         onPress={() => navigation.navigate(Routes.COMPLETED_PAYOUTS)}
         activeOpacity={0.75}>
-          <Icon name="account-balance" size={16} color={colors.textMuted} />
+          <Icon name="account-balance" size={16} color={_tc.textMuted} />
           <Text style={styles.payoutsLinkText}> {t('earnings.view_payout_history')} </Text>
-          <Icon name="chevron-right" size={16} color={colors.textMuted} />
+          <Icon name="chevron-right" size={16} color={_tc.textMuted} />
         </TouchableOpacity>
 
         {/* ══════════════════════════════════════════
@@ -269,7 +277,7 @@ export function EarningsDashboardScreen(): React.JSX.Element {
             onPress={() => navigation.navigate(link.route)}
             activeOpacity={0.75}>
               <View style={styles.quickLinkIconWrap}>
-                <Icon name={link.icon as any} size={20} color={colors.gold} />
+                <Icon name={link.icon as any} size={20} color={_tc.gold} />
               </View>
               <Text style={styles.quickLinkLabel}>{link.label}</Text>
             </TouchableOpacity>
@@ -311,10 +319,10 @@ export function EarningsDashboardScreen(): React.JSX.Element {
           style={styles.helpStrip}
           onPress={() => navigation.navigate(Routes.REFUND_PENALTY_EXPLANATION)}
           activeOpacity={0.75}>
-          <Icon name="help-outline" size={16} color={colors.textMuted} />
+          <Icon name="help-outline" size={16} color={_tc.textMuted} />
           <Text style={styles.helpStripText}>
              {t('earnings.understand_deductions_refunds_penalties')} </Text>
-          <Icon name="chevron-right" size={16} color={colors.textMuted} />
+          <Icon name="chevron-right" size={16} color={_tc.textMuted} />
         </TouchableOpacity>
 
         <View style={{ height: 100 }} />
@@ -327,13 +335,13 @@ export default EarningsDashboardScreen;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: _tc.rootBg },
   breakdownCard: {
-    backgroundColor: colors.cardSurface,
+    backgroundColor: _tc.cardSurface,
     borderRadius: radius.xl,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.07)',
+    borderColor: _tc.borderSurface,
     padding: spacing.md,
     marginBottom: spacing.md,
     gap: 8,
@@ -341,24 +349,24 @@ const styles = StyleSheet.create({
   breakdownCardTitle: {
     fontFamily: fontFamily.interBold,
     fontSize: 12,
-    color: colors.gold,
+    color: _tc.gold,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
   breakdownRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
-  breakdownLabel: { flex: 1, fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textSecondary },
-  breakdownVal: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary },
-  breakdownSubVal: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textMuted },
-  breakdownDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginVertical: 2 },
-  breakdownNetLabel: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.textPrimary },
-  breakdownNetVal: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.safetyGreen },
-  breakdownHint: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, lineHeight: 15 },
+  breakdownLabel: { flex: 1, fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textSecondary },
+  breakdownVal: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textPrimary },
+  breakdownSubVal: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textMuted },
+  breakdownDivider: { height: 1, backgroundColor: _tc.subtleTint, marginVertical: 2 },
+  breakdownNetLabel: { fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.textPrimary },
+  breakdownNetVal: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.safetyGreen },
+  breakdownHint: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, lineHeight: 15 },
   scroll: { flex: 1 },
   scrollContent: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
 
   // ── Balance card ──────────────────────────────────────────────────────────
   balanceCard: {
-    backgroundColor: colors.cardSurface,
+    backgroundColor: _tc.cardSurface,
     borderRadius: radius.xxl,
     padding: spacing.xl,
     borderWidth: 1,
@@ -378,19 +386,19 @@ const styles = StyleSheet.create({
   },
   balanceIconWrap: {
     width: 36, height: 36, borderRadius: 18,
-    backgroundColor: colors.goldSubtle,
+    backgroundColor: _tc.goldSubtle,
     borderWidth: 1, borderColor: 'rgba(214,168,79,0.30)',
     alignItems: 'center', justifyContent: 'center'
   },
   balanceIconLabel: {
-    fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textMuted
+    fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textMuted
   },
   balanceMutedLabel: {
-    fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted,
+    fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted,
     marginBottom: spacing.xs
   },
   balanceAmount: {
-    fontFamily: fontFamily.playfairBold, fontSize: 44, color: colors.gold,
+    fontFamily: fontFamily.playfairBold, fontSize: 44, color: _tc.gold,
     marginBottom: spacing.sm, letterSpacing: -1
   },
   pendingRow: {
@@ -398,54 +406,54 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg, flexWrap: 'wrap'
   },
   pendingText: {
-    fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted,
+    fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted,
     flexShrink: 1
   },
   pendingHighlight: {
-    fontFamily: fontFamily.interSemiBold, color: colors.gold
+    fontFamily: fontFamily.interSemiBold, color: _tc.gold
   },
   withdrawBtn: {
     height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold
+    borderRadius: radius.md, backgroundColor: _tc.gold
   },
-  withdrawBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg },
+  withdrawBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold },
   breakdownLink: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     marginTop: spacing.md, paddingVertical: 6
   },
-  breakdownLinkText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.gold, flex: 1 },
+  breakdownLinkText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.gold, flex: 1 },
 
   // Payout history link
   payoutsLink: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: colors.cardSurface, borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: _tc.cardSurface, borderRadius: radius.lg,
+    borderWidth: 1, borderColor: _tc.borderSurface,
     padding: spacing.md, marginBottom: spacing.md
   },
-  payoutsLinkText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, flex: 1 },
+  payoutsLinkText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, flex: 1 },
 
   // Stats
   statsRow: {
     flexDirection: 'row',
-    backgroundColor: colors.cardSurface,
+    backgroundColor: _tc.cardSurface,
     borderRadius: radius.xl,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+    borderWidth: 1, borderColor: _tc.borderSurface,
     marginBottom: spacing.md,
     overflow: 'hidden'
   },
   statCell: { flex: 1, alignItems: 'center', paddingVertical: spacing.lg },
-  statsDivider: { width: 1, backgroundColor: 'rgba(255,255,255,0.07)', marginVertical: spacing.md },
+  statsDivider: { width: 1, backgroundColor: _tc.subtleTint, marginVertical: spacing.md },
   statIconWrap: {
     width: 36, height: 36, borderRadius: 18,
-    backgroundColor: colors.goldSubtle,
+    backgroundColor: _tc.goldSubtle,
     borderWidth: 1, borderColor: 'rgba(214,168,79,0.25)',
     alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm
   },
   statValue: {
-    fontFamily: fontFamily.interBold, fontSize: 20, color: colors.textPrimary, marginBottom: 3
+    fontFamily: fontFamily.interBold, fontSize: 20, color: _tc.textPrimary, marginBottom: 3
   },
   statLabel: {
-    fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted
+    fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted
   },
 
   // Quick links
@@ -453,25 +461,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md
   },
   quickLinkTile: {
-    flex: 1, backgroundColor: colors.cardSurface,
+    flex: 1, backgroundColor: _tc.cardSurface,
     borderRadius: radius.lg, padding: spacing.sm,
-    alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)'
+    alignItems: 'center', borderWidth: 1, borderColor: _tc.borderSurface
   },
   quickLinkIconWrap: {
     width: 38, height: 38, borderRadius: 19,
-    backgroundColor: colors.goldSubtle,
+    backgroundColor: _tc.goldSubtle,
     borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)',
     alignItems: 'center', justifyContent: 'center', marginBottom: 5
   },
   quickLinkLabel: {
-    fontFamily: fontFamily.interMedium, fontSize: 10, color: colors.textSecondary, textAlign: 'center'
+    fontFamily: fontFamily.interMedium, fontSize: 10, color: _tc.textSecondary, textAlign: 'center'
   },
 
   // Transactions
   txSection: {
-    backgroundColor: colors.cardSurface,
+    backgroundColor: _tc.cardSurface,
     borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+    borderWidth: 1, borderColor: _tc.borderSurface,
     marginBottom: spacing.md
   },
   txSectionHeader: {
@@ -479,10 +487,10 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md
   },
   txSectionTitle: {
-    fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textPrimary
+    fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textPrimary
   },
   viewAllText: {
-    fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.gold
+    fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.gold
   },
   txList: { gap: spacing.sm },
   txRow: {
@@ -496,30 +504,30 @@ const styles = StyleSheet.create({
   },
   txMid: { flex: 1 },
   txTitle: {
-    fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textPrimary
+    fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textPrimary
   },
   txDate: {
-    fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, marginTop: 2
+    fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, marginTop: 2
   },
   txAmount: {
     fontFamily: fontFamily.interBold, fontSize: 14, marginLeft: spacing.sm
   },
-  txAmountCredit: { color: colors.safetyGreen },
-  txAmountDebit: { color: colors.softWarning },
-  txAmountPending: { color: colors.gold },
+  txAmountCredit: { color: _tc.safetyGreen },
+  txAmountDebit: { color: _tc.softWarning },
+  txAmountPending: { color: _tc.gold },
   pendingNote: { marginTop: spacing.sm },
   pendingNoteText: {
-    fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, fontStyle: 'italic'
+    fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, fontStyle: 'italic'
   },
 
   // Help strip
   helpStrip: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: colors.cardSurface,
+    backgroundColor: _tc.cardSurface,
     borderRadius: radius.lg, padding: spacing.md,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)'
+    borderWidth: 1, borderColor: _tc.borderSurface
   },
   helpStripText: {
-    fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted, flex: 1
+    fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted, flex: 1
   }
 });

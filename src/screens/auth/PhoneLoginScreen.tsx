@@ -511,7 +511,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           },
           comingSoonBtnText: {
             ...textStyles.labelMd,
-            color: _tc.rootBg,
+            color: _tc.onGold,
             fontWeight: '700',
           },
           topGlow: {

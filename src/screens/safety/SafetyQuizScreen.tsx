@@ -212,7 +212,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           optionText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textPrimary, flex: 1, lineHeight: 20 },
           bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl, borderTopWidth: 1, borderTopColor: _tc.hairline },
           btn: { height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: _tc.gold },
-          btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg },
+          btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold },
           resultBody: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
           resultIcon: { width: 110, height: 110, borderRadius: 55, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xl },
           resultIconGold: { backgroundColor: 'rgba(214,168,79,0.12)', borderWidth: 2, borderColor: 'rgba(214,168,79,0.30)' },

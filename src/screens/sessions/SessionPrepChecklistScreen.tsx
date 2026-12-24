@@ -92,9 +92,9 @@ const CHECKLIST: CheckItem[] = [
 
 
 const CATEGORY_COLORS: Record<CheckItem['category'], string> = {
-  safety: colors.softWarning,
-  personal: colors.infoBlue,
-  professional: colors.gold
+  safety: '#DC2626',
+  personal: '#2563EB',
+  professional: '#B08520'
 };
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
@@ -174,7 +174,7 @@ export function SessionPrepChecklistScreen({ navigation }: Props): React.JSX.Ele
 
               {/* Checkbox */}
               <View style={[styles.checkbox, isChecked && styles.checkboxDone]}>
-                {isChecked && <Icon name="check" size={13} color={_tc.rootBg} />}
+                {isChecked && <Icon name="check" size={13} color={_tc.onGold} />}
               </View>
             </TouchableOpacity>);
 
@@ -211,7 +211,7 @@ export function SessionPrepChecklistScreen({ navigation }: Props): React.JSX.Ele
           activeOpacity={0.85}
           accessibilityLabel={t("accessibility.close_checklist")}>
           <Icon name={allDone ? 'check-circle' : 'arrow-back'}
-          size={18} color={allDone ? _tc.rootBg : _tc.gold}
+          size={18} color={allDone ? _tc.onGold : _tc.gold}
           style={{ marginRight: 8 }} />
           <Text style={[styles.btnGotItText, allDone && styles.btnGotItTextDone]}>
             {allDone ? t("content.sessions.SessionPrepChecklistScreen.all_done_go_back") : t("content.sessions.SessionPrepChecklistScreen.got_it_go_back")}
@@ -324,7 +324,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             borderColor: _tc.safetyGreen
           },
           btnGotItText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.gold },
-          btnGotItTextDone: { color: _tc.rootBg },
+          btnGotItTextDone: { color: _tc.onGold },
 
           guidelinesLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             gap: 6, paddingVertical: spacing.md, marginTop: spacing.sm },

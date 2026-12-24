@@ -145,7 +145,7 @@ export function PayoutReviewScreen(): React.JSX.Element {
       <View style={s.bar}>
         <TouchableOpacity accessibilityRole="button" style={[s.btn, loading && s.btnDisabled]}
         accessibilityLabel="Confirm payout" onPress={handleConfirm} disabled={loading || !Number.isFinite(amount) || amount <= 0} activeOpacity={0.85}>
-          <Icon name="send" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="send" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
           <Text style={s.btnText}>{loading ? t("content.earnings.PayoutReviewScreen.processing") : `Confirm ${fmtINR(amount)}`}</Text>
         </TouchableOpacity>
       </View>
@@ -161,7 +161,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           amountCard: { backgroundColor: _tc.gold, borderRadius: radius.xxl, padding: spacing.lg,
             alignItems: 'center', marginBottom: spacing.md },
           amountLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: 'rgba(10,18,32,0.65)', marginBottom: spacing.sm },
-          amountValue: { fontFamily: fontFamily.playfairBold, fontSize: 44, color: _tc.rootBg, lineHeight: 52 },
+          amountValue: { fontFamily: fontFamily.playfairBold, fontSize: 44, color: _tc.onGold, lineHeight: 52 },
           amountSub: { fontFamily: fontFamily.interRegular, fontSize: 12, color: 'rgba(10,18,32,0.55)', marginTop: 4 },
           sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
             textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
@@ -182,5 +182,5 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             borderRadius: radius.md, backgroundColor: _tc.gold },
           btnDisabled: { opacity: 0.55 },
-          btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+          btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold }
         });

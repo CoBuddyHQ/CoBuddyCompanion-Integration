@@ -110,8 +110,8 @@ export const AppLockGate: React.FC = () => {
         accessibilityRole="button"
         accessibilityLabel="Unlock with fingerprint or screen lock"
       >
-        <Icon name="fingerprint" size={20} color="#07111F" />
-        <Text style={styles.primaryBtnText}>{busy ? 'Checking...' : 'Unlock App'}</Text>
+        <Icon name="fingerprint" size={20} color={colors.onGold} />
+        <Text style={[styles.primaryBtnText, { color: colors.onGold }]}>{busy ? 'Checking...' : 'Unlock App'}</Text>
       </TouchableOpacity>
 
       <TouchableOpacity
@@ -175,7 +175,6 @@ const styles = StyleSheet.create({
     borderRadius: 26,
   },
   primaryBtnText: {
-    color: '#07111F',
     fontSize: 16,
     fontWeight: '700',
   },

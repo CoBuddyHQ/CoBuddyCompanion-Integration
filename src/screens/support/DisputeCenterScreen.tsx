@@ -97,7 +97,7 @@ export function DisputeCenterScreen(): React.JSX.Element {
         <TouchableOpacity accessibilityRole="button" style={s.btnGold}
           onPress={() => navigation.navigate(Routes.DISPUTE_DETAIL, {disputeId: 'new'})}
           activeOpacity={0.85}>
-          <Icon name="add" size={18} color={_tc.rootBg} style={{marginRight: 8}} />
+          <Icon name="add" size={18} color={_tc.onGold} style={{marginRight: 8}} />
           <Text style={s.btnGoldText}> {t('support.file_new_dispute')} </Text>
         </TouchableOpacity>
       </View>
@@ -136,5 +136,5 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
             borderTopWidth: 1, borderTopColor: _tc.hairline},
           btnGold: {height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             borderRadius: radius.md, backgroundColor: _tc.gold},
-          btnGoldText: {fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg},
+          btnGoldText: {fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold},
         });

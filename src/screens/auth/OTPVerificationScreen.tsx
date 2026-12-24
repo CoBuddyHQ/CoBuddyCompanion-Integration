@@ -18,6 +18,8 @@ import i18next from 'i18next';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
+  BackHandler,
+  Keyboard,
   View,
   Text,
   StyleSheet,
@@ -29,6 +31,7 @@ import {
   Alert,
   Linking } from
 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { StackScreenProps } from '@react-navigation/stack';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -71,6 +74,27 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
   const digitsRef = useRef<string[]>(digits);
   const mountedRef = useRef(true);
   const verifyLockRef = useRef(false);
+  const isLeavingRef = useRef(false);
+
+  const handleGoBack = useCallback(() => {
+    if (isLeavingRef.current) return true;
+    isLeavingRef.current = true;
+    Keyboard.dismiss();
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.replace(Routes.PHONE_LOGIN);
+    }
+    return true;
+  }, [navigation]);
+
+  useFocusEffect(
+    useCallback(() => {
+      isLeavingRef.current = false;
+      const sub = BackHandler.addEventListener('hardwareBackPress', handleGoBack);
+      return () => sub.remove();
+    }, [handleGoBack]),
+  );
 
   useEffect(() => {
     return () => {
@@ -252,7 +276,7 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <ScreenTopBar onBack={() => navigation.goBack()} />
+      <ScreenTopBar onBack={handleGoBack} />
 
       {/* Subtle top glow */}
       <View style={styles.topGlow} />
@@ -274,7 +298,7 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
               <Text style={styles.phoneNumber}>{maskedDisplay}</Text>
             </View>
             <TouchableOpacity accessibilityRole="button"
-              onPress={() => navigation.goBack()}
+              onPress={handleGoBack}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <Text style={styles.editLink}>{t("content.auth_onboarding.OTPContent.CHANGE_NUMBER")}</Text>
             </TouchableOpacity>
@@ -371,7 +395,7 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
 
         <TouchableOpacity accessibilityRole="button"
           style={styles.ghostBtn}
-          onPress={() => navigation.goBack()}>
+          onPress={handleGoBack}>
           <Text style={styles.ghostBtnText}>{t("content.auth_onboarding.OTPContent.USE_ANOTHER_NUMBER")}</Text>
         </TouchableOpacity>
       </View>
@@ -507,9 +531,9 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             flexDirection: 'row',
             alignItems: 'flex-start',
             gap: spacing.md,
-            backgroundColor: 'rgba(16, 27, 45, 0.40)',
+            backgroundColor: _tc.cardSurface,
             borderWidth: 1,
-            borderColor: 'rgba(184, 192, 204, 0.10)',
+            borderColor: _tc.borderSurface,
             borderRadius: radius.lg,
             paddingHorizontal: spacing.md,
             paddingVertical: spacing.sm,
@@ -550,7 +574,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           },
           disclaimer: {
             ...textStyles.labelXs,
-            color: 'rgba(126, 136, 150, 0.60)',
+            color: _tc.textMuted,
             textAlign: 'center',
             lineHeight: 18
           }

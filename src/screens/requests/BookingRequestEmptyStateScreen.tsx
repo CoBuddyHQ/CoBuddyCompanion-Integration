@@ -55,7 +55,7 @@ export function BookingRequestEmptyStateScreen(): React.JSX.Element {
         {/* Primary CTA */}
         <TouchableOpacity accessibilityRole="button" style={s.liveBtn} activeOpacity={0.85}
         onPress={() => navigation.navigate(Routes.LIVE_AVAILABILITY_TOGGLE)}>
-          <Icon name="wifi-tethering" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="wifi-tethering" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
           <Text style={s.liveBtnText}>{t("application.go_live_for_instant_bookings")}</Text>
         </TouchableOpacity>
 
@@ -86,7 +86,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           suggestText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted },
           liveBtn: { width: '100%', height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             backgroundColor: _tc.safetyGreen, borderRadius: radius.md, marginBottom: spacing.sm },
-          liveBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg },
+          liveBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold },
           calBtn: { width: '100%', height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.40)',
             backgroundColor: 'rgba(214,168,79,0.06)' },

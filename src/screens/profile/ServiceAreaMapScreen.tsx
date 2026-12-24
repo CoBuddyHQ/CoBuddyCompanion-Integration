@@ -160,7 +160,7 @@ export function ServiceAreaMapScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor="#0F172A" />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
 
       <View style={s.header}>
         <TouchableOpacity
@@ -273,7 +273,7 @@ export function ServiceAreaMapScreen(): React.JSX.Element {
             onPress={() => navigation.navigate(Routes.TRAVEL_RADIUS_PREFERENCE)}
             activeOpacity={0.85}
           >
-            <Icon name="tune" size={17} color={_tc.rootBg} style={{ marginRight: 6 }} />
+            <Icon name="tune" size={17} color={_tc.onGold} style={{ marginRight: 6 }} />
             <Text style={s.adjustBtnText}>
               {t('profile.adjust_radius', 'Adjust Radius')}
             </Text>
@@ -286,7 +286,7 @@ export function ServiceAreaMapScreen(): React.JSX.Element {
 export default ServiceAreaMapScreen;
 
 const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
-          root: { flex: 1, backgroundColor: '#0F172A' },
+          root: { flex: 1, backgroundColor: _tc.rootBg },
           header: {
             flexDirection: 'row',
             alignItems: 'center',
@@ -397,5 +397,5 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
             backgroundColor: _tc.gold,
             borderRadius: radius.md,
           },
-          adjustBtnText: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.rootBg },
+          adjustBtnText: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.onGold },
         });

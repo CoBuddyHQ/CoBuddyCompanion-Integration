@@ -15,7 +15,7 @@ import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { useAvailabilityStore } from '../../store/slices/availabilityStore';
 import type { LeaveReason } from '../../store/slices/availabilityStore';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -53,60 +53,70 @@ function tomorrowStr(): string {
 const DateField: React.FC<{label: string;value: string;onPress: () => void;}> = ({
   label, value, onPress
 }) =>
-<TouchableOpacity accessibilityRole="button" style={dateStyles.wrap} onPress={onPress} activeOpacity={0.75}>
-    <View style={dateStyles.iconWrap}>
-      <Icon name="calendar-today" size={16} color={colors.gold} />
-    </View>
-    <View style={dateStyles.mid}>
-      <Text style={dateStyles.label}>{label}</Text>
-      <Text style={dateStyles.value}>{value}</Text>
-    </View>
-    <Icon name="expand-more" size={18} color={colors.textMuted} />
-  </TouchableOpacity>;
+{
+    const dateStyles = useThemedStyles(_create_dateStyles);
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+      return (<TouchableOpacity accessibilityRole="button" style={dateStyles.wrap} onPress={onPress} activeOpacity={0.75}>
+        <View style={dateStyles.iconWrap}>
+          <Icon name="calendar-today" size={16} color={_tc.gold} />
+        </View>
+        <View style={dateStyles.mid}>
+          <Text style={dateStyles.label}>{label}</Text>
+          <Text style={dateStyles.value}>{value}</Text>
+        </View>
+        <Icon name="expand-more" size={18} color={_tc.textMuted} />
+      </TouchableOpacity>);
+    };
 
 
-const dateStyles = StyleSheet.create({
+const _create_dateStyles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
   wrap: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: colors.elevatedSurface,
-    borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border,
+    backgroundColor: _tc.elevatedSurface,
+    borderRadius: radius.md, borderWidth: 1.5, borderColor: _tc.border,
     paddingHorizontal: spacing.md, paddingVertical: 14, width: '100%'
   },
   iconWrap: {
     width: 36, height: 36, borderRadius: 18,
-    backgroundColor: colors.goldSubtle,
+    backgroundColor: _tc.goldSubtle,
     borderWidth: 1, borderColor: 'rgba(214,168,79,0.25)',
     alignItems: 'center', justifyContent: 'center', flexShrink: 0
   },
   mid: { flex: 1, minWidth: 0 },
-  label: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted },
-  value: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textPrimary, marginTop: 2 }
+  label: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted },
+  value: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textPrimary, marginTop: 2 }
 });
 
 const TimeButton: React.FC<{label: string;time: string;onPress: () => void;}> = ({
   label, time, onPress
 }) =>
-<TouchableOpacity accessibilityRole="button" style={timeStyles.btn} onPress={onPress} activeOpacity={0.75}>
-    <Text style={timeStyles.label}>{label}</Text>
-    <Text style={timeStyles.value}>{time}</Text>
-    <Icon name="expand-more" size={16} color={colors.textMuted} />
-  </TouchableOpacity>;
+{
+    const timeStyles = useThemedStyles(_create_timeStyles);
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+      return (<TouchableOpacity accessibilityRole="button" style={timeStyles.btn} onPress={onPress} activeOpacity={0.75}>
+        <Text style={timeStyles.label}>{label}</Text>
+        <Text style={timeStyles.value}>{time}</Text>
+        <Icon name="expand-more" size={16} color={_tc.textMuted} />
+      </TouchableOpacity>);
+    };
 
 
-const timeStyles = StyleSheet.create({
+const _create_timeStyles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
   btn: {
     flex: 1,
-    backgroundColor: colors.elevatedSurface,
-    borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: _tc.elevatedSurface,
+    borderRadius: radius.md, borderWidth: 1, borderColor: _tc.border,
     paddingHorizontal: spacing.md, paddingVertical: 10, alignItems: 'center'
   },
-  label: { fontFamily: fontFamily.interRegular, fontSize: 10, color: colors.textMuted },
-  value: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary, marginTop: 3 }
+  label: { fontFamily: fontFamily.interRegular, fontSize: 10, color: _tc.textMuted },
+  value: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary, marginTop: 3 }
 });
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function BlockTimeDayOffScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -192,7 +202,7 @@ export function BlockTimeDayOffScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader
         title={t('availability.block_date')}
         showBack
@@ -220,7 +230,7 @@ export function BlockTimeDayOffScreen(): React.JSX.Element {
                   <Icon
                     name={opt.icon as any}
                     size={16}
-                    color={active ? colors.gold : colors.textMuted} />
+                    color={active ? _tc.gold : _tc.textMuted} />
                   
                   <Text style={[styles.reasonPillText, active && styles.reasonPillTextActive]}>
                     {t(opt.label)}
@@ -237,12 +247,12 @@ export function BlockTimeDayOffScreen(): React.JSX.Element {
           <View style={styles.dateRow}>
             <DateField label={t('availability.start_date')} value={startDate} onPress={() => openDatePicker('start')} />
             <View style={styles.dateArrow}>
-              <Icon name="arrow-downward" size={16} color={colors.textMuted} />
+              <Icon name="arrow-downward" size={16} color={_tc.textMuted} />
             </View>
             <DateField label={t('availability.end_date')} value={endDate} onPress={() => openDatePicker('end')} />
           </View>
           <View style={styles.durationHint}>
-            <Icon name="schedule" size={12} color={colors.textMuted} />
+            <Icon name="schedule" size={12} color={_tc.textMuted} />
             <Text style={styles.durationHintText}>
               {reason === 'Vacation' ? t("content.availability.BlockTimeDayOffScreen.extended_leave_will_pause_all_incoming_r") : t("content.availability.BlockTimeDayOffScreen.your_availability_will_be_hidden_on_bloc")
               }
@@ -254,7 +264,7 @@ export function BlockTimeDayOffScreen(): React.JSX.Element {
         <View style={styles.card}>
           <View style={styles.switchRow}>
             <View style={styles.switchLeft}>
-              <Icon name="wb-sunny" size={18} color={colors.gold} />
+              <Icon name="wb-sunny" size={18} color={_tc.gold} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.switchLabel}> {t('availability.block_full_day')} </Text>
                 <Text style={styles.switchSubtitle}>
@@ -265,15 +275,15 @@ export function BlockTimeDayOffScreen(): React.JSX.Element {
             <Switch
               value={fullDay}
               onValueChange={setFullDay}
-              trackColor={{ false: colors.elevatedSurface, true: 'rgba(214,168,79,0.30)' }}
-              thumbColor={fullDay ? colors.gold : colors.border} />
+              trackColor={{ false: _tc.elevatedSurface, true: 'rgba(214,168,79,0.30)' }}
+              thumbColor={fullDay ? _tc.gold : _tc.border} />
             
           </View>
 
           {!fullDay &&
           <View style={styles.timePickerRow}>
               <TimeButton label={t('availability.start_time')} time={startTime} onPress={() => openTimePicker('start')} />
-              <Icon name="arrow-forward" size={14} color={colors.textMuted} />
+              <Icon name="arrow-forward" size={14} color={_tc.textMuted} />
               <TimeButton label={t('availability.end_time')} time={endTime} onPress={() => openTimePicker('end')} />
             </View>
           }
@@ -287,17 +297,17 @@ export function BlockTimeDayOffScreen(): React.JSX.Element {
             value={note}
             onChangeText={setNote}
             placeholder={t('availability.e_g_out_of_town_for_a_family_event_optional')}
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={_tc.textMuted}
             multiline
             textAlignVertical="top"
             maxLength={200}
-            selectionColor={colors.gold} />
+            selectionColor={_tc.gold} />
           
           <Text style={styles.noteCharCount}>{note.length}/200</Text>
         </View>
 
         <View style={styles.reminderStrip}>
-          <Icon name="notifications-none" size={14} color={colors.textMuted} />
+          <Icon name="notifications-none" size={14} color={_tc.textMuted} />
           <Text style={styles.reminderText}>
              {t('availability.existing_bookings_on_blocked_dates_will_not_be_automatically_cancelled_manage_them_manually_from_sessions')} </Text>
         </View>
@@ -313,10 +323,10 @@ export function BlockTimeDayOffScreen(): React.JSX.Element {
           activeOpacity={0.85}
           accessibilityLabel={t("accessibility.confirm_and_block_time")}>
           {loading ?
-          <ActivityIndicator size="small" color={colors.rootBg} /> :
+          <ActivityIndicator size="small" color={_tc.onGold} /> :
 
           <>
-              <Icon name="block" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+              <Icon name="block" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
               <Text style={styles.confirmBtnText}> {t('availability.confirm_block_time')} </Text>
             </>
           }
@@ -328,56 +338,56 @@ export function BlockTimeDayOffScreen(): React.JSX.Element {
 
 export default BlockTimeDayOffScreen;
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: _tc.rootBg },
   scroll: { flex: 1 },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
   card: {
-    backgroundColor: colors.cardSurface,
+    backgroundColor: _tc.cardSurface,
     borderRadius: radius.xl, padding: spacing.lg,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+    borderWidth: 1, borderColor: _tc.borderSurface,
     marginBottom: spacing.md
   },
   cardTitle: {
-    fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textSecondary,
+    fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textSecondary,
     marginBottom: spacing.md
   },
   reasonGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   reasonPill: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: colors.elevatedSurface,
-    borderRadius: radius.full, borderWidth: 1.5, borderColor: colors.border,
+    backgroundColor: _tc.elevatedSurface,
+    borderRadius: radius.full, borderWidth: 1.5, borderColor: _tc.border,
     paddingHorizontal: 12, paddingVertical: 8
   },
   reasonPillActive: { backgroundColor: 'rgba(214,168,79,0.10)', borderColor: 'rgba(214,168,79,0.45)' },
-  reasonPillText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.textMuted },
-  reasonPillTextActive: { color: colors.gold },
+  reasonPillText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textMuted },
+  reasonPillTextActive: { color: _tc.gold },
   dateRow: { flexDirection: 'column', gap: spacing.xs },
   dateArrow: { alignSelf: 'center', paddingVertical: 2 },
   durationHint: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: spacing.md },
   durationHintText: {
-    fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted,
+    fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted,
     flex: 1, lineHeight: 16
   },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   switchLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flex: 1 },
-  switchLabel: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary },
-  switchSubtitle: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted, marginTop: 2 },
+  switchLabel: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary },
+  switchSubtitle: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, marginTop: 2 },
   timePickerRow: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md,
     paddingTop: spacing.md,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)'
+    borderTopWidth: 1, borderTopColor: _tc.hairline
   },
   noteInput: {
-    backgroundColor: colors.elevatedSurface,
-    borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border,
+    backgroundColor: _tc.elevatedSurface,
+    borderRadius: radius.md, borderWidth: 1.5, borderColor: _tc.border,
     padding: spacing.md, minHeight: 90,
     fontFamily: fontFamily.interRegular, fontSize: 13,
-    color: colors.textPrimary, lineHeight: 20
+    color: _tc.textPrimary, lineHeight: 20
   },
   noteCharCount: {
     fontFamily: fontFamily.interRegular, fontSize: 11,
-    color: colors.textMuted, textAlign: 'right', marginTop: 4
+    color: _tc.textMuted, textAlign: 'right', marginTop: 4
   },
   reminderStrip: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 8,
@@ -386,18 +396,18 @@ const styles = StyleSheet.create({
     padding: spacing.md
   },
   reminderText: {
-    fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted,
+    fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted,
     flex: 1, lineHeight: 18
   },
   stickyBar: {
     paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    backgroundColor: colors.rootBg,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)'
+    backgroundColor: _tc.rootBg,
+    borderTopWidth: 1, borderTopColor: _tc.hairline
   },
   confirmBtn: {
     height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold
+    borderRadius: radius.md, backgroundColor: _tc.gold
   },
   confirmBtnDisabled: { opacity: 0.5 },
-  confirmBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg }
+  confirmBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold }
 });

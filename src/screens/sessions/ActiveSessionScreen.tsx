@@ -450,7 +450,7 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
                     accessibilityRole="button"
                     accessibilityLabel="Request Extension"
                   >
-                    <Icon name="timer" size={16} color={_tc.rootBg} />
+                    <Icon name="timer" size={16} color={_tc.onGold} />
                     <Text style={styles.overdueBtnPrimaryText}>{t('sessions.extend', 'Extend')}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -681,9 +681,9 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
                 style={{ flex: 1, height: 50, borderRadius: 12, backgroundColor: _tc.gold, alignItems: 'center', justifyContent: 'center', opacity: extResponding ? 0.6 : 1 }}
               >
                 {extResponding === 'accept' ? (
-                  <ActivityIndicator size="small" color={_tc.rootBg} />
+                  <ActivityIndicator size="small" color={_tc.onGold} />
                 ) : (
-                  <Text style={{ color: _tc.rootBg, fontFamily: fontFamily.interBold }}>Accept</Text>
+                  <Text style={{ color: _tc.onGold, fontFamily: fontFamily.interBold }}>Accept</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -701,11 +701,11 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
             activeOpacity={0.85}
             accessibilityLabel={t("accessibility.complete_session", "Complete Session")}>
             {isCompleting ? (
-              <ActivityIndicator size="small" color={_tc.rootBg} style={{ marginRight: 8 }} />
+              <ActivityIndicator size="small" color={_tc.onGold} style={{ marginRight: 8 }} />
             ) : (
-              <Icon name="check-circle" size={20} color={_tc.rootBg} style={{ marginRight: 8 }} />
+              <Icon name="check-circle" size={20} color={_tc.onGold} style={{ marginRight: 8 }} />
             )}
-            <Text style={[styles.btnEndText, { color: _tc.rootBg, fontFamily: fontFamily.interBold }]}>
+            <Text style={[styles.btnEndText, { color: _tc.onGold, fontFamily: fontFamily.interBold }]}>
               {isCompleting ? t('sessions.completing', 'Completing...') : t('sessions.complete_session', 'Complete Session')}
             </Text>
           </TouchableOpacity>
@@ -943,7 +943,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             backgroundColor: _tc.gold, borderRadius: radius.md, gap: 5
           },
           overdueBtnPrimaryText: {
-            fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.rootBg
+            fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.onGold
           },
           overdueBtnSecondary: {
             flex: 1, height: 38, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',

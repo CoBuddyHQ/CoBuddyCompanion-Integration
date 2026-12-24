@@ -137,7 +137,7 @@ export function SupportTicketDetailScreen(): React.JSX.Element {
           selectionColor={_tc.gold} multiline />
           <TouchableOpacity accessibilityRole="button" style={[s.sendBtn, !reply.trim() && s.sendBtnDisabled]}
           onPress={handleSend} disabled={!reply.trim()} activeOpacity={0.8}>
-            <Icon name="send" size={20} color={reply.trim() ? _tc.rootBg : _tc.textMuted} />
+            <Icon name="send" size={20} color={reply.trim() ? _tc.onGold : _tc.textMuted} />
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
@@ -174,7 +174,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
             borderBottomLeftRadius: 4 },
           bubbleMe: { backgroundColor: _tc.gold, borderBottomRightRadius: 4 },
           bubbleText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textPrimary, lineHeight: 20 },
-          bubbleTextMe: { color: _tc.rootBg },
+          bubbleTextMe: { color: _tc.onGold },
           bubbleTime: { fontFamily: fontFamily.interRegular, fontSize: 10, color: _tc.textMuted, marginTop: 4 },
           bubbleTimeMe: { color: 'rgba(10,18,32,0.60)', textAlign: 'right' },
           inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm,

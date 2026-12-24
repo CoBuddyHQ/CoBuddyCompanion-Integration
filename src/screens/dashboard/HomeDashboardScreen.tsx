@@ -31,7 +31,7 @@ import { ResumeSessionBanner } from '../../components/sessions/ResumeSessionBann
 import ProfileAvatar from '../../components/profile/ProfileAvatar';
 import { resolveMediaUrl } from '../../utils/chatMedia';
 import { ENV } from '../../config/env';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { Routes } from '../../navigation/routes';
 import { isLiveSession, sessionEntry } from '../../utils/sessionEntry';
@@ -71,7 +71,11 @@ function fmtDate(iso: string): string {
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
-const Divider: React.FC = () => <View style={styles.divider} />;
+const Divider: React.FC = () => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
+  return (<View style={styles.divider} />);
+};
 
 const Chip: React.FC<{
   icon: string;
@@ -79,27 +83,41 @@ const Chip: React.FC<{
   color: string;
   bg: string;
 }> = ({ icon, label, color, bg }) =>
-<View style={[styles.chip, { backgroundColor: bg }]}>
-    <Icon name={icon} size={12} color={color} />
-    <Text style={[styles.chipText, { color }]}>{label}</Text>
-  </View>;
+{
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
+      return (<View style={[styles.chip, { backgroundColor: bg }]}>
+        <Icon name={icon} size={12} color={color} />
+        <Text style={[styles.chipText, { color }]}>{label}</Text>
+      </View>);
+    };
 
 
 const StatusChip: React.FC<{label: string;color: string;bg: string;border?: string;}> = ({
   label, color, bg, border
 }) =>
-<View style={[styles.statusChip, { backgroundColor: bg, borderColor: border ?? 'transparent', borderWidth: border ? 1 : 0 }]}>
-    <Text style={[styles.statusChipText, { color }]}>{label}</Text>
-  </View>;
+{
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
+      return (<View style={[styles.statusChip, { backgroundColor: bg, borderColor: border ?? 'transparent', borderWidth: border ? 1 : 0 }]}>
+        <Text style={[styles.statusChipText, { color }]}>{label}</Text>
+      </View>);
+    };
 
 
 const SectionLabel: React.FC<{label: string;}> = ({ label }) =>
-<Text style={styles.sectionLabel}>{label}</Text>;
+{
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
+      return (<Text style={styles.sectionLabel}>{label}</Text>);
+    };
 
 
 // ─── Pulsing dot (used in upcoming session) ───────────────────────────────────
 
 const PulsingDot: React.FC = () => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const opacity = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     Animated.loop(
@@ -122,24 +140,30 @@ const StatCard: React.FC<{
   onPress: () => void;
   mr?: boolean;
 }> = ({ icon, iconText, value, label, onPress, mr }) =>
-<TouchableOpacity accessibilityRole="button"
-  style={[styles.statCard, mr && { marginRight: 10 }]}
-  onPress={onPress}
-  activeOpacity={0.75}>
-    {iconText ?
-  <Text style={styles.statIconText}>{iconText}</Text> :
+{
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
+      return (<TouchableOpacity accessibilityRole="button"
+      style={[styles.statCard, mr && { marginRight: 10 }]}
+      onPress={onPress}
+      activeOpacity={0.75}>
+        {iconText ?
+      <Text style={styles.statIconText}>{iconText}</Text> :
 
-  <Icon name={icon!} size={22} color={colors.gold} />
-  }
-    <Text style={styles.statValue}>{value}</Text>
-    <Text style={styles.statLabel}>{label}</Text>
-  </TouchableOpacity>;
+      <Icon name={icon!} size={22} color={_tc.gold} />
+      }
+        <Text style={styles.statValue}>{value}</Text>
+        <Text style={styles.statLabel}>{label}</Text>
+      </TouchableOpacity>);
+    };
 
 
 // ─── Main Screen ──────────────────────────────────────────────────────────────
 
 
 export function HomeDashboardScreen(): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   // useNavigation typed as any — this screen is a cross-stack hub; strict
   // CompositeNavigationProp would require threading every reachable stack.
 
@@ -243,7 +267,7 @@ export function HomeDashboardScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
 
       {/* ══════════════════════════════════════════
               TOP BAR
@@ -259,7 +283,7 @@ export function HomeDashboardScreen(): React.JSX.Element {
             style={styles.bellWrap}
             onPress={() => navigation.navigate(Routes.NOTIFICATION_CENTER)}
             accessibilityLabel={i18next.t("accessibility.notifications")}>
-            <Icon name="notifications" size={24} color={colors.textSecondary} />
+            <Icon name="notifications" size={24} color={_tc.textSecondary} />
             {unreadCount > 0 && <View style={styles.bellBadge} />}
           </TouchableOpacity>
           {/* Avatar */}
@@ -281,7 +305,7 @@ export function HomeDashboardScreen(): React.JSX.Element {
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.gold} />}>
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={_tc.gold} />}>
         <ResumeSessionBanner />
 
         {/* ══════════════════════════════════════════
@@ -308,19 +332,19 @@ export function HomeDashboardScreen(): React.JSX.Element {
           </Text>
           <View style={styles.chipRow}>
             {isPublished ? (
-              <Chip icon="check-circle" label={i18next.t('dashboard.published')} color={colors.safetyGreen} bg={colors.safetyGreenSubtle} />
+              <Chip icon="check-circle" label={i18next.t('dashboard.published')} color={_tc.safetyGreen} bg={_tc.safetyGreenSubtle} />
             ) : (
               <Chip
                 icon="hourglass-top"
                 label={profile?.verificationStatus === 'pending_review' ? 'Pending Review' : 'Not Live Yet'}
-                color={colors.gold}
-                bg={colors.goldSubtle}
+                color={_tc.gold}
+                bg={_tc.goldSubtle}
               />
             )}
             {isSafetyActive &&
-            <Chip icon="shield" label={i18next.t('dashboard.safety_active')} color={colors.safetyGreen} bg={colors.safetyGreenSubtle} />
+            <Chip icon="shield" label={i18next.t('dashboard.safety_active')} color={_tc.safetyGreen} bg={_tc.safetyGreenSubtle} />
             }
-            <Chip icon="place" label={i18next.t('dashboard.public_venues_only')} color={colors.gold} bg={colors.goldSubtle} />
+            <Chip icon="place" label={i18next.t('dashboard.public_venues_only')} color={_tc.gold} bg={_tc.goldSubtle} />
           </View>
           <View style={styles.heroIdentityRow}>
             <ProfileAvatar
@@ -332,7 +356,7 @@ export function HomeDashboardScreen(): React.JSX.Element {
             <View style={{ marginLeft: 12, flex: 1 }}>
               <Text style={styles.heroName}>{displayName}</Text>
               <View style={styles.heroVerifiedRow}>
-                <Icon name={isPublished ? 'verified' : 'schedule'} size={12} color={colors.gold} />
+                <Icon name={isPublished ? 'verified' : 'schedule'} size={12} color={_tc.gold} />
                 <Text style={styles.heroVerified}>
                   {isPublished
                     ? `  ${i18next.t('dashboard.verified_companion')} `
@@ -391,7 +415,7 @@ export function HomeDashboardScreen(): React.JSX.Element {
         <View style={[styles.card, { marginBottom: 16 }]}>
           <View style={styles.cardHeader}>
             <View style={styles.cardHeaderLeft}>
-              <Icon name="mail" size={20} color={colors.gold} />
+              <Icon name="mail" size={20} color={_tc.gold} />
               <Text style={styles.cardTitle}> {i18next.t('dashboard.booking_requests')} </Text>
             </View>
             <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('RequestsTab', { screen: Routes.BOOKING_REQUESTS_INBOX })}>
@@ -409,7 +433,7 @@ export function HomeDashboardScreen(): React.JSX.Element {
                   <Text style={styles.requestPrice}>{i18next.t("content.dashboard.HomeDashboardScreen.text")}{firstRequest.estimatedEarning}</Text>
                 </View>
                 <View style={styles.requestMetaRow}>
-                  <Icon name="place" size={14} color={colors.textSecondary} />
+                  <Icon name="place" size={14} color={_tc.textSecondary} />
                   <Text style={styles.requestMeta}>
                     {' '}
                     {[firstRequest.venue?.area || firstRequest.venue?.name || 'Public Venue', fmtDate(firstRequest.proposedStart)]
@@ -418,8 +442,8 @@ export function HomeDashboardScreen(): React.JSX.Element {
                   </Text>
                 </View>
                 <View style={styles.chipRow}>
-                  <Chip icon="verified-user" label={i18next.t('dashboard.verified_customer')} color={colors.safetyGreen} bg={colors.safetyGreenSubtle} />
-                  <Chip icon="shield" label={i18next.t('dashboard.safety_checked')} color={colors.safetyGreen} bg={colors.safetyGreenSubtle} />
+                  <Chip icon="verified-user" label={i18next.t('dashboard.verified_customer')} color={_tc.safetyGreen} bg={_tc.safetyGreenSubtle} />
+                  <Chip icon="shield" label={i18next.t('dashboard.safety_checked')} color={_tc.safetyGreen} bg={_tc.safetyGreenSubtle} />
                 </View>
               </View>
               <Divider />
@@ -440,7 +464,7 @@ export function HomeDashboardScreen(): React.JSX.Element {
             </> :
 
           <View style={styles.emptyState}>
-              <Icon name="inbox" size={32} color={colors.textMuted} />
+              <Icon name="inbox" size={32} color={_tc.textMuted} />
               <Text style={styles.emptyTitle}> {i18next.t('dashboard.no_pending_requests')} </Text>
               <Text style={styles.emptySubtitle}> {i18next.t('dashboard.new_requests_will_appear_here')} </Text>
             </View>
@@ -453,7 +477,7 @@ export function HomeDashboardScreen(): React.JSX.Element {
         <View style={[styles.card, { marginBottom: 16 }]}>
           <View style={styles.cardHeader}>
             <View style={styles.cardHeaderLeft}>
-              <Icon name="event" size={20} color={colors.gold} />
+              <Icon name="event" size={20} color={_tc.gold} />
               <Text style={styles.cardTitle}> {i18next.t('dashboard.upcoming_session')} </Text>
             </View>
             {firstSession &&
@@ -481,11 +505,11 @@ export function HomeDashboardScreen(): React.JSX.Element {
                 {firstSession.status === 'upcoming' && <PulsingDot />}
               </View>
               <View style={styles.sessionMetaRow}>
-                <Icon name="event" size={14} color={colors.textSecondary} />
+                <Icon name="event" size={14} color={_tc.textSecondary} />
                 <Text style={styles.sessionMeta}> {fmtDate(firstSession.scheduledStart)}</Text>
               </View>
               <View style={styles.sessionMetaRow}>
-                <Icon name="place" size={14} color={colors.textSecondary} />
+                <Icon name="place" size={14} color={_tc.textSecondary} />
                 <Text style={styles.sessionMeta}> {firstSession.venue?.name ?? 'Venue TBD'}</Text>
               </View>
               <Divider />
@@ -504,18 +528,18 @@ export function HomeDashboardScreen(): React.JSX.Element {
                     }
                     color={
                       isLiveSession(firstSession.status)
-                        ? colors.safetyGreen
-                        : colors.gold
+                        ? _tc.safetyGreen
+                        : _tc.gold
                     }
                     bg={
                       isLiveSession(firstSession.status)
-                        ? colors.safetyGreenSubtle
-                        : colors.goldSubtle
+                        ? _tc.safetyGreenSubtle
+                        : _tc.goldSubtle
                     }
                     border={
                       isLiveSession(firstSession.status)
-                        ? colors.safetyGreenSubtle
-                        : colors.goldSubtle
+                        ? _tc.safetyGreenSubtle
+                        : _tc.goldSubtle
                     }
                   />
                 </View>
@@ -531,7 +555,7 @@ export function HomeDashboardScreen(): React.JSX.Element {
             </> :
 
           <View style={styles.emptyState}>
-              <Icon name="event" size={32} color={colors.textMuted} />
+              <Icon name="event" size={32} color={_tc.textMuted} />
               <Text style={styles.emptyTitle}> {i18next.t('dashboard.no_sessions_today')} </Text>
               <Text style={styles.emptySubtitle}> {i18next.t('dashboard.update_your_availability_to_get_bookings')} </Text>
             </View>
@@ -543,7 +567,7 @@ export function HomeDashboardScreen(): React.JSX.Element {
              ══════════════════════════════════════════ */}
         <View style={[styles.card, { marginBottom: 16 }]}>
           <View style={styles.cardHeaderLeft}>
-            <Icon name="account-balance-wallet" size={20} color={colors.gold} />
+            <Icon name="account-balance-wallet" size={20} color={_tc.gold} />
             <Text style={styles.cardTitle}> {i18next.t('dashboard.earnings')} </Text>
           </View>
           <View style={[styles.earningsRow, { marginTop: 14 }]}>
@@ -572,14 +596,14 @@ export function HomeDashboardScreen(): React.JSX.Element {
           accessibilityLabel={i18next.t("accessibility.manage_availability")}>
           <View style={styles.availabilityLeft}>
             <View style={styles.availabilityIconWrap}>
-              <Icon name="calendar-today" size={22} color={colors.gold} />
+              <Icon name="calendar-today" size={22} color={_tc.gold} />
             </View>
             <View>
               <Text style={styles.availabilityTitle}> {i18next.t('dashboard.manage_availability')} </Text>
               <Text style={styles.availabilitySubtitle}> {i18next.t('dashboard.set_your_working_hours_days_off')} </Text>
             </View>
           </View>
-          <Icon name="chevron-right" size={22} color={colors.gold} />
+          <Icon name="chevron-right" size={22} color={_tc.gold} />
         </TouchableOpacity>
 
         {/* ══════════════════════════════════════════
@@ -590,7 +614,7 @@ export function HomeDashboardScreen(): React.JSX.Element {
           onPress={() => navigation.navigate('GlobalProfileStack', { screen: Routes.COMPANION_SAFETY_HUB })}
           activeOpacity={0.85}>
           <View style={styles.cardHeaderLeft}>
-            <Icon name="shield" size={20} color={colors.gold} />
+            <Icon name="shield" size={20} color={_tc.gold} />
             <Text style={styles.cardTitle}> {i18next.t('dashboard.safety_status')} </Text>
           </View>
           {[
@@ -602,13 +626,13 @@ export function HomeDashboardScreen(): React.JSX.Element {
           <View key={row.label}>
               <View style={styles.safetyRow}>
                 <View style={styles.safetyLeft}>
-                  <Icon name={row.icon as any} size={18} color={colors.textSecondary} />
+                  <Icon name={row.icon as any} size={18} color={_tc.textSecondary} />
                   <Text style={styles.safetyLabel}>{row.label}</Text>
                 </View>
                 <StatusChip
                 label={row.chip}
-                color={row.green ? colors.safetyGreen : colors.gold}
-                bg={row.green ? colors.safetyGreenSubtle : colors.goldSubtle} />
+                color={row.green ? _tc.safetyGreen : _tc.gold}
+                bg={row.green ? _tc.safetyGreenSubtle : _tc.goldSubtle} />
               
               </View>
               {i < arr.length - 1 && <View style={styles.safetyDivider} />}
@@ -625,7 +649,7 @@ export function HomeDashboardScreen(): React.JSX.Element {
           map((q) =>
           <TouchableOpacity accessibilityRole="button" key={q.label} style={styles.quickLinkBtn}
           onPress={() => navigation.navigate(q.route)} activeOpacity={0.75}>
-              <Icon name={q.icon as any} size={18} color={colors.gold} />
+              <Icon name={q.icon as any} size={18} color={_tc.gold} />
               <Text style={styles.quickLinkText}>{q.label}</Text>
             </TouchableOpacity>
           )}
@@ -637,7 +661,7 @@ export function HomeDashboardScreen(): React.JSX.Element {
           style={styles.supportLink}
           activeOpacity={0.7}
           accessibilityLabel={i18next.t("accessibility.contact_support_1")}>
-          <Icon name="headset-mic" size={16} color={colors.textMuted} />
+          <Icon name="headset-mic" size={16} color={_tc.textMuted} />
           <Text style={styles.supportLinkText}> {i18next.t('dashboard.need_help_contact_support')} </Text>
         </TouchableOpacity>
 
@@ -649,8 +673,8 @@ export function HomeDashboardScreen(): React.JSX.Element {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: _tc.rootBg },
   scroll: { flex: 1 },
   scrollContent: { paddingHorizontal: 20, paddingTop: 12 },
 
@@ -658,26 +682,26 @@ const styles = StyleSheet.create({
   topBar: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 20, paddingVertical: 12,
-    backgroundColor: colors.rootBg
+    backgroundColor: _tc.rootBg
   },
-  topBarBrand: { fontFamily: fontFamily.playfairBold, fontSize: 22, color: colors.gold },
-  topBarGreeting: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, marginTop: 1 },
+  topBarBrand: { fontFamily: fontFamily.playfairBold, fontSize: 22, color: _tc.gold },
+  topBarGreeting: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, marginTop: 1 },
   topBarRight: { flexDirection: 'row', alignItems: 'center' },
   bellWrap: { marginRight: 14, position: 'relative' },
   bellBadge: {
     position: 'absolute', top: 0, right: 0,
     width: 8, height: 8, borderRadius: 4,
-    backgroundColor: colors.softWarning,
-    borderWidth: 1.5, borderColor: colors.rootBg
+    backgroundColor: _tc.softWarning,
+    borderWidth: 1.5, borderColor: _tc.rootBg
   },
   avatarBtn: {
     alignItems: 'center', justifyContent: 'center',
   },
   avatar: {
     width: 36, height: 36, borderRadius: 18,
-    backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center'
+    backgroundColor: _tc.gold, alignItems: 'center', justifyContent: 'center'
   },
-  avatarText: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.rootBg },
+  avatarText: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.onGold },
 
   // Chips
   chip: {
@@ -690,88 +714,88 @@ const styles = StyleSheet.create({
 
   // Hero card
   heroCard: {
-    backgroundColor: colors.cardSurface,
+    backgroundColor: _tc.cardSurface,
     borderRadius: 16, padding: 18,
     borderWidth: 1, borderColor: 'rgba(214,168,79,0.30)',
     marginBottom: 16
   },
-  heroTitle: { fontFamily: fontFamily.playfairBold, fontSize: 18, color: colors.textPrimary },
-  heroSubtitle: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, marginTop: 4, lineHeight: 19 },
+  heroTitle: { fontFamily: fontFamily.playfairBold, fontSize: 18, color: _tc.textPrimary },
+  heroSubtitle: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, marginTop: 4, lineHeight: 19 },
   heroIdentityRow: { flexDirection: 'row', alignItems: 'center', marginTop: 14 },
   heroAvatar: {
     width: 40, height: 40, borderRadius: 20,
-    backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center'
+    backgroundColor: _tc.gold, alignItems: 'center', justifyContent: 'center'
   },
-  heroAvatarText: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.rootBg },
-  heroName: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.textPrimary },
+  heroAvatarText: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.onGold },
+  heroName: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary },
   heroVerifiedRow: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
-  heroVerified: { fontFamily: fontFamily.interMedium, fontSize: 12, color: colors.gold },
-  heroCity: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textSecondary, marginTop: 1 },
+  heroVerified: { fontFamily: fontFamily.interMedium, fontSize: 12, color: _tc.gold },
+  heroCity: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textSecondary, marginTop: 1 },
   heroCTA: {
     marginTop: 14, alignSelf: 'flex-start',
-    backgroundColor: colors.gold, borderRadius: 10,
+    backgroundColor: _tc.gold, borderRadius: 10,
     paddingVertical: 10, paddingHorizontal: 20
   },
-  heroCTAText: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.rootBg },
+  heroCTAText: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.onGold },
 
   // Section label
-  sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 16, color: colors.textPrimary, marginBottom: 10 },
+  sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.textPrimary, marginBottom: 10 },
 
   // Stat grid
   gridRow: { flexDirection: 'row' },
   statCard: {
-    flex: 1, backgroundColor: colors.cardSurface,
+    flex: 1, backgroundColor: _tc.cardSurface,
     borderRadius: 12, padding: 14
   },
-  statIconText: { fontFamily: fontFamily.interBold, fontSize: 22, color: colors.gold },
-  statValue: { fontFamily: fontFamily.interBold, fontSize: 26, color: colors.textPrimary, marginTop: 6 },
-  statLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginTop: 2 },
+  statIconText: { fontFamily: fontFamily.interBold, fontSize: 22, color: _tc.gold },
+  statValue: { fontFamily: fontFamily.interBold, fontSize: 26, color: _tc.textPrimary, marginTop: 6 },
+  statLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginTop: 2 },
 
   // General card
   card: {
-    backgroundColor: colors.cardSurface,
+    backgroundColor: _tc.cardSurface,
     borderRadius: 16, padding: 16
   },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   cardHeaderLeft: { flexDirection: 'row', alignItems: 'center' },
-  cardTitle: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textPrimary, marginLeft: 8 },
-  viewAll: { fontFamily: fontFamily.interMedium, fontSize: 13, color: colors.gold },
+  cardTitle: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textPrimary, marginLeft: 8 },
+  viewAll: { fontFamily: fontFamily.interMedium, fontSize: 13, color: _tc.gold },
 
   // Divider
-  divider: { height: 1, backgroundColor: 'rgba(255,255,255,0.07)', marginVertical: 12 },
+  divider: { height: 1, backgroundColor: _tc.subtleTint, marginVertical: 12 },
 
   // Requests
   requestTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  requestActivity: { fontFamily: fontFamily.interBold, fontSize: 16, color: colors.textPrimary },
-  requestPrice: { fontFamily: fontFamily.interBold, fontSize: 16, color: colors.gold },
+  requestActivity: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.textPrimary },
+  requestPrice: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.gold },
   requestMetaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 6 },
-  requestMeta: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary },
+  requestMeta: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary },
   requestBtnRow: { flexDirection: 'row' },
   requestBtnFilled: {
-    backgroundColor: colors.gold, borderRadius: 10,
+    backgroundColor: _tc.gold, borderRadius: 10,
     paddingVertical: 10, alignItems: 'center'
   },
-  requestBtnFilledText: { fontFamily: fontFamily.interBold, fontSize: 14, color: colors.rootBg },
+  requestBtnFilledText: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.onGold },
   requestBtnOutline: {
     borderWidth: 1, borderColor: 'rgba(214,168,79,0.4)',
     borderRadius: 10, paddingVertical: 10, alignItems: 'center'
   },
-  requestBtnOutlineText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.gold },
+  requestBtnOutlineText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.gold },
 
   // Empty state
   emptyState: { alignItems: 'center', paddingVertical: 20 },
-  emptyTitle: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textPrimary, marginTop: 8 },
-  emptySubtitle: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted, marginTop: 4 },
+  emptyTitle: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textPrimary, marginTop: 8 },
+  emptySubtitle: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted, marginTop: 4 },
 
   // Session
   sessionNameRow: { flexDirection: 'row', alignItems: 'center' },
-  sessionName: { fontFamily: fontFamily.interBold, fontSize: 18, color: colors.textPrimary },
-  pulsingDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.gold, marginLeft: 8 },
+  sessionName: { fontFamily: fontFamily.interBold, fontSize: 18, color: _tc.textPrimary },
+  pulsingDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: _tc.gold, marginLeft: 8 },
   sessionMetaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
-  sessionMeta: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary },
+  sessionMeta: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary },
   sessionStatusRow: { flexDirection: 'row' },
-  sessionStatusLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginBottom: 4 },
-  sessionStatusValue: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textSecondary, marginTop: 4 },
+  sessionStatusLabel: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginBottom: 4 },
+  sessionStatusValue: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textSecondary, marginTop: 4 },
 
   // Status chip
   statusChip: {
@@ -782,17 +806,17 @@ const styles = StyleSheet.create({
 
   // Earnings
   earningsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  earningsLabel: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textSecondary },
-  earningsValueGold: { fontFamily: fontFamily.interBold, fontSize: 16, color: colors.gold },
-  earningsValueMuted: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textSecondary },
-  earningsNote: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginTop: 6 },
-  earningsCTA: { fontFamily: fontFamily.interMedium, fontSize: 14, color: colors.gold },
+  earningsLabel: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textSecondary },
+  earningsValueGold: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.gold },
+  earningsValueMuted: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textSecondary },
+  earningsNote: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginTop: 6 },
+  earningsCTA: { fontFamily: fontFamily.interMedium, fontSize: 14, color: _tc.gold },
 
   // Safety
   safetyRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10 },
   safetyLeft: { flexDirection: 'row', alignItems: 'center' },
-  safetyLabel: { fontFamily: fontFamily.interRegular, fontSize: 14, color: colors.textSecondary, marginLeft: 10 },
-  safetyDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)' },
+  safetyLabel: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textSecondary, marginLeft: 10 },
+  safetyDivider: { height: 1, backgroundColor: _tc.subtleTint },
 
   // Availability tile
   availabilityTile: {
@@ -803,29 +827,29 @@ const styles = StyleSheet.create({
   availabilityLeft: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   availabilityIconWrap: {
     width: 44, height: 44, borderRadius: 22,
-    backgroundColor: colors.goldSubtle,
+    backgroundColor: _tc.goldSubtle,
     borderWidth: 1, borderColor: 'rgba(214,168,79,0.28)',
     alignItems: 'center', justifyContent: 'center', flexShrink: 0
   },
-  availabilityTitle: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.textPrimary },
-  availabilitySubtitle: { fontFamily: fontFamily.interRegular, fontSize: 12, color: colors.textMuted, marginTop: 3 },
+  availabilityTitle: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textPrimary },
+  availabilitySubtitle: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, marginTop: 3 },
 
   // Support link
   supportLink: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     paddingVertical: 16, gap: 8
   },
-  supportLinkText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textMuted },
+  supportLinkText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted },
 
   // Quick links row
   quickLinksRow: {
     flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center',
-    backgroundColor: colors.cardSurface, borderRadius: 14,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: _tc.cardSurface, borderRadius: 14,
+    borderWidth: 1, borderColor: _tc.borderSurface,
     paddingVertical: 14, marginBottom: 16
   },
   quickLinkBtn: { flex: 1, alignItems: 'center', gap: 6 },
-  quickLinkText: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: colors.textMuted }
+  quickLinkText: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: _tc.textMuted }
 });
 
 export default HomeDashboardScreen;

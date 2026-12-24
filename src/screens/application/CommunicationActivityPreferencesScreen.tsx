@@ -89,7 +89,7 @@ const CommunicationActivityPreferencesScreen: React.FC<Props> = ({ navigation })
           
           accessibilityState={{ selected }}>
             <View style={[styles.optionIcon, selected && styles.optionIconSelected]}>
-              <Icon name={o.icon} size={20} color={selected ? _tc.rootBg : _tc.gold} />
+              <Icon name={o.icon} size={20} color={selected ? _tc.onGold : _tc.gold} />
             </View>
             <Text style={[styles.optionLabel, selected && styles.optionLabelSelected]}>{o.label}</Text>
             {selected && <Icon name="check-circle" size={18} color={_tc.gold} />}

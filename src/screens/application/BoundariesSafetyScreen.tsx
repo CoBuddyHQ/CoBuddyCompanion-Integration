@@ -143,7 +143,7 @@ const BoundariesSafetyScreen: React.FC<Props> = ({ navigation }) => {
           accessibilityState={{ checked: boundariesAccepted }}
           accessibilityLabel={t("accessibility.accept_boundaries_and_safety_rules")}>
           <View style={[styles.acceptCheck, boundariesAccepted && styles.acceptCheckChecked]}>
-            {boundariesAccepted && <Icon name="check" size={16} color={_tc.rootBg} />}
+            {boundariesAccepted && <Icon name="check" size={16} color={_tc.onGold} />}
           </View>
           <Text style={[styles.acceptLabel, boundariesAccepted && styles.acceptLabelChecked]}>
             {t("content.application_kyc.BoundariesSafetyContent.ACCEPTANCE_LABEL")}

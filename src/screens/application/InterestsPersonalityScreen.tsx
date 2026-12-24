@@ -162,7 +162,7 @@ export function InterestsPersonalityScreen({ navigation }: Props): React.JSX.Ele
           accessibilityLabel={label}>
             {selected &&
           <View style={styles.tagCheckBadge}>
-                <Icon name="check" size={9} color={_tc.rootBg} />
+                <Icon name="check" size={9} color={_tc.onGold} />
               </View>
           }
             <Text style={[

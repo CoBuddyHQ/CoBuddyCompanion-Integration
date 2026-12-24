@@ -96,7 +96,7 @@ export function PolicyViolationNoticeScreen(): React.JSX.Element {
             {/* Acknowledgement checkbox row */}
             <TouchableOpacity accessibilityRole="button" style={s.checkRow} onPress={() => setAcknowledged((a) => !a)} activeOpacity={0.75}>
               <View style={[s.checkbox, acknowledged && s.checkboxChecked]}>
-                {acknowledged && <Icon name="check" size={14} color={_tc.rootBg} />}
+                {acknowledged && <Icon name="check" size={14} color={_tc.onGold} />}
               </View>
               <Text style={s.checkLabel}>
                 {t('account.i_have_read_and_understood_this_notice_i_acknowledge_the_violation_and_promise_to_comply_with_cobuddy_s_community_guidelines_going_forward')}
@@ -116,10 +116,10 @@ export function PolicyViolationNoticeScreen(): React.JSX.Element {
             disabled={!acknowledged || submitting}
             activeOpacity={0.85}>
             {submitting ? (
-              <ActivityIndicator color={_tc.rootBg} />
+              <ActivityIndicator color={_tc.onGold} />
             ) : (
               <>
-                <Icon name="check-circle" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+                <Icon name="check-circle" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
                 <Text style={s.ackBtnText}> {t('account.acknowledge')} </Text>
               </>
             )}
@@ -166,5 +166,5 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: _tc.hairline },
           ackBtn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: _tc.gold, borderRadius: radius.md },
           ackBtnDisabled: { opacity: 0.38 },
-          ackBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+          ackBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold }
         });

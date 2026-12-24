@@ -15,7 +15,7 @@ import {
   View,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
+import {useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import {textStyles} from '../../theme/typography';
 import {spacing} from '../../theme/spacing';
 import {radius} from '../../theme/radius';
@@ -77,7 +77,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
       {loading ? (
         <ActivityIndicator
           size="small"
-          color={variant === 'primary' ? _tc.rootBg : _tc.gold}
+          color={variant === 'primary' ? _tc.onGold : _tc.gold}
         />
       ) : (
         <View style={styles.inner}>
@@ -85,7 +85,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
             <Icon
               name={leftIcon}
               size={size === 'sm' ? spacing.iconSm : spacing.iconMd}
-              color={getLabelColor(variant, isDisabled)}
+              color={getLabelColor(variant, isDisabled, _tc)}
               style={styles.leftIcon}
             />
           )}
@@ -93,7 +93,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
             style={[
               styles.label,
               size === 'lg' ? textStyles.buttonLg : size === 'md' ? textStyles.buttonMd : textStyles.buttonSm,
-              {color: getLabelColor(variant, isDisabled)},
+              {color: getLabelColor(variant, isDisabled, _tc)},
               labelStyle,
             ]}>
             {label}
@@ -102,7 +102,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
             <Icon
               name={rightIcon}
               size={size === 'sm' ? spacing.iconSm : spacing.iconMd}
-              color={getLabelColor(variant, isDisabled)}
+              color={getLabelColor(variant, isDisabled, _tc)}
               style={styles.rightIcon}
             />
           )}
@@ -112,15 +112,15 @@ const ActionButton: React.FC<ActionButtonProps> = ({
   );
 };
 
-function getLabelColor(variant: ButtonVariant, disabled: boolean): string {
-  if (disabled) return colors.textMuted;
+function getLabelColor(variant: ButtonVariant, disabled: boolean, tc: ThemeColors): string {
+  if (disabled) return tc.textMuted;
   switch (variant) {
-    case 'primary': return colors.onGold;
-    case 'secondary': return colors.gold;
-    case 'ghost': return colors.textSecondary;
-    case 'destructive': return colors.white;
-    case 'gold-outline': return colors.gold;
-    default: return colors.onGold;
+    case 'primary': return tc.onGold;
+    case 'secondary': return tc.gold;
+    case 'ghost': return tc.textSecondary;
+    case 'destructive': return tc.white;
+    case 'gold-outline': return tc.gold;
+    default: return tc.onGold;
   }
 }
 

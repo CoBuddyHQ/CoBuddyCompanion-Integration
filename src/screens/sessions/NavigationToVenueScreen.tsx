@@ -138,7 +138,7 @@ export function NavigationToVenueScreen(): React.JSX.Element {
         <View style={s.bar}>
           <TouchableOpacity accessibilityRole="button" style={s.btn}
           onPress={() => navigation.navigate(Routes.ARRIVAL_CHECK_IN, { sessionId })} activeOpacity={0.85}>
-            <Icon name="check-circle" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+            <Icon name="check-circle" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
             <Text style={s.btnText}> {t('sessions.i_ve_arrived')} </Text>
           </TouchableOpacity>
         </View>
@@ -165,5 +165,5 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
             backgroundColor: _tc.rootBg, borderTopWidth: 1, borderTopColor: _tc.hairline },
           btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             borderRadius: radius.md, backgroundColor: _tc.gold },
-          btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+          btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold }
         });

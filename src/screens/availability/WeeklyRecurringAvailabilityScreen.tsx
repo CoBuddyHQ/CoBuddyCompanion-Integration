@@ -304,8 +304,8 @@ export function WeeklyRecurringAvailabilityScreen(): React.JSX.Element {
           ══════════════════════════════════════════ */}
       <View style={styles.stickyBar}>
         <TouchableOpacity accessibilityRole="button" style={[styles.saveBtn, loading && styles.saveBtnLoading]} onPress={handleSave} disabled={loading} activeOpacity={0.85} accessibilityLabel={i18next.t("accessibility.save_schedule")}>
-          {loading ? <ActivityIndicator size="small" color={_tc.rootBg} /> : <>
-              <Icon name="check-circle" size={18} color={_tc.rootBg} style={{
+          {loading ? <ActivityIndicator size="small" color={_tc.onGold} /> : <>
+              <Icon name="check-circle" size={18} color={_tc.onGold} style={{
             marginRight: 8
           }} />
               <Text style={styles.saveBtnText}> {i18next.t('availability.save_schedule')} </Text>
@@ -500,6 +500,6 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           saveBtnText: {
             fontFamily: fontFamily.interBold,
             fontSize: 15,
-            color: _tc.rootBg
+            color: _tc.onGold
           }
         });

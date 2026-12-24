@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -34,58 +34,64 @@ const ALL_BADGES: Badge[] = [
 
 
 const BadgeCard: React.FC<{badge: Badge;}> = ({ badge }) =>
-<View style={[bc.card, badge.unlocked ? bc.cardUnlocked : bc.cardLocked]}>
-    {/* Icon area */}
-    <View style={[bc.iconWrap, badge.unlocked ? bc.iconWrapUnlocked : bc.iconWrapLocked]}>
-      <Icon name={badge.icon as any} size={30}
-    color={badge.unlocked ? colors.gold : colors.textMuted} />
-      {badge.unlocked && <View style={bc.glowDot} />}
-    </View>
+{
+    const bc = useThemedStyles(_create_bc);
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+      return (<View style={[bc.card, badge.unlocked ? bc.cardUnlocked : bc.cardLocked]}>
+        {/* Icon area */}
+        <View style={[bc.iconWrap, badge.unlocked ? bc.iconWrapUnlocked : bc.iconWrapLocked]}>
+          <Icon name={badge.icon as any} size={30}
+        color={badge.unlocked ? _tc.gold : _tc.textMuted} />
+          {badge.unlocked && <View style={bc.glowDot} />}
+        </View>
 
-    <Text style={[bc.name, !badge.unlocked && bc.nameLocked]}>{badge.name}</Text>
-    <Text style={bc.sub}>{badge.sub}</Text>
+        <Text style={[bc.name, !badge.unlocked && bc.nameLocked]}>{badge.name}</Text>
+        <Text style={bc.sub}>{badge.sub}</Text>
 
-    {/* Locked overlay badge */}
-    {!badge.unlocked &&
-  <View style={bc.lockBadge}>
-        <Icon name="lock" size={10} color={colors.textMuted} />
-        <Text style={bc.lockText}>{badge.requirement}</Text>
-      </View>
-  }
-  </View>;
+        {/* Locked overlay badge */}
+        {!badge.unlocked &&
+      <View style={bc.lockBadge}>
+            <Icon name="lock" size={10} color={_tc.textMuted} />
+            <Text style={bc.lockText}>{badge.requirement}</Text>
+          </View>
+      }
+      </View>);
+    };
 
 
-const bc = StyleSheet.create({
+const _create_bc = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
   card: { width: '48%', borderRadius: radius.xl, padding: spacing.md,
     alignItems: 'center', marginBottom: spacing.sm, gap: 6 },
   cardUnlocked: { backgroundColor: '#1A2D45',
     borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.40)' },
-  cardLocked: { backgroundColor: colors.cardSurface,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
+  cardLocked: { backgroundColor: _tc.cardSurface,
+    borderWidth: 1, borderColor: _tc.borderSurface },
   iconWrap: { width: 64, height: 64, borderRadius: 32,
     alignItems: 'center', justifyContent: 'center', position: 'relative' },
   iconWrapUnlocked: { backgroundColor: 'rgba(214,168,79,0.15)',
     borderWidth: 2, borderColor: 'rgba(214,168,79,0.50)' },
-  iconWrapLocked: { backgroundColor: colors.elevatedSurface,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  iconWrapLocked: { backgroundColor: _tc.elevatedSurface,
+    borderWidth: 1, borderColor: _tc.borderSurface },
   glowDot: { position: 'absolute', top: 6, right: 6,
     width: 10, height: 10, borderRadius: 5,
-    backgroundColor: colors.gold, opacity: 0.7 },
-  name: { fontFamily: fontFamily.interBold, fontSize: 13, color: colors.textPrimary,
+    backgroundColor: _tc.gold, opacity: 0.7 },
+  name: { fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.textPrimary,
     textAlign: 'center' },
-  nameLocked: { color: colors.textMuted },
-  sub: { fontFamily: fontFamily.interRegular, fontSize: 11, color: colors.textMuted,
+  nameLocked: { color: _tc.textMuted },
+  sub: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted,
     textAlign: 'center', lineHeight: 15 },
   lockBadge: { flexDirection: 'row', alignItems: 'center', gap: 3,
-    backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: radius.full,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: _tc.subtleTint, borderRadius: radius.full,
+    borderWidth: 1, borderColor: _tc.borderSurface,
     paddingHorizontal: 8, paddingVertical: 3 },
-  lockText: { fontFamily: fontFamily.interRegular, fontSize: 10, color: colors.textMuted }
+  lockText: { fontFamily: fontFamily.interRegular, fontSize: 10, color: _tc.textMuted }
 });
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function BadgesAchievementsScreen(): React.JSX.Element {
+    const s = useThemedStyles(_create_s);
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const storeUnlocked = useTrustStore((s) => s.unlockedBadges);
@@ -97,7 +103,7 @@ export function BadgesAchievementsScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('profile.badges_achievements')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -105,7 +111,7 @@ export function BadgesAchievementsScreen(): React.JSX.Element {
 
         {/* Summary strip */}
         <View style={s.summaryStrip}>
-          <Icon name="military-tech" size={20} color={colors.gold} />
+          <Icon name="military-tech" size={20} color={_tc.gold} />
           <Text style={s.summaryText}>
             <Text style={s.summaryBold}>{unlocked.length}</Text>  {t('profile.of')} {ALL_BADGES.length}  {t('profile.badges_earned')} </Text>
         </View>
@@ -129,17 +135,17 @@ export function BadgesAchievementsScreen(): React.JSX.Element {
 }
 export default BadgesAchievementsScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: _tc.rootBg },
   scroll: { flex: 1 },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
   summaryStrip: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
     backgroundColor: 'rgba(214,168,79,0.08)', borderRadius: radius.lg,
     borderWidth: 1, borderColor: 'rgba(214,168,79,0.20)',
     padding: spacing.md, marginBottom: spacing.lg },
-  summaryText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary },
-  summaryBold: { fontFamily: fontFamily.interBold, color: colors.gold },
-  sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: colors.textMuted,
+  summaryText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary },
+  summaryBold: { fontFamily: fontFamily.interBold, color: _tc.gold },
+  sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
     textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }
 });

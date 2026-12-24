@@ -39,8 +39,8 @@ const POLICIES: PolicySection[] = [
   {
     id: 'cancellation',
     icon: 'cancel-schedule-send',
-    iconColor: '#E74C3C',
-    accentColor: 'rgba(231,76,60,0.12)',
+    iconColor: '#DC2626',
+    accentColor: 'rgba(220,38,38,0.12)',
     title: 'content.settings.PolicyCenterScreen.policies.0.title',
     badge: 'content.settings.PolicyCenterScreen.policies.0.badge',
     body: 'content.settings.PolicyCenterScreen.policies.0.body',
@@ -48,7 +48,7 @@ const POLICIES: PolicySection[] = [
   {
     id: 'refund',
     icon: 'account-balance-wallet',
-    iconColor: colors.gold,
+    iconColor: '#B08520',
     accentColor: 'rgba(214,168,79,0.10)',
     title: 'content.settings.PolicyCenterScreen.policies.1.title',
     body: 'content.settings.PolicyCenterScreen.policies.1.body',
@@ -56,7 +56,7 @@ const POLICIES: PolicySection[] = [
   {
     id: 'venue',
     icon: 'place',
-    iconColor: colors.safetyGreen,
+    iconColor: '#059669',
     accentColor: 'rgba(109,214,165,0.10)',
     title: 'content.settings.PolicyCenterScreen.policies.2.title',
     body: 'content.settings.PolicyCenterScreen.policies.2.body',
@@ -161,10 +161,10 @@ export function PolicyCenterScreen(): React.JSX.Element {
     }
     return admin.publishedPolicies.map((doc, idx) => {
       const palette = [
-        { icon: 'verified-user', iconColor: '#7B61FF', accentColor: 'rgba(123,97,255,0.10)' },
-        { icon: 'gavel', iconColor: _tc.gold, accentColor: 'rgba(214,168,79,0.10)' },
-        { icon: 'security', iconColor: _tc.safetyGreen, accentColor: 'rgba(109,214,165,0.10)' },
-        { icon: 'policy', iconColor: '#E74C3C', accentColor: 'rgba(231,76,60,0.12)' },
+        { icon: 'verified-user', iconColor: _tc.infoBlue, accentColor: _tc.infoBlueSubtle },
+        { icon: 'gavel', iconColor: _tc.gold, accentColor: _tc.goldSubtle },
+        { icon: 'security', iconColor: _tc.safetyGreen, accentColor: _tc.safetyGreenSubtle },
+        { icon: 'policy', iconColor: _tc.errorRed, accentColor: _tc.errorRedSubtle },
       ][idx % 4];
       return {
         id: doc.id || doc.docKey || `policy-${idx}`,

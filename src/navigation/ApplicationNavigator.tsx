@@ -7,7 +7,7 @@
  */
 import React, {useEffect, useState} from 'react';
 import {View, ActivityIndicator, BackHandler, Alert} from 'react-native';
-import {colors} from '../theme/colors';
+import {useThemeColors} from '../theme/colors';
 import {FlowTracker} from '../services/flowTracker';
 import {createStackNavigator} from '@react-navigation/stack';
 import {ApplicationStackParamList} from '../types/navigation.types';
@@ -88,6 +88,7 @@ const VALID_APPLICATION_ROUTES = new Set<string>([
 const Stack = createStackNavigator<ApplicationStackParamList>();
 
 const ApplicationNavigator: React.FC = () => {
+  const {colors: _tc} = useThemeColors();
   const [resolvedRoute, setResolvedRoute] = useState<string | null>(null);
   const applicationEntryRoute = useApplicationStore((s) => s.applicationEntryRoute);
 
@@ -120,6 +121,13 @@ const ApplicationNavigator: React.FC = () => {
 
   useEffect(() => {
     const handleHardwareBack = () => {
+      const {navigationRef} = require('../../App');
+      const currentRoute = navigationRef?.isReady?.()
+        ? navigationRef.getCurrentRoute?.()?.name
+        : undefined;
+      if (currentRoute === Routes.APPLICATION_SAVED_DRAFT) {
+        return false;
+      }
       Alert.alert(
         'Save Application Progress?',
         'Your completed steps are securely saved. You can safely return and continue anytime.',
@@ -128,7 +136,16 @@ const ApplicationNavigator: React.FC = () => {
           {
             text: 'Save & Exit',
             onPress: () => {
-              useApplicationStore.getState().setApplicationEntryRoute(Routes.APPLICATION_SAVED_DRAFT as any);
+              const appState = useApplicationStore.getState();
+              appState.setDraftSaved?.(new Date().toISOString());
+              appState.setApplicationEntryRoute(Routes.APPLICATION_SAVED_DRAFT as any);
+              try {
+                if (navigationRef?.isReady?.()) {
+                  navigationRef.navigate(Routes.APPLICATION_SAVED_DRAFT as any);
+                }
+              } catch {
+                // Safe no-op if navigator is unmounting
+              }
             },
           },
         ]
@@ -142,8 +159,8 @@ const ApplicationNavigator: React.FC = () => {
 
   if (!resolvedRoute) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.rootBg, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color={colors.gold} />
+      <View style={{ flex: 1, backgroundColor: _tc.rootBg, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color={_tc.gold} />
       </View>
     );
   }

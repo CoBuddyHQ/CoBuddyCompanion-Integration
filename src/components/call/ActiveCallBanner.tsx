@@ -65,8 +65,8 @@ export const ActiveCallBanner: React.FC = () => {
       accessibilityRole="button"
       accessibilityLabel="Return to active call"
     >
-      <Icon name="phone-in-talk" size={18} color="#07111F" />
-      <Text style={styles.text} numberOfLines={1}>
+      <Icon name="phone-in-talk" size={18} color={colors.onGold} />
+      <Text style={[styles.text, { color: colors.onGold }]} numberOfLines={1}>
         {label} — Tap to return
       </Text>
       <TouchableOpacity
@@ -77,7 +77,7 @@ export const ActiveCallBanner: React.FC = () => {
         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         accessibilityLabel="End call"
       >
-        <Icon name="call-end" size={20} color="#07111F" />
+        <Icon name="call-end" size={20} color={colors.onGold} />
       </TouchableOpacity>
     </TouchableOpacity>
   );
@@ -99,7 +99,6 @@ const styles = StyleSheet.create({
   },
   text: {
     flex: 1,
-    color: '#07111F',
     fontSize: 13,
     fontWeight: '700',
   },

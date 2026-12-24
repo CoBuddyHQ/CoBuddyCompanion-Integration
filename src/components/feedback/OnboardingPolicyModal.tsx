@@ -264,7 +264,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             paddingVertical: spacing.md,
             alignItems: 'center',
           },
-          doneBtnText: { ...textStyles.labelLg, color: _tc.rootBg },
+          doneBtnText: { ...textStyles.labelLg, color: _tc.onGold },
         });
 
 export default OnboardingPolicyModal;

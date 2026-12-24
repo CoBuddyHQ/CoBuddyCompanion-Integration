@@ -93,7 +93,7 @@ export function DeleteAccountScreen(): React.JSX.Element {
 
           {/* Warning banner */}
           <View style={s.warningBanner}>
-            <Icon name="warning" size={20} color="#E74C3C" style={{ flexShrink: 0 }} />
+            <Icon name="warning" size={20} color={_tc.errorRed} style={{ flexShrink: 0 }} />
             <Text style={s.warningText}>
                {t('settings.this_action_is_permanent_and_cannot_be_undone')} </Text>
           </View>
@@ -106,7 +106,7 @@ export function DeleteAccountScreen(): React.JSX.Element {
                 {i > 0 && <View style={s.sep} />}
                 <View style={s.consequenceRow}>
                   <View style={s.xIconWrap}>
-                    <Icon name="close" size={14} color="#E74C3C" />
+                    <Icon name="close" size={14} color={_tc.errorRed} />
                   </View>
                   <Text style={s.consequenceText}>{c}</Text>
                 </View>
@@ -120,7 +120,7 @@ export function DeleteAccountScreen(): React.JSX.Element {
           <View style={[s.inputWrap, canDelete && s.inputWrapReady]}>
             <TextInput style={s.input} value={input} onChangeText={setInput}
             placeholder={t('settings.type_delete_here')} placeholderTextColor={_tc.textMuted}
-            autoCapitalize="characters" selectionColor="#E74C3C" />
+            autoCapitalize="characters" selectionColor={_tc.errorRed} />
           </View>
 
           {/* Delete button */}
@@ -148,7 +148,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           warningBanner: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
             backgroundColor: 'rgba(231,76,60,0.10)', borderRadius: radius.lg,
             borderWidth: 1, borderColor: 'rgba(231,76,60,0.30)', padding: spacing.md, marginBottom: spacing.lg },
-          warningText: { fontFamily: fontFamily.interBold, fontSize: 14, color: '#E74C3C', flex: 1, lineHeight: 20 },
+          warningText: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.errorRed, flex: 1, lineHeight: 20 },
           sectionLabel: { fontFamily: fontFamily.interBold, fontSize: 11, color: _tc.textMuted,
             textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
           card: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
@@ -160,14 +160,14 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           consequenceText: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textSecondary, flex: 1 },
           inputHint: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary,
             marginBottom: spacing.sm, lineHeight: 19 },
-          inputHintBold: { fontFamily: fontFamily.interBold, color: '#E74C3C' },
+          inputHintBold: { fontFamily: fontFamily.interBold, color: _tc.errorRed },
           inputWrap: { backgroundColor: _tc.secondaryBg, borderRadius: radius.md,
             borderWidth: 2, borderColor: 'rgba(231,76,60,0.30)', marginBottom: spacing.lg },
-          inputWrapReady: { borderColor: '#E74C3C' },
-          input: { fontFamily: fontFamily.interSemiBold, fontSize: 16, color: '#E74C3C',
+          inputWrapReady: { borderColor: _tc.errorRed },
+          input: { fontFamily: fontFamily.interSemiBold, fontSize: 16, color: _tc.errorRed,
             paddingHorizontal: spacing.md, paddingVertical: 14, letterSpacing: 3 },
           deleteBtn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-            borderRadius: radius.md, backgroundColor: '#E74C3C' },
+            borderRadius: radius.md, backgroundColor: _tc.errorRed },
           deleteBtnDisabled: { backgroundColor: _tc.cardSurface, borderWidth: 1, borderColor: _tc.hairline },
           deleteBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: '#fff' },
           deleteBtnTextDisabled: { color: _tc.textMuted }

@@ -127,7 +127,7 @@ export function CustomerNoShowScreen(): React.JSX.Element {
         <TouchableOpacity accessibilityRole="button" style={s.btnChat}
         onPress={() => navigation.navigate(Routes.IN_SESSION_CHAT, { sessionId })}
         activeOpacity={0.85}>
-          <Icon name="chat" size={18} color={_tc.rootBg} />
+          <Icon name="chat" size={18} color={_tc.onGold} />
           <Text style={s.btnChatText}> {t('sessions.contact_customer')} </Text>
         </TouchableOpacity>
 
@@ -184,7 +184,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           btnWaitText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.gold },
           btnChat: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
             height: 50, borderRadius: radius.md, backgroundColor: _tc.gold },
-          btnChatText: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.rootBg },
+          btnChatText: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.onGold },
 
           bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
             borderTopWidth: 1, borderTopColor: _tc.hairline },

@@ -414,10 +414,10 @@ export function PayoutRequestScreen(): React.JSX.Element {
           activeOpacity={0.85}
           accessibilityLabel={t("accessibility.request_payout")}>
           {loading ?
-          <ActivityIndicator size="small" color={_tc.rootBg} /> :
+          <ActivityIndicator size="small" color={_tc.onGold} /> :
 
           <>
-              <Icon name="send" size={18} color={_tc.rootBg} style={{ marginRight: 9 }} />
+              <Icon name="send" size={18} color={_tc.onGold} style={{ marginRight: 9 }} />
               <Text style={styles.requestBtnText}>
                 {numericAmount > 0 ? `Request ${fmtINR(numericAmount)}` : t("content.earnings.PayoutRequestScreen.request_payout")}
               </Text>
@@ -476,7 +476,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           inputLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textSecondary, marginBottom: spacing.md },
           inputWrap: {
             flexDirection: 'row', alignItems: 'center',
-            backgroundColor: '#0A1628',
+            backgroundColor: _tc.secondaryBg,
             borderRadius: radius.md, borderWidth: 2, borderColor: _tc.border,
             paddingHorizontal: spacing.md, marginBottom: spacing.sm
           },
@@ -589,5 +589,5 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             borderRadius: radius.md, backgroundColor: _tc.gold
           },
           requestBtnDisabled: { opacity: 0.45 },
-          requestBtnText: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.rootBg }
+          requestBtnText: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.onGold }
         });

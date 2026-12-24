@@ -235,7 +235,7 @@ export function LanguagesSelectionScreen({ navigation }: Props): React.JSX.Eleme
                   accessibilityState={{ checked: isSelected }}>
                   {isSelected &&
                   <View style={styles.langCheckBadge}>
-                      <Icon name="check" size={10} color={_tc.rootBg} />
+                      <Icon name="check" size={10} color={_tc.onGold} />
                     </View>
                   }
                   <Text style={styles.langChipScript}>

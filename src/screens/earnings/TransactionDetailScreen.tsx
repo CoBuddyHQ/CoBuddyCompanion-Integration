@@ -118,7 +118,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
             borderTopWidth: 1, borderTopColor: _tc.hairline },
           btnGold: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             borderRadius: radius.md, backgroundColor: _tc.gold },
-          btnGoldText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg },
+          btnGoldText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold },
           penaltyLink: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
             backgroundColor: 'rgba(231,76,60,0.06)', borderRadius: radius.lg,
             borderWidth: 1, borderColor: 'rgba(231,76,60,0.22)', padding: spacing.md, marginBottom: spacing.sm },

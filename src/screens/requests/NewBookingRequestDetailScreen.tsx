@@ -23,7 +23,7 @@ import GlassCard from '../../components/cards/GlassCard';
 import { useRequestStore } from '../../store/slices/requestStore';
 import { useAdminConfig, formatCategoryLabel, formatVenueLocation } from '../../config/adminValues';
 import { copyBookingIdToClipboard, formatPublicBookingId } from '../../utils/bookingRef';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -64,33 +64,47 @@ function trustScoreToStars(score: number): string {
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
 const SectionHeader: React.FC<{title: string;}> = ({ title }) =>
-<Text style={styles.sectionHeader}>{title}</Text>;
+{
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
+      return (<Text style={styles.sectionHeader}>{title}</Text>);
+    };
 
 
 const DetailRow: React.FC<{icon: string;label: string;value: string;valueGold?: boolean;}> = ({
   icon, label, value, valueGold = false
 }) =>
-<View style={styles.detailRow}>
-    <View style={styles.detailIconWrap}>
-      <Icon name={icon as any} size={16} color={colors.textMuted} />
-    </View>
-    <Text style={styles.detailLabel}>{label}</Text>
-    <Text style={[styles.detailValue, valueGold && styles.detailValueGold]}>
-      {value}
-    </Text>
-  </View>;
+{
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
+      return (<View style={styles.detailRow}>
+        <View style={styles.detailIconWrap}>
+          <Icon name={icon as any} size={16} color={_tc.textMuted} />
+        </View>
+        <Text style={styles.detailLabel}>{label}</Text>
+        <Text style={[styles.detailValue, valueGold && styles.detailValueGold]}>
+          {value}
+        </Text>
+      </View>);
+    };
 
 
 const TrustChip: React.FC<{icon: string;label: string;}> = ({ icon, label }) =>
-<View style={styles.trustChip}>
-    <Icon name={icon as any} size={12} color={colors.safetyGreen} />
-    <Text style={styles.trustChipText}>{label}</Text>
-  </View>;
+{
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
+      return (<View style={styles.trustChip}>
+        <Icon name={icon as any} size={12} color={_tc.safetyGreen} />
+        <Text style={styles.trustChipText}>{label}</Text>
+      </View>);
+    };
 
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function NewBookingRequestDetailScreen({ route, navigation }: Props): React.JSX.Element {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   useAdminConfig();
   const requestId: string = route.params?.requestId ?? '';
@@ -117,17 +131,17 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
   if (!request) {
     return (
       <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-        <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+        <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
         <AppHeader title={t("application.request_detail")} showBack />
         <View style={styles.notFoundWrap}>
           {loadingReq ? (
             <>
-              <ActivityIndicator size="large" color={colors.gold} />
+              <ActivityIndicator size="large" color={_tc.gold} />
               <Text style={styles.notFoundTitle}>Loading request...</Text>
             </>
           ) : (
             <>
-              <Icon name="search-off" size={48} color={colors.textMuted} />
+              <Icon name="search-off" size={48} color={_tc.textMuted} />
               <Text style={styles.notFoundTitle}>{t("application.request_not_found")}</Text>
               <Text style={styles.notFoundSub}>{t("application.this_request_may_have_expired_or_been_re")}
 
@@ -154,7 +168,7 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader
         title={t("application.request_detail")}
         showBack
@@ -169,7 +183,7 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
         {/* ── Expiry banner ── */}
         {isExpiringSoon &&
         <View style={styles.expiryBanner}>
-            <Icon name="timer" size={14} color={colors.softWarning} />
+            <Icon name="timer" size={14} color={_tc.softWarning} />
             <Text style={styles.expiryBannerText}>
               {t("application.expiring_in")}{' '}
               {minsLeft} {t("application.min_review_quickly_to_confirm")}
@@ -201,7 +215,7 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
               <Text style={styles.matchPct}>{matchScore}{t("content.requests.NewBookingRequestDetailScreen.text_2")}</Text>
               <Text style={styles.matchLabel}>{t("application.match")}</Text>
             </View>
-            <Icon name="chevron-right" size={18} color={colors.textMuted} style={{ marginLeft: 4 }} />
+            <Icon name="chevron-right" size={18} color={_tc.textMuted} style={{ marginLeft: 4 }} />
           </TouchableOpacity>
 
           <View style={styles.chipRow}>
@@ -228,7 +242,7 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
               <>
                 <View style={styles.detailRow}>
                   <View style={styles.detailIconWrap}>
-                    <Icon name="confirmation-number" size={16} color={colors.gold} />
+                    <Icon name="confirmation-number" size={16} color={_tc.gold} />
                   </View>
                   <Text style={styles.detailLabel}>Booking ID</Text>
                   <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
@@ -245,10 +259,10 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
                             setTimeout(() => setCopiedRef(false), 2000);
                           }
                         }}
-                        style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, borderWidth: 1, borderColor: colors.goldDim }}
+                        style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, borderWidth: 1, borderColor: _tc.goldDim }}
                       >
-                        <Icon name={copiedRef ? 'check' : 'content-copy'} size={13} color={colors.gold} />
-                        <Text style={{ fontSize: 11, fontFamily: fontFamily.interSemiBold, color: colors.gold }}>
+                        <Icon name={copiedRef ? 'check' : 'content-copy'} size={13} color={_tc.gold} />
+                        <Text style={{ fontSize: 11, fontFamily: fontFamily.interSemiBold, color: _tc.gold }}>
                           {copiedRef ? 'Copied' : 'Copy'}
                         </Text>
                       </TouchableOpacity>
@@ -301,13 +315,13 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
           <SectionHeader title={t("application.venue")} />
           <View style={styles.venueRow}>
             <View style={styles.venueIconWrap}>
-              <Icon name="storefront" size={20} color={colors.gold} />
+              <Icon name="storefront" size={20} color={_tc.gold} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.venueName}>{venue.name}</Text>
               <Text style={styles.venueType}>{venue.venueType}</Text>
               <View style={styles.venueApprovedRow}>
-                <Icon name="check-circle" size={12} color={colors.safetyGreen} />
+                <Icon name="check-circle" size={12} color={_tc.safetyGreen} />
                 <Text style={styles.venueApproved}>{t("application.cobuddy_approved_venue")}</Text>
               </View>
               {venue.landmark ?
@@ -332,7 +346,7 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
            ══════════════════════════════════════════ */}
         <View style={styles.safetyCard}>
           <View style={styles.safetyIconWrap}>
-            <Icon name="shield" size={22} color={colors.safetyGreen} />
+            <Icon name="shield" size={22} color={_tc.safetyGreen} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.safetyTitle}>{t("application.your_safety_is_our_priority")}</Text>
@@ -356,7 +370,7 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
             onPress={() => navigation.navigate(Routes.BOOKING_ACCEPT_CONFIRMATION, { requestId })}
             activeOpacity={0.8}
             accessibilityLabel={t("application.accessibility_accept_request")}>
-            <Icon name="check" size={18} color={colors.rootBg} style={{ marginRight: 6 }} />
+            <Icon name="check" size={18} color={_tc.onGold} style={{ marginRight: 6 }} />
             <Text style={styles.btnAcceptText}>{t("application.accept")}</Text>
           </TouchableOpacity>
 
@@ -373,14 +387,14 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
               onPress={() => navigation.navigate(Routes.SUGGEST_DIFFERENT_TIME, { requestId })}
               activeOpacity={0.75}
               accessibilityLabel={t("application.accessibility_suggest_time")}>
-              <Icon name="schedule" size={15} color={colors.gold} style={{ marginRight: 4 }} />
+              <Icon name="schedule" size={15} color={_tc.gold} style={{ marginRight: 4 }} />
               <Text style={styles.btnSuggestText}>{t("application.suggest_time")}</Text>
             </TouchableOpacity>
           </View>
         </View>
       ) : (
         <View style={styles.footer}>
-          <Text style={{ color: colors.textMuted, fontSize: 13, textAlign: 'center', marginBottom: 8 }}>
+          <Text style={{ color: _tc.textMuted, fontSize: 13, textAlign: 'center', marginBottom: 8 }}>
             Status: {String((request as any).status || 'closed').replace(/_/g, ' ').toUpperCase()}
           </Text>
           <TouchableOpacity
@@ -400,8 +414,8 @@ export default NewBookingRequestDetailScreen;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
+const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: _tc.rootBg },
   scroll: { flex: 1 },
   scrollContent: {
     paddingHorizontal: spacing.lg,
@@ -424,7 +438,7 @@ const styles = StyleSheet.create({
   expiryBannerText: {
     fontFamily: fontFamily.interMedium,
     fontSize: 13,
-    color: colors.softWarning,
+    color: _tc.softWarning,
     marginLeft: 8,
     flex: 1
   },
@@ -436,7 +450,7 @@ const styles = StyleSheet.create({
   sectionHeader: {
     fontFamily: fontFamily.playfairSemiBold,
     fontSize: 15,
-    color: colors.gold,
+    color: _tc.gold,
     marginBottom: spacing.md
   },
 
@@ -450,9 +464,9 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: colors.elevatedSurface,
+    backgroundColor: _tc.elevatedSurface,
     borderWidth: 1.5,
-    borderColor: colors.border,
+    borderColor: _tc.border,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0
@@ -460,7 +474,7 @@ const styles = StyleSheet.create({
   customerAvatarText: {
     fontFamily: fontFamily.interBold,
     fontSize: 16,
-    color: colors.gold
+    color: _tc.gold
   },
   customerInfo: {
     flex: 1,
@@ -469,23 +483,23 @@ const styles = StyleSheet.create({
   customerName: {
     fontFamily: fontFamily.interBold,
     fontSize: 16,
-    color: colors.textPrimary
+    color: _tc.textPrimary
   },
   customerRating: {
     fontFamily: fontFamily.interMedium,
     fontSize: 13,
-    color: colors.gold,
+    color: _tc.gold,
     marginTop: 2
   },
   customerSince: {
     fontFamily: fontFamily.interRegular,
     fontSize: 12,
-    color: colors.textMuted,
+    color: _tc.textMuted,
     marginTop: 2
   },
   matchBadge: {
     alignItems: 'center',
-    backgroundColor: colors.goldSubtle,
+    backgroundColor: _tc.goldSubtle,
     borderWidth: 1,
     borderColor: 'rgba(214,168,79,0.30)',
     borderRadius: radius.md,
@@ -495,12 +509,12 @@ const styles = StyleSheet.create({
   matchPct: {
     fontFamily: fontFamily.interBold,
     fontSize: 18,
-    color: colors.gold
+    color: _tc.gold
   },
   matchLabel: {
     fontFamily: fontFamily.interRegular,
     fontSize: 10,
-    color: colors.textMuted
+    color: _tc.textMuted
   },
   chipRow: {
     flexDirection: 'row',
@@ -509,7 +523,7 @@ const styles = StyleSheet.create({
   trustChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.safetyGreenSubtle,
+    backgroundColor: _tc.safetyGreenSubtle,
     borderWidth: 1,
     borderColor: 'rgba(109,214,165,0.30)',
     borderRadius: radius.full,
@@ -521,7 +535,7 @@ const styles = StyleSheet.create({
   trustChipText: {
     fontFamily: fontFamily.interMedium,
     fontSize: 11,
-    color: colors.safetyGreen,
+    color: _tc.safetyGreen,
     marginLeft: 5
   },
 
@@ -539,24 +553,24 @@ const styles = StyleSheet.create({
   detailLabel: {
     fontFamily: fontFamily.interRegular,
     fontSize: 13,
-    color: colors.textMuted,
+    color: _tc.textMuted,
     width: 100
   },
   detailValue: {
     fontFamily: fontFamily.interSemiBold,
     fontSize: 13,
-    color: colors.textPrimary,
+    color: _tc.textPrimary,
     flex: 1,
     textAlign: 'right'
   },
   detailValueGold: {
     fontFamily: fontFamily.interBold,
     fontSize: 16,
-    color: colors.gold
+    color: _tc.gold
   },
   rowDivider: {
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: _tc.subtleTint,
     marginVertical: spacing.sm
   },
 
@@ -569,9 +583,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.elevatedSurface,
+    backgroundColor: _tc.elevatedSurface,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: _tc.border,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: spacing.md,
@@ -580,12 +594,12 @@ const styles = StyleSheet.create({
   venueName: {
     fontFamily: fontFamily.interBold,
     fontSize: 14,
-    color: colors.textPrimary
+    color: _tc.textPrimary
   },
   venueType: {
     fontFamily: fontFamily.interRegular,
     fontSize: 12,
-    color: colors.textMuted,
+    color: _tc.textMuted,
     marginTop: 2
   },
   venueApprovedRow: {
@@ -596,12 +610,12 @@ const styles = StyleSheet.create({
   venueApproved: {
     fontFamily: fontFamily.interMedium,
     fontSize: 11,
-    color: colors.safetyGreen
+    color: _tc.safetyGreen
   },
   venueLandmark: {
     fontFamily: fontFamily.interRegular,
     fontSize: 11,
-    color: colors.textMuted,
+    color: _tc.textMuted,
     marginTop: 2
   },
 
@@ -609,7 +623,7 @@ const styles = StyleSheet.create({
   customerNote: {
     fontFamily: fontFamily.interRegular,
     fontSize: 14,
-    color: colors.textSecondary,
+    color: _tc.textSecondary,
     lineHeight: 22,
     fontStyle: 'italic'
   },
@@ -637,13 +651,13 @@ const styles = StyleSheet.create({
   safetyTitle: {
     fontFamily: fontFamily.interBold,
     fontSize: 13,
-    color: colors.safetyGreen,
+    color: _tc.safetyGreen,
     marginBottom: 4
   },
   safetyBody: {
     fontFamily: fontFamily.interRegular,
     fontSize: 12,
-    color: colors.textSecondary,
+    color: _tc.textSecondary,
     lineHeight: 18
   },
 
@@ -657,13 +671,13 @@ const styles = StyleSheet.create({
   notFoundTitle: {
     fontFamily: fontFamily.interBold,
     fontSize: 18,
-    color: colors.textPrimary,
+    color: _tc.textPrimary,
     marginTop: spacing.lg
   },
   notFoundSub: {
     fontFamily: fontFamily.interRegular,
     fontSize: 14,
-    color: colors.textMuted,
+    color: _tc.textMuted,
     textAlign: 'center',
     marginTop: spacing.sm,
     lineHeight: 21
@@ -674,12 +688,12 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.border
+    borderColor: _tc.border
   },
   notFoundBtnText: {
     fontFamily: fontFamily.interSemiBold,
     fontSize: 14,
-    color: colors.textPrimary
+    color: _tc.textPrimary
   },
 
   // Footer action bar
@@ -687,9 +701,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     paddingBottom: spacing.xl,
-    backgroundColor: colors.rootBg,
+    backgroundColor: _tc.rootBg,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.07)',
+    borderTopColor: _tc.hairline,
     gap: spacing.md
   },
   footerSecondaryRow: {
@@ -703,12 +717,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.md,
-    backgroundColor: colors.gold
+    backgroundColor: _tc.gold
   },
   btnAcceptText: {
     fontFamily: fontFamily.interBold,
     fontSize: 15,
-    color: colors.rootBg
+    color: _tc.onGold
   },
   btnSuggest: {
     flex: 1,
@@ -724,7 +738,7 @@ const styles = StyleSheet.create({
   btnSuggestText: {
     fontFamily: fontFamily.interSemiBold,
     fontSize: 13,
-    color: colors.gold
+    color: _tc.gold
   },
   btnDecline: {
     flex: 1,
@@ -738,6 +752,6 @@ const styles = StyleSheet.create({
   btnDeclineText: {
     fontFamily: fontFamily.interSemiBold,
     fontSize: 14,
-    color: colors.softWarning
+    color: _tc.softWarning
   }
 });

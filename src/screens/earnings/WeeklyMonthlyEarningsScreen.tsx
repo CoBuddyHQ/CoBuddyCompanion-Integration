@@ -164,7 +164,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           tab: {flex: 1, paddingVertical: 10, borderRadius: radius.lg, alignItems: 'center'},
           tabActive: {backgroundColor: _tc.gold},
           tabText: {fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textMuted},
-          tabTextActive: {color: _tc.rootBg},
+          tabTextActive: {color: _tc.onGold},
           chartCard: {backgroundColor: _tc.cardSurface, borderRadius: radius.xl, padding: spacing.lg,
             borderWidth: 1, borderColor: _tc.hairline, marginBottom: spacing.md},
           chartTitle: {fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.textMuted,

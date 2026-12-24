@@ -112,7 +112,7 @@ export function CompanionProfileScreen(): React.JSX.Element {
               ══════════════════════════════════════════ */}
         <View style={styles.heroSection}>
           {/* Cover gradient */}
-          <View style={[styles.coverGradient, { backgroundColor: '#0D1B2E' }]}>
+          <View style={[styles.coverGradient, { backgroundColor: _tc.secondaryBg, borderBottomWidth: 1, borderBottomColor: _tc.borderSurface }]}>
             {/* Decorative pattern dots */}
             <View style={styles.coverDot1} />
             <View style={styles.coverDot2} />
@@ -253,9 +253,9 @@ export function CompanionProfileScreen(): React.JSX.Element {
             contentContainerStyle={styles.galleryScroll}>
               {galleryPhotos.length > 0 ? (
                 galleryPhotos.map((photoUrl, i) => (
-                  <View key={photoUrl + i} style={[styles.galleryThumb, failedGallery[i] && { backgroundColor: '#1E2D45' }]}>
+                  <View key={photoUrl + i} style={[styles.galleryThumb, failedGallery[i] && { backgroundColor: _tc.elevatedSurface }]}>
                     {failedGallery[i] ? (
-                      <Icon name="image" size={24} color="rgba(255,255,255,0.28)" />
+                      <Icon name="image" size={24} color={_tc.textMuted} />
                     ) : (
                       <Image
                         source={{ uri: photoUrl }}
@@ -267,8 +267,8 @@ export function CompanionProfileScreen(): React.JSX.Element {
                   </View>
                 ))
               ) : (
-                <View style={[styles.galleryThumb, { backgroundColor: '#1E2D45' }]}>
-                  <Icon name="image" size={24} color="rgba(255,255,255,0.2)" />
+                <View style={[styles.galleryThumb, { backgroundColor: _tc.elevatedSurface }]}>
+                  <Icon name="image" size={24} color={_tc.textMuted} />
                   <Text style={styles.galleryThumbLabel}>{t('profile.no_photos')}</Text>
                 </View>
               )}
@@ -559,7 +559,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             overflow: 'hidden'
           },
           galleryThumbLabel: {
-            fontFamily: fontFamily.interRegular, fontSize: 10, color: 'rgba(255,255,255,0.30)',
+            fontFamily: fontFamily.interRegular, fontSize: 10, color: _tc.textMuted,
             marginTop: 4
           },
           galleryAddThumb: {

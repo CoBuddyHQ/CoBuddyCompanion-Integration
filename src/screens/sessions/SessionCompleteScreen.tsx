@@ -129,7 +129,7 @@ export function SessionCompleteScreen({ route }: Props): React.JSX.Element {
         {/* ── Hero ── */}
         <Animated.View style={[styles.heroWrap, { transform: [{ scale: scaleAnim }], opacity: opacityAnim }]}>
           <View style={[styles.heroCircle, !isNormalCompletion && { backgroundColor: _tc.softWarning }]}>
-            <Icon name={isNormalCompletion ? 'star' : 'info-outline'} size={52} color={_tc.rootBg} />
+            <Icon name={isNormalCompletion ? 'star' : 'info-outline'} size={52} color={_tc.onGold} />
           </View>
           <View style={styles.heroBadge}>
             <Icon name={isNormalCompletion ? 'check' : 'schedule'} size={14} color={isNormalCompletion ? _tc.safetyGreen : _tc.softWarning} />
@@ -224,7 +224,7 @@ export function SessionCompleteScreen({ route }: Props): React.JSX.Element {
             onPress={() => navigation.navigate(Routes.CUSTOMER_RATING_FEEDBACK, { sessionId })}
             activeOpacity={0.85}
             accessibilityLabel={t("accessibility.rate_customer")}>
-            <Icon name="star" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+            <Icon name="star" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
             <Text style={styles.btnPrimaryText}> {t('sessions.rate_customer')} </Text>
           </TouchableOpacity>
 
@@ -338,7 +338,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             borderRadius: radius.md, backgroundColor: _tc.gold, marginBottom: spacing.md
           },
-          btnPrimaryText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg },
+          btnPrimaryText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold },
           btnSecondary: { height: 44, alignItems: 'center', justifyContent: 'center' },
           btnSecondaryText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.textMuted }
         });

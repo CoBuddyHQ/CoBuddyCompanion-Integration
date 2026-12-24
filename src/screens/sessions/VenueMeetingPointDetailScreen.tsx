@@ -144,7 +144,7 @@ export function VenueMeetingPointDetailScreen(): React.JSX.Element {
       {!isTerminalSession && (
         <View style={styles.stickyBar}>
           <TouchableOpacity accessibilityRole="button" style={styles.directionsBtn} onPress={handleDirections} activeOpacity={0.85}>
-            <Icon name="navigation" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+            <Icon name="navigation" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
             <Text style={styles.directionsBtnText}> {t('sessions.get_directions')} </Text>
           </TouchableOpacity>
         </View>
@@ -179,7 +179,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
 
           mapPlaceholder: {
             height: 200, borderRadius: radius.xl, overflow: 'hidden',
-            backgroundColor: '#0D1B2E',
+            backgroundColor: _tc.secondaryBg,
             borderWidth: 1, borderColor: _tc.hairline,
             marginBottom: spacing.md, position: 'relative',
             alignItems: 'center', justifyContent: 'center'
@@ -212,5 +212,5 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             borderRadius: radius.md, backgroundColor: _tc.gold
           },
-          directionsBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+          directionsBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold }
         });

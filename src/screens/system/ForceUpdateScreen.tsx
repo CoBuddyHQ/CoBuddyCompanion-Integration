@@ -75,7 +75,7 @@ export function ForceUpdateScreen(): React.JSX.Element {
         {/* CTA */}
         <TouchableOpacity accessibilityRole="button" style={s.updateBtn} activeOpacity={0.85}
         onPress={() => Linking.openURL(storeUrl).catch(() => {})}>
-          <Icon name="system-update" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="system-update" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
           <Text style={s.updateBtnText}> {t('system.update_now')} </Text>
         </TouchableOpacity>
 
@@ -105,6 +105,6 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           featureIconWrap: { width: 28, height: 28, borderRadius: radius.sm, backgroundColor: 'rgba(109,214,165,0.10)', borderWidth: 1, borderColor: 'rgba(109,214,165,0.22)', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1 },
           featureText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, flex: 1, lineHeight: 19 },
           updateBtn: { width: '100%', height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: _tc.gold, borderRadius: radius.md, marginBottom: spacing.sm },
-          updateBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg },
+          updateBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold },
           footerNote: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, textAlign: 'center' }
         });

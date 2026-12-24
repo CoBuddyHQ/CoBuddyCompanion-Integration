@@ -88,7 +88,7 @@ export function AccountUnderManualReviewScreen(): React.JSX.Element {
         {/* CTAs */}
         <TouchableOpacity accessibilityRole="button" style={s.dashBtn} activeOpacity={0.85}
         onPress={() => navigation.navigate('MainApp', { screen: 'DashboardTab' })}>
-          <Icon name="dashboard" size={17} color={_tc.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="dashboard" size={17} color={_tc.onGold} style={{ marginRight: 8 }} />
           <Text style={s.dashBtnText}> {t('account.go_to_dashboard')} </Text>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" style={s.supportBtn} activeOpacity={0.75}
@@ -125,7 +125,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           infoText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textSecondary, flex: 1, lineHeight: 18 },
           dashBtn: { width: '100%', height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             backgroundColor: _tc.gold, borderRadius: radius.md, marginBottom: spacing.sm },
-          dashBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg },
+          dashBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold },
           supportBtn: { width: '100%', height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(214,168,79,0.40)',
             backgroundColor: 'rgba(214,168,79,0.06)' },

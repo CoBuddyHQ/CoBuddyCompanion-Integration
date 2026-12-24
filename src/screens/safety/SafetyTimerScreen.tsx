@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -32,6 +32,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const fmt = (s: number) => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
 
 export function SafetyTimerScreen(): React.JSX.Element {
+    const s = useThemedStyles(_create_s);
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
   const { t } = useTranslation();
 
   const navigation = useNavigation<any>();
@@ -106,7 +108,7 @@ export function SafetyTimerScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
       <AppHeader title={t('safety.safety_timer')} showBack
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
@@ -114,7 +116,7 @@ export function SafetyTimerScreen(): React.JSX.Element {
 
         {/* Explanation */}
         <View style={s.infoCard}>
-          <Icon name="info" size={16} color={colors.gold} style={{ flexShrink: 0, marginTop: 1 }} />
+          <Icon name="info" size={16} color={_tc.gold} style={{ flexShrink: 0, marginTop: 1 }} />
           <Text style={s.infoText}>
              {t('safety.set_a_timer_if_you_don_t_check_in_before_it_ends_cobuddy_will_automatically_alert_your_emergency_contacts')} </Text>
         </View>
@@ -145,7 +147,7 @@ export function SafetyTimerScreen(): React.JSX.Element {
         {/* Cancel link when running */}
         {running &&
         <TouchableOpacity accessibilityRole="button" style={s.cancelLink} onPress={handleCancel} activeOpacity={0.7}>
-            <Icon name="timer-off" size={14} color={colors.softWarning} />
+            <Icon name="timer-off" size={14} color={_tc.softWarning} />
             <Text style={s.cancelLinkText}> {t('safety.cancel_timer')} </Text>
           </TouchableOpacity>
         }
@@ -159,7 +161,7 @@ export function SafetyTimerScreen(): React.JSX.Element {
           style={[s.btn, running && s.btnDisabled]}
           onPress={handleStart} disabled={running}
           activeOpacity={0.85} accessibilityLabel={t("accessibility.start_safety_timer")}>
-          <Icon name="timer" size={18} color={running ? colors.textMuted : colors.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="timer" size={18} color={running ? _tc.textMuted : _tc.onGold} style={{ marginRight: 8 }} />
           <Text style={[s.btnText, running && s.btnTextDisabled]}>
             {running ? t('safety.timer_running', { defaultValue: 'Timer Running…' }) : t('safety.start_timer', { defaultValue: 'Start Timer' })}
           </Text>
@@ -170,43 +172,43 @@ export function SafetyTimerScreen(): React.JSX.Element {
 }
 export default SafetyTimerScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: _tc.rootBg },
   scroll: { flex: 1 },
   content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
 
   infoCard: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm,
     backgroundColor: 'rgba(214,168,79,0.07)', borderRadius: radius.md,
     borderWidth: 1, borderColor: 'rgba(214,168,79,0.18)', padding: spacing.md, marginBottom: spacing.lg },
-  infoText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary, flex: 1, lineHeight: 19 },
+  infoText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary, flex: 1, lineHeight: 19 },
 
-  sectionTitle: { fontFamily: fontFamily.interBold, fontSize: 12, color: colors.textMuted,
+  sectionTitle: { fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.textMuted,
     textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.sm },
 
   presetsRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.xl },
   presetPill: { flex: 1, alignItems: 'center', paddingVertical: 10,
-    borderRadius: radius.xl, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.cardSurface },
-  presetPillActive: { borderColor: colors.gold, backgroundColor: 'rgba(214,168,79,0.10)' },
+    borderRadius: radius.xl, borderWidth: 1.5, borderColor: _tc.border, backgroundColor: _tc.cardSurface },
+  presetPillActive: { borderColor: _tc.gold, backgroundColor: 'rgba(214,168,79,0.10)' },
   presetPillDisabled: { opacity: 0.45 },
-  presetLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: colors.textMuted },
-  presetLabelActive: { color: colors.gold },
+  presetLabel: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.textMuted },
+  presetLabelActive: { color: _tc.gold },
 
   timerWrap: { alignItems: 'center', paddingVertical: spacing.xl },
-  timerText: { fontFamily: fontFamily.playfairBold, fontSize: 72, color: colors.gold, letterSpacing: 4 },
+  timerText: { fontFamily: fontFamily.playfairBold, fontSize: 72, color: _tc.gold, letterSpacing: 4 },
   activePill: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.md,
     backgroundColor: 'rgba(109,214,165,0.12)', borderRadius: radius.full,
     borderWidth: 1, borderColor: 'rgba(109,214,165,0.25)', paddingHorizontal: 12, paddingVertical: 5 },
-  activeDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.safetyGreen },
-  activePillText: { fontFamily: fontFamily.interBold, fontSize: 12, color: colors.safetyGreen },
+  activeDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: _tc.safetyGreen },
+  activePillText: { fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.safetyGreen },
 
   cancelLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingBottom: spacing.md },
-  cancelLinkText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: colors.softWarning },
+  cancelLinkText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, color: _tc.softWarning },
 
   bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' },
+    borderTopWidth: 1, borderTopColor: _tc.hairline },
   btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold },
-  btnDisabled: { backgroundColor: colors.cardSurface },
-  btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg },
-  btnTextDisabled: { color: colors.textMuted }
+    borderRadius: radius.md, backgroundColor: _tc.gold },
+  btnDisabled: { backgroundColor: _tc.cardSurface },
+  btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold },
+  btnTextDisabled: { color: _tc.textMuted }
 });

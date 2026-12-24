@@ -136,7 +136,7 @@ const EligibilityConfirmationScreen: React.FC<Props> = ({ navigation }) => {
                     <Icon
                       name={checked ? 'check-circle' : item.icon}
                       size={20}
-                      color={checked ? _tc.rootBg : _tc.gold} />
+                      color={checked ? _tc.onGold : _tc.gold} />
                     
                   </View>
                   {/* Text */}

@@ -78,7 +78,7 @@ export function AccountDeactivatedScreen(): React.JSX.Element {
             activeOpacity={0.85}
             onPress={() => navigation.navigate(Routes.ACCOUNT_REACTIVATION_REQUEST)}
           >
-            <Icon name="send" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+            <Icon name="send" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
             <Text style={s.exitBtnText}>{latestAppeal ? 'View Appeal Status' : 'Request Reactivation'}</Text>
           </TouchableOpacity>
         ) : null}
@@ -89,7 +89,7 @@ export function AccountDeactivatedScreen(): React.JSX.Element {
           await clearAccountStatus();
           await logout().catch(() => {});
         }}>
-          <Icon name="login" size={18} color={appealEligible ? _tc.textPrimary : _tc.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="login" size={18} color={appealEligible ? _tc.textPrimary : _tc.onGold} style={{ marginRight: 8 }} />
           <Text style={[s.exitBtnText, appealEligible ? { color: _tc.textPrimary } : null]}> {t('account.exit_to_login')} </Text>
         </TouchableOpacity>
 
@@ -122,7 +122,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           noteBold: { fontFamily: fontFamily.interBold, color: _tc.gold },
           exitBtn: { width: '100%', height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             backgroundColor: _tc.gold, borderRadius: radius.md, marginBottom: spacing.md },
-          exitBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg },
+          exitBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold },
           helpText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, textAlign: 'center' },
           helpEmail: { fontFamily: fontFamily.interBold, color: _tc.gold }
         });

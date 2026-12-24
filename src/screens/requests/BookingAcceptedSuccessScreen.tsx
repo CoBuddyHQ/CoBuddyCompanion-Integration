@@ -109,7 +109,7 @@ export function BookingAcceptedSuccessScreen({ route }: Props): React.JSX.Elemen
         {/* ── Hero ── */}
         <Animated.View style={[styles.heroWrap, { transform: [{ scale: scaleAnim }], opacity: opacityAnim }]}>
           <View style={styles.checkCircle}>
-            <Icon name="check" size={52} color={_tc.rootBg} />
+            <Icon name="check" size={52} color={_tc.onGold} />
           </View>
           <View style={styles.heroBadge}>
             <Icon name="star" size={14} color={_tc.gold} />
@@ -168,7 +168,7 @@ export function BookingAcceptedSuccessScreen({ route }: Props): React.JSX.Elemen
             onPress={handleGoToUpcoming}
             activeOpacity={0.85}
             accessibilityLabel={t("accessibility.go_to_upcoming_sessions")}>
-            <Icon name="event-available" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+            <Icon name="event-available" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
             <Text style={styles.btnPrimaryText}>{t("application.go_to_upcoming_sessions")}</Text>
           </TouchableOpacity>
 
@@ -306,7 +306,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           btnPrimaryText: {
             fontFamily: fontFamily.interBold,
             fontSize: 15,
-            color: _tc.rootBg
+            color: _tc.onGold
           },
           btnSecondary: {
             height: 44,

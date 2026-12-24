@@ -203,7 +203,7 @@ export function ArrivalCheckInScreen({ route, navigation }: Props): React.JSX.El
           disabled={!canStart}
           activeOpacity={0.85}
           accessibilityLabel={t("accessibility.start_session")}>
-          <Icon name="play-arrow" size={20} color={canStart ? _tc.rootBg : _tc.textMuted}
+          <Icon name="play-arrow" size={20} color={canStart ? _tc.onGold : _tc.textMuted}
           style={{ marginRight: 8 }} />
           <Text style={[styles.btnStartText, (!canStart || starting) && styles.btnStartTextDisabled]}>
              {starting ? t('alerts.processing', 'Verifying...') : t('sessions.verify_start_session')} </Text>
@@ -269,7 +269,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             borderRadius: radius.md, backgroundColor: _tc.safetyGreen, marginBottom: spacing.sm
           },
-          btnStartText: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.rootBg },
+          btnStartText: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.onGold },
           btnDisabled: { backgroundColor: _tc.elevatedSurface },
           btnStartTextDisabled: { color: _tc.textMuted },
           footerNote: { fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, textAlign: 'center' }

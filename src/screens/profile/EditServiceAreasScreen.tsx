@@ -6,7 +6,7 @@ import { View, Text, FlatList, TouchableOpacity, TextInput, StyleSheet, StatusBa
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
-import { colors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -24,9 +24,15 @@ const ALL_AREAS = ["Bandra", "Andheri", "Colaba", "Juhu", "Powai", "Dadar", "Kur
 
 // Nested component extraction: ItemSeparator was defined inside EditServiceAreasScreen render.
 // It uses no parent state/props (only global `s.sep` style). Extracted to module level.
-const ItemSeparator = () => <View style={s.sep} />;
+const ItemSeparator = () => {
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const s = useThemedStyles(_create_s);
+  return (<View style={s.sep} />);
+};
 
 export function EditServiceAreasScreen(): React.JSX.Element {
+    const s = useThemedStyles(_create_s);
+    const { colors: _tc, isDark: _isDark } = useThemeColors();
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
 
@@ -94,24 +100,24 @@ export function EditServiceAreasScreen(): React.JSX.Element {
           <Text style={[s.rowLabel, active && s.rowLabelActive]}>{item}</Text>
         </View>
         <Icon name={active ? 'check-circle' : 'radio-button-unchecked'}
-        size={22} color={active ? colors.gold : colors.textMuted} />
+        size={22} color={active ? _tc.gold : _tc.textMuted} />
       </TouchableOpacity>);
 
   };
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.rootBg} />
+      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
 
       <View style={s.header}>
         <TouchableOpacity accessibilityRole="button" onPress={() => navigation.canGoBack() ? navigation.goBack() : undefined}
         style={s.hBtn} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-          <Icon name="arrow-back" size={22} color={colors.textPrimary} />
+          <Icon name="arrow-back" size={22} color={_tc.textPrimary} />
         </TouchableOpacity>
         <Text style={s.hTitle}> {t('profile.service_areas')} </Text>
         <TouchableOpacity accessibilityRole="button" onPress={handleSave} style={s.hBtn} disabled={saving}>
           {saving ? (
-            <ActivityIndicator size="small" color={colors.gold} />
+            <ActivityIndicator size="small" color={_tc.gold} />
           ) : (
             <Text style={s.saveText}>{t('common.save')}</Text>
           )}
@@ -122,21 +128,21 @@ export function EditServiceAreasScreen(): React.JSX.Element {
 
       {/* Search */}
       <View style={[s.searchWrap, focused && s.searchFocused]}>
-        <Icon name="search" size={20} color={colors.textMuted} />
+        <Icon name="search" size={20} color={_tc.textMuted} />
         <TextInput style={s.searchInput} value={query} onChangeText={setQuery}
-        placeholder={t('profile.search_areas')} placeholderTextColor={colors.textMuted}
+        placeholder={t('profile.search_areas')} placeholderTextColor={_tc.textMuted}
         onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-        selectionColor={colors.gold} />
+        selectionColor={_tc.gold} />
         {query.length > 0 &&
         <TouchableOpacity accessibilityRole="button" onPress={() => setQuery('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Icon name="cancel" size={18} color={colors.textMuted} />
+            <Icon name="cancel" size={18} color={_tc.textMuted} />
           </TouchableOpacity>
         }
       </View>
 
       {/* Count */}
       <View style={s.selectedBar}>
-        <Icon name="location-on" size={14} color={colors.gold} />
+        <Icon name="location-on" size={14} color={_tc.gold} />
         <Text style={s.selectedText}>
           {selected.length === 0
             ? 'No areas selected yet (up to 8)'
@@ -152,7 +158,7 @@ export function EditServiceAreasScreen(): React.JSX.Element {
       <View style={s.footer}>
         <TouchableOpacity accessibilityRole="button" style={s.mapBtn}
         onPress={() => navigation.navigate(Routes.SERVICE_AREA_MAP)} activeOpacity={0.85}>
-          <Icon name="map" size={18} color={colors.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="map" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
           <Text style={s.mapBtnText}> {t('profile.view_on_map')} </Text>
         </TouchableOpacity>
       </View>
@@ -161,40 +167,40 @@ export function EditServiceAreasScreen(): React.JSX.Element {
 }
 export default EditServiceAreasScreen;
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.rootBg },
+const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: _tc.rootBg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.07)' },
+    borderBottomWidth: 1, borderBottomColor: _tc.hairline },
   hBtn: { minWidth: 48, alignItems: 'center' },
-  hTitle: { fontFamily: fontFamily.interBold, fontSize: 17, color: colors.textPrimary },
-  saveText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.gold },
-  subtitle: { fontFamily: fontFamily.interRegular, fontSize: 13, color: colors.textSecondary,
+  hTitle: { fontFamily: fontFamily.interBold, fontSize: 17, color: _tc.textPrimary },
+  saveText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.gold },
+  subtitle: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary,
     paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.sm },
   searchWrap: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
-    backgroundColor: '#0D1525', borderRadius: radius.xl,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
+    borderWidth: 1.5, borderColor: _tc.borderSurface,
     marginHorizontal: spacing.lg, marginBottom: spacing.sm,
     paddingHorizontal: spacing.md, paddingVertical: 10 },
-  searchFocused: { borderColor: colors.gold },
+  searchFocused: { borderColor: _tc.gold },
   searchInput: { flex: 1, fontFamily: fontFamily.interRegular, fontSize: 14,
-    color: colors.textPrimary, padding: 0 },
+    color: _tc.textPrimary, padding: 0 },
   selectedBar: { flexDirection: 'row', alignItems: 'center', gap: 5,
     paddingHorizontal: spacing.lg, paddingVertical: spacing.sm,
     backgroundColor: 'rgba(214,168,79,0.07)',
     borderBottomWidth: 1, borderBottomColor: 'rgba(214,168,79,0.14)' },
-  selectedText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: colors.gold },
+  selectedText: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.gold },
   list: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing.md },
   rowLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  rowDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.elevatedSurface },
-  rowDotActive: { backgroundColor: colors.gold },
-  rowLabel: { fontFamily: fontFamily.interRegular, fontSize: 15, color: colors.textSecondary },
-  rowLabelActive: { fontFamily: fontFamily.interSemiBold, color: colors.textPrimary },
-  sep: { height: 1, backgroundColor: 'rgba(255,255,255,0.05)' },
+  rowDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: _tc.elevatedSurface },
+  rowDotActive: { backgroundColor: _tc.gold },
+  rowLabel: { fontFamily: fontFamily.interRegular, fontSize: 15, color: _tc.textSecondary },
+  rowLabelActive: { fontFamily: fontFamily.interSemiBold, color: _tc.textPrimary },
+  sep: { height: 1, backgroundColor: _tc.subtleTint },
   footer: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' },
+    borderTopWidth: 1, borderTopColor: _tc.hairline },
   mapBtn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.md, backgroundColor: colors.gold },
-  mapBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: colors.rootBg }
+    borderRadius: radius.md, backgroundColor: _tc.gold },
+  mapBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold }
 });

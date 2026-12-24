@@ -151,7 +151,7 @@ export function AddAvailabilitySlotScreen(): React.JSX.Element {
 
       <View style={s.footer}>
         <TouchableOpacity accessibilityRole="button" style={s.saveBtn} onPress={handleSave} activeOpacity={0.85}>
-          <Icon name="check" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="check" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
           <Text style={s.saveBtnText}> {t('availability.save_availability_slot')} </Text>
         </TouchableOpacity>
       </View>
@@ -196,5 +196,5 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
             borderTopWidth: 1, borderTopColor: _tc.hairline },
           saveBtn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             backgroundColor: _tc.gold, borderRadius: radius.md },
-          saveBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg }
+          saveBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold }
         });

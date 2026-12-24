@@ -99,7 +99,7 @@ export function ExtendSessionRequestScreen(): React.JSX.Element {
           onPress={() => navigation.navigate(Routes.ACTIVE_SESSION, { sessionId })}
           activeOpacity={0.85}
         >
-          <Icon name="arrow-back" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="arrow-back" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
           <Text style={s.btnText}>Back to Active Session</Text>
         </TouchableOpacity>
       </View>
@@ -151,5 +151,5 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) =>
       borderRadius: radius.md,
       backgroundColor: _tc.gold,
     },
-    btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg },
+    btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold },
   });

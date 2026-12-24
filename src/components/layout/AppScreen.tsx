@@ -16,7 +16,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import {SafeAreaView, Edge} from 'react-native-safe-area-context';
-import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
+import {useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import {spacing} from '../../theme/spacing';
 
 interface AppScreenProps {
@@ -42,7 +42,7 @@ const AppScreen: React.FC<AppScreenProps> = ({
   children,
   scrollable = true,
   padded = true,
-  backgroundColor = colors.rootBg,
+  backgroundColor,
   contentStyle,
   onRefresh,
   refreshing = false,
@@ -51,7 +51,8 @@ const AppScreen: React.FC<AppScreenProps> = ({
 }) => {
     const { colors: _tc, isDark: _isDark } = useThemeColors();
     const styles = useThemedStyles(_create_styles);
-  const bg = {backgroundColor};
+  const resolvedBg = backgroundColor ?? _tc.rootBg;
+  const bg = {backgroundColor: resolvedBg};
 
   const inner = scrollable ? (
     <ScrollView
@@ -86,7 +87,7 @@ const AppScreen: React.FC<AppScreenProps> = ({
     <SafeAreaView style={[styles.container, bg]} edges={edges}>
       <StatusBar
         barStyle={_isDark ? 'light-content' : 'dark-content'}
-        backgroundColor={backgroundColor}
+        backgroundColor={resolvedBg}
         translucent={false}
       />
       {avoidKeyboard ? (

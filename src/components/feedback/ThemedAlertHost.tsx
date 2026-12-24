@@ -11,50 +11,24 @@ import {
 } from 'react-native';
 import type { AlertButton, AlertOptions } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { colors } from '../../theme/colors';
+import { useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { radius } from '../../theme/radius';
 import { spacing } from '../../theme/spacing';
 import { ThemedAlertVariant, useThemedAlertStore } from '../../services/alerts/themedAlertStore';
 
-const VARIANT_META: Record<ThemedAlertVariant, { icon: string; accent: string; bg: string; label: string }> = {
-  success: {
-    icon: 'check-circle',
-    accent: colors.safetyGreen,
-    bg: 'rgba(109, 214, 165, 0.14)',
-    label: 'SUCCESS',
-  },
-  error: {
-    icon: 'error-outline',
-    accent: colors.errorRed,
-    bg: 'rgba(224, 82, 82, 0.14)',
-    label: 'ERROR',
-  },
-  danger: {
-    icon: 'warning-amber',
-    accent: colors.softWarning,
-    bg: 'rgba(217, 108, 108, 0.14)',
-    label: 'CONFIRM',
-  },
-  warning: {
-    icon: 'warning-amber',
-    accent: colors.warningAmber,
-    bg: 'rgba(230, 168, 23, 0.14)',
-    label: 'NOTICE',
-  },
-  photo: {
-    icon: 'photo-camera',
-    accent: colors.gold,
-    bg: 'rgba(214, 168, 79, 0.14)',
-    label: 'PROFILE PHOTO',
-  },
-  info: {
-    icon: 'info-outline',
-    accent: colors.gold,
-    bg: 'rgba(214, 168, 79, 0.14)',
-    label: 'KOBUDDY',
-  },
-};
+function getVariantMeta(
+  tc: ThemeColors,
+): Record<ThemedAlertVariant, { icon: string; accent: string; bg: string; label: string }> {
+  return {
+    success: { icon: 'check-circle', accent: tc.safetyGreen, bg: tc.safetyGreenSubtle, label: 'SUCCESS' },
+    error: { icon: 'error-outline', accent: tc.errorRed, bg: tc.errorRedSubtle, label: 'ERROR' },
+    danger: { icon: 'warning-amber', accent: tc.softWarning, bg: tc.softWarningSubtle, label: 'CONFIRM' },
+    warning: { icon: 'warning-amber', accent: tc.warningAmber, bg: tc.warningAmberSubtle, label: 'NOTICE' },
+    photo: { icon: 'photo-camera', accent: tc.gold, bg: tc.goldSubtle, label: 'PROFILE PHOTO' },
+    info: { icon: 'info-outline', accent: tc.gold, bg: tc.goldSubtle, label: 'KOBUDDY' },
+  };
+}
 
 function getButtonIcon(label: string, style?: AlertButton['style']): string | null {
   const lower = label.toLowerCase();
@@ -70,6 +44,8 @@ function getButtonIcon(label: string, style?: AlertButton['style']): string | nu
 }
 
 export const ThemedAlertHost: React.FC = () => {
+  const { colors: tc, isDark } = useThemeColors();
+  const styles = useThemedStyles(createStyles);
   const current = useThemedAlertStore((s) => s.current);
   const dismissCurrent = useThemedAlertStore((s) => s.dismissCurrent);
 
@@ -94,7 +70,7 @@ export const ThemedAlertHost: React.FC = () => {
 
   if (!current) return null;
 
-  const meta = VARIANT_META[current.variant];
+  const meta = getVariantMeta(tc)[current.variant];
   const cancelable = current.options?.cancelable ?? true;
   const buttons = current.buttons;
 
@@ -184,31 +160,31 @@ export const ThemedAlertHost: React.FC = () => {
 
               const btnBg = isPrimary
                 ? current.variant === 'error'
-                  ? colors.errorRed
+                  ? tc.errorRed
                   : current.variant === 'success'
-                    ? colors.safetyGreen
-                    : colors.gold
+                    ? tc.safetyGreen
+                    : tc.gold
                 : isDestructive
-                  ? 'rgba(224, 82, 82, 0.14)'
+                  ? tc.errorRedSubtle
                   : isCancel
                     ? 'transparent'
-                    : colors.elevatedSurface;
+                    : tc.elevatedSurface;
 
               const btnBorder = isPrimary
                 ? 'transparent'
                 : isDestructive
-                  ? 'rgba(224, 82, 82, 0.50)'
+                  ? tc.errorRed
                   : isCancel
-                    ? colors.borderSurface
-                    : colors.border;
+                    ? tc.borderSurface
+                    : tc.border;
 
               const btnTextColor = isPrimary
-                ? colors.onGold
+                ? tc.onGold
                 : isDestructive
-                  ? colors.errorRed
+                  ? tc.errorRed
                   : isCancel
-                    ? colors.textSecondary
-                    : colors.textPrimary;
+                    ? tc.textSecondary
+                    : tc.textPrimary;
 
               return (
                 <TouchableOpacity
@@ -227,7 +203,7 @@ export const ThemedAlertHost: React.FC = () => {
                     <Icon
                       name={btnIcon as any}
                       size={18}
-                      color={isPrimary ? colors.onGold : isDestructive ? colors.errorRed : colors.gold}
+                      color={isPrimary ? tc.onGold : isDestructive ? tc.errorRed : tc.gold}
                     />
                   ) : null}
                   <Text
@@ -250,103 +226,84 @@ export const ThemedAlertHost: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(4, 9, 18, 0.78)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xl,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 360,
-    backgroundColor: colors.cardSurface,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 14 },
-    shadowOpacity: 0.55,
-    shadowRadius: 24,
-    elevation: 24,
-  },
-  accentBar: {
-    height: 3,
-    width: '100%',
-  },
-  header: {
-    alignItems: 'center',
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.sm,
-  },
-  iconWrap: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.sm,
-  },
-  badge: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 10,
-    letterSpacing: 1.2,
-    marginBottom: 4,
-  },
-  title: {
-    fontFamily: fontFamily.interBold,
-    fontSize: 18,
-    color: colors.textPrimary,
-    textAlign: 'center',
-  },
-  messageScroll: {
-    maxHeight: 220,
-    paddingHorizontal: spacing.xl,
-  },
-  messageContent: {
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.md,
-  },
-  message: {
-    fontFamily: fontFamily.interRegular,
-    fontSize: 14,
-    lineHeight: 21,
-    color: colors.textSecondary,
-    textAlign: 'center',
-  },
-  actionsWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.lg,
-    gap: spacing.sm,
-  },
-  actionsRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  button: {
-    minHeight: 48,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 10,
-  },
-  buttonHalf: {
-    flex: 1,
-  },
-  buttonText: {
-    fontFamily: fontFamily.interSemiBold,
-    fontSize: 14,
-    textAlign: 'center',
-  },
-  buttonTextPrimary: {
-    fontFamily: fontFamily.interBold,
-  },
-});
+const createStyles = (tc: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      backgroundColor: isDark ? 'rgba(4, 9, 18, 0.78)' : 'rgba(17, 24, 39, 0.50)',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: spacing.xl,
+    },
+    card: {
+      width: '100%',
+      maxWidth: 360,
+      backgroundColor: tc.cardSurface,
+      borderRadius: radius.xl,
+      borderWidth: 1,
+      overflow: 'hidden',
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 14 },
+      shadowOpacity: isDark ? 0.55 : 0.2,
+      shadowRadius: 24,
+      elevation: 24,
+    },
+    accentBar: { height: 3, width: '100%' },
+    header: {
+      alignItems: 'center',
+      paddingHorizontal: spacing.xl,
+      paddingTop: spacing.xl,
+      paddingBottom: spacing.sm,
+    },
+    iconWrap: {
+      width: 54,
+      height: 54,
+      borderRadius: 27,
+      borderWidth: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: spacing.sm,
+    },
+    badge: {
+      fontFamily: fontFamily.interBold,
+      fontSize: 10,
+      letterSpacing: 1.2,
+      marginBottom: 4,
+    },
+    title: {
+      fontFamily: fontFamily.interBold,
+      fontSize: 18,
+      color: tc.textPrimary,
+      textAlign: 'center',
+    },
+    messageScroll: { maxHeight: 220, paddingHorizontal: spacing.xl },
+    messageContent: { paddingTop: spacing.xs, paddingBottom: spacing.md },
+    message: {
+      fontFamily: fontFamily.interRegular,
+      fontSize: 14,
+      lineHeight: 21,
+      color: tc.textSecondary,
+      textAlign: 'center',
+    },
+    actionsWrap: {
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.sm,
+      paddingBottom: spacing.lg,
+      gap: spacing.sm,
+    },
+    actionsRow: { flexDirection: 'row', gap: spacing.sm },
+    button: {
+      minHeight: 48,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      paddingHorizontal: spacing.md,
+      paddingVertical: 10,
+    },
+    buttonHalf: { flex: 1 },
+    buttonText: { fontFamily: fontFamily.interSemiBold, fontSize: 14, textAlign: 'center' },
+    buttonTextPrimary: { fontFamily: fontFamily.interBold },
+  });

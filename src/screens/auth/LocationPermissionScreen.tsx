@@ -399,7 +399,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           modalCard: {
             width: '100%',
             maxWidth: 360,
-            backgroundColor: '#161B22',
+            backgroundColor: _tc.cardSurface,
             borderRadius: 16,
             borderWidth: 1,
             borderColor: 'rgba(214, 168, 79, 0.35)',
@@ -442,7 +442,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           },
           modalPrimaryBtnText: {
             ...textStyles.labelMd,
-            color: '#0D1117',
+            color: _tc.onGold,
             fontWeight: '700',
           },
           modalGhostBtn: {

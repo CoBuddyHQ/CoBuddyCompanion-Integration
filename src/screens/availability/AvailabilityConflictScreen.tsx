@@ -117,7 +117,7 @@ export function AvailabilityConflictScreen(): React.JSX.Element {
         {/* Primary action — discard new slot and go back */}
         <TouchableOpacity accessibilityRole="button" style={s.discardBtn} activeOpacity={0.85}
         onPress={() => navigation.canGoBack() ? navigation.goBack() : undefined}>
-          <Icon name="close" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="close" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
           <Text style={s.discardBtnText}> {t('availability.discard_new_slot')} </Text>
         </TouchableOpacity>
 
@@ -162,7 +162,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
             textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: spacing.md, alignSelf: 'flex-start' },
           discardBtn: { width: '100%', height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             backgroundColor: _tc.gold, borderRadius: radius.md, marginBottom: spacing.sm },
-          discardBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg },
+          discardBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold },
           cancelBookingBtn: { width: '100%', height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(217,108,108,0.40)',
             backgroundColor: 'rgba(217,108,108,0.06)' },
