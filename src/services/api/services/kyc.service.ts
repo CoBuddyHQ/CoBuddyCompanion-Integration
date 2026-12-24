@@ -173,6 +173,29 @@ export const KycService = {
     return apiPost(Endpoints.KYC.SAVE_UPI, { ...data, maskedUpi });
   },
 
+  verifyUpi: (data: {
+    upiId: string;
+    name?: string;
+    payoutLabel?: string;
+    consentAccepted: boolean;
+  }): Promise<{
+    success: boolean;
+    provider?: string;
+    environment?: 'sandbox' | 'production';
+    isSandbox?: boolean;
+    upiVerified: boolean;
+    sandboxVerified?: boolean;
+    maskedUpi?: string;
+    status?: string;
+    referenceId?: string | null;
+    nameAtBank?: string | null;
+    bankAccountMasked?: string | null;
+    ifsc?: string | null;
+    message?: string;
+    onboardingStatus?: any;
+  }> =>
+    apiPost(Endpoints.KYC.VERIFY_UPI, data),
+
   saveEmergencyContact: (data: any) =>
     apiPost(Endpoints.KYC.SAVE_EMERGENCY, data),
 

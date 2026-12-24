@@ -16,6 +16,7 @@ import AppHeader from '../../components/layout/AppHeader';
 import { useEarningsStore } from '../../store/slices/earningsStore';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { KycService } from '../../services/api/services/kyc.service';
+import { EarningsService, type PayoutConfigResponse } from '../../services/api/services/earnings.service';
 import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
@@ -52,9 +53,14 @@ export function PayoutRequestScreen(): React.JSX.Element {
   const storeLast4 = useApplicationStore((s) => s.bankAccountLast4);
   const bankVerified = useApplicationStore((s) => s.bankVerified);
   const [kycBank, setKycBank] = useState<{ bankName?: string; last4?: string } | null>(null);
+  const [payoutCfg, setPayoutCfg] = useState<PayoutConfigResponse | null>(null);
+  const [payoutMethod, setPayoutMethod] = useState<'bank' | 'upi'>('bank');
 
   useFocusEffect(
     useCallback(() => {
+      EarningsService.getPayoutConfig()
+        .then((cfg) => setPayoutCfg(cfg))
+        .catch(() => {});
       import('../../services/api/client')
         .then(({ apiGet }) =>
           import('../../services/api/endpoints').then(({ Endpoints }) =>
@@ -80,6 +86,11 @@ export function PayoutRequestScreen(): React.JSX.Element {
 
   const bankName = storeBankName || kycBank?.bankName || '';
   const last4 = storeLast4 || kycBank?.last4 || '';
+  const useDemoBalance = Boolean(payoutCfg?.isTestMode && payoutCfg?.dummyBalanceEnabled);
+  const effectiveAvailableBalance =
+    availableBalance > 0 || !useDemoBalance
+      ? availableBalance
+      : payoutCfg?.dummyAvailableBalance ?? 0;
 
   const [amountText, setAmountText] = useState('');
   const [focused, setFocused] = useState(false);
@@ -89,20 +100,20 @@ export function PayoutRequestScreen(): React.JSX.Element {
   const parsedAmount = parseWholeRupees(amountText);
   const numericAmount = parsedAmount ?? 0;
   const invalidFormat = amountText.length > 0 && parsedAmount === null;
-  const exceedsBalance = numericAmount > availableBalance;
+  const exceedsBalance = numericAmount > effectiveAvailableBalance;
   const belowMinimum = parsedAmount !== null && numericAmount < MIN_PAYOUT;
   const isValid = parsedAmount !== null && numericAmount >= MIN_PAYOUT && !exceedsBalance;
 
   // ── Quick fill helpers ──────────────────────────────────────────────────────
   const fillPct = useCallback((pct: number) => {
-    const val = Math.floor(availableBalance * pct);
+    const val = Math.floor(effectiveAvailableBalance * pct);
     setAmountText(String(val));
-  }, [availableBalance]);
+  }, [effectiveAvailableBalance]);
 
   // ── Submit ──────────────────────────────────────────────────────────────────
   const handleRequest = () => {
     if (!isValid || loading) {return;}
-    if (!last4) {
+    if (payoutMethod === 'bank' && !last4 && !useDemoBalance) {
       Alert.alert(
         t('earnings.bank_required_title', { defaultValue: 'Bank Account Required' }),
         t('earnings.bank_required_msg', { defaultValue: 'Please link a verified bank account before requesting a withdrawal.' }),
@@ -113,11 +124,22 @@ export function PayoutRequestScreen(): React.JSX.Element {
       );
       return;
     }
+    if (payoutMethod === 'upi' && !payoutCfg?.upiPayoutsEnabled && !useDemoBalance) {
+      Alert.alert(
+        'UPI Payouts Unavailable',
+        'UPI payouts require RAZORPAYX_UPI_PAYOUTS_ENABLED=true after RazorpayX account eligibility confirmation.',
+      );
+      return;
+    }
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
-      navigation.navigate(Routes.PAYOUT_REVIEW, { amount: numericAmount });
-    }, 800);
+      navigation.navigate(Routes.PAYOUT_REVIEW, {
+        amount: numericAmount,
+        method: payoutMethod,
+        useDemoBalance: availableBalance <= 0 && useDemoBalance,
+      });
+    }, 300);
   };
 
   return (
@@ -139,6 +161,16 @@ export function PayoutRequestScreen(): React.JSX.Element {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled">
 
+          {payoutCfg?.isTestMode && (
+            <View style={{ backgroundColor: 'rgba(245,158,11,0.16)', borderColor: 'rgba(245,158,11,0.45)', borderWidth: 1, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 12, marginBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Icon name="science" size={16} color="#F59E0B" />
+              <Text style={{ color: '#F59E0B', fontFamily: fontFamily.interBold, fontSize: 11, flex: 1 }}>
+                {payoutCfg.testModeLabel || 'TEST MODE – NO REAL TRANSFER'}
+                {useDemoBalance && availableBalance <= 0 ? ' · Using isolated dummy balance' : ''}
+              </Text>
+            </View>
+          )}
+
           {/* ══════════════════════════════════════════
                   BALANCE CARD
                ══════════════════════════════════════════ */}
@@ -152,7 +184,7 @@ export function PayoutRequestScreen(): React.JSX.Element {
               </View>
               <Text style={styles.balanceLabel}> {t('earnings.available_for_withdrawal')} </Text>
             </View>
-            <Text style={styles.balanceAmount}>{fmtINR(availableBalance)}</Text>
+            <Text style={styles.balanceAmount}>{fmtINR(effectiveAvailableBalance)}</Text>
 
             <View style={styles.balancePendingRow}>
               <Icon name="access-time" size={12} color={_tc.textMuted} />
@@ -226,6 +258,52 @@ export function PayoutRequestScreen(): React.JSX.Element {
                 </TouchableOpacity>
               )}
             </View>
+          </View>
+
+          {/* ══════════════════════════════════════════
+                  PAYOUT METHOD (BANK / UPI)
+               ══════════════════════════════════════════ */}
+          <View style={styles.card}>
+            <Text style={styles.cardSectionTitle}>PAYOUT METHOD</Text>
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
+              {(['bank', 'upi'] as const).map((m) => {
+                const active = payoutMethod === m;
+                const upiAllowed = m !== 'upi' || Boolean(payoutCfg?.upiPayoutsEnabled || useDemoBalance);
+                return (
+                  <TouchableOpacity
+                    key={m}
+                    accessibilityRole="button"
+                    onPress={() => upiAllowed && setPayoutMethod(m)}
+                    style={{
+                      flex: 1,
+                      paddingVertical: 10,
+                      paddingHorizontal: 12,
+                      borderRadius: 12,
+                      borderWidth: 1,
+                      borderColor: active ? _tc.gold : _tc.hairline,
+                      backgroundColor: active ? `${_tc.gold}1A` : 'transparent',
+                      opacity: upiAllowed ? 1 : 0.45,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 6,
+                    }}
+                  >
+                    <Icon name={m === 'bank' ? 'account-balance' : 'qr-code-2'} size={16} color={active ? _tc.gold : _tc.textMuted} />
+                    <Text style={{ color: active ? _tc.gold : _tc.textPrimary, fontFamily: fontFamily.interSemiBold, fontSize: 12 }}>
+                      {m === 'bank' ? 'Bank (IMPS/NEFT)' : 'UPI (VPA)'}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+            {payoutMethod === 'upi' && (
+              <Text style={{ color: _tc.textMuted, fontSize: 11, marginTop: 8 }}>
+                {payoutCfg?.maskedUpi
+                  ? `UPI: ${payoutCfg.maskedUpi}${payoutCfg.upiVerified ? ' · Verified' : payoutCfg.upiSandboxVerified ? ' · Sandbox Validated' : ' · Unverified'}`
+                  : 'Verify your UPI ID via Cashfree Secure ID in KYC settings before live payouts.'}
+              </Text>
+            )}
           </View>
 
           {/* ══════════════════════════════════════════

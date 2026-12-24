@@ -84,11 +84,14 @@ export function UPIDetailsScreen({ navigation }: Props): React.JSX.Element {
   const [upiError, setUPIError] = useState<string | null>(null);
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [verifyNotice, setVerifyNotice] = useState<{ tone: 'ok' | 'sandbox' | 'err'; text: string } | null>(null);
 
   const handleUPIChange = useCallback((text: string) => {
     setUPIRaw(text.toLowerCase());
     setUPIError(null);
     setConfirmError(null);
+    setVerifyNotice(null);
   }, []);
 
   const handleConfirmChange = useCallback((text: string) => {
@@ -103,6 +106,58 @@ export function UPIDetailsScreen({ navigation }: Props): React.JSX.Element {
     trimmedUpi === trimmedConfirm &&
     confirmed &&
     !upiError;
+
+  const handleVerifyUpi = useCallback(async () => {
+    if (!confirmed) {
+      Alert.alert(t("alerts.confirmation_required"), 'Please confirm that your UPI ID belongs to you before verifying.');
+      return;
+    }
+    const upiErr = validateUPI(trimmedUpi);
+    if (upiErr) { setUPIError(upiErr); return; }
+    if (trimmedUpi !== trimmedConfirm) {
+      setConfirmError('UPI IDs do not match. Please re-enter.');
+      return;
+    }
+    setIsVerifying(true);
+    setVerifyNotice(null);
+    try {
+      const res = await KycService.verifyUpi({
+        upiId: trimmedUpi,
+        payoutLabel: payoutLabel.trim() || undefined,
+        consentAccepted: true,
+      });
+      const masked = res.maskedUpi || maskUPI(trimmedUpi);
+      setUPI(masked, isPrimary);
+      // Strict sandbox isolation: sandbox validation NEVER promotes live upiVerified.
+      setUPIVerified(Boolean(res.upiVerified && !res.isSandbox));
+      setCurrentStage('upi_details');
+      setUPIRaw('');
+      setUPIConfirm('');
+      if (res.sandboxVerified) {
+        setVerifyNotice({
+          tone: 'sandbox',
+          text: res.message || `SANDBOX ONLY: ${masked} validated (${res.status || 'VALID'}). Does not approve live payouts.`,
+        });
+      } else if (res.upiVerified) {
+        setVerifyNotice({
+          tone: 'ok',
+          text: res.message || `${masked} verified via Cashfree Secure ID.`,
+        });
+      } else {
+        setVerifyNotice({
+          tone: 'err',
+          text: res.message || `UPI verification status: ${res.status || 'UNVERIFIED'}.`,
+        });
+      }
+    } catch (e: any) {
+      setVerifyNotice({
+        tone: 'err',
+        text: e?.message || 'UPI verification failed or provider is unavailable.',
+      });
+    } finally {
+      setIsVerifying(false);
+    }
+  }, [confirmed, trimmedUpi, trimmedConfirm, payoutLabel, isPrimary, setUPI, setUPIVerified, setCurrentStage, t]);
 
   const handleSubmit = useCallback(async () => {
     if (!confirmed) {
@@ -315,14 +370,47 @@ export function UPIDetailsScreen({ navigation }: Props): React.JSX.Element {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      {/* ── CTA Footer ── */}
+          {/* ── CTA Footer ── */}
       <View style={styles.ctaWrap}>
+        {verifyNotice && (
+          <View
+            style={{
+              padding: 10,
+              borderRadius: 10,
+              marginBottom: 8,
+              borderWidth: 1,
+              borderColor:
+                verifyNotice.tone === 'ok'
+                  ? `${_tc.safetyGreen}55`
+                  : verifyNotice.tone === 'sandbox'
+                    ? 'rgba(245,158,11,0.45)'
+                    : 'rgba(239,68,68,0.45)',
+              backgroundColor:
+                verifyNotice.tone === 'ok'
+                  ? `${_tc.safetyGreen}18`
+                  : verifyNotice.tone === 'sandbox'
+                    ? 'rgba(245,158,11,0.14)'
+                    : 'rgba(239,68,68,0.14)',
+            }}
+          >
+            <Text style={{ color: _tc.textPrimary, fontSize: 12, lineHeight: 17 }}>
+              {verifyNotice.text}
+            </Text>
+          </View>
+        )}
+        <ActionButton
+          label={isVerifying ? 'Verifying UPI…' : 'Verify UPI (Cashfree Secure ID)'}
+          onPress={handleVerifyUpi}
+          variant="primary"
+          rightIcon={!isVerifying ? 'verified-user' : undefined}
+          disabled={!canSubmit || isVerifying || isSubmitting}
+          accessibilityLabel="Verify UPI ID with Cashfree Secure ID" />
         <ActionButton
           label={isSubmitting ? t("alerts.processing") : t("content.application_kyc.UPIDetailsContent.CTA_PRIMARY")}
           onPress={handleSubmit}
-          variant="primary"
+          variant="ghost"
           rightIcon={!isSubmitting ? "arrow-forward" : undefined}
-          disabled={!canSubmit || isSubmitting}
+          disabled={!canSubmit || isSubmitting || isVerifying}
           accessibilityLabel={t("accessibility.submit_upi_for_verification")} />
         
         {/* UPI is optional (product rule: UPIDetailsContent.OPTIONAL_NOTE).

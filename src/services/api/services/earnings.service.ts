@@ -9,6 +9,30 @@ import type { EarningsSummary, Transaction, PayoutRecord } from '../../../store/
 
 export interface PayoutRequestDto {
   amount: number;  // INR
+  method?: 'bank' | 'upi';
+  useDemoBalance?: boolean;
+}
+
+export interface PayoutConfigResponse {
+  mode: 'test' | 'live' | 'disabled';
+  isTestMode: boolean;
+  configured: boolean;
+  bankPayoutsEnabled: boolean;
+  upiPayoutsEnabled: boolean;
+  dummyBalanceEnabled: boolean;
+  dummyAvailableBalance: number;
+  bankVerified: boolean;
+  bankSandboxVerified: boolean;
+  upiVerified: boolean;
+  upiSandboxVerified: boolean;
+  bankFundAccountLinked: boolean;
+  upiFundAccountLinked: boolean;
+  maskedBank: string | null;
+  bankName: string | null;
+  maskedUpi: string | null;
+  minimumPayoutAmount: number;
+  testModeLabel: string | null;
+  reason: string | null;
 }
 
 export interface EarningsResponse {
@@ -31,6 +55,9 @@ export const EarningsService = {
   getTransactionDetail: (transactionId: string): Promise<Transaction> =>
     apiGet<Transaction>(buildPath(Endpoints.EARNINGS.TRANSACTION_DETAIL, { transactionId })),
 
+  getPayoutConfig: (): Promise<PayoutConfigResponse> =>
+    apiGet<PayoutConfigResponse>(Endpoints.EARNINGS.PAYOUT_CONFIG),
+
   getPayoutHistory: (): Promise<PayoutRecord[]> =>
     apiGet<PayoutRecord[]>(Endpoints.EARNINGS.PAYOUT_HISTORY),
 
@@ -38,7 +65,13 @@ export const EarningsService = {
     apiGet<PayoutRecord>(buildPath(Endpoints.EARNINGS.PAYOUT_DETAIL, { payoutId })),
 
   requestPayout: (dto: PayoutRequestDto) =>
-    apiPost<PayoutRecord>(Endpoints.EARNINGS.PAYOUT_REQUEST, dto),
+    apiPost<PayoutRecord & { method?: 'bank' | 'upi'; isTestMode?: boolean; dummyBalanceUsed?: boolean; testModeLabel?: string | null }>(Endpoints.EARNINGS.PAYOUT_REQUEST, dto),
+
+  approveTestPayout: (payoutId: string) =>
+    apiPost<PayoutRecord & { isTestMode?: boolean; method?: 'bank' | 'upi'; awaitingWebhook?: boolean; message?: string }>(
+      buildPath(Endpoints.EARNINGS.PAYOUT_APPROVE_TEST, { payoutId }),
+      {},
+    ),
 
   clearEligible: () =>
     apiPost('/companion/earnings/clear-eligible', {}),

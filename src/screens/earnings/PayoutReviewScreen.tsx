@@ -28,6 +28,8 @@ export function PayoutReviewScreen(): React.JSX.Element {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const amount: number = route.params?.amount ?? 0;
+  const method: 'bank' | 'upi' = route.params?.method === 'upi' ? 'upi' : 'bank';
+  const useDemoBalance: boolean = Boolean(route.params?.useDemoBalance);
   const [loading, setLoading] = useState(false);
 
   const submitting = React.useRef(false);
@@ -68,7 +70,7 @@ export function PayoutReviewScreen(): React.JSX.Element {
     submitting.current = true;
     setLoading(true);
     try {
-      const response = await EarningsService.requestPayout({ amount });
+      const response = await EarningsService.requestPayout({ amount, method, useDemoBalance });
       if (!response?.payoutId || !['requested', 'processing', 'completed', 'failed'].includes(response.status)) {
         throw new Error('Payout status unavailable. Check your history before trying again.');
       }
@@ -88,9 +90,9 @@ export function PayoutReviewScreen(): React.JSX.Element {
   };
 
   const details = [
-    { icon: 'account-balance', label: t('content.earnings.PayoutReviewScreen.details.0.label'), value: bankName || 'No Bank Linked' },
-    { icon: 'credit-card', label: t('content.earnings.PayoutReviewScreen.details.1.label'), value: last4 ? `**** **** **** ${last4}` : 'Not linked' },
-    { icon: 'schedule', label: t('content.earnings.PayoutReviewScreen.details.2.label'), value: 'Subject to bank confirmation' },
+    { icon: method === 'upi' ? 'qr-code-2' : 'account-balance', label: method === 'upi' ? 'Method' : t('content.earnings.PayoutReviewScreen.details.0.label'), value: method === 'upi' ? 'RazorpayX UPI Payout' : (bankName || 'No Bank Linked') },
+    { icon: 'credit-card', label: t('content.earnings.PayoutReviewScreen.details.1.label'), value: method === 'upi' ? (useDemoBalance ? 'TEST MODE · UPI' : 'Verified UPI on file') : (last4 ? `**** **** **** ${last4}` : (useDemoBalance ? 'TEST MODE · BANK' : 'Not linked')) },
+    { icon: 'schedule', label: t('content.earnings.PayoutReviewScreen.details.2.label'), value: useDemoBalance ? 'TEST MODE – NO REAL TRANSFER' : 'Approval + webhook confirmation' },
   ] as any[];
 
 

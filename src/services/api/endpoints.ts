@@ -75,6 +75,7 @@ export const Endpoints = {
     SAVE_BANK:              '/companion/kyc/bank',                // POST
     VERIFY_BANK:            '/companion/kyc/bank/verify',         // POST
     SAVE_UPI:               '/companion/kyc/upi',                 // POST
+    VERIFY_UPI:             '/companion/kyc/upi/verify',          // POST
     SAVE_EMERGENCY:         '/companion/kyc/emergency-contact',   // POST
     SAVE_DECLARATION:       '/companion/kyc/declaration',         // POST
     SUBMIT:                 '/companion/kyc/submit',              // POST
@@ -174,7 +175,9 @@ export const Endpoints = {
     TRANSACTIONS:       '/companion/earnings/transactions',                   // GET
     TRANSACTION_DETAIL: '/companion/earnings/transactions/:transactionId',    // GET
     PAYOUT_HISTORY:     '/companion/earnings/payout/history',                 // GET
+    PAYOUT_CONFIG:      '/companion/earnings/payout/config',                  // GET
     PAYOUT_REQUEST:     '/companion/earnings/payout/request',                 // POST
+    PAYOUT_APPROVE_TEST:'/companion/earnings/payout/:payoutId/approve-test',  // POST
     PAYOUT_DETAIL:      '/companion/earnings/payout/:payoutId',               // GET
     INVOICE_LIST:       '/companion/earnings/invoices',                       // GET
     INVOICE_DETAIL:     '/companion/earnings/invoices/:invoiceId',            // GET
