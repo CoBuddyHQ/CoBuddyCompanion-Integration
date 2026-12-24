@@ -206,6 +206,8 @@ export const Routes = {
   DATA_DOWNLOAD: 'CPN_194_DataDownload',
   DELETE_ACCOUNT: 'CPN_195_DeleteAccount',
   BANK_DETAILS: 'CPN_196_BankDetails',
+  IDENTITY_VERIFICATION_STATUS: 'CPN_195_IdentityVerificationStatus',
+  APP_LOCK: 'CPN_APP_LOCK',
   CHANGE_PIN: 'CPN_CHANGE_PIN',
 
   // ─── Account States (CPN-196 → CPN-200) ──────────────────────────────────

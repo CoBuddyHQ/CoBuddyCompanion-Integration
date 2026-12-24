@@ -4,7 +4,12 @@
  */
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
-import { useUIStore } from '../store/slices/uiStore';
+import {
+  useUIStore,
+  TEXT_SCALE_MAP,
+  getSafeMaxFontSizeMultiplier,
+  type TextSize,
+} from '../store/slices/uiStore';
 
 export const darkColors = {
   // ─── Backgrounds ───────────────────────────────────────────────────────────
@@ -13,6 +18,9 @@ export const darkColors = {
   cardSurface: '#101B2D',
   elevatedSurface: '#132033',
   inputBg: '#0E192A',
+  placeholder: '#7E8896',
+  skeletonBase: '#132033',
+  skeletonHighlight: '#1E304A',
   glassBg: 'rgba(17, 34, 64, 0.72)',
   glassBorderSubtle: 'rgba(255, 255, 255, 0.08)',
   glassBorderNormal: 'rgba(214, 168, 79, 0.22)',
@@ -70,6 +78,9 @@ export const lightColors: typeof darkColors = {
   cardSurface: '#FFFFFF',
   elevatedSurface: '#FFFFFF',
   inputBg: '#F3F4F6',
+  placeholder: '#6B7280',
+  skeletonBase: '#E5E7EB',
+  skeletonHighlight: '#F3F4F6',
   glassBg: 'rgba(255, 255, 255, 0.90)',
   glassBorderSubtle: 'rgba(17, 24, 39, 0.08)',
   glassBorderNormal: 'rgba(176, 133, 32, 0.30)',
@@ -127,17 +138,70 @@ export const colors = darkColors;
 
 export type ColorKey = keyof typeof darkColors;
 
-export function getThemeColors(isDark: boolean): ThemeColors {
-  return isDark ? darkColors : lightColors;
+export function getThemeColors(isDark: boolean, highContrast = false): ThemeColors {
+  const base = isDark ? darkColors : lightColors;
+  if (!highContrast) return base;
+  return isDark
+    ? {
+        ...base,
+        rootBg: '#000000',
+        cardSurface: '#0A0F1A',
+        textPrimary: '#FFFFFF',
+        textSecondary: '#E5E7EB',
+        textMuted: '#CBD5E1',
+        border: 'rgba(214, 168, 79, 0.70)',
+        borderSurface: 'rgba(255, 255, 255, 0.35)',
+        hairline: 'rgba(255, 255, 255, 0.28)',
+      }
+    : {
+        ...base,
+        rootBg: '#FFFFFF',
+        cardSurface: '#FFFFFF',
+        textPrimary: '#000000',
+        textSecondary: '#111827',
+        textMuted: '#374151',
+        border: 'rgba(138, 100, 12, 0.85)',
+        borderSurface: 'rgba(0, 0, 0, 0.45)',
+        hairline: 'rgba(0, 0, 0, 0.28)',
+      };
 }
 
 export function useThemeColors() {
   const isDark = useUIStore((s) => s.isDarkMode);
-  const palette = useMemo(() => getThemeColors(isDark), [isDark]);
+  const highContrast = useUIStore((s) => s.highContrast);
+  const preference = useUIStore((s) => s.themePreference);
+  const palette = useMemo(() => getThemeColors(isDark, highContrast), [isDark, highContrast]);
   return {
+    preference,
     isDark,
+    highContrast,
     colors: palette,
   };
+}
+
+export function useTextScale(): {
+  textSize: TextSize;
+  scale: number;
+  fontSize: (base: number) => number;
+  maxFontSizeMultiplier: number;
+} {
+  const rawTextSize = useUIStore((s) => s.textSize);
+  const textSize: TextSize =
+    rawTextSize && TEXT_SCALE_MAP && rawTextSize in TEXT_SCALE_MAP ? rawTextSize : 'Default';
+  const scale = (TEXT_SCALE_MAP && TEXT_SCALE_MAP[textSize]) ?? 1.0;
+  const maxFontSizeMultiplier =
+    typeof getSafeMaxFontSizeMultiplier === 'function'
+      ? getSafeMaxFontSizeMultiplier(textSize)
+      : 1.45;
+  return useMemo(
+    () => ({
+      textSize,
+      scale,
+      fontSize: (base: number) => Math.round(base * scale),
+      maxFontSizeMultiplier,
+    }),
+    [textSize, scale, maxFontSizeMultiplier],
+  );
 }
 
 export function useThemedStyles<T>(

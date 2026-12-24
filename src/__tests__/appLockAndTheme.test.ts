@@ -2,6 +2,7 @@ import { NativeModules, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAppLockStore } from '../store/slices/appLockStore';
 import { getThemeColors } from '../theme/colors';
+import { UI_PREFS_KEY, useUIStore } from '../store/slices/uiStore';
 
 describe('Companion biometric AppLock, screenshot unlock & Dark/Light theme tokens', () => {
   beforeEach(async () => {
@@ -73,11 +74,29 @@ describe('Companion biometric AppLock, screenshot unlock & Dark/Light theme toke
     expect(useAppLockStore.getState().enabled).toBe(false);
   });
 
-  it('provides distinct high-contrast dark and light palettes', () => {
+  it('provides distinct high-contrast dark and light palettes and reacts to System Default immediately', async () => {
     const dark = getThemeColors(true);
     const light = getThemeColors(false);
     expect(dark.rootBg).not.toBe(light.rootBg);
     expect(dark.cardSurface).not.toBe(light.cardSurface);
     expect(dark.textPrimary).not.toBe(light.textPrimary);
+
+    // Legacy migration: saved isDarkMode=false hydrates as explicit light
+    await AsyncStorage.setItem(UI_PREFS_KEY, JSON.stringify({ isDarkMode: false }));
+    await useUIStore.getState().hydrate();
+    expect(useUIStore.getState().themePreference).toBe('light');
+    expect(useUIStore.getState().isDarkMode).toBe(false);
+
+    // System Default reacts immediately to OS theme flips
+    useUIStore.getState().setThemePreference('system');
+    useUIStore.getState().syncSystemScheme('light');
+    expect(useUIStore.getState().isDarkMode).toBe(false);
+    useUIStore.getState().syncSystemScheme('dark');
+    expect(useUIStore.getState().isDarkMode).toBe(true);
+
+    // Explicit preference survives OS flip and logout-independent storage
+    useUIStore.getState().setThemePreference('light');
+    useUIStore.getState().syncSystemScheme('dark');
+    expect(useUIStore.getState().isDarkMode).toBe(false);
   });
 });

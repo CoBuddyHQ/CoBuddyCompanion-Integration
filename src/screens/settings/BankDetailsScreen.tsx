@@ -73,7 +73,7 @@ const _create_inputStyles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.c
           wrap: { marginBottom: spacing.md },
           label: { fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.textSecondary, marginBottom: 6 },
           inputWrap: {
-            backgroundColor: '#0D1B2E',
+            backgroundColor: _tc.inputBg,
             borderRadius: radius.md, borderWidth: 1.5, borderColor: _tc.border,
             paddingHorizontal: spacing.md
           },

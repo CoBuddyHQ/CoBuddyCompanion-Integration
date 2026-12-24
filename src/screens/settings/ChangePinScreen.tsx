@@ -11,7 +11,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { SettingsService } from '../../services/api/services/settings.service';
-import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, useTextScale, type ThemeColors } from '../../theme/colors';
 import { fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
@@ -31,15 +31,17 @@ interface FieldProps {
 
 const Field: React.FC<FieldProps> = ({ label, value, onChange, numeric, maxLength }) => {
     const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const { scale, maxFontSizeMultiplier } = useTextScale();
     const f = useThemedStyles(_create_f);
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
   return (
     <View style={f.wrap}>
-      <Text style={f.label}>{label}</Text>
+      <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[f.label, { fontSize: Math.round(13 * scale) }]}>{label}</Text>
       <View style={[f.row, focused && f.rowFocused]}>
         <TextInput
-          style={f.input}
+          style={[f.input, { fontSize: Math.round(15 * scale) }]}
+          maxFontSizeMultiplier={maxFontSizeMultiplier}
           value={value}
           onChangeText={onChange}
           secureTextEntry={!visible}
@@ -78,6 +80,7 @@ const _create_f = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
 
 export function ChangePinScreen(): React.JSX.Element {
     const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const { scale, maxFontSizeMultiplier } = useTextScale();
     const s = useThemedStyles(_create_s);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
@@ -170,20 +173,20 @@ export function ChangePinScreen(): React.JSX.Element {
           {/* Validation hints */}
           {allFilled && !pinsMatch &&
           <View style={s.errorRow}>
-              <Icon name="error-outline" size={14} color="#E74C3C" />
-              <Text style={s.errorText}> {t('settings.new')} {isPin ? t("content.settings.ChangePinScreen.pin") : 'password'}  {t('settings.and_confirmation_don_t_match')} </Text>
+              <Icon name="error-outline" size={14} color={_tc.errorRed} />
+              <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[s.errorText, { fontSize: Math.round(12 * scale) }]}> {t('settings.new')} {isPin ? t("content.settings.ChangePinScreen.pin") : 'password'}  {t('settings.and_confirmation_don_t_match')} </Text>
             </View>
           }
           {allFilled && pinsMatch && !notSame &&
           <View style={s.errorRow}>
-              <Icon name="error-outline" size={14} color="#E74C3C" />
-              <Text style={s.errorText}> {t('settings.new')} {isPin ? t("content.settings.ChangePinScreen.pin") : 'password'}  {t('settings.must_differ_from_the_current_one')} </Text>
+              <Icon name="error-outline" size={14} color={_tc.errorRed} />
+              <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[s.errorText, { fontSize: Math.round(12 * scale) }]}> {t('settings.new')} {isPin ? t("content.settings.ChangePinScreen.pin") : 'password'}  {t('settings.must_differ_from_the_current_one')} </Text>
             </View>
           }
           {allFilled && canSubmit &&
           <View style={s.successRow}>
               <Icon name="check-circle" size={14} color={_tc.safetyGreen} />
-              <Text style={s.successText}> {t('settings.all_good_ready_to_update')} </Text>
+              <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[s.successText, { fontSize: Math.round(12 * scale) }]}> {t('settings.all_good_ready_to_update')} </Text>
             </View>
           }
 
@@ -192,7 +195,7 @@ export function ChangePinScreen(): React.JSX.Element {
           onPress={handleUpdate} disabled={!canSubmit || loading} activeOpacity={0.85}>
             <Icon name="check" size={18} color={canSubmit ? _tc.onGold : _tc.textMuted}
             style={{ marginRight: 8 }} />
-            <Text style={[s.btnText, !canSubmit && s.btnTextDisabled]}> {t('settings.update_details')} </Text>
+            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[s.btnText, { fontSize: Math.round(15 * scale) }, !canSubmit && s.btnTextDisabled]}> {t('settings.update_details')} </Text>
           </TouchableOpacity>
 
           <View style={{ height: 40 }} />
@@ -229,7 +232,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
             padding: spacing.md, marginBottom: spacing.sm },
 
           errorRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: spacing.sm },
-          errorText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: '#E74C3C' },
+          errorText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.errorRed },
           successRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: spacing.sm },
           successText: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.safetyGreen },
 

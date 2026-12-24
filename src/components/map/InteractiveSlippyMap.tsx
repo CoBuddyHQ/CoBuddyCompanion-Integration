@@ -25,6 +25,9 @@ import {
 export interface InteractiveSlippyMapProps {
   center: LatLng;
   pin: LatLng | null;
+  secondaryPin?: LatLng | null;
+  routePoints?: LatLng[];
+  hintOverride?: string;
   radiusKm: number;
   zoom: number;
   onCenterChange: (nextCenter: LatLng) => void;
@@ -36,6 +39,9 @@ export interface InteractiveSlippyMapProps {
 export function InteractiveSlippyMap({
   center,
   pin,
+  secondaryPin,
+  routePoints = [],
+  hintOverride,
   radiusKm,
   zoom,
   onCenterChange,
@@ -73,6 +79,44 @@ export function InteractiveSlippyMap({
       top: size.height / 2 + (targetPx.y - centerPx.y),
     };
   }, [pin, center, safeZoom, size.width, size.height]);
+
+  const secondaryPinPos = useMemo(() => {
+    if (!secondaryPin) return null;
+    const centerPx = latLngToWorldPixel(center.latitude, center.longitude, safeZoom);
+    const targetPx = latLngToWorldPixel(secondaryPin.latitude, secondaryPin.longitude, safeZoom);
+    return {
+      left: size.width / 2 + (targetPx.x - centerPx.x),
+      top: size.height / 2 + (targetPx.y - centerPx.y),
+    };
+  }, [secondaryPin, center, safeZoom, size.width, size.height]);
+
+  const routeSegments = useMemo(() => {
+    const pts = routePoints.length >= 2 ? routePoints : pin && secondaryPin ? [pin, secondaryPin] : [];
+    if (pts.length < 2) return [];
+    const centerPx = latLngToWorldPixel(center.latitude, center.longitude, safeZoom);
+    const toLocal = (pt: LatLng) => {
+      const px = latLngToWorldPixel(pt.latitude, pt.longitude, safeZoom);
+      return { x: size.width / 2 + (px.x - centerPx.x), y: size.height / 2 + (px.y - centerPx.y) };
+    };
+    const step = Math.max(1, Math.floor(pts.length / 40));
+    const segs: Array<{ key: string; left: number; top: number; width: number; angleDeg: number }> = [];
+    for (let i = 0; i < pts.length - step; i += step) {
+      const a = toLocal(pts[i]);
+      const b = toLocal(pts[Math.min(i + step, pts.length - 1)]);
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const len = Math.sqrt(dx * dx + dy * dy);
+      if (len < 1) continue;
+      segs.push({
+        key: `rseg-${i}`,
+        left: (a.x + b.x) / 2 - len / 2,
+        top: (a.y + b.y) / 2 - 1.5,
+        width: len,
+        angleDeg: (Math.atan2(dy, dx) * 180) / Math.PI,
+      });
+    }
+    return segs;
+  }, [routePoints, pin, secondaryPin, center, safeZoom, size.width, size.height]);
 
   const radiusPx = useMemo(
     () => radiusKmToPixels(radiusKm, (pin || center).latitude, safeZoom),
@@ -240,12 +284,39 @@ export function InteractiveSlippyMap({
         </TouchableOpacity>
       </View>
 
+      {/* Route polyline & optional secondary venue pin */}
+      {routeSegments.map((seg) => (
+        <View
+          key={seg.key}
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            left: seg.left,
+            top: seg.top,
+            width: seg.width,
+            height: 3,
+            backgroundColor: '#38BDF8',
+            opacity: 0.9,
+            transform: [{ rotate: `${seg.angleDeg}deg` }],
+          }}
+        />
+      ))}
+      {secondaryPinPos && (
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', left: secondaryPinPos.left - 14, top: secondaryPinPos.top - 28 }}
+        >
+          <Icon name="place" size={28} color="#38BDF8" />
+        </View>
+      )}
+
       {/* Attribution / interaction hint */}
       <View style={s.hintPill} pointerEvents="none">
         <Text style={s.hintText}>
-          {pin
-            ? `${pin.latitude.toFixed(4)}, ${pin.longitude.toFixed(4)} • ${radiusKm} km radius`
-            : 'Drag to pan • Tap map to set service center'}
+          {hintOverride ||
+            (pin
+              ? `${pin.latitude.toFixed(4)}, ${pin.longitude.toFixed(4)} • ${radiusKm} km radius`
+              : 'Drag to pan • Tap map to set service center')}
         </Text>
       </View>
     </View>

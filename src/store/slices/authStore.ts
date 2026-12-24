@@ -27,6 +27,7 @@ import { useSafetyStore } from './safetyStore';
 import { useSupportStore } from './supportStore';
 import { useTrainingStore } from './trainingStore';
 import { useTrustStore } from './trustStore';
+import { useSettingsStore } from './settingsStore';
 import { queryClient } from '../../services/serverState';
 import { Routes } from '../../navigation/routes';
 import { FlowTracker } from '../../services/flowTracker';
@@ -113,6 +114,7 @@ function resetCompanionAccountStores(): void {
   });
   // Always clear onboarding/KYC wizard state so a new Companion never inherits the prior user's 100% progress.
   useApplicationStore.getState().resetApplication();
+  useSettingsStore.getState().resetSettings();
   void queryClient.clearAll();
 }
 
@@ -532,6 +534,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         // Swallow — logout locally regardless
       }
     }
+    try {
+      require('react-native').NativeModules?.LocationModule?.stopWatch?.();
+    } catch {}
     try {
       require('../../services/api/services/socket.service').socketService?.disconnectAll?.();
     } catch {}

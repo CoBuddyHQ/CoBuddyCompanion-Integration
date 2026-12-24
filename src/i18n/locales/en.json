@@ -5897,7 +5897,7 @@
     "please_enter_your_full_name_first_and_la": "Please enter your full name (first and last name).",
     "display_name_is_required": "Display name is required.",
     "display_name_is_too_short": "Display name is too short.",
-    "display_name_must_be_30_characters_or_fe": "Display name must be 30 characters or fewer.",
+    "display_name_must_be_30_characters_or_fe": "Display name must be 50 characters or fewer.",
     "display_name_can_only_contain_letters_sp": "Display name can only contain letters, spaces, or hyphens.",
     "email_address_is_required": "Email address is required.",
     "enter_a_valid_email_address": "Enter a valid email address.",

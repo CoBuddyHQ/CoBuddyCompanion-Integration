@@ -1,10 +1,3 @@
-import i18next from "i18next"; /**
- * CoBuddy Companion App — BottomTabBar Component
- * Custom 5-tab bar with CoBuddy gold active state.
- * Tabs: Home | Requests | Sessions | Earnings | Profile
- * Material Icons only.
- */
-
 import React from 'react';
 import {
   View,
@@ -15,24 +8,27 @@ import {
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
+import { useTranslation } from 'react-i18next';
+import { colors, useThemeColors, useThemedStyles, useTextScale, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { shadows } from '../../theme/shadows';
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { Routes } from '../../navigation/routes';
 
-// Tab configuration: tab name → icon
-const TAB_CONFIG: Record<string, {icon: string;activeIcon: string;label: string;}> = {
-  DashboardTab: { icon: 'home', activeIcon: 'home', label: i18next.t("content.layout.BottomTabBar.home") },
-  RequestsTab: { icon: 'inbox', activeIcon: 'inbox', label: i18next.t("content.layout.BottomTabBar.requests") },
-  SessionsTab: { icon: 'event', activeIcon: 'event', label: i18next.t("content.layout.BottomTabBar.sessions") },
-  EarningsTab: { icon: 'account-balance-wallet', activeIcon: 'account-balance-wallet', label: i18next.t("content.layout.BottomTabBar.earnings") },
-  ProfileTab: { icon: 'person', activeIcon: 'person', label: i18next.t("content.layout.BottomTabBar.profile") }
+// Tab configuration: tab name → icon + i18n key (translated at render time so language changes take effect immediately)
+const TAB_CONFIG: Record<string, {icon: string;activeIcon: string;labelKey: string;defaultLabel: string;}> = {
+  DashboardTab: { icon: 'home', activeIcon: 'home', labelKey: 'content.layout.BottomTabBar.home', defaultLabel: 'Home' },
+  RequestsTab: { icon: 'inbox', activeIcon: 'inbox', labelKey: 'content.layout.BottomTabBar.requests', defaultLabel: 'Requests' },
+  SessionsTab: { icon: 'event', activeIcon: 'event', labelKey: 'content.layout.BottomTabBar.sessions', defaultLabel: 'Sessions' },
+  EarningsTab: { icon: 'account-balance-wallet', activeIcon: 'account-balance-wallet', labelKey: 'content.layout.BottomTabBar.earnings', defaultLabel: 'Earnings' },
+  ProfileTab: { icon: 'person', activeIcon: 'person', labelKey: 'content.layout.BottomTabBar.profile', defaultLabel: 'Profile' }
 };
 
 const BottomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigation }) => {
     const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const { maxFontSizeMultiplier } = useTextScale();
+    const { t } = useTranslation();
     const styles = useThemedStyles(_create_styles);
   const insets = useSafeAreaInsets();
 
@@ -79,6 +75,7 @@ const BottomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
             }
           };
 
+          const label = t(config.labelKey, { defaultValue: config.defaultLabel });
           return (
             <TouchableOpacity
               key={route.key}
@@ -86,7 +83,7 @@ const BottomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
               onPress={onPress}
               activeOpacity={0.7}
               accessibilityRole="tab"
-              accessibilityLabel={config.label}
+              accessibilityLabel={label}
               accessibilityState={{ selected: isFocused }}>
               {/* Active indicator dot */}
               {isFocused && <View style={styles.activeIndicator} />}
@@ -102,11 +99,13 @@ const BottomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
 
               {/* Label */}
               <Text
+                maxFontSizeMultiplier={Math.min(maxFontSizeMultiplier, 1.2)}
+                numberOfLines={1}
                 style={[
                 styles.label,
                 isFocused ? styles.labelActive : styles.labelInactive]
                 }>
-                {config.label}
+                {label}
               </Text>
             </TouchableOpacity>);
 

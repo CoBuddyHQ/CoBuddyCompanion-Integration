@@ -2,6 +2,7 @@ import axios, { AxiosError, AxiosHeaders } from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiClient, configureApiClient } from '../services/api/client';
 import { AuthService } from '../services/api/services/auth.service';
+import * as msg91Widget from '../services/api/services/msg91-widget';
 import { useAuthStore } from '../store/slices/authStore';
 
 describe('Companion apiClient concurrent 401 refresh & authStore guard', () => {
@@ -115,6 +116,7 @@ describe('Companion apiClient concurrent 401 refresh & authStore guard', () => {
   });
 
   it('blocks deleted accounts cleanly in authStore.verifyOtp without saving tokens or changing authStatus', async () => {
+    jest.spyOn(msg91Widget, 'usesMsg91Widget').mockReturnValue(false);
     await AsyncStorage.clear();
     useAuthStore.setState({ authStatus: 'unauthenticated', token: null, refreshToken: null });
 

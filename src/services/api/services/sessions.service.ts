@@ -15,7 +15,26 @@ export interface VerifyCustomerDto {
 }
 
 export interface ExtendSessionDto {
-  extraMinutes: number;       // 30–180
+  extraMinutes: number;       // 15–180
+}
+
+export interface SessionExtension {
+  id: string;
+  sessionId: string;
+  bookingId: string;
+  companionId: string;
+  customerId: string;
+  customerInitials?: string | null;
+  extraMinutes: number;
+  priceAmount: number;
+  companionEarning: number;
+  currentEndTime: string;
+  proposedEndTime: string;
+  status: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'EXPIRED' | 'PAYMENT_PENDING' | 'PAID' | 'CANCELLED' | 'FAILED';
+  declineReason?: string | null;
+  expiresAt: string;
+  respondedAt?: string | null;
+  settledAt?: string | null;
 }
 
 export interface EndEarlyDto {
@@ -96,6 +115,26 @@ export const SessionsService = {
   /** POST /companion/sessions/:sessionId/extend/confirm */
   confirmExtension: (sessionId: string, dto: ExtendSessionDto) =>
     apiPost(buildPath(Endpoints.SESSIONS.EXTEND_CONFIRM, { sessionId }), dto),
+
+  /** GET /companion/sessions/:sessionId/extensions */
+  getExtensions: (sessionId: string): Promise<{
+    serverTime: string;
+    session: Session;
+    activeExtension: SessionExtension | null;
+    extensions: SessionExtension[];
+  }> => apiGet(buildPath(Endpoints.SESSIONS.EXTENSIONS_LIST, { sessionId })),
+
+  /** POST /companion/sessions/:sessionId/extensions/:extId/respond */
+  respondToExtension: (
+    sessionId: string,
+    extId: string,
+    action: 'accept' | 'decline',
+    reason?: string,
+  ): Promise<{ extension: SessionExtension; session: Session; serverTime: string }> =>
+    apiPost(buildPath(Endpoints.SESSIONS.EXTENSIONS_RESPOND, { sessionId, extId }), {
+      action,
+      ...(reason ? { reason } : {}),
+    }),
 
   /** POST /companion/sessions/:sessionId/end-early */
   endEarly: (sessionId: string, dto?: EndEarlyDto) =>

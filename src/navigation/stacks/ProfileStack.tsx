@@ -47,6 +47,8 @@ import {ActiveSessionsScreen} from '../../screens/settings/ActiveSessionsScreen'
 import {GalleryPhotoManagerScreen} from '../../screens/profile/GalleryPhotoManagerScreen';
 import {CompanionSafetyHubScreen} from '../../screens/safety/CompanionSafetyHubScreen';
 import {BankDetailsScreen} from '../../screens/settings/BankDetailsScreen';
+import {IdentityVerificationStatusScreen} from '../../screens/settings/IdentityVerificationStatusScreen';
+import {AppLockScreen} from '../../screens/settings/AppLockScreen';
 import {PrivacyControlsScreen} from '../../screens/settings/PrivacyControlsScreen';
 import {AppLanguageSettingsScreen} from '../../screens/settings/AppLanguageSettingsScreen';
 import {AccessibilitySettingsScreen} from '../../screens/settings/AccessibilitySettingsScreen';
@@ -111,6 +113,8 @@ const ProfileStack: React.FC = () => (
     <Stack.Screen name={Routes.DATA_DOWNLOAD} component={DataDownloadScreen} options={{headerShown: false}} />
     <Stack.Screen name={Routes.DELETE_ACCOUNT} component={DeleteAccountScreen} options={{headerShown: false}} />
     <Stack.Screen name={Routes.BANK_DETAILS} component={BankDetailsScreen} options={{headerShown: false}} />
+    <Stack.Screen name={Routes.IDENTITY_VERIFICATION_STATUS} component={IdentityVerificationStatusScreen} options={{headerShown: false}} />
+    <Stack.Screen name={Routes.APP_LOCK} component={AppLockScreen} options={{headerShown: false}} />
     <Stack.Screen name={Routes.CHANGE_PIN} component={ChangePinScreen} options={{headerShown: false}} />
 
     {/* ── Safety (CPN-121–136) — Profile > Safety Hub ── */}

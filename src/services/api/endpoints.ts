@@ -70,6 +70,8 @@ export const Endpoints = {
     DIGILOCKER_STATUS:      '/companion/kyc/digilocker/status',   // GET
     PHOTO_MATCH:            '/companion/kyc/photo-match',         // POST
     UPLOAD_SELFIE:          '/companion/kyc/selfie',              // POST
+    LIVENESS_SESSION:       '/companion/kyc/liveness/session',    // POST
+    LIVENESS_VERIFY:        '/companion/kyc/liveness/verify',     // POST
     SAVE_ADDRESS:           '/companion/kyc/address',             // POST
     SAVE_PAN:               '/companion/kyc/pan',                 // POST
     SAVE_BANK:              '/companion/kyc/bank',                // POST
@@ -124,6 +126,8 @@ export const Endpoints = {
     VERIFY_SELFIE:        '/companion/sessions/:sessionId/verify-selfie',     // POST
     EXTEND_REQUEST:       '/companion/sessions/:sessionId/extend/request',    // POST
     EXTEND_CONFIRM:       '/companion/sessions/:sessionId/extend/confirm',    // POST
+    EXTENSIONS_LIST:      '/companion/sessions/:sessionId/extensions',        // GET
+    EXTENSIONS_RESPOND:   '/companion/sessions/:sessionId/extensions/:extId/respond', // POST
     EARLY_END:            '/companion/sessions/:sessionId/end-early',         // POST
     CANCEL:               '/companion/sessions/:sessionId/cancel',            // POST
     CANCELLATION_STATUS:  '/companion/sessions/:sessionId/cancellation-status',// GET

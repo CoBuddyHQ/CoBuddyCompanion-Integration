@@ -9,7 +9,7 @@
 import { create } from 'zustand';
 import { isLiveSession } from '../../utils/sessionEntry';
 import type { Session, SessionStatus } from '../types/store.types';
-import { SessionsService } from '../../services/api/services/sessions.service';
+import { SessionsService, type SessionExtension } from '../../services/api/services/sessions.service';
 
 export const TERMINAL_SESSION_STATUSES: ReadonlySet<string> = new Set([
   'completed',
@@ -120,6 +120,8 @@ interface SessionState {
   // Active session (one at a time)
   activeSession: Session | null;
   liveElapsedSeconds: number;    // Updated by timer tick
+  serverOffsetMs: number;        // serverTime - deviceNow for cross-device timer sync
+  activeExtension: SessionExtension | null;
   safetyTimerActive: boolean;
   nextCheckInAt: string | null;  // ISO datetime — scheduled periodic check-in
   
@@ -145,6 +147,21 @@ interface SessionState {
   checkInSession: (sessionId: string) => Promise<void>;
   requestExtension: (sessionId: string, extraMinutes: number) => Promise<void>;
   confirmExtension: (sessionId: string, extraMinutes: number) => Promise<void>;
+  fetchExtensions: (sessionId: string) => Promise<SessionExtension | null>;
+  respondToExtension: (sessionId: string, extId: string, action: 'accept' | 'decline', reason?: string) => Promise<SessionExtension | null>;
+  setActiveExtension: (ext: SessionExtension | null) => void;
+  applyAuthoritativeSessionClock: (payload: {
+    sessionId?: string;
+    bookingId?: string;
+    endsAt?: string | null;
+    scheduledEnd?: string | null;
+    durationMinutes?: number;
+    extensionMinutes?: number;
+    estimatedTotal?: number;
+    serverTime?: string | null;
+    version?: number;
+    status?: string;
+  }) => void;
   endEarly: (sessionId: string, reason?: string) => Promise<void>;
   cancelSession: (sessionId: string, reason: string, details?: string) => Promise<void>;
   markNoShow: (sessionId: string) => Promise<void>;
@@ -203,6 +220,8 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   sessionHistory: [],
   activeSession: null,
   liveElapsedSeconds: 0,
+  serverOffsetMs: 0,
+  activeExtension: null,
   safetyTimerActive: false,
   nextCheckInAt: null,
   chatMessages: [],
@@ -357,6 +376,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     set({ isLoadingActive: true, error: null });
     try {
       await SessionsService.completeSession(sessionId);
+      try { require('react-native').NativeModules?.LocationModule?.stopWatch?.(); } catch {}
       
       // Move to history
       get().updateSessionStatus(sessionId, 'completed');
@@ -398,15 +418,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     set({ isLoadingActive: true, error: null });
     try {
       await SessionsService.confirmExtension(sessionId, { extraMinutes });
-      const current = get().activeSession;
-      if (current && current.sessionId === sessionId) {
-        set({
-          activeSession: {
-            ...current,
-            durationMinutes: current.durationMinutes + extraMinutes,
-          },
-        });
-      }
+      // Do not optimistically increment durationMinutes; timers update only from verified server PAID events.
     } catch (e: unknown) {
       set({ error: e instanceof Error ? e.message : 'Failed to confirm extension' });
       throw e;
@@ -415,10 +427,84 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     }
   },
 
+  fetchExtensions: async (sessionId) => {
+    try {
+      const res = await SessionsService.getExtensions(sessionId);
+      const serverMs = res?.serverTime ? new Date(res.serverTime).getTime() : NaN;
+      const offset = Number.isFinite(serverMs) ? serverMs - Date.now() : get().serverOffsetMs;
+      set((state) => ({
+        serverOffsetMs: offset,
+        activeExtension: res?.activeExtension ?? null,
+        activeSession:
+          res?.session &&
+          state.activeSession &&
+          matchesSessionOrRequestId(state.activeSession, sessionId)
+            ? { ...state.activeSession, ...res.session }
+            : state.activeSession,
+      }));
+      return res?.activeExtension ?? null;
+    } catch {
+      return get().activeExtension;
+    }
+  },
+
+  respondToExtension: async (sessionId, extId, action, reason) => {
+    set({ isLoadingActive: true, error: null });
+    try {
+      const res = await SessionsService.respondToExtension(sessionId, extId, action, reason);
+      const serverMs = res?.serverTime ? new Date(res.serverTime).getTime() : NaN;
+      const nextExt = res?.extension ?? null;
+      set((state) => ({
+        serverOffsetMs: Number.isFinite(serverMs) ? serverMs - Date.now() : state.serverOffsetMs,
+        activeExtension:
+          nextExt && ['DECLINED', 'CANCELLED', 'EXPIRED'].includes(nextExt.status) ? null : nextExt,
+      }));
+      return nextExt;
+    } catch (e: unknown) {
+      set({ error: e instanceof Error ? e.message : 'Failed to respond to extension' });
+      throw e;
+    } finally {
+      set({ isLoadingActive: false });
+    }
+  },
+
+  setActiveExtension: (ext) => set({ activeExtension: ext }),
+
+  applyAuthoritativeSessionClock: (payload) => {
+    if (!payload) return;
+    const targetId = payload.sessionId || payload.bookingId || '';
+    const serverMs = payload.serverTime ? new Date(payload.serverTime).getTime() : NaN;
+    set((state) => {
+      const nextOffset = Number.isFinite(serverMs) ? serverMs - Date.now() : state.serverOffsetMs;
+      const matchesActive = Boolean(
+        state.activeSession && (!targetId || matchesSessionOrRequestId(state.activeSession, targetId)),
+      );
+      const patchSession = (s: Session): Session => ({
+        ...s,
+        ...(payload.endsAt ? { endsAt: payload.endsAt } : {}),
+        ...(payload.scheduledEnd ? { scheduledEnd: payload.scheduledEnd } : payload.endsAt ? { scheduledEnd: payload.endsAt } : {}),
+        ...(typeof payload.durationMinutes === 'number' ? { durationMinutes: payload.durationMinutes } : {}),
+        ...(typeof payload.extensionMinutes === 'number' ? { extensionMinutes: payload.extensionMinutes } : {}),
+        ...(typeof payload.estimatedTotal === 'number' ? { estimatedTotal: payload.estimatedTotal } : {}),
+        ...(typeof payload.version === 'number' ? { version: payload.version } : {}),
+        ...(payload.serverTime ? { serverTime: payload.serverTime } : {}),
+        ...(payload.status ? { status: payload.status as SessionStatus } : {}),
+      });
+      return {
+        serverOffsetMs: nextOffset,
+        activeSession: matchesActive && state.activeSession ? patchSession(state.activeSession) : state.activeSession,
+        upcomingSessions: state.upcomingSessions.map((s) =>
+          targetId && matchesSessionOrRequestId(s, targetId) ? patchSession(s) : s,
+        ),
+      };
+    });
+  },
+
   endEarly: async (sessionId, reason) => {
     set({ isLoadingActive: true, error: null });
     try {
       await SessionsService.endEarly(sessionId, { reason });
+      try { require('react-native').NativeModules?.LocationModule?.stopWatch?.(); } catch {}
       get().updateSessionStatus(sessionId, 'completed');
       set({ activeSession: null, liveElapsedSeconds: 0, safetyTimerActive: false });
     } catch (e: unknown) {
@@ -433,6 +519,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     set({ isLoadingActive: true, error: null });
     try {
       await SessionsService.cancelSession(sessionId, { reason, details });
+      try { require('react-native').NativeModules?.LocationModule?.stopWatch?.(); } catch {}
       get().updateSessionStatus(sessionId, 'cancelled');
     } catch (e: unknown) {
       set({ error: e instanceof Error ? e.message : 'Failed to cancel session' });

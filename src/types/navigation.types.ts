@@ -166,7 +166,7 @@ export type SessionsStackParamList = {
   [Routes.IN_SESSION_CALL]: {sessionId: string; customerName?: string};
   [Routes.LIVE_LOCATION_SHARING]: {sessionId: string};
   [Routes.EXTEND_SESSION_REQUEST]: {sessionId: string};
-  [Routes.EXTEND_SESSION_CONFIRMATION]: {sessionId: string; extendedMinutes: number};
+  [Routes.EXTEND_SESSION_CONFIRMATION]: {sessionId: string; extendedMinutes: number; extensionId?: string; isReceiving?: boolean};
   [Routes.EARLY_END_SESSION]: {sessionId: string};
   [Routes.CANCEL_SESSION_REQUEST]: {sessionId: string};
   [Routes.CANCELLATION_REASON]: {sessionId: string; reason: string};
@@ -295,6 +295,8 @@ export type ProfileStackParamList = {
   [Routes.DATA_DOWNLOAD]: undefined;
   [Routes.DELETE_ACCOUNT]: undefined;
   [Routes.BANK_DETAILS]: undefined;
+  [Routes.IDENTITY_VERIFICATION_STATUS]: undefined;
+  [Routes.APP_LOCK]: undefined;
   [Routes.CHANGE_PIN]: undefined;
   // ── Safety (CPN-121–136) — reachable from Profile > Safety Hub ──
   [Routes.COMPANION_SAFETY_HUB]: undefined;
@@ -421,7 +423,7 @@ export type RootStackParamList = {
   [Routes.IN_SESSION_CALL]: {sessionId: string; customerName?: string; callId?: string; isIncoming?: boolean};
   [Routes.LIVE_LOCATION_SHARING]: {sessionId: string};
   [Routes.EXTEND_SESSION_REQUEST]: {sessionId: string};
-  [Routes.EXTEND_SESSION_CONFIRMATION]: {sessionId: string; extendedMinutes: number};
+  [Routes.EXTEND_SESSION_CONFIRMATION]: {sessionId: string; extendedMinutes: number; extensionId?: string; isReceiving?: boolean};
   [Routes.EARLY_END_SESSION]: {sessionId: string};
   [Routes.CANCEL_SESSION_REQUEST]: {sessionId: string};
   [Routes.CANCELLATION_REASON]: {sessionId: string; reason: string};

@@ -50,7 +50,9 @@ const BioIntroductionScreen: React.FC<Props> = ({ navigation }) => {
   const [focused, setFocused] = useState(false);
 
   const charCount = professionalBio.trim().length;
-  const canContinue = charCount >= 50 && charCount <= 500 && !bioError;
+  const wordCount = professionalBio.trim() ? professionalBio.trim().split(/\s+/).length : 0;
+  const liveBioValidationError = charCount > 0 ? validateBio(professionalBio) : null;
+  const canContinue = charCount >= 50 && charCount <= 500 && !liveBioValidationError;
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleContinue = async () => {
@@ -142,7 +144,7 @@ const BioIntroductionScreen: React.FC<Props> = ({ navigation }) => {
               <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.errorText}>{bioError}</Text> :
               charCount < 50 ?
               <Text style={styles.charHintWarn}>
-                  {`Minimum 50 characters required (${charCount}/50)`}
+                  {`Minimum 50 characters required (${charCount}/50 · ${50 - charCount} more to continue · ${wordCount} word${wordCount === 1 ? '' : 's'})`}
                 </Text> :
 
               <Text style={styles.charHintOk}>{charHint}</Text>
@@ -175,6 +177,11 @@ const BioIntroductionScreen: React.FC<Props> = ({ navigation }) => {
 
       {/* CTA */}
       <View style={styles.ctaWrap}>
+        {!canContinue && (
+          <Text style={{ fontSize: 12, color: "#F59E0B", textAlign: "center", marginBottom: 8 }}>
+            {liveBioValidationError || `Minimum 50 characters required to continue (${Math.max(0, 50 - charCount)} more chars needed)`}
+          </Text>
+        )}
         <ActionButton
           label={t("content.application_kyc.BioIntroContent.CTA_PRIMARY")}
           onPress={handleContinue}

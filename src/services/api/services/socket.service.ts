@@ -195,9 +195,59 @@ class SocketService {
       this.refreshSessionState();
     });
 
-    this.appSocket.on('session_updated', () => {
+    this.appSocket.on('session_updated', (data: any) => {
       queryClient.invalidateQueries(['sessions']);
+      if (data?.endsAt || typeof data?.durationMinutes === 'number') {
+        useSessionStore.getState().applyAuthoritativeSessionClock(data);
+      }
       this.refreshSessionState();
+    });
+
+    this.appSocket.on('session:updated', (data: any) => {
+      queryClient.invalidateQueries(['sessions']);
+      if (data) {
+        useSessionStore.getState().applyAuthoritativeSessionClock(data);
+      }
+      this.refreshSessionState();
+    });
+
+    this.appSocket.on('session:extension_requested', (data: any) => {
+      const ext = data?.extension;
+      if (!ext) return;
+      queryClient.invalidateQueries(['sessions']);
+      useSessionStore.getState().setActiveExtension(ext);
+      presentIncomingNotification({
+        id: `ext-req-${ext.id}`,
+        title: `Extension Request: +${ext.extraMinutes} min`,
+        body: `${ext.customerInitials || 'Customer'} requested +${ext.extraMinutes} min (+₹${ext.companionEarning}).`,
+        category: 'session',
+        data: {
+          sessionId: ext.sessionId || data.sessionId,
+          extensionId: ext.id,
+          route: Routes.EXTEND_SESSION_CONFIRMATION,
+          params: {
+            sessionId: ext.sessionId || data.sessionId,
+            extensionId: ext.id,
+            extendedMinutes: ext.extraMinutes,
+            isReceiving: true,
+          },
+        },
+      });
+    });
+
+    this.appSocket.on('session:extension_updated', (data: any) => {
+      const ext = data?.extension;
+      if (data?.endsAt || typeof data?.durationMinutes === 'number') {
+        useSessionStore.getState().applyAuthoritativeSessionClock(data);
+      }
+      if (ext) {
+        if (['DECLINED', 'CANCELLED', 'EXPIRED', 'PAID'].includes(String(ext.status).toUpperCase())) {
+          useSessionStore.getState().setActiveExtension(null);
+        } else {
+          useSessionStore.getState().setActiveExtension(ext);
+        }
+      }
+      queryClient.invalidateQueries(['sessions']);
     });
 
     this.appSocket.on('session_revoked', (payload: any) => {
@@ -335,6 +385,31 @@ class SocketService {
 
     this.sessionSocket.on('companion_joined', (data: any) => {
       console.log('[Socket] Companion joined room:', data.companionId);
+    });
+
+    this.sessionSocket.on('session:updated', (data: any) => {
+      if (data) {
+        useSessionStore.getState().applyAuthoritativeSessionClock(data);
+      }
+      queryClient.invalidateQueries(['sessions']);
+    });
+
+    this.sessionSocket.on('session:extension_requested', (data: any) => {
+      if (data?.extension) {
+        useSessionStore.getState().setActiveExtension(data.extension);
+      }
+    });
+
+    this.sessionSocket.on('session:extension_updated', (data: any) => {
+      if (data?.endsAt || typeof data?.durationMinutes === 'number') {
+        useSessionStore.getState().applyAuthoritativeSessionClock(data);
+      }
+      if (data?.extension) {
+        const st = String(data.extension.status).toUpperCase();
+        useSessionStore.getState().setActiveExtension(
+          ['DECLINED', 'CANCELLED', 'EXPIRED', 'PAID'].includes(st) ? null : data.extension,
+        );
+      }
     });
   }
 
