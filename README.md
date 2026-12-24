@@ -1,4 +1,4 @@
-# CoBuddy Companion Mobile Application — React Native & TypeScript
+﻿# CoBuddy Companion Mobile Application — React Native & TypeScript
 
 [![React Native](https://img.shields.io/badge/React%20Native-0.86.0-61DAFB?style=flat-square&logo=react)](https://reactnative.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
@@ -8,17 +8,17 @@
 
 The **CoBuddy Companion Mobile App** is the dedicated supply-side mobile application empowering verified companions on the CoBuddy platform. Built with **React Native** and **TypeScript**, the app provides end-to-end tooling for managing companion applications, profile rates and portfolios, accepting or counter-offering customer booking requests, tracking in-person sessions with meeting check-ins, monitoring net earnings, and requesting automated bank payouts.
 
-### Signed Android beta [v1.0.106](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.106)
+### Signed Android beta [v1.0.107](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.107)
 
-[**Download Companion for ARM64**](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.106/CoBuddy-Companion_v1.0.106-arm64-v8a.apk) (47.36 MB) · [All releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases) · Customer [v1.0.52](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.52)
+[**Download Companion for ARM64**](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.107/CoBuddy-Companion_v1.0.107-arm64-v8a.apk) (47.42 MB) · [All releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases) · Customer [v1.0.53](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.53)
 
 For a 64-bit ARM phone, choose **arm64-v8a**. Choose **x86_64** for an x86_64 emulator. Use **Universal** for 32-bit devices or if you are unsure. Install one APK per app.
 
 | Android device | Download and checksum |
 |:--|:--|
-| 64-bit ARM phone (`arm64-v8a`) | [Download 47.36 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.106/CoBuddy-Companion_v1.0.106-arm64-v8a.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.106/CoBuddy-Companion_v1.0.106-arm64-v8a.apk.sha256) |
-| x86_64 emulator | [Download 51.70 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.106/CoBuddy-Companion_v1.0.106-x86_64.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.106/CoBuddy-Companion_v1.0.106-x86_64.apk.sha256) |
-| Universal | [Download 135.28 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.106/CoBuddy-Companion-v1.0.106.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.106/CoBuddy-Companion-v1.0.106.apk.sha256) |
+| 64-bit ARM phone (`arm64-v8a`) | [Download 47.42 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.107/CoBuddy-Companion_v1.0.107-arm64-v8a.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.107/CoBuddy-Companion_v1.0.107-arm64-v8a.apk.sha256) |
+| x86_64 emulator | [Download 51.76 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.107/CoBuddy-Companion_v1.0.107-x86_64.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.107/CoBuddy-Companion_v1.0.107-x86_64.apk.sha256) |
+| Universal | [Download 135.34 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.107/CoBuddy-Companion-v1.0.107.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.107/CoBuddy-Companion-v1.0.107.apk.sha256) |
 
 After submitting your application, look for **Profile Under Review**. Use **Check Review Status** to refresh the decision.
 
@@ -354,24 +354,26 @@ npx tsc --noEmit
 
 ---
 
-## Batch 6 — December 24, 2026 (Local / Unpushed): Interactive Live Session Map, Route Polyline & Auto-Stop
+## Batch 6 — December 25, 2026: Live Maps, Guided Liveness, Session Extension Sync, 3-Mode Theme, KYC Status, App Lock & Accessibility/Hindi
+
+* **Published**: [v1.0.107](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.107) (run `51645487797`, merge `8c4db3b`, ARM64 `47.42 MB` / x86_64 `51.76 MB` / Universal `135.34 MB`) · Paired Customer: [v1.0.53](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.53) (run `51645620786`, merge `528cdfd`) · Azure deploys: Companion `51645418643` (`558fb6c`), Customer `51645392901` (`65905e5`), Admin `51645844493` (`7b364bd`).
 
 * **Map & Route Proxy (`src/services/api/services/maps.service.ts`, `InteractiveSlippyMap.tsx`)**: Extended `InteractiveSlippyMap` with `secondaryPin` (venue pin), `routePoints` polyline segments, and `hintOverride` telemetry pill.
 * **Authorized GPS Sharing (`LiveLocationSharingScreen.tsx`, `authStore.ts`, `sessionStore.ts`)**: Replaced static dot grid with live `InteractiveSlippyMap` + cached Routes v2 ETA (recalculated only after >250m movement), explicit foreground-only disclosure, dual REST + Socket.IO streaming, external Google Maps navigation, and explicit `LocationModule.stopWatch()` on logout and terminal session actions (`endSession`, `endEarly`, `cancelSession`).
-* **Verification**: `tsc --noEmit` (`0`), Jest **4/4 suites (12/12 tests) PASS**. Kept **local / unpushed**.
+* **Verification**: `tsc --noEmit` (`0`), Jest **4/4 suites (12/12 tests) PASS**. Released to `main` (Batch 6).
 
 
 ---
 
-## 21. December 24, 2026 (Local / Unpushed) — Front-Camera-Only Selfie Capture & Guided Liveness UI
+## 21. December 24, 2026 (Released) — Front-Camera-Only Selfie Capture & Guided Liveness UI
 
 * **Front Camera Fix (`src/utils/mediaPicker.ts`)**: Added `captureFrontSelfie()` forcing `cameraType: 'front'`, `quality: 0.9`, `saveToPhotos: false`, `includeBase64: false`; never falls back to rear camera when front camera is unavailable; rejects HEIC.
 * **Guided Liveness Overlay (`src/utils/livenessGuide.ts`, `src/components/kyc/LivenessOverlay.tsx`, `SelfieCaptureScreen.tsx`, `LivenessDetectionScreen.tsx`, `kyc.service.ts`, `endpoints.ts`)**: Explicit biometric consent gate, animated oval face-outline overlay, all 6 accessible prompts, step progress, single front-camera selfie bound to `/companion/kyc/liveness/session` + `/companion/kyc/liveness/verify`, AppState resume handling, DOB 18+ display, and honest `Under Review` / `Retake Required` / `Liveness Verified` states (never marks sandbox/unconfigured as approved).
-* **Verification**: `tsc --noEmit` exit `0`; Jest **1/1 suite (3/3 tests) PASS**; secret scan **0 hits**. Real Android ML Kit/anti-spoofing device pass remains **BLOCKED** pending native camera SDK & provider config. Kept **local / unpushed**.
+* **Verification**: `tsc --noEmit` exit `0`; Jest **1/1 suite (3/3 tests) PASS**; secret scan **0 hits**. Real Android ML Kit/anti-spoofing device pass remains **BLOCKED** pending native camera SDK & provider config. Released to `main` (Batch 6).
 
 ### Authoritative Session Extension Lifecycle & Cross-App Timer Sync
 
-- **Root Cause Fixed (Local, Pending Push/Release)**: Removed direct unverified `extendSession` bypasses and immediate local timer increments on both mobile apps. Fixed Customer `sessionClock.ts` double-counting `extensionMinutes` when `endsAt` is present.
+- **Root Cause Fixed (Released Dec 25, 2026)**: Removed direct unverified `extendSession` bypasses and immediate local timer increments on both mobile apps. Fixed Customer `sessionClock.ts` double-counting `extensionMinutes` when `endsAt` is present.
 - **Approval + Payment-Gated Flow**: Customer requests quote (`POST /sessions/:id/extensions/quote`) → creates `PENDING` extension (`POST /sessions/:id/extensions`, timer unchanged) → Companion receives real-time `session:extension_requested` modal/notification with **Accept / Decline** + expiry countdown → Customer pays via verified **Razorpay Checkout** (`EXT:<extId>`) or isolated **CoBuddy Credits** bucket → Only upon verified settlement does one authoritative server `endsAt` timestamp update and broadcast (`session:updated` + `serverTime`) to Customer, Companion, and Admin (`EXTENDED` with updated `endTime`, `durationMins`, and amounts).
 - **Clock-Skew Sync & Recovery**: Both apps compute remaining time from `endsAt` + `serverTime` offset, recover open requests on `AppState` resume/reconnect/polling, and auto-expire open requests when a session ends or cancels.
 
@@ -380,7 +382,7 @@ npx tsc --noEmit
 - **Appearance (Light / Dark / System Default)**: Both Customer and Companion apps now persist a 3-mode theme preference (`light`, `dark`, `system`) across restarts and account sessions, reacting immediately to OS theme changes via `Appearance.addChangeListener`. Replaced hardcoded dark-only colors in `GitHubUpdatePrompt`, `LiveBookingMapCard` (plus dark/light CartoDB tiles), and Companion `ActiveSessionScreen`. Added optional `CoBuddySystemUi` Android system-bar sync (takes effect on rebuilt APKs).
 - **Companion Identity & KYC Status Screen**: `Profile > More > Identity Verification (KYC)` now opens a read-only `IdentityVerificationStatusScreen` backed by `kycSummary` in `GET /companion/kyc/status` — showing separate statuses for Aadhaar/Govt ID, Selfie/Liveness, PAN, Bank payout, and UPI payout, masked details only, sandbox/demo badge, rejection reason + resubmit, remaining steps, and retry on network errors (never auto-restarts KYC when verified).
 
-### Settings Consolidation, Accessibility & Hindi/English Language (Local / Unpushed)
+### Settings Consolidation, Accessibility & Hindi/English Language
 
 - **Security (`AccountSettingsScreen.tsx`, `AppLockScreen.tsx`)**: Removed the duplicate standalone `Change PIN` row and inline lock controls from `Settings > Security & Privacy`. Consolidated biometric/device App Lock toggle, auto-lock timeout selector, and `Change PIN` (with existing PIN verification) into the dedicated `AppLockScreen` (`Routes.APP_LOCK`). Preserved App Lock & biometric protection.
 - **Text Size & High Contrast (`uiStore.ts`, `colors.ts`, `AccessibilitySettingsScreen.tsx`)**: Added **`Extra Large`** (`1.3×`) alongside `Small` (`0.9×`), `Default` (`1.0×`), and `Large` (`1.15×`) in a 2×2 responsive grid. Fixed `getSafeMaxFontSizeMultiplier()` to respect Android system font scaling on `Default` (up to `1.45×`) while preventing double-scaling on `Large`/`Extra Large`. Wired global high-contrast overrides (`getThemeColors(isDark, highContrast)`) and `useTextScale()` across Settings, `AppLockScreen`, `AppHeader`, and `BottomTabBar`.
