@@ -12,6 +12,7 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useProfileStore } from '../../store/slices/profileStore';
 import { useApplicationStore } from '../../store/slices/applicationStore';
+import { validateBio } from '../../utils/validators';
 import { useTranslation } from "react-i18next";
 
 const MAX_CHARS = 500;
@@ -31,9 +32,18 @@ export function EditBioScreen(): React.JSX.Element {
   const [focused, setFocused] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  const trimmedLen = bio.trim().length;
+  const wordCount = bio.trim() ? bio.trim().split(/\s+/).length : 0;
+  const bioErr = validateBio(bio);
+
   const handleSave = async () => {
     if (saving) return;
     const trimmed = bio.trim();
+    const err = validateBio(trimmed);
+    if (err) {
+      Alert.alert(t('common.validation_error', 'Bio Incomplete'), err);
+      return;
+    }
     setSaving(true);
     try {
       await updateProfile({ bio: trimmed });
@@ -93,7 +103,13 @@ export function EditBioScreen(): React.JSX.Element {
           </View>
 
           {/* Character counter */}
-          <Text style={s.counter}>{bio.length}/{MAX_CHARS}</Text>
+          <Text style={[s.counter, { color: bioErr ? "#F59E0B" : "#10B981" }]}>
+            {trimmedLen < 50
+              ? `Minimum 50 characters required (${trimmedLen}/50 · ${50 - trimmedLen} more · ${wordCount} words)`
+              : bioErr
+                ? bioErr
+                : `${bio.length}/${MAX_CHARS} characters · ${wordCount} words`}
+          </Text>
 
           {/* Tips */}
           <Text style={s.tipsTitle}> {t('profile.writing_tips')} </Text>

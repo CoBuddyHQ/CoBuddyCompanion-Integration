@@ -370,7 +370,7 @@ export function CompanionProfileScreen(): React.JSX.Element {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}> {t('profile.more')} </Text>
             {[
-            { icon: 'verified-user', label: 'Identity Verification (KYC)', route: Routes.GOVERNMENT_ID_TYPE, params: { fromProfile: true } },
+            { icon: 'verified-user', label: 'Identity Verification (KYC)', route: Routes.IDENTITY_VERIFICATION_STATUS },
             { icon: 'calendar-today', label: t("content.profile.CompanionProfileScreen.my_availability"), route: Routes.AVAILABILITY_CALENDAR },
             { icon: 'school', label: t("content.profile.CompanionProfileScreen.training_development"), route: Routes.TRAINING_HUB },
             { icon: 'shield', label: t("content.profile.CompanionProfileScreen.safety_hub"), route: Routes.COMPANION_SAFETY_HUB },

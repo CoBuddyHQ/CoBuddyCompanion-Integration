@@ -124,6 +124,52 @@ export const KycService = {
     
   submitSelfie: (data: { imageUrl: string; videoUrl?: string }) => 
     apiPost(Endpoints.KYC.UPLOAD_SELFIE, data),
+
+  startLivenessSession: (consentAccepted: boolean): Promise<{
+    sessionId: string;
+    nonce: string;
+    expiresAt: string;
+    expiresInSeconds: number;
+    challenges: Array<'look_straight' | 'turn_left' | 'turn_right' | 'look_up' | 'blink' | 'hold_center'>;
+    singleCaptureOnly: boolean;
+    frontCameraRequired: boolean;
+    providerConfigured: boolean;
+    provider: string;
+    mode: 'provider' | 'manual_review';
+    isSandbox: boolean;
+    consentRecordedAt: string;
+    privacyNotice: string;
+  }> =>
+    apiPost(Endpoints.KYC.LIVENESS_SESSION, { consentAccepted }),
+
+  verifyLivenessSession: (data: {
+    sessionId: string;
+    nonce: string;
+    imageUrl: string;
+    consentAccepted: boolean;
+  }): Promise<{
+    success: boolean;
+    sessionId: string;
+    selfieReceived: boolean;
+    status: 'verified' | 'retake_required' | 'manual_review_required';
+    isLive: boolean | null;
+    singleFace?: boolean | null;
+    provider: string;
+    providerConfigured: boolean;
+    isSandbox: boolean;
+    sandboxResultOnly: boolean;
+    kycApproved: boolean;
+    challengesIssued: string[];
+    ageCheck?: {
+      ageYears: number | null;
+      eligible18Plus: boolean | null;
+      source: 'verified_id_dob' | 'unavailable';
+    };
+    onboardingStatus?: any;
+    livenessCheck?: any;
+    message: string;
+  }> =>
+    apiPost(Endpoints.KYC.LIVENESS_VERIFY, data),
     
   saveAddress: (data: any) => 
     apiPost(Endpoints.KYC.SAVE_ADDRESS, data),

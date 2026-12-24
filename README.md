@@ -351,3 +351,38 @@ npx tsc --noEmit
 * **Published**: [v1.0.106](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.106) (run `51619672184` **success**, `cc28d57`, ARM64 `47.36 MB` / x86_64 `51.70 MB` / Universal `135.28 MB`) · Paired Customer: [v1.0.52](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.52) (run `51619659265` **success**, `03aecd0`) · Azure deploys: Companion `51620858805` (`a47527e`), Customer `51620590339` (`d91bac6`).
 * **UPI Verification (`UPIDetailsScreen.tsx`, `kyc.service.ts`)**: Added **Verify UPI (Cashfree Secure ID)** action calling `POST /companion/kyc/upi/verify` with explicit consent, immediate raw VPA clear, and distinct Sandbox/Live/Error notices.
 * **Bank / UPI Payout Selector (`PayoutRequestScreen.tsx`, `PayoutReviewScreen.tsx`, `earnings.service.ts`)**: Reads `GET /companion/earnings/payout/config`, displays **`TEST MODE – NO REAL TRANSFER`** banner in Test Mode, supports **Bank (`IMPS/NEFT`)** and eligibility-gated **UPI (`VPA`)**, and isolated dummy balance for local/test demos.
+
+---
+
+## Batch 6 — December 24, 2026 (Local / Unpushed): Interactive Live Session Map, Route Polyline & Auto-Stop
+
+* **Map & Route Proxy (`src/services/api/services/maps.service.ts`, `InteractiveSlippyMap.tsx`)**: Extended `InteractiveSlippyMap` with `secondaryPin` (venue pin), `routePoints` polyline segments, and `hintOverride` telemetry pill.
+* **Authorized GPS Sharing (`LiveLocationSharingScreen.tsx`, `authStore.ts`, `sessionStore.ts`)**: Replaced static dot grid with live `InteractiveSlippyMap` + cached Routes v2 ETA (recalculated only after >250m movement), explicit foreground-only disclosure, dual REST + Socket.IO streaming, external Google Maps navigation, and explicit `LocationModule.stopWatch()` on logout and terminal session actions (`endSession`, `endEarly`, `cancelSession`).
+* **Verification**: `tsc --noEmit` (`0`), Jest **4/4 suites (12/12 tests) PASS**. Kept **local / unpushed**.
+
+
+---
+
+## 21. December 24, 2026 (Local / Unpushed) — Front-Camera-Only Selfie Capture & Guided Liveness UI
+
+* **Front Camera Fix (`src/utils/mediaPicker.ts`)**: Added `captureFrontSelfie()` forcing `cameraType: 'front'`, `quality: 0.9`, `saveToPhotos: false`, `includeBase64: false`; never falls back to rear camera when front camera is unavailable; rejects HEIC.
+* **Guided Liveness Overlay (`src/utils/livenessGuide.ts`, `src/components/kyc/LivenessOverlay.tsx`, `SelfieCaptureScreen.tsx`, `LivenessDetectionScreen.tsx`, `kyc.service.ts`, `endpoints.ts`)**: Explicit biometric consent gate, animated oval face-outline overlay, all 6 accessible prompts, step progress, single front-camera selfie bound to `/companion/kyc/liveness/session` + `/companion/kyc/liveness/verify`, AppState resume handling, DOB 18+ display, and honest `Under Review` / `Retake Required` / `Liveness Verified` states (never marks sandbox/unconfigured as approved).
+* **Verification**: `tsc --noEmit` exit `0`; Jest **1/1 suite (3/3 tests) PASS**; secret scan **0 hits**. Real Android ML Kit/anti-spoofing device pass remains **BLOCKED** pending native camera SDK & provider config. Kept **local / unpushed**.
+
+### Authoritative Session Extension Lifecycle & Cross-App Timer Sync
+
+- **Root Cause Fixed (Local, Pending Push/Release)**: Removed direct unverified `extendSession` bypasses and immediate local timer increments on both mobile apps. Fixed Customer `sessionClock.ts` double-counting `extensionMinutes` when `endsAt` is present.
+- **Approval + Payment-Gated Flow**: Customer requests quote (`POST /sessions/:id/extensions/quote`) → creates `PENDING` extension (`POST /sessions/:id/extensions`, timer unchanged) → Companion receives real-time `session:extension_requested` modal/notification with **Accept / Decline** + expiry countdown → Customer pays via verified **Razorpay Checkout** (`EXT:<extId>`) or isolated **CoBuddy Credits** bucket → Only upon verified settlement does one authoritative server `endsAt` timestamp update and broadcast (`session:updated` + `serverTime`) to Customer, Companion, and Admin (`EXTENDED` with updated `endTime`, `durationMins`, and amounts).
+- **Clock-Skew Sync & Recovery**: Both apps compute remaining time from `endsAt` + `serverTime` offset, recover open requests on `AppState` resume/reconnect/polling, and auto-expire open requests when a session ends or cancels.
+
+### Global 3-Mode Theme & Companion Identity Status
+
+- **Appearance (Light / Dark / System Default)**: Both Customer and Companion apps now persist a 3-mode theme preference (`light`, `dark`, `system`) across restarts and account sessions, reacting immediately to OS theme changes via `Appearance.addChangeListener`. Replaced hardcoded dark-only colors in `GitHubUpdatePrompt`, `LiveBookingMapCard` (plus dark/light CartoDB tiles), and Companion `ActiveSessionScreen`. Added optional `CoBuddySystemUi` Android system-bar sync (takes effect on rebuilt APKs).
+- **Companion Identity & KYC Status Screen**: `Profile > More > Identity Verification (KYC)` now opens a read-only `IdentityVerificationStatusScreen` backed by `kycSummary` in `GET /companion/kyc/status` — showing separate statuses for Aadhaar/Govt ID, Selfie/Liveness, PAN, Bank payout, and UPI payout, masked details only, sandbox/demo badge, rejection reason + resubmit, remaining steps, and retry on network errors (never auto-restarts KYC when verified).
+
+### Settings Consolidation, Accessibility & Hindi/English Language (Local / Unpushed)
+
+- **Security (`AccountSettingsScreen.tsx`, `AppLockScreen.tsx`)**: Removed the duplicate standalone `Change PIN` row and inline lock controls from `Settings > Security & Privacy`. Consolidated biometric/device App Lock toggle, auto-lock timeout selector, and `Change PIN` (with existing PIN verification) into the dedicated `AppLockScreen` (`Routes.APP_LOCK`). Preserved App Lock & biometric protection.
+- **Text Size & High Contrast (`uiStore.ts`, `colors.ts`, `AccessibilitySettingsScreen.tsx`)**: Added **`Extra Large`** (`1.3×`) alongside `Small` (`0.9×`), `Default` (`1.0×`), and `Large` (`1.15×`) in a 2×2 responsive grid. Fixed `getSafeMaxFontSizeMultiplier()` to respect Android system font scaling on `Default` (up to `1.45×`) while preventing double-scaling on `Large`/`Extra Large`. Wired global high-contrast overrides (`getThemeColors(isDark, highContrast)`) and `useTextScale()` across Settings, `AppLockScreen`, `AppHeader`, and `BottomTabBar`.
+- **Global App Language (`hi.json`, `i18n/index.ts`, `AppLanguageSettingsScreen.tsx`, `BottomTabBar.tsx`)**: Added bundled Hindi (`hi`) translations alongside English (`en`) with `fallbackLng: 'en'`. Fixed `BottomTabBar` module-time translation bug so tabs update immediately without restart. Bundled `en`/`hi` remain selectable offline; unbundled regional languages display `"Coming soon (English fallback)"`; offline backend sync failures show an explicit saved-locally alert; Spoken Languages (`Routes.EDIT_LANGUAGES`) stay separate.
+- **Settings Audit Fixes**: Migrated `NotificationPreferencesScreen` & `AccountSettingsScreen` off static `colors.*`, fixed `DataDownloadScreen` CTA contrast (`onGold`), fixed `BankDetailsScreen` hardcoded dark input background (`#0D1B2E`), replaced `#E74C3C` in `ChangePinScreen`, updated `PrivacyControlsScreen` `showInSearch` copy (in-app discovery instead of Google search), displayed `v${CURRENT_RELEASE_VERSION}` in Settings, and added `useSettingsStore.resetSettings()` inside `authStore` logout for account isolation.

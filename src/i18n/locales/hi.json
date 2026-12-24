@@ -1,0 +1,205 @@
+{
+  "common": {
+    "call_112": "112 पर कॉल करें",
+    "selection_required": "चयन आवश्यक है",
+    "cancel": "रद्द करें",
+    "confirm": "पुष्टि करें",
+    "save": "सहेजें",
+    "continue": "आगे बढ़ें",
+    "submit": "जमा करें",
+    "yes": "हाँ",
+    "no": "नहीं",
+    "back": "वापस",
+    "next": "अगला",
+    "done": "पूर्ण",
+    "required": "आवश्यक",
+    "error": "त्रुटि",
+    "success": "सफल",
+    "loading": "लोड हो रहा है...",
+    "saving": "सहेजा जा रहा है...",
+    "submitting": "जमा किया जा रहा है...",
+    "retry": "पुनः प्रयास करें",
+    "ok": "ठीक है"
+  },
+  "settings": {
+    "settings": "सेटिंग्स",
+    "accessibility": "एक्सेसिबिलिटी और टेक्स्ट आकार",
+    "text_size": "टेक्स्ट का आकार",
+    "preview": "पूर्वावलोकन",
+    "contrast": "कंट्रास्ट",
+    "high_contrast_mode": "हाई कंट्रास्ट मोड",
+    "increases_text_contrast_for_better_readability": "बेहतर पठनीयता के लिए टेक्स्ट और बॉर्डर का कंट्रास्ट बढ़ाता है",
+    "app_language": "ऐप की भाषा",
+    "app_display_language": "ऐप डिस्प्ले भाषा",
+    "choose_the_language_for_the_cobuddy_app_interface": "KoBuddy ऐप इंटरफ़ेस के लिए भाषा चुनें",
+    "language_preferences": "भाषा प्राथमिकताएँ",
+    "text_size_accessibility": "टेक्स्ट आकार और एक्सेसिबिलिटी",
+    "notification_preferences": "सूचना प्राथमिकताएँ",
+    "manage_push_email_and_safety_alerts": "पुश, ईमेल और सुरक्षा अलर्ट प्रबंधित करें",
+    "privacy_controls": "गोपनीयता नियंत्रण",
+    "manage_who_can_see_your_profile": "प्रबंधित करें कि आपकी प्रोफ़ाइल कौन देख सकता है",
+    "personal_information": "व्यक्तिगत जानकारी",
+    "name_bio_and_public_details": "नाम, बायो और सार्वजनिक विवरण",
+    "bank_payout_details": "बैंक और भुगतान विवरण",
+    "manage_your_withdrawal_account": "अपना निकासी खाता प्रबंधित करें",
+    "preferences": "प्राथमिकताएँ",
+    "about_support": "परिचय और सहायता",
+    "help_center": "सहायता केंद्र",
+    "faqs_and_guides": "अक्सर पूछे जाने वाले प्रश्न और गाइड",
+    "terms_privacy_policy": "नियम और गोपनीयता नीति",
+    "legal_agreements": "कानूनी समझौते",
+    "download_my_data": "मेरा डेटा डाउनलोड करें",
+    "request_a_copy_of_your_account_data": "अपने खाते के डेटा की एक प्रति का अनुरोध करें",
+    "danger_zone": "खतरनाक क्षेत्र",
+    "log_out": "लॉग आउट",
+    "you_will_need_to_sign_in_again": "आपको दोबारा साइन इन करना होगा",
+    "delete_account": "खाता हटाएं",
+    "permanently_remove_your_data": "अपना डेटा स्थायी रूप से हटाएं",
+    "dark_mode": "डार्क मोड",
+    "light_mode": "लाइट मोड",
+    "system_default": "सिस्टम डिफ़ॉल्ट",
+    "appearance": "रूप-रंग",
+    "security_privacy": "सुरक्षा और गोपनीयता",
+    "account_section": "खाता",
+    "app_lock_and_pin": "ऐप लॉक और PIN",
+    "app_lock_on_subtitle": "चालू · बायोमेट्रिक और PIN",
+    "app_lock_off_subtitle": "बंद · फ़िंगरप्रिंट लॉक और 4-अंकों का PIN प्रबंधित करें",
+    "active_sessions": "सक्रिय सेशन और डिवाइस",
+    "active_sessions_sub": "साइन-इन डिवाइस देखें और अन्य को लॉग आउट करें",
+    "app_permissions": "ऐप अनुमतियाँ",
+    "app_permissions_sub": "सूचनाएं, कैमरा, माइक, लोकेशन और ब्लूटूथ",
+    "size_small": "छोटा",
+    "size_default": "डिफ़ॉल्ट",
+    "size_large": "बड़ा",
+    "size_extra_large": "अतिरिक्त बड़ा",
+    "accessibility_live_note": "बदलाव तुरंत सहेजे और लागू किए जाते हैं। Android सिस्टम फ़ॉन्ट आकार का सम्मान करते हुए क्लिपिंग रोकने हेतु 1.45× सीमा लागू रहती है।",
+    "saved_locally_title": "इस डिवाइस पर सहेजा गया",
+    "language_sync_failed": "आपकी ऐप भाषा इस फ़ोन पर लागू और सहेजी गई है, लेकिन अभी सर्वर से सिंक नहीं हो सकी। इंटरनेट जांचें और बाद में फिर सहेजें।",
+    "spoken_languages_title": "मैं जो भाषाएँ बोलता/बोलती हूँ (प्रोफ़ाइल)",
+    "spoken_languages_separate": "ऐप डिस्प्ले भाषा से अलग — ग्राहकों को दिखाई जाती है",
+    "privacy_show_age": "मेरी सटीक उम्र दिखाएं",
+    "privacy_show_age_sub": "ग्राहकों को आपकी प्रोफ़ाइल पर वास्तविक उम्र दिखेगी।",
+    "privacy_allow_promo": "प्रचार संदेशों की अनुमति दें",
+    "privacy_allow_promo_sub": "KoBuddy से ऑफ़र और अपडेट प्राप्त करें।",
+    "privacy_show_in_search": "खोज और डिस्कवरी में प्रोफ़ाइल दिखाएं",
+    "privacy_show_in_search_sub": "आपकी प्रोफ़ाइल KoBuddy ऐप की खोज और डिस्कवरी में दिखाई देगी।",
+    "notifications": "सूचनाएं",
+    "save_preferences": "प्राथमिकताएँ सहेजें",
+    "notifications_active": "सूचनाएं सक्रिय",
+    "of": "में से",
+    "on": "चालू",
+    "booking": "बुकिंग",
+    "and": "और",
+    "safety": "सुरक्षा",
+    "alerts_on": "अलर्ट चालू रखें।",
+    "choose_how_you_want_to_be_notified_we_recommend_keeping": "चुनें कि आप कैसे सूचित होना चाहते हैं। हमारा सुझाव है कि",
+    "safety_alerts_cannot_be_turned_off_they_are_required_to_keep_you_and_your_customers_safe": "सुरक्षा अलर्ट बंद नहीं किए जा सकते। ये आपकी और ग्राहकों की सुरक्षा के लिए आवश्यक हैं।",
+    "your_phone_number_and_exact_location_are_always_hidden_from_customers": "आपका फ़ोन नंबर और सटीक लोकेशन हमेशा ग्राहकों से छिपे रहते हैं।",
+    "edit": "संपादित करें",
+    "save_changes": "परिवर्तन सहेजें",
+    "change_security_details": "PIN बदलें",
+    "update_details": "विवरण अपडेट करें",
+    "all_good_ready_to_update": "सब ठीक है — अपडेट के लिए तैयार",
+    "reviews": "समीक्षाएं",
+    "sessions": "सेशन",
+    "cobuddy_companion": "KoBuddy साथी",
+    "only_english_bundled": "अंग्रेज़ी और हिंदी उपलब्ध हैं। अन्य भाषाओं के अनुवाद जल्द आ रहे हैं।"
+  },
+  "alerts": {
+    "error": "त्रुटि",
+    "success": "सफल",
+    "ok": "ठीक है",
+    "cancel": "रद्द करें",
+    "confirm": "पुष्टि करें",
+    "log_out": "लॉग आउट",
+    "are_you_sure_you_want_to_log_out_of_cobu": "क्या आप वाकई KoBuddy से लॉग आउट करना चाहते हैं?",
+    "delete_account": "खाता हटाएं",
+    "this_action_is_permanent_and_cannot_be_u": "यह कार्रवाई स्थायी है और वापस नहीं की जा सकती।",
+    "continue": "जारी रखें",
+    "incomplete": "अधूरा",
+    "please_fill_in_all_fields": "कृपया सभी फ़ील्ड भरें।",
+    "mismatch": "मेल नहीं खाता",
+    "failed_to_update": "अपडेट करने में विफल रहा।"
+  },
+  "profile": {
+    "more": "अधिक",
+    "edit_profile": "प्रोफ़ाइल संपादित करें",
+    "verified_identity": "सत्यापित पहचान",
+    "your_hourly_rate": "आपकी प्रति घंटा दर",
+    "hr": "/ घंटा"
+  },
+  "sessions": {
+    "live_session": "लाइव सेशन",
+    "sos": "SOS",
+    "extend": "बढ़ाएं",
+    "chat": "चैट",
+    "call": "कॉल",
+    "location": "लोकेशन",
+    "safety": "सुरक्षा",
+    "notes": "नोट्स",
+    "end_session_early": "सेशन जल्दी समाप्त करें",
+    "complete_session": "सेशन पूरा करें"
+  },
+  "content": {
+    "settings": {
+      "AccessibilitySettingsScreen": {
+        "text": "★ |"
+      },
+      "NotificationPreferencesScreen": {
+        "groups": [
+          {
+            "title": "बुकिंग अनुरोध",
+            "icon": "event-available",
+            "items": [
+              { "key": "new_booking_push", "label": "नए बुकिंग अनुरोध", "channel": "Push" },
+              { "key": "new_booking_email", "label": "नए बुकिंग अनुरोध", "channel": "Email" },
+              { "key": "cancellations", "label": "रद्दीकरण और बदलाव", "channel": "Push" }
+            ]
+          },
+          {
+            "title": "सक्रिय सेशन और सुरक्षा",
+            "icon": "shield",
+            "items": [
+              { "key": "session_reminder", "label": "सेशन रिमाइंडर", "subtitle": "सेशन शुरू होने से 1 घंटा पहले।", "channel": "Push" },
+              { "key": "safety_alerts", "label": "सुरक्षा अलर्ट और चेक-इन", "channel": "Push", "locked": true }
+            ]
+          },
+          {
+            "title": "कमाई और भुगतान",
+            "icon": "account-balance-wallet",
+            "items": [
+              { "key": "payout_confirm", "label": "भुगतान पुष्टि", "channel": "Email" },
+              { "key": "earnings_summary", "label": "साप्ताहिक कमाई सारांश", "channel": "Email" }
+            ]
+          },
+          {
+            "title": "मार्केटिंग और अपडेट",
+            "icon": "campaign",
+            "items": [
+              { "key": "news_tips", "label": "KoBuddy समाचार और सुझाव", "channel": "Push" },
+              { "key": "promo_email", "label": "प्रचार ऑफ़र", "channel": "Email" }
+            ]
+          }
+        ]
+      }
+    },
+    "navigation": {
+      "CompanionTabNavigator": {
+        "home": "होम",
+        "requests": "अनुरोध",
+        "sessions": "सेशन",
+        "earnings": "कमाई",
+        "profile": "प्रोफ़ाइल"
+      }
+    },
+    "layout": {
+      "BottomTabBar": {
+        "home": "होम",
+        "requests": "अनुरोध",
+        "sessions": "सेशन",
+        "earnings": "कमाई",
+        "profile": "प्रोफ़ाइल"
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator, AppState, View, Text, TouchableOpacity, StyleSheet,
+  ActivityIndicator, AppState, Modal, View, Text, TouchableOpacity, StyleSheet,
   StatusBar, Animated, Dimensions, ScrollView, Alert } from
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -68,11 +68,32 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
   const { t } = useTranslation();
   const sessionId: string = route.params?.sessionId ?? '';
   const endSession = useSessionStore((s) => s.endSession);
+  const storeActiveSession = useSessionStore((s) => s.activeSession);
+  const activeExtension = useSessionStore((s) => s.activeExtension);
+  const serverOffsetMs = useSessionStore((s) => s.serverOffsetMs);
+  const fetchExtensions = useSessionStore((s) => s.fetchExtensions);
+  const respondToExtension = useSessionStore((s) => s.respondToExtension);
   const terminalTransitionGuard = useRef(new SessionTerminalTransitionGuard()).current;
   const lastFingerprintRef = useRef<string | null>(null);
+  const extActionLockRef = useRef(false);
+  const [extResponding, setExtResponding] = useState<'accept' | 'decline' | null>(null);
+  const [extCountdownSecs, setExtCountdownSecs] = useState(0);
   // A restored route or a cached check-in is not proof that the customer code was accepted.
   const [confirmed, setConfirmed] = useState<Awaited<ReturnType<typeof SessionsService.getDetail>> | null>(null);
-  const session = confirmed?.sessionId === sessionId && isLiveSession(confirmed.status) ? confirmed : null;
+  const rawSession = confirmed?.sessionId === sessionId && isLiveSession(confirmed.status) ? confirmed : null;
+  const session =
+    rawSession && storeActiveSession && storeActiveSession.sessionId === rawSession.sessionId
+      ? {
+          ...rawSession,
+          endsAt: storeActiveSession.endsAt ?? rawSession.endsAt,
+          scheduledEnd: storeActiveSession.scheduledEnd ?? rawSession.scheduledEnd,
+          durationMinutes: storeActiveSession.durationMinutes ?? rawSession.durationMinutes,
+          extensionMinutes: storeActiveSession.extensionMinutes ?? rawSession.extensionMinutes,
+          estimatedTotal: storeActiveSession.estimatedTotal ?? rawSession.estimatedTotal,
+          serverTime: storeActiveSession.serverTime ?? rawSession.serverTime,
+          version: storeActiveSession.version ?? rawSession.version,
+        }
+      : rawSession;
   const [offline, setOffline] = useState(false);
   useEffect(() => {
     lastFingerprintRef.current = null;
@@ -97,19 +118,34 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
         const fingerprint = [
           detail.status,
           detail.checkInTime ?? '',
+          detail.endsAt ?? detail.scheduledEnd ?? '',
           detail.durationMinutes ?? '',
           detail.extensionMinutes ?? '',
+          detail.version ?? '',
           detail.bookingRef ?? '',
           (detail as any).paymentStatus ?? '',
           (detail as any).updatedAt ?? '',
         ].join('|');
         const changed = lastFingerprintRef.current !== fingerprint;
+        if (detail.serverTime) {
+          useSessionStore.getState().applyAuthoritativeSessionClock({
+            sessionId: detail.sessionId,
+            serverTime: detail.serverTime,
+            endsAt: detail.endsAt,
+            scheduledEnd: detail.scheduledEnd,
+            durationMinutes: detail.durationMinutes,
+            extensionMinutes: detail.extensionMinutes,
+            estimatedTotal: detail.estimatedTotal,
+            version: detail.version,
+          });
+        }
         if (changed) {
           lastFingerprintRef.current = fingerprint;
           useSessionStore.getState().upsertSession(detail);
         }
         if (isLiveSession(detail.status)) {
           if (changed) setConfirmed(detail);
+          void fetchExtensions(sessionId);
           return;
         }
         leaving = true;
@@ -137,29 +173,81 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
     return () => { mounted = false; clearInterval(pollId); sub.remove(); };
   }, [sessionId, navigation, terminalTransitionGuard]);
 
-  // ── Running timer ──────────────────────────────────────────────────────────
+  // ── Running timer (authoritative server endsAt + offset) ──────────────────
   const [elapsed, setElapsed] = useState(0);
+  const [serverRemainingSecs, setServerRemainingSecs] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!session?.checkInTime) { setElapsed(0); return; }
+    const startMs = session?.checkInTime ? new Date(session.checkInTime).getTime() : NaN;
+    const endRaw = session?.endsAt;
+    const endMs = endRaw ? new Date(endRaw).getTime() : NaN;
     const calc = () => {
-      const startTimeStr = session.checkInTime;
-      if (startTimeStr) {
-        const parsed = new Date(startTimeStr).getTime();
-        if (!isNaN(parsed)) {
-          return Math.max(0, Math.floor((Date.now() - parsed) / 1000));
-        }
+      const serverNow = Date.now() + serverOffsetMs;
+      if (Number.isFinite(startMs)) {
+        setElapsed(Math.max(0, Math.floor((serverNow - startMs) / 1000)));
+      } else {
+        setElapsed(0);
       }
-      return 0;
+      if (Number.isFinite(endMs)) {
+        setServerRemainingSecs(Math.max(0, Math.floor((endMs - serverNow) / 1000)));
+      } else {
+        setServerRemainingSecs(null);
+      }
     };
 
-    setElapsed(calc()); // initial calculation
-
-    const id = setInterval(() => {
-      setElapsed(calc());
-    }, 1000);
+    calc();
+    const id = setInterval(calc, 1000);
     return () => clearInterval(id);
-  }, [session?.checkInTime]);
+  }, [session?.checkInTime, session?.endsAt, serverOffsetMs]);
+
+  useEffect(() => {
+    if (!activeExtension?.expiresAt) {
+      setExtCountdownSecs(0);
+      return;
+    }
+    const tick = () => {
+      const expMs = new Date(activeExtension.expiresAt).getTime();
+      const serverNow = Date.now() + serverOffsetMs;
+      setExtCountdownSecs(
+        Number.isFinite(expMs) ? Math.max(0, Math.floor((expMs - serverNow) / 1000)) : 0,
+      );
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [activeExtension?.expiresAt, serverOffsetMs]);
+
+  const handleExtensionDecision = async (action: 'accept' | 'decline') => {
+    if (!activeExtension?.id || !sessionId || extActionLockRef.current || extResponding) return;
+    extActionLockRef.current = true;
+    setExtResponding(action);
+    try {
+      await respondToExtension(sessionId, activeExtension.id, action);
+      if (action === 'accept') {
+        Alert.alert(
+          'Extension Accepted',
+          'Waiting for the customer to complete payment. Both timers update automatically once payment is verified.',
+        );
+      } else {
+        Alert.alert('Extension Declined', 'Original session end time remains unchanged.');
+      }
+    } catch (e: any) {
+      Alert.alert('Unable to respond', e?.message || 'Could not update extension request.');
+      void fetchExtensions(sessionId);
+    } finally {
+      extActionLockRef.current = false;
+      setExtResponding(null);
+    }
+  };
+
+  const sessionExtForScreen =
+    activeExtension &&
+    (activeExtension.sessionId === sessionId || activeExtension.bookingId === session?.requestId)
+      ? activeExtension
+      : null;
+  const isIncomingExtPending = Boolean(
+    sessionExtForScreen && sessionExtForScreen.status === 'PENDING' && extCountdownSecs > 0,
+  );
 
   const timerVisible = Boolean(session);
 
@@ -199,13 +287,19 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
     return () => loop.stop();
   }, [glowScale, sessionId, timerVisible]);
 
-  // ── Time remaining & Overdue ───────────────────────────────────────────────
-  const totalSecs = ((session?.durationMinutes ?? 0) + (session?.extensionMinutes ?? 0)) * 60;
-  const remaining = Math.max(0, totalSecs - elapsed);
+  // ── Time remaining & Overdue (never double-count extensionMinutes) ─────────
+  const hasAuthoritativeEnd = Boolean(session?.endsAt && Number.isFinite(new Date(session.endsAt).getTime()));
+  const startMsVal = session?.checkInTime ? new Date(session.checkInTime).getTime() : NaN;
+  const endMsVal = session?.endsAt ? new Date(session.endsAt).getTime() : NaN;
+  const totalSecs =
+    hasAuthoritativeEnd && Number.isFinite(startMsVal) && endMsVal >= startMsVal
+      ? Math.max(0, Math.round((endMsVal - startMsVal) / 1000))
+      : Math.max(0, Number(session?.durationMinutes ?? 0)) * 60;
+  const remaining = serverRemainingSecs !== null ? serverRemainingSecs : Math.max(0, totalSecs - elapsed);
   const remH = Math.floor(remaining / 3600);
   const remM = Math.floor(remaining % 3600 / 60);
   const remLabel = remH > 0 ? `${remH}h ${remM}m remaining` : `${remM}m remaining`;
-  const isOverdue = totalSecs > 0 && elapsed >= totalSecs;
+  const isOverdue = totalSecs > 0 && remaining === 0 && elapsed >= totalSecs;
   const overdueSecs = Math.max(0, elapsed - totalSecs);
 
   const [isCompleting, setIsCompleting] = useState(false);
@@ -271,9 +365,9 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
                 if (parent) parent.navigate('DashboardTab');
               }
             }}
-            style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: _tc.subtleTint, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Icon name="arrow-back" size={20} color="#FFFFFF" />
+            <Icon name="arrow-back" size={20} color={_tc.textPrimary} />
           </TouchableOpacity>
           {/* LIVE badge with breathing dot */}
           <View style={styles.liveBadge}>
@@ -381,6 +475,41 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
           </View>
         </View>
 
+        {/* ── Extension Status Strip (Awaiting Customer Payment) ── */}
+        {sessionExtForScreen && ['ACCEPTED', 'PAYMENT_PENDING'].includes(sessionExtForScreen.status) && (
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={() =>
+              navigation.navigate(Routes.EXTEND_SESSION_CONFIRMATION, {
+                sessionId,
+                extensionId: sessionExtForScreen.id,
+                extendedMinutes: sessionExtForScreen.extraMinutes,
+                isReceiving: true,
+              })
+            }
+            style={{
+              backgroundColor: 'rgba(214,168,79,0.12)',
+              borderColor: _tc.gold,
+              borderWidth: 1,
+              borderRadius: radius.xl,
+              padding: spacing.md,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 10,
+            }}
+          >
+            <Icon name="hourglass-top" size={20} color={_tc.gold} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.gold }}>
+                +{sessionExtForScreen.extraMinutes} min accepted — awaiting payment
+              </Text>
+              <Text style={{ fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textSecondary }}>
+                Timer updates automatically once customer payment is verified ({Math.floor(extCountdownSecs / 60)}:{String(extCountdownSecs % 60).padStart(2, '0')} left)
+              </Text>
+            </View>
+          </TouchableOpacity>
+        )}
+
         {/* ── Customer Info Row ── */}
         <View style={styles.sessionInfoRow}>
           <View style={styles.sessionAvatar}>
@@ -470,7 +599,7 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
             <Text style={styles.checkInBtnSub}>Verify your safety status</Text>
           </View>
           <View style={{ flex: 1 }} />
-          <Icon name="chevron-right" size={22} color="rgba(255,255,255,0.4)" />
+          <Icon name="chevron-right" size={22} color={_tc.textMuted} />
         </TouchableOpacity>
 
         {/* ── SOS Breathing Button ── */}
@@ -480,17 +609,87 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
             onPress={() => navigation.navigate(Routes.SOS)}
             activeOpacity={0.8}
             accessibilityLabel={t("accessibility.emergency_sos")}>
-            <Icon name="emergency" size={26} color={_tc.white} style={{ marginRight: 14 }} />
+            <Icon name="emergency" size={26} color={_tc.softWarning} style={{ marginRight: 14 }} />
             <View>
               <Text style={styles.sosBtnTitle}> {t('sessions.sos_emergency')} </Text>
               <Text style={styles.sosBtnSub}> {t('sessions.tap_to_contact_emergency_services')} </Text>
             </View>
             <View style={{ flex: 1 }} />
-            <Icon name="chevron-right" size={22} color="rgba(255,255,255,0.4)" />
+            <Icon name="chevron-right" size={22} color={_tc.textMuted} />
           </TouchableOpacity>
         </Animated.View>
 
       </ScrollView>
+
+      {/* ── Incoming Customer Extension Request Modal ── */}
+      <Modal visible={isIncomingExtPending} transparent animationType="slide">
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.72)', justifyContent: 'flex-end' }}>
+          <View style={{ backgroundColor: _tc.cardSurface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, borderTopWidth: 1, borderColor: _tc.gold, gap: 14 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Icon name="timer" size={26} color={_tc.gold} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: fontFamily.playfairBold, fontSize: 20, color: _tc.gold }}>
+                  Extension Request
+                </Text>
+                <Text style={{ fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary }}>
+                  {sessionExtForScreen?.customerInitials || 'Customer'} wants to extend by +{sessionExtForScreen?.extraMinutes} min
+                </Text>
+              </View>
+              <Text style={{ fontFamily: fontFamily.interBold, fontSize: 13, color: _tc.softWarning }}>
+                {Math.floor(extCountdownSecs / 60)}:{String(extCountdownSecs % 60).padStart(2, '0')}
+              </Text>
+            </View>
+
+            <View style={{ backgroundColor: _tc.rootBg, borderRadius: 14, padding: 14, gap: 8, borderWidth: 1, borderColor: _tc.border }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <Text style={{ color: _tc.textMuted, fontSize: 13 }}>New proposed end</Text>
+                <Text style={{ color: _tc.gold, fontWeight: '700', fontSize: 13 }}>
+                  {sessionExtForScreen?.proposedEndTime
+                    ? new Date(sessionExtForScreen.proposedEndTime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })
+                    : '—'}
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <Text style={{ color: _tc.textMuted, fontSize: 13 }}>Your extra earning</Text>
+                <Text style={{ color: '#10B981', fontWeight: '700', fontSize: 14 }}>
+                  +₹{Number(sessionExtForScreen?.companionEarning || 0).toLocaleString('en-IN')}
+                </Text>
+              </View>
+            </View>
+
+            <Text style={{ fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textMuted, lineHeight: 17 }}>
+              Timer will NOT change until the customer completes payment after you accept.
+            </Text>
+
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                disabled={Boolean(extResponding)}
+                onPress={() => void handleExtensionDecision('decline')}
+                style={{ flex: 1, height: 50, borderRadius: 12, borderWidth: 1, borderColor: _tc.border, alignItems: 'center', justifyContent: 'center', opacity: extResponding ? 0.6 : 1 }}
+              >
+                {extResponding === 'decline' ? (
+                  <ActivityIndicator size="small" color={_tc.textPrimary} />
+                ) : (
+                  <Text style={{ color: _tc.textPrimary, fontFamily: fontFamily.interBold }}>Decline</Text>
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                accessibilityRole="button"
+                disabled={Boolean(extResponding)}
+                onPress={() => void handleExtensionDecision('accept')}
+                style={{ flex: 1, height: 50, borderRadius: 12, backgroundColor: _tc.gold, alignItems: 'center', justifyContent: 'center', opacity: extResponding ? 0.6 : 1 }}
+              >
+                {extResponding === 'accept' ? (
+                  <ActivityIndicator size="small" color={_tc.rootBg} />
+                ) : (
+                  <Text style={{ color: _tc.rootBg, fontFamily: fontFamily.interBold }}>Accept</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       {/* ── Sticky Footer — End / Complete Session ── */}
       <View style={styles.footer}>
@@ -516,7 +715,7 @@ export function ActiveSessionScreen({ route, navigation }: Props): React.JSX.Ele
             onPress={handleEndSession}
             activeOpacity={0.85}
             accessibilityLabel={t("accessibility.end_session_early")}>
-            <Icon name="stop-circle" size={20} color="rgba(255,255,255,0.9)" style={{ marginRight: 8 }} />
+            <Icon name="stop-circle" size={20} color={_tc.softWarning} style={{ marginRight: 8 }} />
             <Text style={styles.btnEndText}> {t('sessions.end_session_early')} </Text>
           </TouchableOpacity>
         )}
@@ -596,21 +795,21 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             fontFamily: fontFamily.interBold,
             fontSize: 11,
             letterSpacing: 2,
-            color: 'rgba(255,255,255,0.45)',
+            color: _tc.textMuted,
             marginBottom: 4,
           },
           timerText: {
             fontFamily: 'Courier New',
             fontSize: 56, fontWeight: '700',
-            color: '#6DD6A5', // safetyGreen
+            color: _tc.safetyGreen,
             letterSpacing: 6,
-            textShadowColor: 'rgba(109,214,165,0.4)',
+            textShadowColor: 'rgba(109,214,165,0.35)',
             textShadowOffset: { width: 0, height: 0 },
             textShadowRadius: 18
           },
           timerSub: {
             fontFamily: fontFamily.interMedium, fontSize: 13,
-            color: 'rgba(255,255,255,0.45)', marginTop: 6
+            color: _tc.textSecondary, marginTop: 6
           },
           timerOverdue: {
             fontFamily: fontFamily.interBold, fontSize: 13,
@@ -641,11 +840,11 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           },
           sessionAvatarText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.gold },
           sessionInfoMid: { flex: 1, marginLeft: spacing.md },
-          sessionCustomer: { fontFamily: fontFamily.interBold, fontSize: 15, color: '#FFFFFF' },
-          sessionCategory: { fontFamily: fontFamily.interRegular, fontSize: 12, color: 'rgba(255,255,255,0.45)', marginTop: 2 },
+          sessionCustomer: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.textPrimary },
+          sessionCategory: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textSecondary, marginTop: 2 },
           earningsBadge: { alignItems: 'flex-end' },
           earningsVal: { fontFamily: fontFamily.interBold, fontSize: 17, color: _tc.gold },
-          earningsLabel: { fontFamily: fontFamily.interRegular, fontSize: 10, color: 'rgba(255,255,255,0.35)', marginTop: 2 },
+          earningsLabel: { fontFamily: fontFamily.interRegular, fontSize: 10, color: _tc.textMuted, marginTop: 2 },
 
           // ── Action grid — glassmorphism ─────────────────────────────────────────────
           actionGrid: {
@@ -670,7 +869,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           },
           actionLabel: {
             fontFamily: fontFamily.interSemiBold, fontSize: 12,
-            color: 'rgba(255,255,255,0.80)', letterSpacing: 0.3
+            color: _tc.textPrimary, letterSpacing: 0.3
           },
 
           // Safety Check-In Button

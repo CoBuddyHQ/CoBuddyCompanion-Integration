@@ -14,7 +14,7 @@ import {
 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
+import { colors, useThemeColors, useThemedStyles, useTextScale, type ThemeColors } from '../../theme/colors';
 import { textStyles, fontFamily } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { shadows } from '../../theme/shadows';
@@ -67,6 +67,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
   tabScreen = false
 }) => {
     const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const { maxFontSizeMultiplier } = useTextScale();
     const styles = useThemedStyles(_create_styles);
     const tabStyles = useThemedStyles(_create_tabStyles);const { t } = useTranslation();
   const navigation = useNavigation();
@@ -84,8 +85,8 @@ const AppHeader: React.FC<AppHeaderProps> = ({
     return (
       <View style={tabStyles.tabBar}>
         <View>
-          <Text style={tabStyles.tabTitle}>{title}</Text>
-          {subtitle ? <Text style={tabStyles.tabSubtitle}>{subtitle}</Text> : null}
+          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={tabStyles.tabTitle}>{title}</Text>
+          {subtitle ? <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={tabStyles.tabSubtitle}>{subtitle}</Text> : null}
         </View>
         {rightIcon ?
         <TouchableOpacity
@@ -129,11 +130,11 @@ const AppHeader: React.FC<AppHeaderProps> = ({
 
       {/* Center — title */}
       <View style={styles.center}>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={styles.title} numberOfLines={1}>
           {title}
         </Text>
         {subtitle ?
-        <Text style={styles.subtitle} numberOfLines={1}>
+        <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={styles.subtitle} numberOfLines={1}>
             {subtitle}
           </Text> :
         null}
@@ -147,7 +148,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityRole="button"
           accessibilityLabel={t('accessibility.icon_action', { icon: rightText })}>
-            <Text style={styles.rightText}>{rightText}</Text>
+            <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={styles.rightText}>{rightText}</Text>
           </TouchableOpacity> :
         rightIcon ?
         <TouchableOpacity

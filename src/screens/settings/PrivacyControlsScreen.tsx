@@ -9,22 +9,23 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import {useNavigation} from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import {useSettingsStore} from '../../store/slices/settingsStore';
-import {colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
+import {colors, useThemeColors, useThemedStyles, useTextScale, type ThemeColors } from '../../theme/colors';
 import {fontFamily} from '../../theme/typography';
 import {spacing} from '../../theme/spacing';
 import {radius} from '../../theme/radius';
 import { useTranslation } from "react-i18next";
 
-interface ToggleDef {key: 'showAge' | 'allowPromo' | 'showInSearch'; label: string; sub: string;}
+interface ToggleDef {key: 'showAge' | 'allowPromo' | 'showInSearch'; labelKey: string; labelDefault: string; subKey: string; subDefault: string;}
 
 const TOGGLES: ToggleDef[] = [
-  {key: 'showAge',      label: 'Show my exact age',         sub: 'Customers will see your real age on your profile.'},
-  {key: 'allowPromo',   label: 'Allow promotional messages', sub: 'Receive deals and offers from CoBuddy.'},
-  {key: 'showInSearch', label: 'Show profile in search',     sub: 'Your profile may appear in Google search results.'},
+  {key: 'showAge',      labelKey: 'settings.privacy_show_age', labelDefault: 'Show my exact age',         subKey: 'settings.privacy_show_age_sub', subDefault: 'Customers will see your real age on your profile.'},
+  {key: 'allowPromo',   labelKey: 'settings.privacy_allow_promo', labelDefault: 'Allow promotional messages', subKey: 'settings.privacy_allow_promo_sub', subDefault: 'Receive deals and offers from KoBuddy.'},
+  {key: 'showInSearch', labelKey: 'settings.privacy_show_in_search', labelDefault: 'Show profile in discovery & search', subKey: 'settings.privacy_show_in_search_sub', subDefault: 'Allow your profile to appear in KoBuddy in-app discovery and search results.'},
 ];
 
 export function PrivacyControlsScreen(): React.JSX.Element {
     const { colors: _tc, isDark: _isDark } = useThemeColors();
+    const { scale, maxFontSizeMultiplier } = useTextScale();
     const s = useThemedStyles(_create_s);
     const { t } = useTranslation();
   const navigation          = useNavigation<any>();  
@@ -74,11 +75,11 @@ export function PrivacyControlsScreen(): React.JSX.Element {
               {i > 0 && <View style={s.sep} />}
               <View style={s.row}>
                 <View style={s.rowText}>
-                  <Text style={s.rowLabel}>{toggleItem.label}</Text>
-                  <Text style={s.rowSub}>{toggleItem.sub}</Text>
+                  <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[s.rowLabel, { fontSize: Math.round(14 * scale) }]}>{t(toggleItem.labelKey, { defaultValue: toggleItem.labelDefault })}</Text>
+                  <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[s.rowSub, { fontSize: Math.round(12 * scale), lineHeight: Math.round(17 * scale) }]}>{t(toggleItem.subKey, { defaultValue: toggleItem.subDefault })}</Text>
                 </View>
                 <Switch value={values[toggleItem.key]} onValueChange={() => toggle(toggleItem.key)}
-                  trackColor={{false: _tc.elevatedSurface, true: 'rgba(214,168,79,0.45)'}}
+                  trackColor={{false: _tc.switchTrackOff, true: _tc.switchTrackActive}}
                   thumbColor={values[toggleItem.key] ? _tc.gold : _tc.textMuted} />
               </View>
             </View>
@@ -87,7 +88,7 @@ export function PrivacyControlsScreen(): React.JSX.Element {
 
         <View style={s.banner}>
           <Icon name="shield" size={18} color={_tc.gold} style={{flexShrink: 0}} />
-          <Text style={s.bannerText}>
+          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[s.bannerText, { fontSize: Math.round(13 * scale), lineHeight: Math.round(20 * scale) }]}>
              {t('settings.your_phone_number_and_exact_location_are_always_hidden_from_customers')} </Text>
         </View>
 
@@ -99,7 +100,7 @@ export function PrivacyControlsScreen(): React.JSX.Element {
         <TouchableOpacity accessibilityRole="button" style={[s.saveBtn, saving && { opacity: 0.6 }]} onPress={handleSave} disabled={saving} activeOpacity={0.85}
           accessibilityLabel={t("accessibility.save_privacy")}>
           <Icon name="check-circle" size={18} color={_tc.onGold} style={{marginRight: 8}} />
-          <Text style={s.saveBtnText}> {saving ? (t('common.saving') || 'Saving...') : t('settings.save_changes')} </Text>
+          <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[s.saveBtnText, { fontSize: Math.round(15 * scale) }]}> {saving ? (t('common.saving') || 'Saving...') : t('settings.save_changes')} </Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>

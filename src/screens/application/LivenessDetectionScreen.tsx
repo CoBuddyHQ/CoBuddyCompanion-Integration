@@ -1,32 +1,15 @@
-import i18next from "i18next";import { useTranslation } from 'react-i18next';
-/**
-* CPN-039 � Liveness Detection Screen
-* Phase 4B Visual Consistency Polish
-*
-* Visual system: matches CPN-021 to CPN-038 approved pattern
-*   - SafeAreaView + ScreenTopBar + ApplicationPhaseProgress
-*   - Hero: 88×88 circle, cardSurface bg, gold glow, 44px icon (state-aware)
-*   - Instructions card: icon-row list (no dots/emoji)
-*   - State-aware: ready ? checking ? complete
-*   - Checking: gold GlassCard with animated text
-*   - Complete: safetyGreen GlassCard with check-circle icon
-*   - Footer: ctaWrap with state-dependent primary ActionButton + Retake ghost
-*   - No emoji anywhere
-*
-* PRIVACY (P0 CONSTRAINT � unchanged):
-*   - No video or image data stored.
-*   - selfieUri cleared here after the stub liveness check passes.
-*   - Only livenessComplete: boolean stored in Zustand.
-*   - Phase 5: replace stub with liveness SDK.
-*/
-
-import React, { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
-  View,
-  Text,
+  Alert,
+  AppState,
+  Linking,
+  ScrollView,
   StyleSheet,
-  ScrollView } from
-'react-native';
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { StackScreenProps } from '@react-navigation/stack';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -37,115 +20,160 @@ import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { UploadsService } from '../../services/api/services/uploads.service';
 import { KycService } from '../../services/api/services/kyc.service';
-import { pickMedia } from '../../utils/mediaPicker';
-import { Alert } from 'react-native';
-
-import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
+import { captureFrontSelfie } from '../../utils/mediaPicker';
+import {
+  resolveBackendLivenessOutcome,
+  type LivenessChallengeId,
+} from '../../utils/livenessGuide';
+import { LivenessOverlay } from '../../components/kyc/LivenessOverlay';
+import { useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
 import { textStyles } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import type { ApplicationStackParamList } from '../../types/navigation.types';
 import { Routes } from '../../navigation/routes';
-import { navigateToMissingRequirementReturn } from '../../navigation/missingRequirementNavigation';
 import { navigateToNextApplicationStep } from '../../navigation/applicationFlowResolver';
 
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.LIVENESS_DETECTION>;
 
-type LivenessState = 'ready' | 'checking' | 'selfie_received' | 'verified' | 'retake_required';
-
-const LIVENESS_INSTRUCTIONS = [
-{ icon: 'face', label: i18next.t("content.application.LivenessDetectionScreen.keep_your_face_visible"), body: 'Stay centred in the frame.' },
-{ icon: 'sync', label: i18next.t("content.application.LivenessDetectionScreen.follow_one_movement"), body: 'A single gentle head movement.' },
-{ icon: 'light-mode', label: i18next.t("content.application.LivenessDetectionScreen.stay_in_good_lighting"), body: 'Avoid shadows or bright backlight.' }] as
-const;
+const DEFAULT_CHALLENGES: LivenessChallengeId[] = [
+  'look_straight',
+  'turn_left',
+  'turn_right',
+  'look_up',
+  'blink',
+  'hold_center',
+];
 
 export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Element {
-    const { colors: _tc, isDark: _isDark } = useThemeColors();
-    const styles = useThemedStyles(_create_styles);
+  const { colors: _tc } = useThemeColors();
+  const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const {
-    setSelfieCaptureComplete, setLivenessComplete, setCurrentStage,
-    missingRequirementFixContext, completeMissingRequirementFix, clearMissingRequirementFix
+    setSelfieCaptureComplete,
+    setLivenessComplete,
+    setCurrentStage,
+    missingRequirementFixContext,
   } = useApplicationStore();
-  const [state, setState] = useState<LivenessState>('ready');
-  const [statusMessage, setStatusMessage] = useState<string>('');
+
+  const [consentAccepted, setConsentAccepted] = useState(false);
+  const [challenges, setChallenges] = useState<LivenessChallengeId[]>(DEFAULT_CHALLENGES);
+  const [stepIdx, setStepIdx] = useState(0);
+  const [previewUri, setPreviewUri] = useState<string | null>(null);
+  const [status, setStatus] = useState<'idle' | 'guiding' | 'submitting' | 'manual_review' | 'verified' | 'retake'>('idle');
+  const [statusMessage, setStatusMessage] = useState('');
+  const [isSandbox, setIsSandbox] = useState(false);
+  const [ageInfo, setAgeInfo] = useState<string | null>(null);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active' && status === 'guiding') {
+        setStatusMessage('Resumed — follow the guide to complete your single front-camera capture.');
+      }
+    });
+    return () => sub.remove();
+  }, [status]);
 
   const handleStartCheck = useCallback(async () => {
-    const result = await pickMedia('camera', { mediaType: 'photo', quality: 0.8 });
-    if (!result) return;
-
-    setState('checking');
+    if (!consentAccepted) return;
     setStatusMessage('');
-    try {
-      const selfieFile = {
-        uri: result.uri,
-        type: result.type || 'image/jpeg',
-        name: result.name || `selfie_${Date.now()}.jpg`,
-      };
+    setAgeInfo(null);
+    setStatus('guiding');
 
-      const uploadRes = await UploadsService.uploadKycSelfie(selfieFile);
+    try {
+      // 1. Bind this attempt to a single-use server nonce, expiry & randomized challenge sequence.
+      const session = await KycService.startLivenessSession(true);
+      setIsSandbox(Boolean(session.isSandbox));
+      if (Array.isArray(session.challenges) && session.challenges.length > 0) {
+        setChallenges(session.challenges);
+        setStepIdx(0);
+      }
+
+      // 2. Strictly open the front-facing camera (rear camera fallback disabled).
+      const capture = await captureFrontSelfie({ quality: 0.9 });
+      if (capture.cancelled) {
+        setStatus('idle');
+        return;
+      }
+      if (!capture.asset?.uri) {
+        setSelfieCaptureComplete(false);
+        setLivenessComplete(false);
+        setStatusMessage(
+          capture.error ||
+            'Front-facing camera is unavailable. Rear camera fallback is disabled for KYC verification.',
+        );
+        setStatus('retake');
+        return;
+      }
+
+      setPreviewUri(capture.asset.uri);
+      setStepIdx(Math.max((session.challenges?.length || 1) - 1, 0));
+      setStatus('submitting');
+
+      // 3. Upload single selfie image privately, then verify strictly via server nonce + provider.
+      const uploadRes = await UploadsService.uploadKycSelfie({
+        uri: capture.asset.uri,
+        type: capture.asset.type || 'image/jpeg',
+        name: capture.asset.name || `selfie_${Date.now()}.jpg`,
+      });
       const fileUrl = uploadRes?.url || uploadRes?.photoUrl;
       if (!fileUrl) {
         throw new Error('Server did not return a stored URL for your selfie capture. Please retry.');
       }
 
-      // Send only imageUrl for a still photo — never disguise a still photo as a video.
-      const submitRes: any = await KycService.submitSelfie({ imageUrl: fileUrl });
-      const livenessCheck = submitRes?.livenessCheck || {};
-      const rawStatus = String(
-        livenessCheck.status ||
-          submitRes?.livenessStatus ||
-          submitRes?.selfieStatus ||
-          '',
-      ).trim().toLowerCase();
-      const livenessExplicitlyVerified =
-        livenessCheck.isLive === true &&
-        (rawStatus === 'verified' || rawStatus === 'passed' || rawStatus === 'live' || rawStatus === 'approved');
-      const needsRetake =
-        livenessCheck.isLive === false ||
-        submitRes?.retakeRequired === true ||
-        rawStatus === 'retake_required' ||
-        rawStatus === 'rejected' ||
-        rawStatus === 'failed';
+      const verifyRes = await KycService.verifyLivenessSession({
+        sessionId: session.sessionId,
+        nonce: session.nonce,
+        imageUrl: fileUrl,
+        consentAccepted: true,
+      });
 
-      if (livenessExplicitlyVerified) {
+      const outcome = resolveBackendLivenessOutcome(verifyRes);
+      setIsSandbox(Boolean(verifyRes.isSandbox));
+      if (verifyRes.ageCheck?.source === 'verified_id_dob') {
+        setAgeInfo(
+          verifyRes.ageCheck.eligible18Plus
+            ? 'Age 18+ verified from ID date of birth.'
+            : 'Age eligibility check failed (must be 18+ per verified ID DOB).',
+        );
+      }
+
+      if (outcome === 'verified') {
         setSelfieCaptureComplete(true);
         setLivenessComplete(true);
-        setStatusMessage(livenessCheck.message || submitRes?.message || 'Your live selfie passed verification.');
-        setState('verified');
-      } else if (needsRetake) {
+        setStatusMessage(verifyRes.message || 'Live selfie passed server verification.');
+        setStatus('verified');
+      } else if (outcome === 'retake_required') {
         setSelfieCaptureComplete(false);
         setLivenessComplete(false);
         setStatusMessage(
-          livenessCheck.message ||
-            submitRes?.reason ||
-            submitRes?.message ||
-            'Please retake your selfie in brighter light with your face centered.',
+          verifyRes.message ||
+            'Retake required: ensure one clear face, good lighting, and no screen or printed photo.',
         );
-        setState('retake_required');
+        setStatus('retake');
       } else {
-        // Still photo captured & stored — liveness is NOT automatically marked passed.
+        // Unconfigured or sandbox result MUST NOT mark livenessComplete true.
         setSelfieCaptureComplete(true);
         setLivenessComplete(false);
         setStatusMessage(
-          livenessCheck.message ||
-            submitRes?.message ||
-            'Your selfie was received and is awaiting manual or provider-backed liveness review.',
+          verifyRes.message ||
+            'Selfie received and bound to this session. Pending provider/manual liveness review.',
         );
-        setState('selfie_received');
+        setStatus('manual_review');
       }
     } catch (e: any) {
       setSelfieCaptureComplete(false);
       setLivenessComplete(false);
-      setStatusMessage(e?.message || 'Could not submit your selfie. Please retry.');
-      setState('retake_required');
-      Alert.alert(t("alerts.error"), e?.message || 'Selfie upload failed');
+      const msg = e?.message || 'Could not complete liveness verification. Please retry.';
+      setStatusMessage(msg);
+      setStatus('retake');
+      Alert.alert(t('alerts.error'), msg);
     }
-  }, [setLivenessComplete, setSelfieCaptureComplete, t]);
+  }, [consentAccepted, setLivenessComplete, setSelfieCaptureComplete, t]);
 
   const handleContinue = useCallback(() => {
     setCurrentStage('liveness_detection');
-    if (state === 'verified') {
+    if (status === 'verified') {
       navigateToNextApplicationStep(navigation, Routes.LIVENESS_DETECTION, {
         missingRequirementKey: 'selfie_liveness',
       });
@@ -158,345 +186,139 @@ export function LivenessDetectionScreen({ navigation }: Props): React.JSX.Elemen
       return;
     }
     navigateToNextApplicationStep(navigation, Routes.LIVENESS_DETECTION);
-  }, [state, setCurrentStage, navigation, missingRequirementFixContext.isActive, missingRequirementFixContext.returnRoute]);
+  }, [missingRequirementFixContext.isActive, missingRequirementFixContext.returnRoute, navigation, setCurrentStage, status]);
 
-  const handleRetakeSelfie = useCallback(() => {
-    // Reset BOTH liveness AND selfie completion so that the user must
-    // recapture a selfie before liveness can be marked complete again.
+  const handleRetake = useCallback(() => {
     setLivenessComplete(false);
     setSelfieCaptureComplete(false);
-    navigation.navigate(Routes.SELFIE_CAPTURE);
-  }, [setLivenessComplete, setSelfieCaptureComplete, navigation]);
-
-  // Hero icon is state-aware
-  const heroIcon =
-    state === 'verified'
-      ? 'check-circle'
-      : state === 'selfie_received'
-        ? 'pending-actions'
-        : state === 'retake_required'
-          ? 'error-outline'
-          : state === 'checking'
-            ? 'hourglass-empty'
-            : 'verified-user';
-  const heroIconColor =
-    state === 'verified'
-      ? _tc.safetyGreen
-      : state === 'retake_required'
-        ? _tc.softWarning
-        : state === 'selfie_received'
-          ? _tc.warningAmber
-          : _tc.gold;
+    setPreviewUri(null);
+    setStatusMessage('');
+    setAgeInfo(null);
+    setStepIdx(0);
+    setStatus('idle');
+  }, [setLivenessComplete, setSelfieCaptureComplete]);
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <ScreenTopBar
-        title={t("application.cobuddy_companion")}
-        onBack={handleRetakeSelfie} />
-      
+        title={t('application.cobuddy_companion')}
+        onBack={() => {
+          handleRetake();
+          navigation.navigate(Routes.SELFIE_CAPTURE);
+        }}
+      />
 
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}>
-
-        {/* ── Hero (state-aware) ── */}
-        {/* Phase badge */}
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.phaseBadge}>
-          <Icon name="adjust" size={13} color={_tc.gold} />
-          <Text style={styles.phaseBadgeText}>{t("content.application_kyc.LivenessDetectionContent.SECTION_BADGE")}</Text>
+          <Icon name="verified-user" size={13} color={_tc.gold} />
+          <Text style={styles.phaseBadgeText}>ACTIVE LIVENESS CHECK</Text>
         </View>
 
-        <View style={styles.heroWrap}>
-          <View style={[
-          styles.heroCircle,
-          state === 'verified' && styles.heroCircleComplete]
-          }>
-            <Icon name={heroIcon} size={44} color={heroIconColor} />
+        <Text style={styles.headline}>Guided Liveness Check</Text>
+        <Text style={styles.subheadline}>
+          Bound to a single-use server nonce & expiry. One clear front-camera selfie — never marks verified from a client flag or sandbox result.
+        </Text>
+
+        {isSandbox ? (
+          <View style={styles.sandboxBadge}>
+            <Text style={styles.sandboxText}>SANDBOX / REVIEW MODE — Not auto-approved</Text>
           </View>
-          <View style={styles.heroBadge}>
-            <Icon name="shield" size={16} color={_tc.gold} />
-          </View>
-        </View>
+        ) : null}
 
-        {/* ── Headline ── */}
-        <Text style={styles.headline}>{t("content.application_kyc.LivenessDetectionContent.HEADLINE")}</Text>
-        <Text style={styles.subheadline}>{t("content.application_kyc.LivenessDetectionContent.SUBHEADLINE")}</Text>
+        <LivenessOverlay
+          challenges={challenges}
+          currentIndex={stepIdx}
+          previewUri={previewUri}
+          status={status}
+          mirrorPreview
+          helperText={
+            status === 'verified'
+              ? 'Liveness verified by server'
+              : status === 'manual_review'
+                ? 'Selfie received · Under review'
+                : status === 'retake'
+                  ? statusMessage || 'Retake required'
+                  : undefined
+          }
+        />
 
-        {/* ── Checking state card ── */}
-        {state === 'checking' &&
-        <GlassCard style={styles.checkingCard}>
-            <View style={styles.checkingRow}>
-              <Icon name="hourglass-empty" size={spacing.iconMd} color={_tc.gold} />
-              <Text style={styles.checkingText}>{t("application.checking_liveness")}</Text>
-            </View>
-            <Text style={styles.checkingHint}>{t("application.turn_your_head_slightly_left_keep_your_f")}
-
+        <TouchableOpacity
+          style={[styles.consentBox, consentAccepted && styles.consentBoxActive]}
+          onPress={() => setConsentAccepted((prev) => !prev)}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: consentAccepted }}
+        >
+          <Icon
+            name={consentAccepted ? 'check-box' : 'check-box-outline-blank'}
+            size={22}
+            color={consentAccepted ? _tc.gold : _tc.textSecondary}
+          />
+          <Text style={styles.consentText}>
+            I consent to a single encrypted front-camera selfie for server-side anti-spoofing and face matching against my verified ID photo. Age 18+ is checked solely from verified ID DOB.
           </Text>
+        </TouchableOpacity>
+
+        {statusMessage ? (
+          <GlassCard style={styles.msgCard}>
+            <Text style={styles.msgText}>{statusMessage}</Text>
+            {ageInfo ? <Text style={styles.ageText}>{ageInfo}</Text> : null}
+            {status === 'retake' ? (
+              <TouchableOpacity onPress={() => Linking.openSettings().catch(() => {})} accessibilityRole="button">
+                <Text style={styles.settingsLink}>Open Camera Settings</Text>
+              </TouchableOpacity>
+            ) : null}
           </GlassCard>
-        }
-
-        {/* ── Honest backend-driven status cards ── */}
-        {state === 'selfie_received' && (
-          <GlassCard style={styles.checkingCard}>
-            <View style={styles.completeIconRow}>
-              <Icon name="pending-actions" size={40} color={_tc.warningAmber} />
-            </View>
-            <Text style={[styles.completeTitle, { color: _tc.warningAmber }]}>
-              Selfie Received · Under Review
-            </Text>
-            <Text style={styles.completeNote}>
-              {statusMessage || 'Your selfie has been received. A still photo cannot prove liveness automatically, so it awaits provider or manual review.'}
-            </Text>
-          </GlassCard>
-        )}
-
-        {state === 'verified' && (
-          <GlassCard style={styles.completeCard}>
-            <View style={styles.completeIconRow}>
-              <Icon name="check-circle" size={40} color={_tc.safetyGreen} />
-            </View>
-            <Text style={styles.completeTitle}>Liveness Verified</Text>
-            <Text style={styles.completeNote}>
-              {statusMessage || t("content.application_kyc.LivenessDetectionContent.PROCESSING_NOTE")}
-            </Text>
-          </GlassCard>
-        )}
-
-        {state === 'retake_required' && (
-          <GlassCard style={styles.checkingCard}>
-            <View style={styles.completeIconRow}>
-              <Icon name="error-outline" size={40} color={_tc.softWarning} />
-            </View>
-            <Text style={[styles.completeTitle, { color: _tc.softWarning }]}>
-              Retake Required
-            </Text>
-            <Text style={styles.completeNote}>
-              {statusMessage || 'We could not verify your selfie. Retake it in good lighting with your face clearly visible.'}
-            </Text>
-          </GlassCard>
-        )}
-
-        {/* ── Instructions Card (visible in ready state) ── */}
-        {state === 'ready' &&
-        <GlassCard style={styles.card}>
-            <Text style={styles.cardTitle}>{t("content.application_kyc.LivenessDetectionContent.INSTRUCTIONS_TITLE").toUpperCase()}</Text>
-            <View style={styles.instrList}>
-              {LIVENESS_INSTRUCTIONS.map((inst) =>
-            <View key={inst.label} style={styles.instrRow}>
-                  <View style={styles.instrIconWrap}>
-                    <Icon name={inst.icon as any} size={spacing.iconMd} color={_tc.gold} />
-                  </View>
-                  <View style={styles.instrContent}>
-                    <Text style={styles.instrLabel}>{inst.label}</Text>
-                    <Text style={styles.instrBody}>{inst.body}</Text>
-                  </View>
-                </View>
-            )}
-            </View>
-          </GlassCard>
-        }
-
-        {/* ── Security Note Card ── */}
-        <GlassCard style={styles.card}>
-          <View style={styles.securityRow}>
-            <View style={styles.securityIconWrap}>
-              <Icon name="shield" size={spacing.iconMd} color={_tc.gold} />
-            </View>
-            <View style={styles.securityContent}>
-              <Text style={styles.securityTitle}>{t("content.application_kyc.LivenessDetectionContent.SECURITY_TITLE")}</Text>
-              <Text style={styles.securityBody}>{t("content.application_kyc.LivenessDetectionContent.SECURITY_BODY")}</Text>
-            </View>
-          </View>
-        </GlassCard>
-
-        {/* ── Privacy note ── */}
-        <View style={styles.privacyRow}>
-          <Icon name="lock" size={14} color={_tc.textMuted} />
-          <Text style={styles.privacyText}>{t("content.application_kyc.LivenessDetectionContent.PRIVACY_NOTE")}</Text>
-        </View>
-
-        <View style={styles.bottomPad} />
+        ) : null}
       </ScrollView>
 
-      {/* ── CTA Footer (state-aware) ── */}
       <View style={styles.ctaWrap}>
-        {(state === 'ready' || state === 'retake_required') &&
-        <ActionButton
-          label={state === 'retake_required' ? 'Retake Selfie' : t("content.application_kyc.LivenessDetectionContent.CTA_START")}
-          onPress={handleStartCheck}
-          variant="primary"
-          rightIcon={state === 'retake_required' ? 'refresh' : t("application.play_arrow")}
-          accessibilityLabel={state === 'retake_required' ? 'Retake selfie' : t("accessibility.start_live_check")} />
-
-        }
-        {state === 'checking' &&
-        <ActionButton
-          label={t("application.checking")}
-          onPress={() => {}}
-          variant="primary"
-          disabled
-          accessibilityLabel={t("accessibility.liveness_check_in_progress")} />
-
-        }
-        {(state === 'selfie_received' || state === 'verified') &&
-        <ActionButton
-          label={state === 'verified' ? t("application.continue_to_address_verification") : 'Continue (Review Pending)'}
-          onPress={handleContinue}
-          variant="primary"
-          rightIcon={t("application.arrow_forward")}
-          accessibilityLabel={state === 'verified' ? t("accessibility.continue_to_address_verification") : 'Continue while selfie review is pending'} />
-
-        }
-        <ActionButton
-          label={t("content.application_kyc.LivenessDetectionContent.CTA_RETAKE")}
-          onPress={handleRetakeSelfie}
-          variant="ghost"
-          style={styles.retakeBtn}
-          accessibilityLabel={t("accessibility.retake_selfie")} />
-        
+        {status === 'verified' || status === 'manual_review' ? (
+          <ActionButton
+            label={status === 'verified' ? 'Continue' : 'Continue (Review Pending)'}
+            onPress={handleContinue}
+            variant="primary"
+            rightIcon="arrow-forward"
+          />
+        ) : (
+          <ActionButton
+            label={
+              status === 'submitting'
+                ? 'Verifying with Server...'
+                : status === 'retake'
+                  ? 'Retry Front-Camera Check'
+                  : consentAccepted
+                    ? 'Start Liveness Check'
+                    : 'Accept Consent to Start'
+            }
+            onPress={() => void handleStartCheck()}
+            disabled={!consentAccepted || status === 'submitting'}
+            variant="primary"
+            rightIcon={status === 'retake' ? 'refresh' : 'camera-front'}
+          />
+        )}
+        <ActionButton label="Reset / Retake" onPress={handleRetake} variant="ghost" />
       </View>
-    </SafeAreaView>);
-
+    </SafeAreaView>
+  );
 }
 
-const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
-          root: { flex: 1, backgroundColor: _tc.rootBg },
-          scroll: { flex: 1 },
-          content: {
-            paddingHorizontal: spacing.lg,
-            paddingTop: spacing.xl,
-            paddingBottom: spacing.xl,
-            gap: spacing.lg
-          },
-
-          // Hero
-          heroWrap: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
-          heroCircle: {
-            width: 88, height: 88, borderRadius: 44,
-            backgroundColor: _tc.cardSurface,
-            borderWidth: 1, borderColor: _tc.border,
-            alignItems: 'center', justifyContent: 'center',
-            shadowColor: _tc.gold, shadowOffset: { width: 0, height: 0 },
-            shadowOpacity: 0.2, shadowRadius: 16, elevation: 6
-          },
-          heroCircleComplete: {
-            shadowColor: _tc.safetyGreen,
-            borderColor: `${_tc.safetyGreen}30`,
-            backgroundColor: _tc.safetyGreenSubtle
-          },
-          heroBadge: {
-            position: 'absolute', bottom: -2, right: -2,
-            width: 28, height: 28, borderRadius: 14,
-            backgroundColor: _tc.secondaryBg,
-            borderWidth: 1, borderColor: _tc.border,
-            alignItems: 'center', justifyContent: 'center'
-          },
-
-          // Headline
-          headline: {
-            ...textStyles.displayMd,
-            color: _tc.textPrimary,
-            textAlign: 'center',
-            fontFamily: 'PlayfairDisplay-SemiBold'
-          },
-          subheadline: {
-            ...textStyles.bodyMd,
-            color: _tc.textSecondary,
-            textAlign: 'center'
-          },
-
-          // State cards
-          checkingCard: { gap: spacing.sm, alignItems: 'center' },
-          checkingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-          checkingText: { ...textStyles.labelMd, color: _tc.gold },
-          checkingHint: {
-            ...textStyles.bodySm, color: _tc.textSecondary,
-            textAlign: 'center', lineHeight: 18
-          },
-          completeCard: { gap: spacing.sm, alignItems: 'center' },
-          completeIconRow: { alignItems: 'center' },
-          completeTitle: {
-            ...textStyles.labelMd, color: _tc.safetyGreen,
-            fontSize: 16
-          },
-          completeNote: {
-            ...textStyles.bodySm, color: _tc.textSecondary,
-            textAlign: 'center', lineHeight: 18
-          },
-
-          // Cards
-          card: { gap: spacing.md },
-          cardTitle: {
-            ...textStyles.labelMd,
-            color: _tc.gold,
-            textTransform: 'uppercase',
-            letterSpacing: 1.2
-          },
-
-          // Instructions
-          instrList: { gap: spacing.md },
-          instrRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-          instrIconWrap: {
-            width: 36, height: 36, borderRadius: 18,
-            backgroundColor: _tc.elevatedSurface,
-            borderWidth: 1, borderColor: _tc.border,
-            alignItems: 'center', justifyContent: 'center',
-            flexShrink: 0
-          },
-          instrContent: { flex: 1 },
-          instrLabel: { ...textStyles.labelMd, color: _tc.textPrimary, marginBottom: 2 },
-          instrBody: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
-
-          // Security
-          securityRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-          securityIconWrap: {
-            width: 36, height: 36, borderRadius: 18,
-            backgroundColor: _tc.elevatedSurface,
-            borderWidth: 1, borderColor: _tc.border,
-            alignItems: 'center', justifyContent: 'center',
-            flexShrink: 0
-          },
-          securityContent: { flex: 1 },
-          securityTitle: { ...textStyles.labelMd, color: _tc.textPrimary, marginBottom: 4 },
-          securityBody: { ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 20 },
-
-          // Privacy row
-          privacyRow: {
-            flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
-            alignSelf: 'center'
-          },
-          privacyText: { ...textStyles.labelSm, color: _tc.textMuted, textAlign: 'center' },
-
-          bottomPad: { height: spacing.xl },
-
-          // CTA footer
-          ctaWrap: {
-            paddingHorizontal: spacing.lg,
-            paddingBottom: spacing.md,
-            paddingTop: spacing.sm,
-            backgroundColor: _tc.rootBg,
-            borderTopWidth: 1,
-            borderTopColor: _tc.border,
-            gap: spacing.xs
-          },
-          retakeBtn: { marginTop: spacing.xs },
-          phaseBadge: {
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: spacing.xs,
-            alignSelf: 'center',
-            backgroundColor: _tc.goldSubtle,
-            borderWidth: 1,
-            borderColor: _tc.border,
-            borderRadius: spacing.huge,
-            paddingHorizontal: spacing.md,
-            paddingVertical: 5,
-            marginBottom: spacing.xl
-          },
-          phaseBadgeText: {
-            ...textStyles.capsSm,
-            color: _tc.gold,
-            letterSpacing: 1
-          }
-        });
+const _create_styles = (_tc: ThemeColors) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: _tc.rootBg },
+    scroll: { flex: 1 },
+    content: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.xl, gap: spacing.lg },
+    phaseBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', backgroundColor: _tc.goldSubtle, borderWidth: 1, borderColor: _tc.border, borderRadius: spacing.huge, paddingHorizontal: spacing.md, paddingVertical: 5 },
+    phaseBadgeText: { ...textStyles.capsSm, color: _tc.gold, letterSpacing: 1 },
+    headline: { ...textStyles.displayMd, color: _tc.textPrimary, textAlign: 'center', fontFamily: 'PlayfairDisplay-SemiBold' },
+    subheadline: { ...textStyles.bodyMd, color: _tc.textSecondary, textAlign: 'center' },
+    sandboxBadge: { alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: 'rgba(245,158,11,0.14)', borderWidth: 1, borderColor: 'rgba(245,158,11,0.35)' },
+    sandboxText: { fontSize: 11, fontWeight: '700', color: _tc.warningAmber },
+    consentBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, borderRadius: radius.lg, borderWidth: 1, borderColor: _tc.border, backgroundColor: _tc.cardSurface },
+    consentBoxActive: { borderColor: _tc.gold, backgroundColor: _tc.goldSubtle },
+    consentText: { flex: 1, ...textStyles.bodySm, color: _tc.textSecondary, lineHeight: 18 },
+    msgCard: { gap: 6 },
+    msgText: { ...textStyles.bodySm, color: _tc.textPrimary, lineHeight: 18 },
+    ageText: { ...textStyles.labelSm, color: _tc.gold },
+    settingsLink: { ...textStyles.labelMd, color: _tc.gold, marginTop: 4 },
+    ctaWrap: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderTopWidth: 1, borderTopColor: _tc.border, backgroundColor: _tc.rootBg, gap: spacing.xs },
+  });

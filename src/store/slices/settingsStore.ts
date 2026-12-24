@@ -42,6 +42,7 @@ interface SettingsState {
   updateNotificationPrefs: (updates: Partial<NotificationPrefs>) => Promise<void>;
   updatePrivacySettings:   (updates: Partial<PrivacySettings>)   => Promise<void>;
   fetchSettings:           () => Promise<void>;
+  resetSettings:           () => void;
 }
 
 // ─── Default state ────────────────────────────────────────────────────────────
@@ -115,5 +116,12 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     } catch (e) {
       // Ignore transient fetch error
     }
-  }
+  },
+
+  resetSettings: () => {
+    set({
+      notificationPrefs: { ...DEFAULT_NOTIF_PREFS },
+      privacySettings: { ...DEFAULT_PRIVACY },
+    });
+  },
 }));

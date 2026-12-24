@@ -135,7 +135,7 @@ export function DataDownloadScreen(): React.JSX.Element {
 
         {/* CTA */}
         <TouchableOpacity accessibilityRole="button" style={s.btn} onPress={handleRequest} activeOpacity={0.85}>
-          <Icon name="cloud-download" size={18} color={_tc.rootBg} style={{ marginRight: 8 }} />
+          <Icon name="cloud-download" size={18} color={_tc.onGold} style={{ marginRight: 8 }} />
           <Text style={s.btnText}> {t('settings.request_data_archive')} </Text>
         </TouchableOpacity>
 
@@ -202,7 +202,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           rowLabel: { fontFamily: fontFamily.interRegular, fontSize: 14, color: _tc.textSecondary },
           btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
             borderRadius: radius.md, backgroundColor: _tc.gold, marginBottom: spacing.lg },
-          btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.rootBg },
+          btnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: _tc.onGold },
           emptyCard: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl,
             borderWidth: 1, borderColor: _tc.hairline, padding: spacing.xl,
             alignItems: 'center', gap: spacing.sm },

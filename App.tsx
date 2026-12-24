@@ -15,7 +15,7 @@ import { Routes } from './src/navigation/routes';
 import { colors, useThemeColors } from './src/theme/colors';
 import { useAuthStore } from './src/store/slices/authStore';
 import { useAppLockStore } from './src/store/slices/appLockStore';
-import { useUIStore } from './src/store/slices/uiStore';
+import { syncCompanionAndroidSystemBars, useUIStore } from './src/store/slices/uiStore';
 import { useNotificationStore } from './src/store/slices/notificationStore';
 import { socketService } from './src/services/api/services/socket.service';
 import { companionCallManager } from './src/services/api/services/callManager';
@@ -31,6 +31,9 @@ const App: React.FC = () => {
   const authStatus = useAuthStore((s) => s.authStatus);
   const addNotification = useNotificationStore((s) => s.addNotification);
   const { colors: themeColors, isDark } = useThemeColors();
+  useEffect(() => {
+    syncCompanionAndroidSystemBars(isDark);
+  }, [isDark]);
   const navTheme = useMemo(
     () => ({
       ...(isDark ? DarkTheme : DefaultTheme),

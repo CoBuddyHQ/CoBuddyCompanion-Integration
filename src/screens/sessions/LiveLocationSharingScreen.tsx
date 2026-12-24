@@ -19,6 +19,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
+import { InteractiveSlippyMap } from '../../components/map/InteractiveSlippyMap';
+import { MapsService } from '../../services/api/services/maps.service';
+import { socketService } from '../../services/api/services/socket.service';
+import { buildGoogleMapsDirectionsUrl } from '../../utils/mapsDirections';
 import { isTerminalSessionStatus, useSessionStore } from '../../store/slices/sessionStore';
 import { requestLocationAccess } from '../../services/devicePermissions';
 import { DeviceCoordinates, startDeviceLocationWatch } from '../../services/deviceLocation';
@@ -67,6 +71,10 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
   const [statusNote, setStatusNote] = useState<string>('Acquiring live device GPS...');
   const [lastCoords, setLastCoords] = useState<DeviceCoordinates | null>(null);
   const [lastUpdatedMs, setLastUpdatedMs] = useState<number | null>(null);
+  const [mapZoom, setMapZoom] = useState(14);
+  const [routePts, setRoutePts] = useState<Array<{ latitude: number; longitude: number }>>([]);
+  const [routeMeta, setRouteMeta] = useState<{ distance?: string | null; duration?: string | null; quotaExhausted?: boolean }>({});
+  const lastRouteOriginRef = React.useRef<{ lat: number; lng: number } | null>(null);
   const [, setClockTick] = useState(0);
   const stopWatchRef = useRef<(() => void) | null>(null);
   const stoppedLocally = useRef(false);
@@ -164,6 +172,19 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
           if (cancelled || stoppedLocally.current) return;
           setLastCoords(coords);
           setLastUpdatedMs(Date.now());
+          try { socketService.updateLocation?.(sessionId, coords.latitude, coords.longitude); } catch {}
+          const vLat = Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat);
+          const vLng = Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng);
+          if (Number.isFinite(vLat) && Number.isFinite(vLng)) {
+            const prevO = lastRouteOriginRef.current;
+            const moved = !prevO || Math.hypot(coords.latitude - prevO.lat, coords.longitude - prevO.lng) > 0.0025;
+            if (moved) {
+              lastRouteOriginRef.current = { lat: coords.latitude, lng: coords.longitude };
+              MapsService.computeRoute({ originLat: coords.latitude, originLng: coords.longitude, destLat: vLat, destLng: vLng, travelMode: 'DRIVE' })
+                .then((rt) => { if (rt?.found) { setRoutePts(rt.points || []); setRouteMeta({ distance: rt.distanceText, duration: rt.durationText }); } })
+                .catch((e: any) => { if (e?.response?.status === 429 || e?.quotaExhausted) setRouteMeta({ quotaExhausted: true }); });
+            }
+          }
           const update = updateLocation(sessionId, coords.latitude, coords.longitude, coords.accuracy, {
             timestamp: coords.timestamp,
             consentGranted: true,
@@ -237,57 +258,32 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
           </Text>
         </View>
 
-        {/* Map telemetry card */}
-        <View style={s.mapCard}>
-          {/* Grid lines */}
-          {[0, 1, 2, 3, 4, 5, 6].map((i) =>
-          <View key={`h${i}`} style={[s.gridH, { top: `${i * 17}%` as any }]} />
-          )}
-          {[0, 1, 2, 3, 4, 5, 6].map((i) =>
-          <View key={`v${i}`} style={[s.gridV, { left: `${i * 17}%` as any }]} />
-          )}
-
-          {/* Pulsing dot */}
-          <View style={s.dotOuter}>
-            <Animated.View style={[s.dotPulse, { opacity: gpsStatus === 'live' ? dotOpacity : 0.2 }]} />
-            <View style={[s.dotInner, gpsStatus === 'unavailable' && { backgroundColor: _tc.softWarning }]} />
-          </View>
-
-          <Text style={{ fontFamily: fontFamily.interSemiBold, fontSize: 12, color: _tc.textPrimary, marginTop: 8 }}>
-            {lastCoords
-              ? `${lastCoords.latitude.toFixed(5)}, ${lastCoords.longitude.toFixed(5)}`
-              : 'Coordinates unavailable'}
-          </Text>
-          <Text style={{ fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, marginTop: 2 }}>
-            Last update: {ageLabel}
-          </Text>
-
-          {/* LIVE / STALE / STOPPED badge */}
-          <View style={s.liveBadge}>
-            <View style={s.liveRedDot} />
-            <Text style={s.liveBadgeText}>
-              {gpsStatus === 'live'
-                ? 'LIVE GPS'
-                : gpsStatus === 'stale'
-                  ? 'GPS STALE'
-                  : gpsStatus === 'stopped'
-                    ? 'STOPPED'
-                    : gpsStatus === 'starting'
-                      ? 'CONNECTING'
-                      : 'UNAVAILABLE'}
-            </Text>
-          </View>
-
-          {/* Accuracy label */}
-          <View style={s.accuracyBadge}>
-            <Icon name="gps-fixed" size={11} color={_tc.safetyGreen} />
-            <Text style={s.accuracyText}>
-              {lastCoords?.accuracy !== undefined
-                ? `±${Math.round(lastCoords.accuracy)}m`
-                : 'No fix'}
-            </Text>
-          </View>
+        {/* Interactive Map + Route Polyline (foreground-only disclosure) */}
+        <View style={{ height: 240, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(212,175,55,0.28)' }}>
+          <InteractiveSlippyMap
+            center={lastCoords ? { latitude: lastCoords.latitude, longitude: lastCoords.longitude } : { latitude: Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat) || 28.6139, longitude: Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng) || 77.209 }}
+            pin={lastCoords ? { latitude: lastCoords.latitude, longitude: lastCoords.longitude } : null}
+            secondaryPin={Number.isFinite(Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat)) && Number.isFinite(Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng)) ? { latitude: Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat), longitude: Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng) } : null}
+            routePoints={routePts}
+            radiusKm={0.2}
+            zoom={mapZoom}
+            hintOverride={`${gpsStatus.toUpperCase()} • ${routeMeta.distance ? `${routeMeta.distance} • ETA ${routeMeta.duration || '—'}` : `Updated ${ageLabel}`}${lastCoords?.accuracy !== undefined ? ` • ±${Math.round(lastCoords.accuracy)}m` : ''}`}
+            onCenterChange={() => {}}
+            onPinChange={() => {}}
+            onZoomChange={setMapZoom}
+            onRecenterPress={() => setMapZoom(15)}
+          />
         </View>
+        <Text style={{ fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, textAlign: 'center', marginTop: 6 }}>
+          Foreground GPS only: shared strictly while this authorized booking/session is active. Auto-stops on completion, cancellation, or logout.
+          {routeMeta.quotaExhausted ? ' Demo route quota reached — external Google Maps remains available.' : ''}
+        </Text>
+        {Number.isFinite(Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat)) && Number.isFinite(Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng)) && (
+          <TouchableOpacity accessibilityRole="button" onPress={() => { const u = buildGoogleMapsDirectionsUrl({ latitude: Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat), longitude: Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng), address: session?.venue?.name }); if (u) Linking.openURL(u).catch(() => {}); }} style={{ marginTop: 8, alignSelf: 'center', backgroundColor: _tc.gold, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Icon name="directions" size={16} color={_tc.rootBg} />
+            <Text style={{ color: _tc.rootBg, fontFamily: fontFamily.interBold, fontSize: 12 }}>Navigate in Google Maps</Text>
+          </TouchableOpacity>
+        )}
 
         {gpsStatus === 'unavailable' && !isSessionEnded ? (
           <TouchableOpacity

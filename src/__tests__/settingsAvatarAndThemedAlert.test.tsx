@@ -15,7 +15,9 @@ jest.mock('react-native-vector-icons/MaterialIcons', () => {
   return ({ name }: any) => ReactLib.createElement(Text, null, name);
 });
 jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (k: string, d?: string) => d || k }),
+  useTranslation: () => ({
+    t: (k: string, d?: any) => (typeof d === 'string' ? d : d?.defaultValue || k),
+  }),
 }));
 jest.mock('../store/slices/authStore', () => ({
   useAuthStore: (sel: any) =>
@@ -28,7 +30,18 @@ jest.mock('../store/slices/settingsStore', () => ({
   useSettingsStore: (sel: any) => sel({ fetchSettings: jest.fn() }),
 }));
 jest.mock('../store/slices/uiStore', () => ({
-  useUIStore: (sel: any) => sel({ isDarkMode: true, setDarkMode: jest.fn() }),
+  TEXT_SCALE_MAP: { Small: 0.9, Default: 1.0, Large: 1.15, 'Extra Large': 1.3 },
+  getSafeMaxFontSizeMultiplier: () => 1.45,
+  useUIStore: (sel: any) =>
+    sel({
+      isDarkMode: true,
+      themePreference: 'dark',
+      setThemePreference: jest.fn(),
+      setDarkMode: jest.fn(),
+      language: 'en',
+      textSize: 'Default',
+      highContrast: false,
+    }),
 }));
 jest.mock('../store/slices/profileStore', () => {
   const mockState = {

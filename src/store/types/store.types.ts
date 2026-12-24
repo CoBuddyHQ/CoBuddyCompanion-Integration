@@ -129,8 +129,12 @@ export interface Session {
   venue: VenueDetail;
   scheduledStart: string;        // ISO datetime
   scheduledEnd: string;          // ISO datetime
+  endsAt?: string | null;        // Authoritative server UTC end timestamp
+  serverTime?: string | null;    // Server timestamp for clock-skew compensation
   durationMinutes: number;
+  baseDurationMinutes?: number;
   extensionMinutes?: number;
+  version?: number;
   language: string;
   baseEarning: number;           // INR
   bonusEarning: number;          // INR — safety bonus etc.
