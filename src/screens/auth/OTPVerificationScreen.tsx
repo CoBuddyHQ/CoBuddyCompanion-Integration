@@ -31,7 +31,6 @@ import {
   Alert,
   Linking } from
 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
 import { StackScreenProps } from '@react-navigation/stack';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -88,13 +87,20 @@ const OTPVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
     return true;
   }, [navigation]);
 
-  useFocusEffect(
-    useCallback(() => {
-      isLeavingRef.current = false;
-      const sub = BackHandler.addEventListener('hardwareBackPress', handleGoBack);
-      return () => sub.remove();
-    }, [handleGoBack]),
-  );
+  useEffect(() => {
+    isLeavingRef.current = false;
+    const sub = BackHandler.addEventListener('hardwareBackPress', handleGoBack);
+    const unsubFocus =
+      typeof (navigation as any)?.addListener === 'function'
+        ? (navigation as any).addListener('focus', () => {
+            isLeavingRef.current = false;
+          })
+        : undefined;
+    return () => {
+      sub.remove();
+      if (typeof unsubFocus === 'function') unsubFocus();
+    };
+  }, [handleGoBack, navigation]);
 
   useEffect(() => {
     return () => {

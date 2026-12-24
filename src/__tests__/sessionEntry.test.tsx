@@ -21,7 +21,18 @@ let tree: renderer.ReactTestRenderer | undefined;
 beforeEach(() => {
   jest.clearAllMocks();
   useSessionStore.setState({ activeSession: null, sessionHistory: [], upcomingSessions: [], liveElapsedSeconds: 0 });
+  jest.spyOn(SessionsService, 'getExtensions').mockResolvedValue({
+    serverTime: new Date().toISOString(),
+    session: live as any,
+    activeExtension: null,
+    extensions: [],
+  });
   jest.spyOn(Animated, 'loop').mockReturnValue({ start: jest.fn(), stop: jest.fn(), reset: jest.fn() } as any);
+  // Prevent a restored session from issuing a real API request during the test.
+  jest.spyOn(SessionsService, 'getExtensions').mockResolvedValue({
+    serverTime: new Date().toISOString(), session: live as any,
+    activeExtension: null, extensions: [],
+  });
 });
 afterEach(async () => {
   if (tree) await act(async () => { tree?.unmount(); });

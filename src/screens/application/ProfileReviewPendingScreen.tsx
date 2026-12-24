@@ -27,19 +27,13 @@ import { Routes } from '../../navigation/routes';
 
 type Props = StackScreenProps<VerificationStackParamList, typeof Routes.PROFILE_REVIEW_PENDING>;
 
-const STATUS_COLORS = {
-  completed: '#059669',
-  active: '#B08520',
-  pending: '#6B7280'
-};
-
 const STATUS_ICONS = {
   completed: 'check-circle',
   active: 'radio-button-checked',
   pending: 'radio-button-unchecked'
 };
 
-const normalizeReviewStepStatus = (raw: unknown): keyof typeof STATUS_COLORS => {
+const normalizeReviewStepStatus = (raw: unknown): keyof typeof STATUS_ICONS => {
   const s = String(raw || '').trim().toLowerCase();
   if (s === 'completed' || s === 'done') return 'completed';
   if (s === 'active' || s === 'in progress' || s === 'in_progress') return 'active';
@@ -217,7 +211,12 @@ export function ProfileReviewPendingScreen({ navigation }: Props): React.JSX.Ele
           <View style={styles.statusItemList}>
             {((Array.isArray(t("content.application_kyc.ProfileReviewPendingContent.STATUS_ITEMS", { returnObjects: true })) ? (t("content.application_kyc.ProfileReviewPendingContent.STATUS_ITEMS", { returnObjects: true }) as any[]) : [])).map((item, index) => {
               const s = normalizeReviewStepStatus(item?.status);
-              const labelColor = s === 'pending' ? _tc.textSecondary : STATUS_COLORS[s];
+              const labelColor =
+                s === 'completed'
+                  ? _tc.safetyGreen
+                  : s === 'active'
+                    ? _tc.gold
+                    : _tc.textSecondary;
               return (
                 <View key={`ui-opt-${index}-${item.label}`} style={styles.statusItemRow}>
                   <Icon name={STATUS_ICONS[s] as any} size={18} color={labelColor} style={styles.statusItemIcon} />
