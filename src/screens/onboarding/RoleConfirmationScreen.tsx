@@ -226,7 +226,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           },
           cardDivider: {
             height: 1,
-            backgroundColor: 'rgba(184, 192, 204, 0.12)',
+            backgroundColor: _tc.glassBorderSubtle,
             marginBottom: spacing.lg
           },
           commitmentList: {
@@ -246,7 +246,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           trustCard: {
             backgroundColor: _tc.cardSurface,
             borderWidth: 1,
-            borderColor: 'rgba(184, 192, 204, 0.20)',
+            borderColor: _tc.glassBorderSubtle,
             borderRadius: radius.md,
             padding: spacing.lg,
             marginBottom: spacing.xxxl,
@@ -286,7 +286,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           },
           disclaimer: {
             ...textStyles.labelXs,
-            color: 'rgba(126, 136, 150, 0.55)',
+            color: _tc.textMuted,
             textAlign: 'center',
             lineHeight: 18
           }

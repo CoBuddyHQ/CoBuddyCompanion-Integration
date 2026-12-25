@@ -328,7 +328,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             height: 20,
             borderRadius: 4,
             borderWidth: 2,
-            borderColor: 'rgba(184, 192, 204, 0.30)',
+            borderColor: _isDark ? 'rgba(184, 192, 204, 0.40)' : 'rgba(17, 24, 39, 0.30)',
             backgroundColor: 'transparent',
             alignItems: 'center',
             justifyContent: 'center',
@@ -358,7 +358,8 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             color: _tc.textMuted,
             textDecorationLine: 'underline',
             paddingHorizontal: 2,
-            flexShrink: 1
+            paddingVertical: 2,
+            textAlign: 'center'
           },
           linkDot: {
             ...textStyles.labelSm,
@@ -368,9 +369,9 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             flexDirection: 'row',
             alignItems: 'flex-start',
             gap: spacing.md,
-            backgroundColor: 'rgba(39, 42, 44, 0.30)',
+            backgroundColor: _tc.cardSurface,
             borderWidth: 1,
-            borderColor: 'rgba(184, 192, 204, 0.08)',
+            borderColor: _tc.glassBorderSubtle,
             borderRadius: radius.xl,
             padding: spacing.lg,
             marginBottom: spacing.xxl
@@ -411,7 +412,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           },
           consentNote: {
             ...textStyles.labelXs,
-            color: 'rgba(126, 136, 150, 0.60)',
+            color: _tc.textMuted,
             textAlign: 'center',
             lineHeight: 16
           }
