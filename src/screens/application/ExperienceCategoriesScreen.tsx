@@ -1,4 +1,4 @@
-import { categorySelectionValid, categorySelectionLimits } from '../../config/categorySelection';
+import { categorySelectionValid, categorySelectionLimits, categoryChoicesWithSaved } from '../../config/categorySelection';
 import { useTranslation } from 'react-i18next';
 /**
  * CPN-026 ï¿½ ExperienceCategoriesScreen
@@ -47,21 +47,16 @@ const ExperienceCategoriesScreen: React.FC<Props> = ({ navigation }) => {
     MasterDataService.fetchMasterData(true).catch(() => {});
   }, []);
 
-  const categories = React.useMemo(
-    () =>
-      Object.entries(admin.categoryDetails).map(([id, d]) => ({
-        id,
-        icon: d.icon,
-        label: d.label,
-      })),
-    [admin.categoryDetails],
-  );
-
   const {
     experienceCategories, toggleExperienceCategory, setCurrentStage,
     profileCorrectionContext, completeProfileCorrection,
     missingRequirementFixContext, completeMissingRequirementFix, clearMissingRequirementFix
   } = useApplicationStore();
+
+  const categories = React.useMemo(
+    () => categoryChoicesWithSaved(admin.categoryDetails, experienceCategories),
+    [admin.categoryDetails, experienceCategories],
+  );
 
   const { min: MIN_SELECT, max: MAX_SELECT } = categorySelectionLimits();
   const [saving, setSaving] = React.useState(false);
@@ -117,11 +112,11 @@ const ExperienceCategoriesScreen: React.FC<Props> = ({ navigation }) => {
         {/* Selection info pill */}
         <View style={styles.selectionPill}>
           <Icon
-            name={count > 0 ? 'check-circle' : 'radio-button-unchecked'}
+            name={count > MAX_SELECT ? 'warning' : canContinue ? 'check-circle' : 'radio-button-unchecked'}
             size={14}
-            color={count > 0 ? _tc.safetyGreen : _tc.textMuted} />
+            color={count > MAX_SELECT ? _tc.warningAmber : canContinue ? _tc.safetyGreen : _tc.textMuted} />
           
-          <Text style={[styles.selectionPillText, count > 0 && styles.selectionPillTextActive]}>{count}/{MAX_SELECT} selected</Text>
+          <Text style={[styles.selectionPillText, canContinue && styles.selectionPillTextActive, count > MAX_SELECT && {color: _tc.warningAmber}]}>{count}/{MAX_SELECT} selected</Text>
         </View>
 
         {/* Grid */}
@@ -130,11 +125,11 @@ const ExperienceCategoriesScreen: React.FC<Props> = ({ navigation }) => {
           <Text style={styles.cardBody}>{t("content.application_kyc.ExperienceCategoriesContent.SECTION_BODY")}</Text>
 
           <View style={styles.grid}>
-            {categories.map((cat, index) => {
+            {categories.map((cat) => {
               const selected = experienceCategories.includes(cat.id);
               return (
                 <TouchableOpacity accessibilityRole="button"
-                  key={`ui-opt-${index}-${cat.id}`}
+                  key={cat.id}
                   style={[styles.tile, selected && styles.tileSelected, (!selected && count >= MAX_SELECT) && {opacity: 0.5}]}
                   onPress={() => {
                     if (saving || (!selected && count >= MAX_SELECT)) return;
@@ -143,7 +138,8 @@ const ExperienceCategoriesScreen: React.FC<Props> = ({ navigation }) => {
                   }}
                   activeOpacity={0.75}
                   
-                  accessibilityState={{ checked: selected }}
+                  disabled={saving || (!selected && count >= MAX_SELECT)}
+                  accessibilityState={{ checked: selected, disabled: saving || (!selected && count >= MAX_SELECT) }}
                   accessibilityLabel={cat.label}>
                   {selected &&
                   <View style={styles.tileCheck}>
