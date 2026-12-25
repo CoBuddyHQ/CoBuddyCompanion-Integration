@@ -38,7 +38,7 @@ afterEach(async () => {
 it('shows no sample invoice on an empty account', async () => {
   jest.spyOn(EarningsService, 'getInvoices').mockResolvedValue({ invoices: [] });
   const text = await mount(<TaxInvoiceDetailsScreen />);
-  expect(text).toContain('No invoice available');
+  expect(text).toMatch(/No (statement|invoice) available/i);
   expect(text).not.toMatch(/INV-2026|1,000|Paid/);
 });
 

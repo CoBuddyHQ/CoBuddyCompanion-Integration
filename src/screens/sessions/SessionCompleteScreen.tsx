@@ -204,7 +204,7 @@ export function SessionCompleteScreen({ route }: Props): React.JSX.Element {
           <Text style={styles.nextTitle}> {t('sessions.what_s_next')} </Text>
           {[
           { icon: 'star-rate', text: 'Rate your customer experience.' },
-          { icon: 'account-balance-wallet', text: 'Earnings will be credited in 24h.' },
+          { icon: 'account-balance-wallet', text: 'Earnings clear after the 48h review hold.' },
           { icon: 'event-available', text: 'Update your availability for more bookings.' }].
           map((step, i) =>
           <View key={i} style={styles.nextRow}>

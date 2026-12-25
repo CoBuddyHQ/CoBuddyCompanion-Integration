@@ -373,16 +373,20 @@ export function InSessionChatScreen(): React.JSX.Element {
         {/* Name + status */}
         <View style={s.headerInfo}>
           <Text style={s.headerName} numberOfLines={1}>{customerName}</Text>
-          <Text style={s.headerStatus}> {i18next.t('sessions.active_booking_chat', 'Active Booking Chat')} </Text>
+          <Text style={s.headerStatus}>
+            {' '}{isTerminalSession ? 'Read-only History' : i18next.t('sessions.active_booking_chat', 'Active Booking Chat')}{' '}
+          </Text>
         </View>
 
-        {/* Voice Call shortcut */}
-        <TouchableOpacity accessibilityRole="button"
-          style={s.callBtn}
-          onPress={() => navigation.navigate(Routes.IN_SESSION_CALL, { sessionId, customerName })}
-          accessibilityLabel={i18next.t("accessibility.call_customer")}>
-          <Icon name="call" size={18} color={_tc.gold} />
-        </TouchableOpacity>
+        {/* Voice Call shortcut — hidden on terminal/closed sessions */}
+        {!isTerminalSession && (
+          <TouchableOpacity accessibilityRole="button"
+            style={s.callBtn}
+            onPress={() => navigation.navigate(Routes.IN_SESSION_CALL, { sessionId, customerName })}
+            accessibilityLabel={i18next.t("accessibility.call_customer")}>
+            <Icon name="call" size={18} color={_tc.gold} />
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* ── Safety banner ── */}
@@ -406,7 +410,7 @@ export function InSessionChatScreen(): React.JSX.Element {
               msg={item}
               onPressImage={setPreviewImageUrl}
               onRetryFailed={handleRetryMessage}
-              onLongPressOwn={setSelectedMsg}
+              onLongPressOwn={isTerminalSession ? () => {} : setSelectedMsg}
             />
           )}
           contentContainerStyle={s.listContent}

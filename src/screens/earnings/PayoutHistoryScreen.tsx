@@ -250,7 +250,7 @@ export function PayoutHistoryScreen(): React.JSX.Element {
           <View style={styles.pendingNote}>
                   <Icon name="info-outline" size={12} color={_tc.textMuted} />
                   <Text style={styles.pendingNoteText}>
-                     {t('earnings.pending_earnings_clear_within_24h_of_session_completion')} </Text>
+                     {t('earnings.pending_earnings_clear_within_48h_of_session_completion', 'Pending earnings clear after the 48h review hold.')} </Text>
                 </View>
           }
               <View style={{ height: 120 }} />

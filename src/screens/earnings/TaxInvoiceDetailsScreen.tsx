@@ -17,6 +17,11 @@ import { useEarningsRecord } from '../../hooks/useEarningsRecord';
 type Invoice = {
   invoiceId: string; sessionId: string; date?: string; companionCode?: string;
   baseAmount: number; platformFee: number; gst: number; netPayout: number;
+  documentType?: 'tax_invoice' | 'statement';
+  taxInvoiceAvailable?: boolean;
+  disclaimer?: string | null;
+  billedTo?: string | null;
+  gstin?: string | null;
 };
 async function fetchInvoice(key: string) {
   let id = key;
@@ -38,18 +43,22 @@ export function TaxInvoiceDetailsScreen(): React.JSX.Element {
   const route = useRoute<any>();
   const { data, loading } = useEarningsRecord(route.params?.invoiceId || 'latest', fetchInvoice);
   const invoice = !route.params?.sessionId || route.params.sessionId === data?.sessionId ? data : undefined;
+  const isTaxInvoice = invoice?.documentType === 'tax_invoice' && Boolean(invoice?.billedTo && invoice?.gstin);
   const fmt = (n: number) => '₹' + n.toLocaleString('en-IN');
   const items = invoice ? [
-    { label: 'Session amount', value: fmt(invoice.baseAmount) },
-    { label: 'Platform fee', value: '−' + fmt(invoice.platformFee) },
-    { label: 'GST on fee', value: '−' + fmt(invoice.gst) },
+    { label: 'Session earning', value: fmt(invoice.baseAmount) },
+    ...(invoice.platformFee > 0 ? [{ label: 'Platform fee deduction', value: '−' + fmt(invoice.platformFee) }] : []),
+    ...(invoice.gst > 0 ? [{ label: 'GST on fee', value: '−' + fmt(invoice.gst) }] : []),
   ] : [];
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
       <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor={_tc.rootBg} />
-      <AppHeader title={t('earnings.tax_invoice')} showBack
-      onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
+      <AppHeader
+        title={isTaxInvoice ? t('earnings.tax_invoice') : 'Earnings Statement'}
+        showBack
+        onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined}
+      />
 
       <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
 
@@ -58,6 +67,9 @@ export function TaxInvoiceDetailsScreen(): React.JSX.Element {
             <Text style={s.invoiceNum}>{invoice.invoiceId}</Text>
             {invoice.date && <Text style={s.invoiceDate}>{new Date(invoice.date).toLocaleDateString('en-IN')}</Text>}
             {invoice.companionCode && <Text style={s.partyName}>{invoice.companionCode}</Text>}
+            {isTaxInvoice && invoice.billedTo && invoice.gstin ? (
+              <Text style={s.partyDetail}>{invoice.billedTo} · GSTIN: {invoice.gstin}</Text>
+            ) : null}
             <View style={s.invoiceDivider} />
             {items.map(item => (
               <View key={item.label} style={s.lineItem}>
@@ -69,9 +81,11 @@ export function TaxInvoiceDetailsScreen(): React.JSX.Element {
               <Text style={s.totalLabel}>Net payout</Text>
               <Text style={s.totalValue}>{fmt(invoice.netPayout)}</Text>
             </View>
-            <Text style={s.invoiceFooterText}>Session summary only. This does not confirm a bank transfer.</Text>
+            <Text style={s.invoiceFooterText}>
+              {invoice.disclaimer || 'Session summary only. This does not confirm a bank transfer.'}
+            </Text>
           </View>
-        ) : <Text style={{ color: _tc.textSecondary }}>{loading ? 'Loading invoice…' : 'No invoice available.'}</Text>}
+        ) : <Text style={{ color: _tc.textSecondary }}>{loading ? 'Loading statement…' : 'No statement available.'}</Text>}
       </ScrollView>
     </SafeAreaView>);
 
@@ -82,34 +96,34 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           root: { flex: 1, backgroundColor: _tc.rootBg },
           scroll: { flex: 1 },
           content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-          invoiceDoc: { backgroundColor: '#F8F9FA', borderRadius: radius.xl, padding: spacing.lg,
-            borderWidth: 1, borderColor: '#E5E7EB', marginBottom: spacing.md },
+          invoiceDoc: { backgroundColor: _tc.cardSurface, borderRadius: radius.xl, padding: spacing.lg,
+            borderWidth: 1, borderColor: _tc.borderSubtle, marginBottom: spacing.md },
           invoiceHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: spacing.md },
-          invoiceNum: { fontFamily: fontFamily.interBold, fontSize: 14, color: '#111827' },
-          invoiceDate: { fontFamily: fontFamily.interRegular, fontSize: 12, color: '#6B7280', marginTop: 2 },
+          invoiceNum: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary },
+          invoiceDate: { fontFamily: fontFamily.interRegular, fontSize: 12, color: _tc.textSecondary, marginTop: 2 },
           invoiceBadge: { flexDirection: 'row', alignItems: 'center', gap: 4,
             backgroundColor: 'rgba(109,214,165,0.15)', borderRadius: radius.full,
             borderWidth: 1, borderColor: 'rgba(109,214,165,0.40)', paddingHorizontal: 8, paddingVertical: 3 },
           invoiceBadgeText: { fontFamily: fontFamily.interBold, fontSize: 11, color: '#059669' },
-          invoiceDivider: { height: 1, backgroundColor: '#E5E7EB', marginVertical: spacing.md },
+          invoiceDivider: { height: 1, backgroundColor: _tc.borderSubtle, marginVertical: spacing.md },
           partiesRow: { flexDirection: 'row', gap: spacing.lg },
           partyCol: { flex: 1 },
-          partyLabel: { fontFamily: fontFamily.interRegular, fontSize: 10, color: '#9CA3AF',
+          partyLabel: { fontFamily: fontFamily.interRegular, fontSize: 10, color: _tc.textMuted,
             textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 4 },
-          partyName: { fontFamily: fontFamily.interBold, fontSize: 12, color: '#111827', marginBottom: 2 },
-          partyDetail: { fontFamily: fontFamily.interRegular, fontSize: 10, color: '#6B7280' },
-          lineItemsTitle: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: '#6B7280',
+          partyName: { fontFamily: fontFamily.interBold, fontSize: 12, color: _tc.textPrimary, marginBottom: 2 },
+          partyDetail: { fontFamily: fontFamily.interRegular, fontSize: 10, color: _tc.textSecondary },
+          lineItemsTitle: { fontFamily: fontFamily.interSemiBold, fontSize: 11, color: _tc.textSecondary,
             textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: spacing.sm },
           lineItem: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 },
-          lineItemLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: '#374151' },
-          lineItemValue: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: '#111827' },
+          lineItemLabel: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textSecondary },
+          lineItemValue: { fontFamily: fontFamily.interSemiBold, fontSize: 13, color: _tc.textPrimary },
           lineItemNeg: { color: '#DC2626' },
           totalRow: { flexDirection: 'row', justifyContent: 'space-between',
-            borderTopWidth: 2, borderTopColor: '#111827', paddingTop: spacing.sm, marginTop: spacing.sm },
-          totalLabel: { fontFamily: fontFamily.interBold, fontSize: 14, color: '#111827' },
-          totalValue: { fontFamily: fontFamily.playfairBold, fontSize: 18, color: '#111827' },
+            borderTopWidth: 2, borderTopColor: _tc.textPrimary, paddingTop: spacing.sm, marginTop: spacing.sm },
+          totalLabel: { fontFamily: fontFamily.interBold, fontSize: 14, color: _tc.textPrimary },
+          totalValue: { fontFamily: fontFamily.playfairBold, fontSize: 18, color: _tc.textPrimary },
           invoiceFooter: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: spacing.lg },
-          invoiceFooterText: { fontFamily: fontFamily.interRegular, fontSize: 10, color: '#9CA3AF' },
+          invoiceFooterText: { fontFamily: fontFamily.interRegular, fontSize: 10, color: _tc.textMuted },
           bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl,
             borderTopWidth: 1, borderTopColor: _tc.hairline },
           btn: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
