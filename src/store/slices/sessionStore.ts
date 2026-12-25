@@ -165,7 +165,12 @@ interface SessionState {
     version?: number;
     status?: string;
   }) => void;
-  endEarly: (sessionId: string, reason?: string) => Promise<void>;
+  endEarly: (
+    sessionId: string,
+    reason?: string,
+    endCategory?: 'voluntary' | 'safety_emergency' | 'customer_request' | 'mutual_agreement',
+    details?: string,
+  ) => Promise<void>;
   cancelSession: (sessionId: string, reason: string, details?: string) => Promise<void>;
   markNoShow: (sessionId: string) => Promise<void>;
   saveNotes: (sessionId: string, notes: string, isPrivate?: boolean, mood?: string, tags?: string[]) => Promise<void>;
@@ -527,12 +532,17 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     });
   },
 
-  endEarly: async (sessionId, reason) => {
+  endEarly: async (sessionId, reason, endCategory, details) => {
     set({ isLoadingActive: true, error: null });
     try {
-      await SessionsService.endEarly(sessionId, { reason });
+      const res: any = await SessionsService.endEarly(sessionId, { reason, endCategory, details });
       try { require('react-native').NativeModules?.LocationModule?.stopWatch?.(); } catch {}
-      get().updateSessionStatus(sessionId, 'completed');
+      const resolvedStatus =
+        res?.status === 'disputed' ||
+        (endCategory && endCategory !== 'voluntary')
+          ? 'disputed'
+          : 'cancelled';
+      get().updateSessionStatus(sessionId, resolvedStatus);
       set({ activeSession: null, liveElapsedSeconds: 0, safetyTimerActive: false });
     } catch (e: unknown) {
       set({ error: e instanceof Error ? e.message : 'Failed to end session early' });

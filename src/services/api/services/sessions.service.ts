@@ -39,6 +39,8 @@ export interface SessionExtension {
 
 export interface EndEarlyDto {
   reason?: string;
+  endCategory?: 'voluntary' | 'safety_emergency' | 'customer_request' | 'mutual_agreement';
+  details?: string;
 }
 
 export interface CancelSessionDto {

@@ -60,18 +60,24 @@ export function CancelSessionRequestScreen(): React.JSX.Element {
         <View style={s.warnCard}>
           <Icon name="error" size={20} color={_tc.softWarning} />
           <View style={{ flex: 1 }}>
-            <Text style={s.warnTitle}> {t('sessions.late_cancellation_warning')} </Text>
-            <Text style={s.warnText}> {t('sessions.cancelling_within_2_hours_of_start_may_result_in_a_penalty_fee')} </Text>
+            <Text style={s.warnTitle}>Voluntary Cancellation Impact</Text>
+            <Text style={s.warnText}>
+              If you cancel voluntarily, the customer will receive a 100% refund of verified captured payments (including eligible extensions) and your earning for this session will be ₹0 (payout blocked).
+            </Text>
           </View>
         </View>
         <View style={s.penaltyCard}>
           <Icon name="account-balance-wallet" size={15} color={_tc.softWarning} />
-          <Text style={s.penaltyText}> {t('sessions.penalty')} <Text style={s.penaltyAmt}>₹200</Text>  {t('sessions.deducted_from_next_payout')} </Text>
+          <Text style={s.penaltyText}>
+            Your earning: <Text style={s.penaltyAmt}>₹0</Text> · Customer refund: <Text style={s.penaltyAmt}>100%</Text> (voluntary unilateral cancel).
+          </Text>
         </View>
         <View style={s.trustCard}>
           <Icon name="shield" size={15} color={_tc.gold} style={{ flexShrink: 0 }} />
           <Text style={s.trustText}>
-            <Text style={s.trustBold}> {t('sessions.5_trust_score_points')} </Text>  {t('sessions.will_be_applied_repeated_cancellations_may_restrict_your_account')} </Text>
+            <Text style={s.trustBold}>Safety & emergencies: </Text>
+            If you feel unsafe or have a genuine emergency, exit safely immediately. Safety, customer-requested, and mutual cancellations go to a separate settlement review.
+          </Text>
         </View>
         <Text style={s.sectionTitle}> {t('sessions.select_reason_required')} </Text>
         {REASONS.map((r) =>

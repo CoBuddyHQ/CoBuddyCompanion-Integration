@@ -27,8 +27,35 @@ export function EarlyEndSessionScreen(): React.JSX.Element {
   React.useEffect(() => {
     MasterDataService.fetchMasterData(true).catch(() => {});
   }, []);
-  const REASONS = admin.sessionReasons
+  const rawMasterReasons = admin.sessionReasons
     .filter(r => r.appliesTo.includes('COMPANION_EARLY_END') || r.appliesTo.includes('ANY'));
+
+  const structuredReasons: Array<{
+    code: string;
+    label: string;
+    category: 'voluntary' | 'safety_emergency' | 'customer_request' | 'mutual_agreement';
+  }> = [
+    ...rawMasterReasons.map((r) => ({
+      code: r.code,
+      label: r.label,
+      category: /safety|emergenc|unsafe|harass|threat|medical/i.test(`${r.code} ${r.label}`)
+        ? ('safety_emergency' as const)
+        : /customer|client/i.test(`${r.code} ${r.label}`)
+          ? ('customer_request' as const)
+          : /mutual/i.test(`${r.code} ${r.label}`)
+            ? ('mutual_agreement' as const)
+            : ('voluntary' as const),
+    })),
+    ...(rawMasterReasons.some((r) => /safety|emergenc/i.test(`${r.code} ${r.label}`))
+      ? []
+      : [{ code: 'safety_emergency', label: 'Safety concern or emergency (Leave safely now)', category: 'safety_emergency' as const }]),
+    ...(rawMasterReasons.some((r) => /customer|client/i.test(`${r.code} ${r.label}`))
+      ? []
+      : [{ code: 'customer_request', label: 'Customer asked to end early (Settlement review)', category: 'customer_request' as const }]),
+    ...(rawMasterReasons.some((r) => /mutual/i.test(`${r.code} ${r.label}`))
+      ? []
+      : [{ code: 'mutual_agreement', label: 'Mutual agreement (Settlement review)', category: 'mutual_agreement' as const }]),
+  ];
 
   const navigation = useNavigation<any>();
 
@@ -41,22 +68,25 @@ export function EarlyEndSessionScreen(): React.JSX.Element {
   );
 
   const scheduledMins = session?.durationMinutes ?? 0;
-  const scheduledEarn = session?.baseEarning ?? 0;
+  const scheduledEarn = Number(session?.baseEarning ?? 0);
   const scheduledLabel = scheduledMins >= 60 ?
-    `${Math.floor(scheduledMins / 60)} hr${Math.floor(scheduledMins / 60) > 1 ? 's' : ''} = \u20B9${scheduledEarn.toLocaleString('en-IN')}` :
-    `${scheduledMins} min = \u20B9${scheduledEarn.toLocaleString('en-IN')}`;
+    `${Math.floor(scheduledMins / 60)} hr${Math.floor(scheduledMins / 60) > 1 ? 's' : ''} = ₹${scheduledEarn.toLocaleString('en-IN')}` :
+    `${scheduledMins} min = ₹${scheduledEarn.toLocaleString('en-IN')}`;
 
   const [selected, setSelected] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const endInFlightRef = React.useRef(false);
 
+  const selectedReasonObj = structuredReasons.find((r) => r.code === selected) || null;
+  const isVoluntary = !selectedReasonObj || selectedReasonObj.category === 'voluntary';
+
   const handleConfirm = async () => {
-    if (!selected || loading || endInFlightRef.current) {return;}
+    if (!selected || !selectedReasonObj || loading || endInFlightRef.current) { return; }
     endInFlightRef.current = true;
     setLoading(true);
     try {
-      await endEarly(sessionId, selected);
-      navigation.replace(Routes.SESSION_COMPLETE, { sessionId });
+      await endEarly(sessionId, selectedReasonObj.label, selectedReasonObj.category);
+      navigation.replace(Routes.CANCELLATION_REVIEW_PENDING, { sessionId });
     } catch (e: any) {
       Alert.alert(t('alerts.error'), e?.message || 'Failed to end session early');
     } finally {
@@ -72,16 +102,21 @@ export function EarlyEndSessionScreen(): React.JSX.Element {
       onBackPress={() => navigation.canGoBack() ? navigation.goBack() : undefined} />
 
       <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
-        {/* Warning card */}
-        <View style={s.warnCard}>
-          <Icon name="warning-amber" size={20} color={_tc.softWarning} />
-          <Text style={s.warnText}>
-             {t('sessions.ending_early_may_affect_your_ratings_and_earnings_please_select_a_reason_below')} </Text>
+        {/* Prominent Voluntary Cancellation / Safety Review Warning */}
+        <View style={[s.warnCard, !isVoluntary && { borderColor: _tc.gold, backgroundColor: 'rgba(214,168,79,0.09)' }]}>
+          <Icon name={isVoluntary ? 'warning-amber' : 'shield'} size={22} color={isVoluntary ? _tc.softWarning : _tc.gold} />
+          <Text style={[s.warnText, !isVoluntary && { color: _tc.textPrimary }]}>
+            {isVoluntary
+              ? 'If you end this session voluntarily, the customer will receive a full refund and you will not earn from this session.'
+              : selectedReasonObj?.category === 'safety_emergency'
+                ? 'Your safety comes first. Exit safely right away — safety concerns and emergencies go to a separate settlement review and are never discouraged.'
+                : 'This early end will be routed to a separate settlement review. Payout stays on hold until review completes.'}
+          </Text>
         </View>
 
         {/* Reason selection */}
         <Text style={s.sectionTitle}> {t('sessions.select_reason')} </Text>
-        {REASONS.map((r) =>
+        {structuredReasons.map((r) =>
         <TouchableOpacity accessibilityRole="button"
           key={r.code}
           style={[s.reasonPill, selected === r.code && s.reasonPillActive]}
@@ -90,11 +125,18 @@ export function EarlyEndSessionScreen(): React.JSX.Element {
             <View style={[s.reasonRadio, selected === r.code && s.reasonRadioActive]}>
               {selected === r.code && <View style={s.reasonRadioInner} />}
             </View>
-            <Text style={[s.reasonLabel, selected === r.code && s.reasonLabelActive]}>{r.label}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={[s.reasonLabel, selected === r.code && s.reasonLabelActive]}>{r.label}</Text>
+              <Text style={{ fontFamily: fontFamily.interRegular, fontSize: 11, color: r.category === 'voluntary' ? _tc.softWarning : _tc.gold, marginTop: 2 }}>
+                {r.category === 'voluntary'
+                  ? 'Voluntary exit · 100% customer refund · ₹0 earning'
+                  : 'Separate settlement review · Payout held pending review'}
+              </Text>
+            </View>
           </TouchableOpacity>
         )}
 
-        {/* Earnings summary */}
+        {/* Clear Earnings & Refund Impact Summary */}
         <Text style={[s.sectionTitle, { marginTop: spacing.lg }]}> {t('sessions.earnings_impact')} </Text>
         <View style={s.earningsCard}>
           <View style={s.earningsRow}>
@@ -103,13 +145,17 @@ export function EarlyEndSessionScreen(): React.JSX.Element {
           </View>
           <View style={s.earningsDivider} />
           <View style={s.earningsRow}>
-            <Text style={s.earningsLabel}> {t('sessions.actual')} </Text>
-            <Text style={s.earningsValue}> {t('sessions.prorated_at_end')} </Text>
+            <Text style={s.earningsLabel}>Customer refund</Text>
+            <Text style={s.earningsValue}>
+              {isVoluntary ? '100% refund (incl. eligible extensions)' : 'Pending settlement review'}
+            </Text>
           </View>
           <View style={s.earningsDivider} />
           <View style={s.earningsRow}>
-            <Text style={s.earningsLabel}> {t('sessions.difference')} </Text>
-            <Text style={s.earningsRed}> {t('sessions.calculated_at_session_end')} </Text>
+            <Text style={s.earningsLabel}>Your earning</Text>
+            <Text style={s.earningsRed}>
+              {isVoluntary ? '₹0 (Payout blocked)' : '₹0 automatic (Review pending)'}
+            </Text>
           </View>
         </View>
 
@@ -123,12 +169,12 @@ export function EarlyEndSessionScreen(): React.JSX.Element {
           onPress={handleConfirm} disabled={!selected || loading}
           activeOpacity={0.85} accessibilityLabel={t("accessibility.confirm_early_end")}>
           <Icon name="stop-circle" size={18} color="#fff" style={{ marginRight: 8 }} />
-          <Text style={s.btnRedText}> {loading ? t('common.processing', { defaultValue: 'Ending...' }) : t('sessions.confirm_early_end')} </Text>
+          <Text style={s.btnRedText}> {loading ? t('common.processing', { defaultValue: 'Ending...' }) : 'Confirm Early End'} </Text>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" style={s.btnOutline}
         onPress={() => navigation.canGoBack() ? navigation.goBack() : undefined}
         activeOpacity={0.75} accessibilityLabel={t("accessibility.continue_session")}>
-          <Text style={s.btnOutlineText}> {t('sessions.continue_session')} </Text>
+          <Text style={s.btnOutlineText}>Continue Session</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>);

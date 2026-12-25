@@ -38,9 +38,12 @@ export function CancellationReasonScreen(): React.JSX.Element {
     .replace(/^\w/, (ch) => ch.toUpperCase());
   const [details, setDetails] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const submitLockRef = React.useRef(false);
+  const isSafetyOrReview = /safety|emergenc|unsafe|harass|threat|medical|customer|client|mutual/i.test(reason);
 
   const handleSubmit = async () => {
-    if (submitting || !sessionId) { return; }
+    if (submitting || submitLockRef.current || !sessionId) { return; }
+    submitLockRef.current = true;
     setSubmitting(true);
     try {
       await cancelSession(sessionId, reason, details.trim());
@@ -48,6 +51,7 @@ export function CancellationReasonScreen(): React.JSX.Element {
     } catch (e: any) {
       const { Alert } = await import('react-native');
       Alert.alert(t('alerts.error'), e?.message || 'Failed to cancel session');
+      submitLockRef.current = false;
       setSubmitting(false);
     }
   };
@@ -64,6 +68,11 @@ export function CancellationReasonScreen(): React.JSX.Element {
         <View style={s.reasonCard}>
           <Text style={s.reasonCardLabel}> {t('sessions.selected_reason')} </Text>
           <Text style={s.reasonCardValue}>{formattedReason}</Text>
+          <Text style={{ fontFamily: fontFamily.interRegular, fontSize: 12, color: isSafetyOrReview ? _tc.gold : _tc.softWarning, marginTop: 6 }}>
+            {isSafetyOrReview
+              ? 'Separate settlement review — your safety comes first and payout is held pending review.'
+              : 'Voluntary cancellation: Customer receives a 100% refund and your earning is ₹0 (payout blocked).'}
+          </Text>
         </View>
 
         {/* Additional details */}
