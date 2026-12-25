@@ -8,17 +8,17 @@
 
 The **CoBuddy Companion Mobile App** is the dedicated supply-side mobile application empowering verified companions on the CoBuddy platform. Built with **React Native** and **TypeScript**, the app provides end-to-end tooling for managing companion applications, profile rates and portfolios, accepting or counter-offering customer booking requests, tracking in-person sessions with meeting check-ins, monitoring net earnings, and requesting automated bank payouts.
 
-### Signed Android beta [v1.0.120](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.120)
+### Signed Android beta [v1.0.121](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.121)
 
-[**Download Companion for ARM64**](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.120/CoBuddy-Companion_v1.0.120-arm64-v8a.apk) (58.02 MB) · [All releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases) · Customer [v1.0.58](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.58)
+[**Download Companion for ARM64**](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.121/CoBuddy-Companion_v1.0.121-arm64-v8a.apk) (58.02 MB) · [All releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases) · Customer [v1.0.59](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.59)
 
 For a 64-bit ARM phone, choose **arm64-v8a**. Choose **x86_64** for an x86_64 emulator. Use **Universal** for 32-bit devices or if you are unsure. Install one APK per app.
 
 | Android device | Download and checksum |
 |:--|:--|
-| 64-bit ARM phone (`arm64-v8a`) | [Download 58.02 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.120/CoBuddy-Companion_v1.0.120-arm64-v8a.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.120/CoBuddy-Companion_v1.0.120-arm64-v8a.apk.sha256) |
-| x86_64 emulator | [Download 63.29 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.120/CoBuddy-Companion_v1.0.120-x86_64.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.120/CoBuddy-Companion_v1.0.120-x86_64.apk.sha256) |
-| Universal | [Download 165.65 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.120/CoBuddy-Companion-v1.0.120.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.120/CoBuddy-Companion-v1.0.120.apk.sha256) |
+| 64-bit ARM phone (`arm64-v8a`) | [Download 58.02 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.121/CoBuddy-Companion_v1.0.121-arm64-v8a.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.121/CoBuddy-Companion_v1.0.121-arm64-v8a.apk.sha256) |
+| x86_64 emulator | [Download 63.29 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.121/CoBuddy-Companion_v1.0.121-x86_64.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.121/CoBuddy-Companion_v1.0.121-x86_64.apk.sha256) |
+| Universal | [Download 165.65 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.121/CoBuddy-Companion-v1.0.121.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.121/CoBuddy-Companion-v1.0.121.apk.sha256) |
 
 After submitting your application, look for **Profile Under Review**. Use **Check Review Status** to refresh the decision.
 
@@ -393,7 +393,7 @@ npx tsc --noEmit
 
 ## Batch 7 — December 25, 2026: Native Front-Camera ML Kit Liveness, Full Theme/Contrast Sweep, Save & Exit & OTP Fixes
 
-* **Published**: [v1.0.120](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.120) (`e93c997`, run `51660167360` **success**, Mobile CI `51660167415` & CodeQL `51660167395` **success**, ARM64 `58.02 MB` / x86_64 `63.29 MB` / Universal `165.65 MB`; includes Batch 7 `68b973f`, `677a639`, and PR #37 Google Maven fix) · Paired Customer: [v1.0.54](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.54) (`23cd387`, run `51656994577` **success**) · Azure deploys: Companion BE `bdff811` (`51656980860`, `/health` `200`), Customer BE `ceb1673` (`51656971307`, `/health` `200`).
+* **Published**: [v1.0.121](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.121) (`e93c997`, run `51660167360` **success**, Mobile CI `51660167415` & CodeQL `51660167395` **success**, ARM64 `58.02 MB` / x86_64 `63.29 MB` / Universal `165.65 MB`; includes Batch 7 `68b973f`, `677a639`, and PR #37 Google Maven fix) · Paired Customer: [v1.0.54](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.54) (`23cd387`, run `51656994577` **success**) · Azure deploys: Companion BE `bdff811` (`51656980860`, `/health` `200`), Customer BE `ceb1673` (`51656971307`, `/health` `200`).
 * **In-App Front-Camera Liveness (`CoBuddyLivenessCamera*`, `FaceOvalOverlayView.kt`, `LiveSelfieCameraModal.tsx`, `livenessGuide.ts`)**: Replaced external system camera picker on `SelfieCaptureScreen` and `LivenessDetectionScreen` with CameraX `1.4.2` + bundled Google ML Kit `16.1.7` (`DEFAULT_FRONT_CAMERA` only, zero rear fallback), oval cutout + animated progress arc, real-time yaw/pitch/blink/lighting/blur/single-face state machine (no timer bypass), single auto-capture into private `cacheDir`, immediate camera release, and temp-file cleanup.
 * **Full Theme, Contrast, OTP & Navigation Fixes**: Migrated remaining static screens & shared overlays, replaced 191 foreground `color: _tc.rootBg` → `_tc.onGold` across 88 files, fixed `ProfileReviewPendingScreen` reactive step colors, fixed `GovernmentIDTypeScreen` DigiLocker contrast/error button & `typography.ts` explicit `fontWeight`, fixed `ApplicationNavigator` `Save & Exit` draft navigation, and fixed `OTPVerificationScreen` single-back navigation with standalone `useEffect` + `BackHandler`.
 * **Status**: Typecheck, 44 Jest suites, Kotlin compile, Mobile CI, CodeQL, and release APKs **PASS**. Real physical Android device tests remain **NOT TESTED** until tested on an attached phone.
