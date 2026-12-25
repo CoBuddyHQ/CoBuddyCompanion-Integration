@@ -33,9 +33,28 @@ export interface OverrideDto {
   note?: string;
 }
 
+export interface PresenceStatus {
+  isOnline: boolean;
+  isAvailable: boolean;
+  isEffectivelyOnline: boolean;
+  manualOffline?: boolean;
+  vacationModeEnabled: boolean;
+  lastActiveAt: string | null;
+  expiresAt: string | null;
+  timeoutMinutes?: number;
+  canGoOnline?: boolean;
+  reason: 'inactive' | 'vacation_mode' | 'offline' | 'stale_heartbeat' | null;
+}
+
 export const AvailabilityService = {
   getAvailability: (): Promise<AvailabilitySchedule> =>
     apiGet<AvailabilitySchedule>(Endpoints.AVAILABILITY.GET),
+
+  getPresence: (): Promise<PresenceStatus> =>
+    apiGet<PresenceStatus>(Endpoints.AVAILABILITY.PRESENCE),
+
+  heartbeat: (): Promise<PresenceStatus & { updated: boolean }> =>
+    apiPost<PresenceStatus & { updated: boolean }>(Endpoints.AVAILABILITY.HEARTBEAT, {}),
 
   setLive: (isAvailable: boolean): Promise<AvailabilitySchedule> =>
     apiPut<AvailabilitySchedule>(Endpoints.AVAILABILITY.SET_LIVE, { isAvailable }),

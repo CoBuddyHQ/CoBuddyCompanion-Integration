@@ -51,7 +51,7 @@ export function PayoutRequestScreen(): React.JSX.Element {
   const pendingClearance = useEarningsStore((s) => s.pendingClearance);
   const storeBankName = useApplicationStore((s) => s.bankName);
   const storeLast4 = useApplicationStore((s) => s.bankAccountLast4);
-  const bankVerified = useApplicationStore((s) => s.bankVerified);
+  const storeBankVerified = useApplicationStore((s) => s.bankVerified);
   const [kycBank, setKycBank] = useState<{ bankName?: string; last4?: string } | null>(null);
   const [payoutCfg, setPayoutCfg] = useState<PayoutConfigResponse | null>(null);
   const [payoutMethod, setPayoutMethod] = useState<'bank' | 'upi'>('bank');
@@ -92,6 +92,15 @@ export function PayoutRequestScreen(): React.JSX.Element {
       ? availableBalance
       : payoutCfg?.dummyAvailableBalance ?? 0;
 
+  const bankVerified = Boolean(payoutCfg?.bankVerified ?? storeBankVerified);
+  const bankSandboxVerified = Boolean(payoutCfg?.bankSandboxVerified);
+  const bankStatus =
+    payoutCfg?.bankVerificationStatus ??
+    (bankVerified ? 'verified' : bankSandboxVerified ? 'sandbox_verified' : 'pending');
+  const upiVerified = Boolean(payoutCfg?.upiVerified);
+  const isDestinationVerified = payoutMethod === 'upi' ? upiVerified : bankVerified;
+  const isDestinationBlocked = !isDestinationVerified && !useDemoBalance;
+
   const [amountText, setAmountText] = useState('');
   const [focused, setFocused] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -102,7 +111,11 @@ export function PayoutRequestScreen(): React.JSX.Element {
   const invalidFormat = amountText.length > 0 && parsedAmount === null;
   const exceedsBalance = numericAmount > effectiveAvailableBalance;
   const belowMinimum = parsedAmount !== null && numericAmount < MIN_PAYOUT;
-  const isValid = parsedAmount !== null && numericAmount >= MIN_PAYOUT && !exceedsBalance;
+  const isValid =
+    parsedAmount !== null &&
+    numericAmount >= MIN_PAYOUT &&
+    !exceedsBalance &&
+    !isDestinationBlocked;
 
   // ── Quick fill helpers ──────────────────────────────────────────────────────
   const fillPct = useCallback((pct: number) => {
@@ -112,6 +125,21 @@ export function PayoutRequestScreen(): React.JSX.Element {
 
   // ── Submit ──────────────────────────────────────────────────────────────────
   const handleRequest = () => {
+    if (isDestinationBlocked) {
+      Alert.alert(
+        payoutMethod === 'upi' ? 'UPI Verification Required' : 'Bank Verification Required',
+        payoutMethod === 'upi'
+          ? 'Verify your UPI ID via Cashfree before requesting a withdrawal.'
+          : bankSandboxVerified
+            ? 'Your bank account is Sandbox Verified only. Live Cashfree verification is required before real payouts.'
+            : 'Your bank account is still pending verification. Complete Cashfree bank verification before requesting a withdrawal.',
+        [
+          { text: t('common.cancel', { defaultValue: 'Cancel' }), style: 'cancel' },
+          { text: 'Verify Now', onPress: () => navigation.navigate(Routes.BANK_DETAILS) },
+        ],
+      );
+      return;
+    }
     if (!isValid || loading) {return;}
     if (payoutMethod === 'bank' && !last4 && !useDemoBalance) {
       Alert.alert(
@@ -329,26 +357,55 @@ export function PayoutRequestScreen(): React.JSX.Element {
                     style={[
                       styles.verifiedBadge,
                       !bankVerified && {
-                        backgroundColor: 'rgba(245, 158, 11, 0.14)',
-                        borderColor: 'rgba(245, 158, 11, 0.35)',
+                        backgroundColor:
+                          bankStatus === 'name_mismatch' || bankStatus === 'failed'
+                            ? 'rgba(220, 38, 38, 0.14)'
+                            : 'rgba(245, 158, 11, 0.14)',
+                        borderColor:
+                          bankStatus === 'name_mismatch' || bankStatus === 'failed'
+                            ? 'rgba(220, 38, 38, 0.35)'
+                            : 'rgba(245, 158, 11, 0.35)',
                       },
                     ]}
                   >
                     <Icon
-                      name={bankVerified ? 'verified' : 'schedule'}
+                      name={
+                        bankVerified
+                          ? 'verified'
+                          : bankStatus === 'name_mismatch' || bankStatus === 'failed'
+                            ? 'error-outline'
+                            : 'schedule'
+                      }
                       size={11}
-                      color={bankVerified ? _tc.safetyGreen : _tc.softWarning}
+                      color={
+                        bankVerified
+                          ? _tc.safetyGreen
+                          : bankStatus === 'name_mismatch' || bankStatus === 'failed'
+                            ? _tc.errorRed
+                            : _tc.warningAmber
+                      }
                     />
                     <Text
                       style={[
                         styles.verifiedText,
-                        !bankVerified && { color: _tc.softWarning },
+                        !bankVerified && {
+                          color:
+                            bankStatus === 'name_mismatch' || bankStatus === 'failed'
+                              ? _tc.errorRed
+                              : _tc.warningAmber,
+                        },
                       ]}
                     >
                       {' '}
                       {bankVerified
                         ? t('earnings.verified') || 'Verified'
-                        : t('earnings.pending_verification', 'Pending')}{' '}
+                        : bankStatus === 'sandbox_verified'
+                          ? 'Sandbox Verified'
+                          : bankStatus === 'name_mismatch'
+                            ? 'Name Mismatch'
+                            : bankStatus === 'failed'
+                              ? 'Failed'
+                              : t('earnings.pending_verification', 'Pending')}{' '}
                     </Text>
                   </View>
                 ) : null}
@@ -357,6 +414,18 @@ export function PayoutRequestScreen(): React.JSX.Element {
                 </View>
               </View>
             </TouchableOpacity>
+            {isDestinationBlocked && (
+              <View style={styles.warnBanner} accessibilityRole="alert">
+                <Icon name="lock" size={14} color={_tc.warningAmber} />
+                <Text style={[styles.warnText, { flex: 1 }]}>
+                  {payoutMethod === 'upi'
+                    ? 'Verify your UPI ID before withdrawing funds.'
+                    : bankSandboxVerified
+                      ? 'Sandbox verified only — complete LIVE bank verification to unlock real withdrawals.'
+                      : 'Withdrawals are locked until this bank account is verified via Cashfree.'}
+                </Text>
+              </View>
+            )}
           </View>
 
           {/* ══════════════════════════════════════════
@@ -486,8 +555,9 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             fontFamily: fontFamily.interBold, fontSize: 28, color: _tc.textMuted, marginRight: 4
           },
           amountInput: {
-            flex: 1, fontFamily: fontFamily.playfairBold, fontSize: 36,
-            color: _tc.textPrimary, paddingVertical: 14
+            flex: 1, fontFamily: fontFamily.playfairBold, fontSize: 34, lineHeight: 44,
+            minHeight: 60, includeFontPadding: false, textAlignVertical: 'center',
+            color: _tc.textPrimary, paddingVertical: 10
           },
 
           // Validation banners

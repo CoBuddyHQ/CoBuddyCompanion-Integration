@@ -162,6 +162,16 @@ const RootNavigator: React.FC = () => {
       appState = state;
       if (state === 'active') {
         void companionCallManager.checkPendingCall();
+        const availSvc = require('../services/api/services/availability.service').AvailabilityService;
+        const useAvail = require('../store/slices/availabilityStore').useAvailabilityStore;
+        void availSvc
+          ?.getPresence?.()
+          ?.then((presence: any) => {
+            if (presence && typeof presence.isEffectivelyOnline === 'boolean') {
+              useAvail?.setState?.({ isAvailable: presence.isEffectivelyOnline });
+            }
+          })
+          ?.catch?.(() => {});
       }
     });
     const timer = setInterval(() => {
@@ -169,10 +179,27 @@ const RootNavigator: React.FC = () => {
         void companionCallManager.checkPendingCall();
       }
     }, 20000);
+    // Authoritative foreground presence heartbeat every 3 minutes (never runs in background).
+    const heartbeatTimer = setInterval(() => {
+      if (appState !== 'active') return;
+      const availSvc = require('../services/api/services/availability.service').AvailabilityService;
+      const useAvail = require('../store/slices/availabilityStore').useAvailabilityStore;
+      if (!useAvail?.getState?.()?.isAvailable) return;
+      void availSvc
+        ?.heartbeat?.()
+        ?.then((presence: any) => {
+          if (presence && presence.isOnline === false) {
+            useAvail?.setState?.({ isAvailable: false });
+          }
+        })
+        ?.catch?.(() => {});
+    }, 3 * 60 * 1000);
     (timer as any)?.unref?.();
+    (heartbeatTimer as any)?.unref?.();
     return () => {
       sub.remove();
       clearInterval(timer);
+      clearInterval(heartbeatTimer);
     };
   }, [authStatus, isHardBlocked, maintenanceActive, forceUpdateActive]);
 

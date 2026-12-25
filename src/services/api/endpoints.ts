@@ -90,6 +90,8 @@ export const Endpoints = {
   // ═══════════════════════════════════════════════════════════════════
   AVAILABILITY: {
     GET:               '/companion/availability',                      // GET (returns full schedule)
+    PRESENCE:          '/companion/availability/presence',             // GET authoritative 30m presence
+    HEARTBEAT:         '/companion/availability/heartbeat',            // POST foreground 3m heartbeat
     SET_LIVE:          '/companion/availability/live',                 // PUT {isAvailable: boolean}
     VACATION:          '/companion/availability/vacation',             // PUT {enabled, awayFrom, returnOn}
     WEEKLY_DAY_TOGGLE: '/companion/availability/weekly/:day/toggle',   // PUT — toggle day on/off

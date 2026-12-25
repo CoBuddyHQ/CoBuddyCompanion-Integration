@@ -23,6 +23,9 @@ export interface PayoutConfigResponse {
   dummyAvailableBalance: number;
   bankVerified: boolean;
   bankSandboxVerified: boolean;
+  bankVerificationStatus?: 'verified' | 'sandbox_verified' | 'name_mismatch' | 'failed' | 'pending';
+  bankNameMatchResult?: string | null;
+  bankCheckedAt?: string | null;
   upiVerified: boolean;
   upiSandboxVerified: boolean;
   bankFundAccountLinked: boolean;
