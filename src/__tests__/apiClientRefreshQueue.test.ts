@@ -25,7 +25,7 @@ describe('Companion apiClient concurrent 401 refresh & authStore guard', () => {
     return err;
   };
 
-  it('rejects all queued concurrent 401 requests when token refresh fails (never hangs)', async () => {
+  it('rejects all queued concurrent 401 requests and calls onUnauthorized on HTTP 401 refresh failure', async () => {
     const onUnauthorized = jest.fn();
     configureApiClient({
       getToken: () => 'expired-token',
@@ -38,7 +38,8 @@ describe('Companion apiClient concurrent 401 refresh & authStore guard', () => {
       throw make401Error(config, 'Account deleted');
     }) as any;
 
-    const refreshSpy = jest.spyOn(axios, 'post').mockRejectedValue(new Error('Account is not active'));
+    const refreshErr = make401Error({ url: '/auth/companion/token/refresh' }, 'Invalid refresh token');
+    const refreshSpy = jest.spyOn(axios, 'post').mockRejectedValue(refreshErr);
 
     const results = await Promise.allSettled([
       apiClient.get('/companion/kyc/status'),
@@ -49,6 +50,121 @@ describe('Companion apiClient concurrent 401 refresh & authStore guard', () => {
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
     expect(results[0].status).toBe('rejected');
     expect(results[1].status).toBe('rejected');
+  });
+
+  it.each([
+    ['network error', Object.assign(new AxiosError('Network Error', 'ERR_NETWORK'))],
+    ['timeout', Object.assign(new AxiosError('Timeout', 'ECONNABORTED'))],
+    ['503 outage', Object.assign(new AxiosError('Service Unavailable', 'ERR_BAD_RESPONSE'), {
+      response: { status: 503, statusText: 'Service Unavailable', headers: new AxiosHeaders(), config: {}, data: {} },
+    })],
+  ])('does NOT log out companion on transient refresh failure (%s)', async (_label, refreshErr) => {
+    const onUnauthorized = jest.fn();
+    configureApiClient({
+      getToken: () => 'expired-token',
+      getRefreshToken: () => 'valid-refresh-token',
+      onUnauthorized,
+      onTokenRefreshed: jest.fn(),
+    });
+
+    apiClient.defaults.adapter = jest.fn(async (config) => {
+      throw make401Error(config, 'jwt expired');
+    }) as any;
+
+    jest.spyOn(axios, 'post').mockRejectedValue(refreshErr);
+
+    const results = await Promise.allSettled([
+      apiClient.get('/companion/profile'),
+      apiClient.get('/companion/kyc/status'),
+    ]);
+
+    expect(results[0].status).toBe('rejected');
+    expect(results[1].status).toBe('rejected');
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
+  it('calls onUnauthorized on refresh HTTP 403 or missing refresh token', async () => {
+    const onUnauthorized403 = jest.fn();
+    configureApiClient({
+      getToken: () => 'expired-token',
+      getRefreshToken: () => 'suspended-refresh',
+      onUnauthorized: onUnauthorized403,
+      onTokenRefreshed: jest.fn(),
+    });
+    apiClient.defaults.adapter = jest.fn(async (config) => {
+      throw make401Error(config, 'jwt expired');
+    }) as any;
+    const err403 = new AxiosError('Forbidden', 'ERR_BAD_REQUEST');
+    err403.response = { status: 403, statusText: 'Forbidden', headers: new AxiosHeaders(), config: {} as any, data: {} };
+    jest.spyOn(axios, 'post').mockRejectedValueOnce(err403);
+    await expect(apiClient.get('/companion/profile')).rejects.toBeDefined();
+    expect(onUnauthorized403).toHaveBeenCalledTimes(1);
+
+    const onUnauthorizedMissing = jest.fn();
+    configureApiClient({
+      getToken: () => 'expired-token',
+      getRefreshToken: () => null,
+      onUnauthorized: onUnauthorizedMissing,
+      onTokenRefreshed: jest.fn(),
+    });
+    await expect(apiClient.get('/companion/profile')).rejects.toBeDefined();
+    expect(onUnauthorizedMissing).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries with already-refreshed token instead of logging out on stale 401', async () => {
+    let activeToken = 'old-token';
+    const onUnauthorized = jest.fn();
+    const refreshSpy = jest.spyOn(axios, 'post');
+    configureApiClient({
+      getToken: () => activeToken,
+      getRefreshToken: () => 'valid-refresh',
+      onUnauthorized,
+      onTokenRefreshed: jest.fn(),
+    });
+
+    let calls = 0;
+    apiClient.defaults.adapter = jest.fn(async (config) => {
+      calls += 1;
+      if (calls === 1) {
+        activeToken = 'already-rotated-token';
+        throw make401Error(config, 'jwt expired');
+      }
+      const authHeader = String(config.headers?.Authorization || config.headers?.get?.('Authorization') || '');
+      expect(authHeader).toBe('Bearer already-rotated-token');
+      return { status: 200, statusText: 'OK', headers: {}, config, data: { success: true, data: { ok: true } } };
+    }) as any;
+
+    const res = await apiClient.get('/companion/profile');
+    expect(res.data.data).toEqual({ ok: true });
+    expect(refreshSpy).not.toHaveBeenCalled();
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
+  it('does not resurrect tokens if user logs out while refresh is in flight', async () => {
+    let activeToken: string | null = 'expired-token';
+    let activeRefresh: string | null = 'valid-refresh';
+    const onTokenRefreshed = jest.fn();
+    const onUnauthorized = jest.fn();
+    configureApiClient({
+      getToken: () => activeToken,
+      getRefreshToken: () => activeRefresh,
+      onUnauthorized,
+      onTokenRefreshed,
+    });
+
+    apiClient.defaults.adapter = jest.fn(async (config) => {
+      throw make401Error(config, 'jwt expired');
+    }) as any;
+
+    jest.spyOn(axios, 'post').mockImplementation(async () => {
+      activeToken = null;
+      activeRefresh = null;
+      return { data: { success: true, data: { accessToken: 'zombie-token', refreshToken: 'zombie-refresh' } } } as any;
+    });
+
+    await expect(apiClient.get('/companion/profile')).rejects.toBeDefined();
+    expect(onTokenRefreshed).not.toHaveBeenCalled();
+    expect(onUnauthorized).not.toHaveBeenCalled();
   });
 
   it('replays all queued concurrent 401 requests when token refresh succeeds', async () => {

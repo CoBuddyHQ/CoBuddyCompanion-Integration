@@ -145,6 +145,32 @@ function isAuthCredentialEndpoint(url?: string): boolean {
   );
 }
 
+function extractBearerToken(headers: unknown): string | null {
+  if (!headers || typeof headers !== 'object') {return null;}
+  const h = headers as { get?: (name: string) => unknown; Authorization?: unknown; authorization?: unknown };
+  const raw = typeof h.get === 'function' ? h.get('Authorization') : (h.Authorization ?? h.authorization);
+  if (typeof raw !== 'string') {return null;}
+  const match = /^Bearer\s+(.+)$/i.exec(raw.trim());
+  return match ? match[1] : null;
+}
+
+function setAuthorizationHeader(config: InternalAxiosRequestConfig, token: string): void {
+  if (!config.headers) {return;}
+  if (typeof (config.headers as any).set === 'function') {
+    (config.headers as any).set('Authorization', `Bearer ${token}`);
+  } else {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+}
+
+function isConfirmedRefreshAuthFailure(err: unknown): boolean {
+  if (err instanceof Error && err.message === 'no_refresh_token') {
+    return true;
+  }
+  const status = (err as AxiosError | undefined)?.response?.status;
+  return status === 401 || status === 403;
+}
+
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => {
     if (__DEV__ && ENV.ENABLE_LOGGING) {
@@ -185,14 +211,20 @@ apiClient.interceptors.response.use(
 
     // 401 — attempt silent token refresh only for protected endpoints (never OTP/PIN/refresh calls)
     if (status === 401 && originalRequest && !originalRequest._retry && !isAuthCredentialEndpoint(originalRequest.url)) {
+      const sentToken = extractBearerToken(originalRequest.headers);
+      const currentToken = _getToken?.() ?? null;
+      if (sentToken && currentToken && sentToken !== currentToken) {
+        originalRequest._retry = true;
+        setAuthorizationHeader(originalRequest, currentToken);
+        return apiClient(originalRequest);
+      }
+
       if (_isRefreshing) {
         // Wait for ongoing refresh, then retry (or reject promptly if refresh fails)
         return new Promise<AxiosResponse>((resolve, reject) => {
           enqueueRefresh(
             (newToken: string) => {
-              if (originalRequest.headers) {
-                originalRequest.headers.Authorization = `Bearer ${newToken}`;
-              }
+              setAuthorizationHeader(originalRequest, newToken);
               resolve(apiClient(originalRequest));
             },
             (queueError: unknown) => {
@@ -204,31 +236,45 @@ apiClient.interceptors.response.use(
 
       originalRequest._retry = true;
       _isRefreshing = true;
+      const usedRefreshToken = _getRefreshToken?.() ?? null;
 
       try {
         // Attempt refresh — call the refresh endpoint directly (no interceptor loop)
-        const refreshToken = _getRefreshToken?.();
-        if (!refreshToken) throw new Error('no_refresh_token');
+        if (!usedRefreshToken) throw new Error('no_refresh_token');
 
         const res = await axios.post<{ success: boolean, data: { accessToken: string; refreshToken: string } }>(
           `${BASE_URL}/auth/companion/token/refresh`,
-          { refreshToken },
+          { refreshToken: usedRefreshToken },
           { timeout: TIMEOUT_MS },
         );
         // The backend wraps responses in { success: true, data: ... }
         const newToken = res.data.data?.accessToken || (res.data as any).accessToken;
         const newRefreshToken = res.data.data?.refreshToken || (res.data as any).refreshToken;
         if (!newToken) throw new Error('refresh_token_missing_in_response');
+
+        // Ignore stale refresh success if user logged out or switched accounts mid-flight
+        if (!_getToken?.() || _getRefreshToken?.() !== usedRefreshToken) {
+          const abortedError: CoBuddyError = handleError(error, 'ApiClient');
+          rejectQueue(abortedError);
+          return Promise.reject(abortedError);
+        }
+
         _onTokenRefreshed?.(newToken, newRefreshToken);
         drainQueue(newToken);
-        if (originalRequest.headers) {
-          originalRequest.headers.Authorization = `Bearer ${newToken}`;
-        }
+        setAuthorizationHeader(originalRequest, newToken);
         return apiClient(originalRequest);
-      } catch {
-        const cobError: CoBuddyError = handleError(error, 'ApiClient');
+      } catch (refreshError: unknown) {
+        const confirmedAuthFailure = isConfirmedRefreshAuthFailure(refreshError);
+        const cobError: CoBuddyError = handleError(confirmedAuthFailure ? error : refreshError, 'ApiClient');
         rejectQueue(cobError);
-        _onUnauthorized?.();
+        // ONLY clear local session on an explicit auth rejection (401/403 or missing refresh token).
+        // Transient network drops, timeouts, and 5xx errors must preserve stored tokens so the
+        // companion stays signed in and retries seamlessly when connectivity returns.
+        const sameSession =
+          !usedRefreshToken || (_getRefreshToken?.() ?? null) === usedRefreshToken;
+        if (confirmedAuthFailure && sameSession && _getToken?.()) {
+          _onUnauthorized?.();
+        }
         return Promise.reject(cobError);
       } finally {
         _isRefreshing = false;
