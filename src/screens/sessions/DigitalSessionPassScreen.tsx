@@ -12,7 +12,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { StackScreenProps } from '@react-navigation/stack';
 
 import AppHeader from '../../components/layout/AppHeader';
-import { isTerminalSessionStatus, resolveSessionFromStore, useSessionStore } from '../../store/slices/sessionStore';
+import { isSessionPaymentConfirmed, isTerminalSessionStatus, resolveSessionFromStore, useSessionStore } from '../../store/slices/sessionStore';
 import { SessionsService } from '../../services/api/services/sessions.service';
 import { useFocusEffect } from '@react-navigation/native';
 import { formatCategoryLabel } from '../../config/adminValues';
@@ -52,6 +52,15 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
   const session = useSessionStore((s) => resolveSessionFromStore(s, sessionId));
   const upsertSession = useSessionStore((s) => s.upsertSession);
   const isTerminalSession = isTerminalSessionStatus(session?.status);
+  const isExpiredWindow = (() => {
+    if (!session) return false;
+    const st = String(session.status || '').toLowerCase();
+    if (st !== 'upcoming' && st !== 'pre_arrival') return false;
+    const endMs = new Date(session.scheduledEnd || 0).getTime();
+    return Number.isFinite(endMs) && endMs > 0 && Date.now() > endMs + 15 * 60 * 1000;
+  })();
+  const isAwaitingPayment = Boolean(session && !isTerminalSession && !isExpiredWindow && !isSessionPaymentConfirmed(session));
+  const isPassInactive = isTerminalSession || isExpiredWindow || isAwaitingPayment;
 
   useFocusEffect(
     React.useCallback(() => {
@@ -106,20 +115,30 @@ export function DigitalSessionPassScreen({ route, navigation }: Props): React.JS
 
           {/* QR Code */}
           <View style={styles.qrWrap}>
-            {isTerminalSession ? (
+            {isPassInactive ? (
               <View style={{ alignItems: 'center', paddingVertical: 20 }}>
-                <Icon name="block" size={44} color={_tc.softWarning} />
-                <Text style={{ fontFamily: fontFamily.interBold, color: _tc.softWarning, marginTop: 8 }}>
-                  Pass Inactive ({session?.status?.replace('_', ' ').toUpperCase()})
+                <Icon name={isAwaitingPayment ? 'hourglass-empty' : 'block'} size={44} color={isAwaitingPayment ? '#D97706' : '#DC2626'} />
+                <Text style={{ fontFamily: fontFamily.interBold, color: isAwaitingPayment ? '#B45309' : '#DC2626', marginTop: 8, textAlign: 'center' }}>
+                  {isAwaitingPayment
+                    ? 'Payment Pending — Pass Locked'
+                    : isExpiredWindow
+                      ? 'Pass Inactive (WINDOW EXPIRED)'
+                      : `Pass Inactive (${session?.status?.replace('_', ' ').toUpperCase()})`}
                 </Text>
               </View>
             ) : (
-              <Icon name="confirmation-number" size={52} color={_tc.gold} accessibilityElementsHidden importantForAccessibility="no" />
+              <Icon name="confirmation-number" size={52} color="#B08520" accessibilityElementsHidden importantForAccessibility="no" />
             )}
           </View>
 
           {/* Pass code */}
-          <Text style={styles.passCode}>{isTerminalSession ? 'EXPIRED' : i18next.t('sessions.customer_holds_pass_code', 'Ask the customer for their session code')}</Text>
+          <Text style={styles.passCode}>
+            {isAwaitingPayment
+              ? 'AWAITING PAYMENT'
+              : isTerminalSession || isExpiredWindow
+                ? 'EXPIRED'
+                : i18next.t('sessions.customer_holds_pass_code', 'Ask the customer for their session code')}
+          </Text>
 
           <View style={styles.passDividerDashed} />
 

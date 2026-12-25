@@ -67,7 +67,9 @@ export function matchesSessionOrRequestId(
   id: string,
 ): boolean {
   if (!session || !id) return false;
-  return session.sessionId === id || (session as any).requestId === id;
+  if (session.sessionId === id || (session as any).requestId === id) return true;
+  if (id.startsWith('CB-') && session.bookingRef === id) return true;
+  return false;
 }
 
 export function resolveSessionFromStore(
@@ -152,6 +154,7 @@ interface SessionState {
   setActiveExtension: (ext: SessionExtension | null) => void;
   applyAuthoritativeSessionClock: (payload: {
     sessionId?: string;
+    requestId?: string;
     bookingId?: string;
     endsAt?: string | null;
     scheduledEnd?: string | null;
@@ -472,13 +475,16 @@ export const useSessionStore = create<SessionState>((set, get) => ({
 
   applyAuthoritativeSessionClock: (payload) => {
     if (!payload) return;
-    const targetId = payload.sessionId || payload.bookingId || '';
+    const matchIds = [payload.sessionId, payload.requestId, payload.bookingId].filter(
+      (v): v is string => typeof v === 'string' && v.trim().length > 0,
+    );
+    const matchesTarget = (s: Session | null | undefined) =>
+      Boolean(s && (matchIds.length === 0 || matchIds.some((id) => matchesSessionOrRequestId(s, id))));
     const serverMs = payload.serverTime ? new Date(payload.serverTime).getTime() : NaN;
+    const isTerminalUpdate = isTerminalSessionStatus(payload.status);
     set((state) => {
       const nextOffset = Number.isFinite(serverMs) ? serverMs - Date.now() : state.serverOffsetMs;
-      const matchesActive = Boolean(
-        state.activeSession && (!targetId || matchesSessionOrRequestId(state.activeSession, targetId)),
-      );
+      const matchesActive = Boolean(state.activeSession && matchesTarget(state.activeSession));
       const patchSession = (s: Session): Session => ({
         ...s,
         ...(payload.endsAt ? { endsAt: payload.endsAt } : {}),
@@ -490,11 +496,32 @@ export const useSessionStore = create<SessionState>((set, get) => ({
         ...(payload.serverTime ? { serverTime: payload.serverTime } : {}),
         ...(payload.status ? { status: payload.status as SessionStatus } : {}),
       });
+
+      if (isTerminalUpdate && matchIds.length > 0) {
+        const matchedExisting =
+          state.upcomingSessions.find(matchesTarget) ||
+          (matchesActive ? state.activeSession : null) ||
+          state.sessionHistory.find(matchesTarget);
+        const nextUpcoming = state.upcomingSessions.filter((s) => !matchesTarget(s));
+        const nextHistory = matchedExisting
+          ? [
+              patchSession(matchedExisting),
+              ...state.sessionHistory.filter((s) => !matchesTarget(s)),
+            ]
+          : state.sessionHistory.map((s) => (matchesTarget(s) ? patchSession(s) : s));
+        return {
+          serverOffsetMs: nextOffset,
+          activeSession: matchesActive ? null : state.activeSession,
+          upcomingSessions: nextUpcoming,
+          sessionHistory: nextHistory,
+        };
+      }
+
       return {
         serverOffsetMs: nextOffset,
         activeSession: matchesActive && state.activeSession ? patchSession(state.activeSession) : state.activeSession,
         upcomingSessions: state.upcomingSessions.map((s) =>
-          targetId && matchesSessionOrRequestId(s, targetId) ? patchSession(s) : s,
+          matchIds.length > 0 && matchesTarget(s) ? patchSession(s) : s,
         ),
       };
     });

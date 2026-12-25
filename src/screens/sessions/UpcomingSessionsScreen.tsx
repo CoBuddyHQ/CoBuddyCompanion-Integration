@@ -7,7 +7,7 @@ import i18next from "i18next";
 import { useTranslation } from 'react-i18next';
 import React, { useMemo, useState, useEffect } from 'react';
 import {
-  View, Text, FlatList, TouchableOpacity,
+  AppState, View, Text, FlatList, TouchableOpacity,
   StyleSheet, StatusBar } from
 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,7 +16,7 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { useShallow } from 'zustand/react/shallow';
 
 import AppHeader from '../../components/layout/AppHeader';
-import { isTerminalSessionStatus, useSessionStore } from '../../store/slices/sessionStore';
+import { isSessionPaymentConfirmed, isTerminalSessionStatus, useSessionStore } from '../../store/slices/sessionStore';
 import type { Session, SessionStatus } from '../../store/types/store.types';
 import { useAdminConfig, formatCategoryLabel } from '../../config/adminValues';
 import { formatPublicBookingId } from '../../utils/bookingRef';
@@ -61,6 +61,13 @@ function isStartingSoon(isoStart: string): boolean {
   return diff > 0 && diff <= 60 * 60 * 1000; // within 1 hour
 }
 
+function isExpiredUnstartedSession(session: Session): boolean {
+  const st = String(session?.status || '').toLowerCase();
+  if (st !== 'upcoming' && st !== 'pre_arrival') return false;
+  const endMs = new Date(session?.scheduledEnd || 0).getTime();
+  return Number.isFinite(endMs) && endMs > 0 && Date.now() > endMs + 15 * 60 * 1000;
+}
+
 // ─── Session Card ─────────────────────────────────────────────────────────────
 
 interface SessionCardProps {
@@ -75,10 +82,12 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
     const styles = useThemedStyles(_create_styles);
   const { t } = useTranslation();
   const isCompleted = session.status === 'completed';
-  const isCancelled = session.status === 'cancelled' || session.status === 'no_show' || session.status === 'disputed';
+  const isExpiredUnstarted = isExpiredUnstartedSession(session);
+  const isCancelled = session.status === 'cancelled' || session.status === 'no_show' || session.status === 'disputed' || isExpiredUnstarted;
   const isTerminal = isCompleted || isCancelled;
+  const isPaid = isSessionPaymentConfirmed(session);
   const isActive = isLiveSession(session.status);
-  const soon = !isTerminal && isStartingSoon(session.scheduledStart);
+  const soon = !isTerminal && isPaid && isStartingSoon(session.scheduledStart);
 
   return (
     <View style={styles.card}>
@@ -95,8 +104,12 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
         ) : isCancelled ? (
           <View style={styles.chipRed}>
             <Text style={styles.chipRedText}>
-              {session.status === 'no_show' ? 'No Show' : session.status === 'disputed' ? 'Disputed' : 'Cancelled'}
+              {session.status === 'no_show' || isExpiredUnstarted ? 'Expired' : session.status === 'disputed' ? 'Disputed' : 'Cancelled'}
             </Text>
+          </View>
+        ) : !isPaid ? (
+          <View style={styles.chipAmber}>
+            <Text style={styles.chipAmberText}>Awaiting Payment</Text>
           </View>
         ) : session.status === 'checked_in' ? (
           <View style={styles.chipGold}>
@@ -183,7 +196,7 @@ const SessionCard: React.FC<SessionCardProps> = ({ session, onViewPass, onDetail
 
       {/* ── Action buttons ── */}
       <View style={styles.actionRow}>
-        {!isTerminal && (
+        {!isTerminal && isPaid && (
           <TouchableOpacity accessibilityRole="button"
             style={styles.btnPass}
             onPress={onViewPass}
@@ -259,7 +272,7 @@ export function UpcomingSessionsScreen(): React.JSX.Element {
     }))
   );
 
-  // Load data on mount & focus
+  // Load data on mount, focus, and app resume
   useFocusEffect(
     React.useCallback(() => {
       fetchUpcomingSessions();
@@ -267,12 +280,24 @@ export function UpcomingSessionsScreen(): React.JSX.Element {
     }, [fetchUpcomingSessions, fetchSessionHistory])
   );
 
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        fetchUpcomingSessions();
+        fetchSessionHistory();
+      }
+    });
+    return () => sub.remove();
+  }, [fetchUpcomingSessions, fetchSessionHistory]);
+
   // All sessions pool — deduplicated with terminal history taking precedence over stale upcoming
   const allSessions = useMemo(() => {
     const byId = new Map<string, Session>();
     for (const s of upcomingSessions) {
-      if (!isTerminalSessionStatus(s.status)) {
+      if (!isTerminalSessionStatus(s.status) && !isExpiredUnstartedSession(s)) {
         byId.set(s.sessionId, s);
+      } else if (isExpiredUnstartedSession(s)) {
+        byId.set(s.sessionId, { ...s, status: 'no_show' });
       }
     }
     for (const s of sessionHistory) {
@@ -418,6 +443,15 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           },
           chipGoldText: {
             fontFamily: fontFamily.interSemiBold, fontSize: 11, color: _tc.gold
+          },
+          chipAmber: {
+            backgroundColor: _tc.warningAmberSubtle,
+            borderWidth: 1, borderColor: _tc.warningAmber,
+            borderRadius: radius.full,
+            paddingHorizontal: 10, paddingVertical: 3
+          },
+          chipAmberText: {
+            fontFamily: fontFamily.interSemiBold, fontSize: 11, color: _tc.warningAmber
           },
           chipGreen: {
             flexDirection: 'row', alignItems: 'center',

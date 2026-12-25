@@ -197,7 +197,7 @@ class SocketService {
 
     this.appSocket.on('session_updated', (data: any) => {
       queryClient.invalidateQueries(['sessions']);
-      if (data?.endsAt || typeof data?.durationMinutes === 'number') {
+      if (data) {
         useSessionStore.getState().applyAuthoritativeSessionClock(data);
       }
       this.refreshSessionState();

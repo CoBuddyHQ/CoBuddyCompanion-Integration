@@ -50,7 +50,14 @@ export function SelfieCaptureScreen({ navigation }: Props): React.JSX.Element {
   const [capturedFile, setCapturedFile] = useState<PickedMedia | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [cameraModalVisible, setCameraModalVisible] = useState(false);
-  const selfieChallenges: LivenessChallengeId[] = ['look_straight', 'hold_center'];
+  const selfieChallenges: LivenessChallengeId[] = React.useMemo(() => {
+    const pool: LivenessChallengeId[] = ['turn_left', 'turn_right', 'look_up', 'blink'];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return ['look_straight', pool[0], pool[1], 'hold_center'];
+  }, []);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s) => {
