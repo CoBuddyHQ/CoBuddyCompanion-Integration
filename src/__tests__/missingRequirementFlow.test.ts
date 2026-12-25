@@ -1,3 +1,4 @@
+import {AdminConfig} from '../config/adminValues';
 /**
  * __tests__/missingRequirementFlow.test.ts
  *
@@ -329,3 +330,35 @@ describe('percentage calculation', () => {
     expect(getApplicationReadiness(COMPLETE_STATE).percentage).toBe(100);
   });
 });
+
+
+describe('category preflight validation', () => {
+  it('blocks four saved categories even if backend marks categories done', () => {
+    const result = getApplicationReadiness(withOverride({
+      experienceCategories: ['a', 'b', 'c', 'd'],
+      onboardingStatus: {completedModules: ['categories']},
+    }));
+    expect(result.ready).toBe(false);
+    expect(result.percentage).toBeLessThan(100);
+    expect(result.missing.map(item => item.key)).toContain('experience');
+  });
+  it('allows three distinct categories', () => {
+    expect(getApplicationReadiness(withOverride({experienceCategories: ['a', 'b', 'c']})).ready).toBe(true);
+  });
+  it('blocks duplicated categories', () => {
+    expect(getApplicationReadiness(withOverride({experienceCategories: ['a', 'a']})).ready).toBe(false);
+  });
+});
+
+  it('rechecks current admin max and refuses stale completed module', () => {
+    const original = AdminConfig.companionCategorySelectionLimits;
+    try {
+      AdminConfig.companionCategorySelectionLimits = {min: 1, max: 2};
+      const result = getApplicationReadiness(withOverride({
+        experienceCategories: ['a', 'b', 'c'],
+        onboardingStatus: {completedModules: ['categories']},
+      }));
+      expect(result.ready).toBe(false);
+      expect(result.missing.map(item => item.key)).toContain('experience');
+    } finally { AdminConfig.companionCategorySelectionLimits = original; }
+  });

@@ -1,3 +1,4 @@
+import { categorySelectionValid, categorySelectionLimits } from '../../config/categorySelection';
 import { useTranslation } from 'react-i18next';
 /**
  * CPN-026 ï¿½ ExperienceCategoriesScreen
@@ -62,19 +63,24 @@ const ExperienceCategoriesScreen: React.FC<Props> = ({ navigation }) => {
     missingRequirementFixContext, completeMissingRequirementFix, clearMissingRequirementFix
   } = useApplicationStore();
 
-  const MIN_SELECT = admin.companionCategorySelectionLimits?.min ?? 1;
-  const MAX_SELECT = admin.companionCategorySelectionLimits?.max ?? 3;
+  const { min: MIN_SELECT, max: MAX_SELECT } = categorySelectionLimits();
+  const [saving, setSaving] = React.useState(false);
+  const [saveError, setSaveError] = React.useState('');
   const count = experienceCategories.length;
-  const canContinue = count >= MIN_SELECT && count <= MAX_SELECT;
+  const canContinue = categorySelectionValid(experienceCategories);
 
   const handleContinue = async () => {
-    if (!canContinue) {return;}
-    setCurrentStage('experience_categories');
-
+    if (!canContinue || saving) return;
+    setSaving(true);
+    setSaveError('');
     try {
       await ProfileService.updateCategories({ categories: experienceCategories });
-    } catch {
-      // ApiClient logs request & response
+      setCurrentStage('experience_categories');
+    } catch (e: any) {
+      setSaveError(e?.response?.data?.message || e?.message || 'Unable to save categories. Please retry.');
+      return;
+    } finally {
+      setSaving(false);
     }
 
     navigateToNextApplicationStep(navigation, Routes.EXPERIENCE_CATEGORIES, {
@@ -131,7 +137,8 @@ const ExperienceCategoriesScreen: React.FC<Props> = ({ navigation }) => {
                   key={`ui-opt-${index}-${cat.id}`}
                   style={[styles.tile, selected && styles.tileSelected, (!selected && count >= MAX_SELECT) && {opacity: 0.5}]}
                   onPress={() => {
-                    if (!selected && count >= MAX_SELECT) return;
+                    if (saving || (!selected && count >= MAX_SELECT)) return;
+                    setSaveError('');
                     toggleExperienceCategory(cat.id);
                   }}
                   activeOpacity={0.75}
@@ -170,13 +177,14 @@ const ExperienceCategoriesScreen: React.FC<Props> = ({ navigation }) => {
       {/* CTA */}
       <View style={styles.ctaWrap}>
         {!canContinue &&
-        <Text style={styles.disabledTip}>{t("content.application_kyc.ExperienceCategoriesContent.MIN_HINT")}</Text>
+        <Text style={styles.disabledTip}>{count > MAX_SELECT ? `Select at most ${MAX_SELECT} categories. Deselect one or more to continue.` : `Select ${MIN_SELECT}–${MAX_SELECT} distinct categories.`}</Text>
         }
+        {!!saveError && <Text accessibilityRole="alert" style={styles.disabledTip}>{saveError}</Text>}
         <ActionButton
           label={t("content.application_kyc.ExperienceCategoriesContent.CTA_PRIMARY")}
           onPress={handleContinue}
           variant="primary"
-          disabled={!canContinue}
+          disabled={!canContinue || saving}
           rightIcon={t("application.arrow_forward")}
           accessibilityLabel={t("accessibility.save_experience_categories_and_continue")} />
         

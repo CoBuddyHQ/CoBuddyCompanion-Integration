@@ -23,6 +23,7 @@ import i18next from "i18next";
  *   No separate bankAccountAdded boolean is needed.
  */
 
+import { categorySelectionValid } from '../../config/categorySelection';
 import { Routes } from '../../navigation/routes';
 import type { MandatoryRequirementKey } from '../../navigation/missingRequirementNavigation';
 
@@ -137,7 +138,7 @@ export function getApplicationReadiness(s: ReadinessSelectorInput): ApplicationR
   },
   {
     key: 'experience', label: i18next.t("content.selectors.applicationReadinessSelector.experience_categories"), route: Routes.EXPERIENCE_CATEGORIES,
-    done: isDone('categories', s.experienceCategories.length > 0)
+    done: categorySelectionValid(s.experienceCategories)
   },
   {
     key: 'languages', label: i18next.t("content.selectors.applicationReadinessSelector.languages"), route: Routes.LANGUAGES_SELECTION,

@@ -44,6 +44,7 @@ beforeEach(() => {
   useApplicationStore.getState().resetApplication();
   useApplicationStore.setState({
     bankVerified: true,
+    experienceCategories: ['social'],
     onboardingStatus: { completedModules: [
       'basic_details', 'bio', 'interests', 'categories', 'languages', 'photo',
       'declaration', 'work_preference', 'service_area', 'service_style', 'public_venue',
@@ -52,6 +53,7 @@ beforeEach(() => {
   });
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   jest.spyOn(KycService, 'submit').mockResolvedValue({ success: true });
+  jest.spyOn(ProfileService, 'updateCategories').mockResolvedValue({} as any);
   jest.spyOn(ProfileService, 'submitForReview').mockResolvedValue({ profileStatus: 'submitted' });
   jest.spyOn(KycService, 'getKycStatus').mockResolvedValue({
     onboardingStatus: {
@@ -166,4 +168,13 @@ it('keeps review pending when offline and opens the dashboard only after confirm
   await act(async () => button('check_review_status').onPress());
   expect(useAuthStore.getState().authStatus).toBe('active');
   expect(navigation.replace).not.toHaveBeenCalled();
+});
+
+it('blocks final submission if a legacy selection exceeds the category limit', async () => {
+  useApplicationStore.setState({ experienceCategories: ['a', 'b', 'c', 'd'] });
+  await mount(<SubmitProfileForApprovalScreen {...props} />);
+  await act(async () => button('confirm_profile_accuracy').onPress());
+  expect(button('submit_profile_for_review').disabled).toBe(true);
+  expect(KycService.submit).not.toHaveBeenCalled();
+  expect(ProfileService.submitForReview).not.toHaveBeenCalled();
 });
