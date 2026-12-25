@@ -46,6 +46,7 @@ export interface VacationModeState {
 
 interface AvailabilityState {
   isAvailable: boolean;
+  acceptScheduledBookings: boolean;
   vacationMode: VacationModeState;
   defaultHours: DaySchedule[];
   dateOverrides: DateOverride[];
@@ -57,6 +58,7 @@ interface AvailabilityState {
   // ── API Actions ───────────────────────────────────────────────────────────
   fetchAvailability: () => Promise<void>;
   setLiveAvailable: (v: boolean) => Promise<void>;
+  setScheduledOptIn: (v: boolean) => Promise<void>;
   setVacationMode: (enabled: boolean, awayFrom?: string, returnOn?: string) => Promise<void>;
   toggleDay: (day: string) => Promise<void>;
   setDayTimes: (day: string, times: string) => Promise<void>;
@@ -73,6 +75,7 @@ interface AvailabilityState {
 
 export const useAvailabilityStore = create<AvailabilityState>((set, get) => ({
   isAvailable: false,
+  acceptScheduledBookings: true,
   vacationMode: { enabled: false, awayFrom: '', returnOn: '' },
   defaultHours: [
     { day: 'Mon', active: true,  times: '09:00 AM - 06:00 PM' },
@@ -96,6 +99,7 @@ export const useAvailabilityStore = create<AvailabilityState>((set, get) => ({
       const res: any = await AvailabilityService.getAvailability();
       set({
         isAvailable: res.isAvailable ?? false,
+        acceptScheduledBookings: res.acceptScheduledBookings !== false,
         vacationMode: res.vacationMode ?? { enabled: false, awayFrom: '', returnOn: '' },
         defaultHours: res.defaultHours ?? get().defaultHours,
         dateOverrides: res.dateOverrides ?? [],
@@ -115,6 +119,19 @@ export const useAvailabilityStore = create<AvailabilityState>((set, get) => ({
       await AvailabilityService.setLive(v);
     } catch (e: unknown) {
       set({ isAvailable: prev, error: e instanceof Error ? e.message : 'Failed to set live status' });
+    }
+  },
+
+  setScheduledOptIn: async (v) => {
+    const prev = get().acceptScheduledBookings;
+    set({ acceptScheduledBookings: v, error: null });
+    try {
+      await AvailabilityService.setScheduled(v);
+    } catch (e: unknown) {
+      set({
+        acceptScheduledBookings: prev,
+        error: e instanceof Error ? e.message : 'Failed to update Schedule Later preference',
+      });
     }
   },
 

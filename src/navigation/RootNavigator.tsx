@@ -185,14 +185,43 @@ const RootNavigator: React.FC = () => {
       const availSvc = require('../services/api/services/availability.service').AvailabilityService;
       const useAvail = require('../store/slices/availabilityStore').useAvailabilityStore;
       if (!useAvail?.getState?.()?.isAvailable) return;
-      void availSvc
-        ?.heartbeat?.()
-        ?.then((presence: any) => {
-          if (presence && presence.isOnline === false) {
-            useAvail?.setState?.({ isAvailable: false });
+      const sendHeartbeat = async () => {
+        let coordsPayload:
+          | { latitude: number; longitude: number; accuracy?: number; locationConsent: boolean }
+          | undefined;
+        try {
+          const { PermissionsAndroid, Platform } = require('react-native');
+          if (Platform.OS === 'android') {
+            const fineOk = await PermissionsAndroid.check(
+              PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+            );
+            const coarseOk = fineOk
+              ? true
+              : await PermissionsAndroid.check(
+                  PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
+                );
+            if (coarseOk) {
+              const { getCurrentDeviceLocation } = require('../services/deviceLocation');
+              const pos = await getCurrentDeviceLocation(4000);
+              if (pos && Number.isFinite(pos.latitude) && Number.isFinite(pos.longitude)) {
+                coordsPayload = {
+                  latitude: pos.latitude,
+                  longitude: pos.longitude,
+                  ...(typeof pos.accuracy === 'number' ? { accuracy: pos.accuracy } : {}),
+                  locationConsent: true,
+                };
+              }
+            }
           }
-        })
-        ?.catch?.(() => {});
+        } catch {
+          coordsPayload = undefined;
+        }
+        const presence: any = await availSvc?.heartbeat?.(coordsPayload);
+        if (presence && presence.isOnline === false) {
+          useAvail?.setState?.({ isAvailable: false });
+        }
+      };
+      void sendHeartbeat().catch(() => {});
     }, 3 * 60 * 1000);
     (timer as any)?.unref?.();
     (heartbeatTimer as any)?.unref?.();

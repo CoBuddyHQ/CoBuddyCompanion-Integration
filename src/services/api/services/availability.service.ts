@@ -53,11 +53,19 @@ export const AvailabilityService = {
   getPresence: (): Promise<PresenceStatus> =>
     apiGet<PresenceStatus>(Endpoints.AVAILABILITY.PRESENCE),
 
-  heartbeat: (): Promise<PresenceStatus & { updated: boolean }> =>
-    apiPost<PresenceStatus & { updated: boolean }>(Endpoints.AVAILABILITY.HEARTBEAT, {}),
+  heartbeat: (coords?: {
+    latitude: number;
+    longitude: number;
+    accuracy?: number;
+    locationConsent: boolean;
+  }): Promise<PresenceStatus & { updated: boolean }> =>
+    apiPost<PresenceStatus & { updated: boolean }>(Endpoints.AVAILABILITY.HEARTBEAT, coords ?? {}),
 
   setLive: (isAvailable: boolean): Promise<AvailabilitySchedule> =>
     apiPut<AvailabilitySchedule>(Endpoints.AVAILABILITY.SET_LIVE, { isAvailable }),
+
+  setScheduled: (enabled: boolean): Promise<{ success: boolean; acceptScheduledBookings: boolean }> =>
+    apiPut<{ success: boolean; acceptScheduledBookings: boolean }>('/companion/availability/scheduled', { enabled }),
 
   setVacation: (dto: SetVacationDto): Promise<AvailabilitySchedule> =>
     apiPut<AvailabilitySchedule>(Endpoints.AVAILABILITY.VACATION, dto),

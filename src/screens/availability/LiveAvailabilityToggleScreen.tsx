@@ -24,7 +24,9 @@ export function LiveAvailabilityToggleScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const isLive = useAvailabilityStore((s) => s.isAvailable);
+  const acceptScheduledBookings = useAvailabilityStore((s) => s.acceptScheduledBookings);
   const setLiveAvailable = useAvailabilityStore((s) => s.setLiveAvailable);
+  const setScheduledOptIn = useAvailabilityStore((s) => s.setScheduledOptIn);
   const fetchAvailability = useAvailabilityStore((s) => s.fetchAvailability);
 
   useEffect(() => {
@@ -75,6 +77,25 @@ export function LiveAvailabilityToggleScreen(): React.JSX.Element {
             Offline never cancels confirmed bookings. Book Now accepts within 15m (10m pay hold); Same-day within 2h (15m pay hold); Advance 1–7d within 12h (30m pay hold). Total gap between sessions: 30 min. Area radius:{' '}
             <Text style={s.infoHighlight}>{liveRadius}</Text>.
           </Text>
+        </View>
+
+        {/* Separate Schedule Later (7-day advance) opt-in toggle */}
+        <View style={s.settingsCard}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={s.settingTitle}>Accept Schedule Later (next 7 days)</Text>
+              <Text style={s.settingSub}>
+                Independent from Book Now. Turn off to pause future advance booking requests without cancelling confirmed sessions.
+              </Text>
+            </View>
+            <Switch
+              value={acceptScheduledBookings}
+              onValueChange={setScheduledOptIn}
+              trackColor={{ false: _tc.elevatedSurface, true: 'rgba(214,168,79,0.45)' }}
+              thumbColor={acceptScheduledBookings ? _tc.gold : _tc.border}
+              accessibilityLabel="Accept Schedule Later bookings for the next 7 days"
+            />
+          </View>
         </View>
 
         {/* Settings card */}
