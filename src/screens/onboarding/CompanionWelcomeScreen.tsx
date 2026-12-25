@@ -247,12 +247,12 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             width: '100%',
             borderTopWidth: 1,
             borderBottomWidth: 1,
-            borderColor: 'rgba(214, 168, 79, 0.20)',
-            backgroundColor: 'rgba(11, 22, 40, 0.40)',
+            borderColor: _tc.border,
+            backgroundColor: _tc.cardSurface,
             paddingVertical: spacing.lg,
             paddingHorizontal: spacing.lg,
             alignItems: 'center',
-            marginBottom: spacing.xxl,
+            marginBottom: spacing.xl,
             gap: spacing.sm
           },
           trustBannerTitle: {
@@ -298,10 +298,11 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           },
           disclaimer: {
             ...textStyles.labelXs,
-            color: 'rgba(126, 136, 150, 0.55)',
+            color: _tc.textSecondary,
             textAlign: 'center',
             lineHeight: 18,
-            maxWidth: 280
+            maxWidth: 300,
+            paddingBottom: spacing.md,
           }
         });
 

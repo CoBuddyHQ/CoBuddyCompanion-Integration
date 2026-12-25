@@ -186,7 +186,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           },
           companionLabel: {
             ...textStyles.headlineSm,
-            color: 'rgba(214, 168, 79, 0.90)',
+            color: _tc.gold,
             letterSpacing: 0.5
           },
           badge: {
@@ -234,7 +234,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           },
           trustLine: {
             ...textStyles.capsSm,
-            color: 'rgba(126, 136, 150, 0.70)',
+            color: _tc.textSecondary,
             letterSpacing: 2
           }
         });

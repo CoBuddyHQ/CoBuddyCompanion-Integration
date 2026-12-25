@@ -320,7 +320,7 @@ const PhoneLoginScreen: React.FC<Props> = ({ navigation }) => {
       </ScrollView>
 
       {/* Pinned CTA */}
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: Math.max(spacing.md, insets.bottom + spacing.xs) }]}>
         <ActionButton
           label={t("content.auth_onboarding.PhoneLoginContent.CTA_PRIMARY")}
           onPress={handleContinue}
@@ -677,9 +677,10 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           },
           termsText: {
             ...textStyles.labelXs,
-            color: 'rgba(126, 136, 150, 0.60)',
+            color: _tc.textSecondary,
             textAlign: 'center',
-            lineHeight: 18
+            lineHeight: 18,
+            paddingBottom: spacing.md,
           },
           termsLink: {
             textDecorationLine: 'underline',

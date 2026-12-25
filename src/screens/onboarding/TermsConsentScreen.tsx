@@ -84,13 +84,26 @@ const TermsConsentScreen: React.FC<Props> = ({ navigation }) => {
         err?.message ||
         t('onboarding.unable_to_save_confirmation', 'Unable to save your confirmation. Please try again.');
       const displayMsg = Array.isArray(msg) ? msg[0] : msg;
+      const isLoggedOut =
+        err?.response?.status === 401 ||
+        /logged out|unauthorized|session expired/i.test(String(displayMsg || ''));
       Alert.alert(
         t('onboarding.confirmation_failed', 'Confirmation Failed'),
         displayMsg,
-        [
-          { text: t('common.cancel', 'Cancel'), style: 'cancel' },
-          { text: t('common.retry', 'Retry'), onPress: handleAccept },
-        ]
+        isLoggedOut
+          ? [
+              { text: t('common.cancel', 'Cancel'), style: 'cancel' },
+              {
+                text: t('onboarding.sign_in', 'Sign In'),
+                onPress: () => {
+                  void useAuthStore.getState().logout();
+                },
+              },
+            ]
+          : [
+              { text: t('common.cancel', 'Cancel'), style: 'cancel' },
+              { text: t('common.retry', 'Retry'), onPress: handleAccept },
+            ]
       );
     } finally {
       setIsSubmitting(false);
