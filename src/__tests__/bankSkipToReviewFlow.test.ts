@@ -30,7 +30,7 @@ function makeBaseInput(overrides: Partial<ReadinessSelectorInput> = {}): Readine
       dateOfBirth: '1998-01-01',
       gender: 'male',
     },
-    professionalBio: 'Friendly city guide bio text.',
+    professionalBio: 'Friendly local companion who enjoys coffee spots, city walks, and engaging conversations.',
     interestTags: ['coffee'],
     experienceCategories: ['cafe_conversation'],
     spokenLanguages: ['English'],
@@ -79,5 +79,21 @@ describe('Companion Bank Skip-to-Review Readiness Gate', () => {
 
     expect(result.ready).toBe(false);
     expect(result.missing.map((m) => m.key)).toContain('bank');
+  });
+
+  it('prevents 100% readiness when bio is under 50 chars, service areas exceed max, or pricing is out of range', () => {
+    const shortBio = getApplicationReadiness(makeBaseInput({ professionalBio: 'Too short bio' }));
+    expect(shortBio.ready).toBe(false);
+    expect(shortBio.missing.map((m) => m.key)).toContain('bio');
+
+    const tooManyAreas = getApplicationReadiness(
+      makeBaseInput({ broadAreas: ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9'] }),
+    );
+    expect(tooManyAreas.ready).toBe(false);
+    expect(tooManyAreas.missing.map((m) => m.key)).toContain('city');
+
+    const badPrice = getApplicationReadiness(makeBaseInput({ sessionRateINR: 5000 }));
+    expect(badPrice.ready).toBe(false);
+    expect(badPrice.missing.map((m) => m.key)).toContain('pricing');
   });
 });

@@ -25,6 +25,7 @@ import i18next from "i18next";
 
 import { categorySelectionValid } from '../../config/categorySelection';
 import { Routes } from '../../navigation/routes';
+import { AdminConfig } from '../../config/adminValues';
 import type { MandatoryRequirementKey } from '../../navigation/missingRequirementNavigation';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -130,7 +131,9 @@ export function getApplicationReadiness(s: ReadinessSelectorInput): ApplicationR
   },
   {
     key: 'bio', label: i18next.t("content.selectors.applicationReadinessSelector.professional_bio"), route: Routes.BIO_INTRODUCTION,
-    done: isDone('bio', !!(s.professionalBio && s.professionalBio.trim().length > 0))
+    done: s.professionalBio && s.professionalBio.trim().length > 0
+      ? s.professionalBio.trim().length >= 50
+      : backendCompleted.includes('bio')
   },
   {
     key: 'interests', label: i18next.t("content.selectors.applicationReadinessSelector.interests_personality"), route: Routes.INTERESTS_PERSONALITY,
@@ -164,7 +167,11 @@ export function getApplicationReadiness(s: ReadinessSelectorInput): ApplicationR
   },
   {
     key: 'city', label: i18next.t("content.selectors.applicationReadinessSelector.city_service_areas"), route: Routes.CITY_SERVICE_AREA,
-    done: isDone('service_area', !!s.city)
+    done: (() => {
+      const areaMax = AdminConfig.companionServiceAreaLimits?.max;
+      const withinAreaLimit = !Number.isInteger(areaMax) || areaMax < 1 || s.broadAreas.length <= areaMax;
+      return withinAreaLimit && isDone('service_area', !!s.city);
+    })()
   },
   {
     key: 'comm_activity', label: i18next.t("content.selectors.applicationReadinessSelector.communication_activity_preferences"),
@@ -208,7 +215,15 @@ export function getApplicationReadiness(s: ReadinessSelectorInput): ApplicationR
   const financialItems: MandatoryItemResult[] = [
   {
     key: 'pricing', label: i18next.t("content.selectors.applicationReadinessSelector.companion_pricing"), route: Routes.COMPANION_PRICING,
-    done: isDone('pricing', s.sessionRateINR > 0)
+    done: (() => {
+      const limits = AdminConfig.pricing?.baseHourlyRateLimit;
+      if (s.sessionRateINR > 0) {
+        const minOk = !limits || !Number.isFinite(Number(limits.min)) || s.sessionRateINR >= Number(limits.min);
+        const maxOk = !limits || !Number.isFinite(Number(limits.max)) || s.sessionRateINR <= Number(limits.max);
+        return minOk && maxOk;
+      }
+      return backendCompleted.includes('pricing');
+    })()
   },
   {
     key: 'pan', label: i18next.t("content.selectors.applicationReadinessSelector.pan_tax_details"), route: Routes.PAN_TAX_DETAILS,
