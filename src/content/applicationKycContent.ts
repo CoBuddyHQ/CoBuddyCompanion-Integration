@@ -819,7 +819,7 @@ export const BankAccountVerificationContent = {
   { key: 'kyc', label: i18next.t("content.content.applicationKycContent.kyc_name_match"), status: 'pending' },
   { key: 'activation', label: i18next.t("content.content.applicationKycContent.payout_activation"), status: 'pending' }] as
   const,
-  SLA_NOTE: 'Usually completed within a few minutes to 24 hours.',
+  SLA_NOTE: 'Requires automated provider verification and Admin review. Payouts remain disabled until verified.',
   ACCOUNT_PREVIEW: 'Bank Account Preview',
   SECURITY_WARNING: 'Do not share OTP, PIN, card details, or passwords. CoBuddy never asks for them.',
   PENDING_STATUS: 'Verification pending',

@@ -1511,7 +1511,7 @@
     "bank_verification_step_checking": "Bank account check",
     "bank_verification_step_kyc": "KYC name match",
     "bank_verification_step_activation": "Payout activation",
-    "bank_verification_sla_note": "Usually completed within a few minutes to 24 hours.",
+    "bank_verification_sla_note": "Requires automated provider verification and Admin review. Payouts remain disabled until verified.",
     "bank_verification_account_preview": "Bank Account Preview",
     "bank_verification_security_warning": "Do not share OTP, PIN, card details, or passwords. KoBuddy never asks for them.",
     "bank_verification_pending_status": "Verification pending",
