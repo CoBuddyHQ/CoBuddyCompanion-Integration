@@ -92,4 +92,17 @@ describe('Companion front-camera selfie & liveness guidance', () => {
     }
     expect(captured).toBe(true);
   });
+
+  it('keeps native camera active during auto-capture and preserves capture errors on reset', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const modalSource = fs.readFileSync(
+      path.resolve(__dirname, '../components/kyc/LiveSelfieCameraModal.tsx'),
+      'utf8',
+    );
+    expect(modalSource).toContain('active={visible && appActive}');
+    expect(modalSource).not.toContain('active={visible && appActive && !isCapturing}');
+    expect(modalSource).toContain('resetSession(true)');
+    expect(modalSource).toContain('if (!preserveError)');
+  });
 });
