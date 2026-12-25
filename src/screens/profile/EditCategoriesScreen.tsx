@@ -12,7 +12,7 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useProfileStore } from '../../store/slices/profileStore';
 import { useTranslation } from "react-i18next";
-import { categorySelectionLimits, categorySelectionValid } from '../../config/categorySelection';
+import { categorySelectionLimits, categorySelectionValid, categoryChoicesWithSaved } from '../../config/categorySelection';
 import { useAdminConfig } from '../../config/adminValues';
 import { MasterDataService } from '../../services/api/services/masterData.service';
 
@@ -30,16 +30,16 @@ export function EditCategoriesScreen(): React.JSX.Element {
   }, []);
 
   const {max: MAX_SELECT} = categorySelectionLimits();
-  const CATEGORIES: Category[] = React.useMemo(
-    () => Object.entries(admin.categoryDetails).map(([id, d]) => ({ id, icon: d.icon, label: d.label })),
-    [admin.categoryDetails],
-  );
 
   const profile = useProfileStore((s) => s.profile);
   const updateProfile = useProfileStore((s) => s.updateProfile);
 
   const [selected, setSelected] = useState<string[]>(profile?.categories ?? []);
   const [saving, setSaving] = useState(false);
+  const CATEGORIES: Category[] = React.useMemo(
+    () => categoryChoicesWithSaved(admin.categoryDetails, selected),
+    [admin.categoryDetails, selected],
+  );
 
   const toggle = (id: string) => {
     if (selected.includes(id)) {
@@ -104,7 +104,7 @@ export function EditCategoriesScreen(): React.JSX.Element {
               <TouchableOpacity accessibilityRole="button" key={cat.id}
               style={[s.pill, isActive && s.pillActive, isDisabled && s.pillDisabled]}
               onPress={() => toggle(cat.id)}
-              disabled={isDisabled} activeOpacity={0.75}>
+              disabled={saving || isDisabled} accessibilityState={{checked: isActive, disabled: saving || isDisabled}} activeOpacity={0.75}>
                 <Icon name={cat.icon as any} size={16}
                 color={isActive ? _tc.gold : isDisabled ? _tc.textMuted : _tc.textSecondary} />
                 <Text style={[s.pillText, isActive && s.pillTextActive, isDisabled && s.pillTextDisabled]}>
