@@ -35,6 +35,8 @@ jobs:
           test "$expected" = "$actual"
           echo "APK_PATH=$apk" >> "$GITHUB_ENV"
           echo "Verified signed x86_64 APK: $(basename "$apk")"
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v4
       - name: Configure fresh Android emulator (no test accounts or credentials)
         shell: bash
         run: |
@@ -45,7 +47,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           sdkmanager --install 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'
           echo no | avdmanager create avd -n qa_api35 -k 'system-images;android-35;google_apis;x86_64' --force
-          emulator -avd qa_api35 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          "$ANDROID_SDK_ROOT/emulator/emulator" -avd qa_api35 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
           timeout 240 adb wait-for-device
           for i in $(seq 1 90); do
             if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then break; fi
