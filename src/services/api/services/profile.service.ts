@@ -187,5 +187,44 @@ export const ProfileService = {
     queryClient.invalidateQueries(['companion', 'profile']);
     queryClient.invalidateQueries(['companion', 'kyc_status']);
     return res;
-  }
+  },
+
+  /** GET /companion/profile/change-requests */
+  listProfileChangeRequests: () =>
+    apiGet<{
+      items: Array<{
+        id: string;
+        status: 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED';
+        requestedFields: Record<string, string | number>;
+        previousSnapshot: Record<string, string | number | null>;
+        reason?: string | null;
+        reviewNotes?: string | null;
+        faceMatchStatus?: string | null;
+        createdAt: string;
+      }>;
+    }>('/companion/profile/change-requests'),
+
+  /** POST /companion/profile/change-requests */
+  createProfileChangeRequest: (dto: {
+    legalName?: string;
+    displayName?: string;
+    dateOfBirth?: string;
+    gender?: string;
+    photoUrl?: string;
+    reason?: string;
+  }) =>
+    apiPost<{
+      request: {
+        id: string;
+        status: 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED';
+        requestedFields: Record<string, string | number>;
+        previousSnapshot: Record<string, string | number | null>;
+        reason?: string | null;
+        reviewNotes?: string | null;
+        faceMatchStatus?: string | null;
+        createdAt: string;
+      };
+      adminSynced: boolean;
+      message: string;
+    }>('/companion/profile/change-requests', dto),
 };

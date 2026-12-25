@@ -15,6 +15,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import AppHeader from '../../components/layout/AppHeader';
 import { useProfileStore } from '../../store/slices/profileStore';
 import { useAuthStore } from '../../store/slices/authStore';
+import { ProfileService } from '../../services/api/services/profile.service';
 import { pickMedia, PickerMode } from '../../utils/mediaPicker';
 import { resolveMediaUrl } from '../../utils/chatMedia';
 import { ENV } from '../../config/env';
@@ -132,6 +133,21 @@ export function EditBasicProfileScreen(): React.JSX.Element {
   const [previewPhotoUri, setPreviewPhotoUri] = useState<string | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [pendingSync, setPendingSync] = useState<PendingCompanionProfileEdit | null>(null);
+  const [changeRequests, setChangeRequests] = useState<
+    Array<{
+      id: string;
+      status: 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED';
+      requestedFields: Record<string, string | number>;
+      reviewNotes?: string | null;
+      faceMatchStatus?: string | null;
+    }>
+  >([]);
+  const [showReverifyForm, setShowReverifyForm] = useState(false);
+  const [reqLegalName, setReqLegalName] = useState('');
+  const [reqDob, setReqDob] = useState('');
+  const [reqGender, setReqGender] = useState('');
+  const [reqReason, setReqReason] = useState('');
+  const [submittingChange, setSubmittingChange] = useState(false);
   const isMountedRef = React.useRef(true);
   const isFocusedRef = React.useRef(true);
 
@@ -146,11 +162,54 @@ export function EditBasicProfileScreen(): React.JSX.Element {
     React.useCallback(() => {
       isFocusedRef.current = true;
       useProfileStore.getState().fetchProfile(false);
+      ProfileService.listProfileChangeRequests?.()
+        .then((res) => {
+          if (isMountedRef.current && Array.isArray(res?.items)) {
+            setChangeRequests(res.items);
+          }
+        })
+        .catch(() => {});
       return () => {
         isFocusedRef.current = false;
       };
     }, []),
   );
+
+  const handleSubmitIdentityChange = async () => {
+    if (submittingChange) return;
+    const dto: { legalName?: string; dateOfBirth?: string; gender?: string; reason?: string } = {};
+    if (reqLegalName.trim()) dto.legalName = reqLegalName.trim();
+    if (reqDob.trim()) dto.dateOfBirth = reqDob.trim();
+    if (reqGender.trim()) dto.gender = reqGender.trim();
+    if (reqReason.trim()) dto.reason = reqReason.trim();
+    if (!dto.legalName && !dto.dateOfBirth && !dto.gender) {
+      Alert.alert(
+        'Re-verification Required',
+        'Enter at least one updated field (legal name, DOB in YYYY-MM-DD, or gender).',
+      );
+      return;
+    }
+    setSubmittingChange(true);
+    try {
+      const res = await ProfileService.createProfileChangeRequest(dto);
+      if (res?.request) {
+        setChangeRequests((prev) => [res.request, ...prev.filter((r) => r.id !== res.request.id)]);
+      }
+      setShowReverifyForm(false);
+      setReqLegalName('');
+      setReqDob('');
+      setReqGender('');
+      setReqReason('');
+      Alert.alert(
+        'Pending Review',
+        res?.message || 'Submitted for authorized review. Previous verified identity stays active.',
+      );
+    } catch (err: any) {
+      Alert.alert('Unable to Submit', err?.message || 'Could not submit change request.');
+    } finally {
+      if (isMountedRef.current) setSubmittingChange(false);
+    }
+  };
 
   const serverAvatarUri = resolveMediaUrl(
     profile?.photoUrl || profile?.galleryPhotos?.[0],
@@ -444,6 +503,107 @@ export function EditBasicProfileScreen(): React.JSX.Element {
               </View>
               <Text style={styles.phoneHint}> {t('profile.tap_to_learn_how_to_change_your_number')} </Text>
             </TouchableOpacity>
+
+            {/* ── Identity Re-verification Request ── */}
+            <View style={styles.staticField}>
+              <Text style={inputStyles.label}>Verified Identity Changes</Text>
+              <Text style={styles.phoneHint}>
+                Bio, tagline, city, and languages save immediately. Changes to legal name, DOB, or gender require re-verification — your approved identity remains active until authorized review completes.
+              </Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                activeOpacity={0.8}
+                onPress={() => setShowReverifyForm((v) => !v)}
+                style={{
+                  marginTop: 10,
+                  paddingVertical: 10,
+                  paddingHorizontal: 14,
+                  borderRadius: radius.md,
+                  borderWidth: 1,
+                  borderColor: _tc.gold,
+                  alignItems: 'center',
+                }}
+              >
+                <Text style={{ color: _tc.gold, fontFamily: fontFamily.interSemiBold, fontSize: 13 }}>
+                  {showReverifyForm ? 'Close Correction Form' : 'Request Identity Change (Re-verification)'}
+                </Text>
+              </TouchableOpacity>
+
+              {showReverifyForm ? (
+                <View style={{ marginTop: 12 }}>
+                  <LabelledInput
+                    label="Requested Legal Name"
+                    value={reqLegalName}
+                    onChangeText={setReqLegalName}
+                    placeholder="Full legal name as on ID"
+                  />
+                  <LabelledInput
+                    label="Requested Date of Birth (YYYY-MM-DD)"
+                    value={reqDob}
+                    onChangeText={setReqDob}
+                    placeholder="e.g. 1998-08-15"
+                  />
+                  <LabelledInput
+                    label="Requested Gender"
+                    value={reqGender}
+                    onChangeText={setReqGender}
+                    placeholder="Male / Female / Other"
+                  />
+                  <LabelledInput
+                    label="Reason"
+                    value={reqReason}
+                    onChangeText={setReqReason}
+                    placeholder="Explain correction needed"
+                    maxLength={300}
+                  />
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    disabled={submittingChange}
+                    onPress={() => void handleSubmitIdentityChange()}
+                    style={{
+                      backgroundColor: _tc.gold,
+                      paddingVertical: 12,
+                      borderRadius: radius.md,
+                      alignItems: 'center',
+                      opacity: submittingChange ? 0.6 : 1,
+                    }}
+                  >
+                    <Text style={{ color: _tc.onGold, fontFamily: fontFamily.interSemiBold, fontSize: 14 }}>
+                      {submittingChange ? 'Submitting...' : 'Submit for Review'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              ) : null}
+
+              {changeRequests.length > 0 ? (
+                <View
+                  style={{
+                    marginTop: 12,
+                    padding: 12,
+                    borderRadius: radius.md,
+                    borderWidth: 1,
+                    borderColor: _tc.border,
+                    backgroundColor: _tc.cardSurface,
+                  }}
+                >
+                  <Text style={{ color: _tc.textPrimary, fontFamily: fontFamily.interSemiBold, fontSize: 12 }}>
+                    Latest Request: {changeRequests[0].status.replace('_', ' ')}
+                  </Text>
+                  <Text style={{ color: _tc.textSecondary, fontFamily: fontFamily.interRegular, fontSize: 12, marginTop: 4 }}>
+                    Fields: {Object.keys(changeRequests[0].requestedFields || {}).join(', ')}
+                  </Text>
+                  {changeRequests[0].status === 'PENDING_REVIEW' ? (
+                    <Text style={{ color: _tc.warningAmber, fontFamily: fontFamily.interRegular, fontSize: 11, marginTop: 4 }}>
+                      Pending review — your previous approved identity stays active.
+                    </Text>
+                  ) : changeRequests[0].status === 'REJECTED' && changeRequests[0].reviewNotes ? (
+                    <Text style={{ color: _tc.errorRed, fontFamily: fontFamily.interRegular, fontSize: 11, marginTop: 4 }}>
+                      Declined: {changeRequests[0].reviewNotes}. Previous approved identity stays active.
+                    </Text>
+                  ) : null}
+                </View>
+              ) : null}
+            </View>
           </View>
 
           <View style={{ height: 120 }} />
