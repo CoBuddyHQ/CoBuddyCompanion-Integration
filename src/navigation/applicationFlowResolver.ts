@@ -11,6 +11,7 @@
  *   5. Real forward navigation directly to the first incomplete step.
  */
 
+import { categorySelectionValid } from '../config/categorySelection';
 import { Routes } from './routes';
 import { useApplicationStore } from '../store/slices/applicationStore';
 import {
@@ -68,8 +69,7 @@ export const CANONICAL_APPLICATION_STEPS: ApplicationFlowStep[] = [
     route: Routes.EXPERIENCE_CATEGORIES,
     moduleKey: 'categories',
     isComplete: (s) =>
-      (s.onboardingStatus?.completedModules?.includes('categories') ?? false) ||
-      (s.experienceCategories && s.experienceCategories.length > 0),
+      categorySelectionValid(s.experienceCategories),
   },
   {
     route: Routes.LANGUAGES_SELECTION,

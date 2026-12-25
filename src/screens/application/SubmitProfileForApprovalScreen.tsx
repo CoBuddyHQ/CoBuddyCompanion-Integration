@@ -1,3 +1,5 @@
+import { categorySelectionLimits, categorySelectionValid } from '../../config/categorySelection';
+import { useAdminConfig } from '../../config/adminValues';
 import { useTranslation } from 'react-i18next';
 /**
  * CPN-049 � Submit Profile for Approval Screen
@@ -32,6 +34,7 @@ import { getApplicationReadiness } from '../../store/selectors/applicationReadin
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.SUBMIT_PROFILE_FOR_APPROVAL>;
 
 export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX.Element {
+    const adminConfig = useAdminConfig();
     const { colors: _tc, isDark: _isDark } = useThemeColors();
     const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   // ── Actions (narrowed subscription  useShallow prevents re-render on unrelated store changes) ──
@@ -117,13 +120,18 @@ export function SubmitProfileForApprovalScreen({ navigation }: Props): React.JSX
   // only when readinessInput (shallow-equal) actually changes.
   const readiness = useMemo(
     () => getApplicationReadiness(readinessInput),
-    [readinessInput]
+    [readinessInput, adminConfig.version]
   );
 
   const canSubmit = confirmed && readiness.ready;
 
   const handleSubmit = useCallback(async () => {
     if (!confirmed || submitLock.current || isSubmitting) return;
+    if (!categorySelectionValid(useApplicationStore.getState().experienceCategories)) {
+      const {min, max} = categorySelectionLimits();
+      Alert.alert('Experience categories', `Select ${min}–${max} distinct categories before submitting.`);
+      return;
+    }
     if (!readiness.ready) {
       Alert.alert(t('common.error', 'Incomplete Application'), t('application.complete_all_required_items', 'Please complete all required sections before submitting.'));
       return;

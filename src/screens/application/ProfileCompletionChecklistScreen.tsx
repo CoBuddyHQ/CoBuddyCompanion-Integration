@@ -1,4 +1,6 @@
-import i18next from "i18next";import { useTranslation } from 'react-i18next';
+import i18next from "i18next";import { categorySelectionValid } from '../../config/categorySelection';
+import { useAdminConfig } from '../../config/adminValues';
+import { useTranslation } from 'react-i18next';
 /**
 * CPN-046 — Profile Completion Checklist Screen
 * Phase 4C — Context-aware checklist that supports two distinct modes.
@@ -252,6 +254,7 @@ startCorrection: (s: ProfileCorrectionSection) => void)
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export function ProfileCompletionChecklistScreen({ navigation, route }: Props): React.JSX.Element {
+  useAdminConfig();
     const { colors: _tc, isDark: _isDark } = useThemeColors();
     const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   const {
@@ -277,7 +280,7 @@ export function ProfileCompletionChecklistScreen({ navigation, route }: Props): 
         case 'basicDetails': return (basicDetails.displayName || basicDetails.legalName).trim().length > 0;
         case 'professionalBio': return professionalBio.trim().length > 0;
         case 'interestTags': return interestTags.length > 0;
-        case 'experienceCategories': return experienceCategories.length > 0;
+        case 'experienceCategories': return categorySelectionValid(experienceCategories);
         case 'spokenLanguages': return spokenLanguages.length > 0;
         case 'profilePhotoComplete': return profilePhotoComplete;
         default: return false;

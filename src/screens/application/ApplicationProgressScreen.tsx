@@ -1,3 +1,4 @@
+import { useAdminConfig } from '../../config/adminValues';
 import { useTranslation } from 'react-i18next';
 /**
  * CPN-047 � Application Progress Screen
@@ -29,6 +30,7 @@ import { KycService } from '../../services/api/services/kyc.service';
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.APPLICATION_PROGRESS>;
 
 export function ApplicationProgressScreen({ navigation }: Props): React.JSX.Element {
+    const adminConfig = useAdminConfig();
     const { colors: _tc, isDark: _isDark } = useThemeColors();
     const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   // -- Actions (stable refs, narrowed subscription � useShallow prevents re-render on unrelated store changes) --
@@ -88,7 +90,7 @@ export function ApplicationProgressScreen({ navigation }: Props): React.JSX.Elem
   // -- Memoised readiness � recomputed only when a tracked primitive changes --
   const readiness = useMemo(
     () => getApplicationReadiness(readinessInput),
-    [readinessInput]
+    [readinessInput, adminConfig.version]
   );
 
   const { completedMandatory, totalMandatory, percentage, modules } = readiness;

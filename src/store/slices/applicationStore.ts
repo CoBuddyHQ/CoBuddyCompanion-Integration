@@ -1,3 +1,4 @@
+import { categorySelectionLimits, categorySelectionValid } from '../../config/categorySelection';
 /**
  * CoBuddy Companion App — Application Store (Zustand)
  * In-memory state for the KYC / Application flow (CPN-021 → CPN-059).
@@ -786,7 +787,7 @@ function calcCompletion(state: Omit<ApplicationState, keyof Pick<ApplicationStat
   if (Object.values(state.backgroundDeclaration).every(Boolean)) { done++; }
 
   // Experience categories: at least 1
-  if (state.experienceCategories.length > 0) { done++; }
+  if (categorySelectionValid(state.experienceCategories)) { done++; }
 
   // Interest tags: at least 1
   if (state.interestTags.length > 0) { done++; }
@@ -950,7 +951,8 @@ export const useApplicationStore = create<ApplicationState>((set, get) => ({
     set((s) => ({
       experienceCategories: s.experienceCategories.includes(id)
         ? s.experienceCategories.filter((c) => c !== id)
-        : [...s.experienceCategories, id],
+        : s.experienceCategories.length < categorySelectionLimits().max
+          ? [...s.experienceCategories, id] : s.experienceCategories,
     })),
 
   toggleInterestTag: (id) =>

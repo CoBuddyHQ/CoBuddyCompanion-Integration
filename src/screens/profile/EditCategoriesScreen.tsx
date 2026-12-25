@@ -12,6 +12,7 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { useProfileStore } from '../../store/slices/profileStore';
 import { useTranslation } from "react-i18next";
+import { categorySelectionLimits, categorySelectionValid } from '../../config/categorySelection';
 import { useAdminConfig } from '../../config/adminValues';
 import { MasterDataService } from '../../services/api/services/masterData.service';
 
@@ -28,7 +29,7 @@ export function EditCategoriesScreen(): React.JSX.Element {
     MasterDataService.fetchMasterData(false).catch(() => {});
   }, []);
 
-  const MAX_SELECT = admin.companionCategorySelectionLimits?.max ?? 3;
+  const {max: MAX_SELECT} = categorySelectionLimits();
   const CATEGORIES: Category[] = React.useMemo(
     () => Object.entries(admin.categoryDetails).map(([id, d]) => ({ id, icon: d.icon, label: d.label })),
     [admin.categoryDetails],
@@ -49,7 +50,7 @@ export function EditCategoriesScreen(): React.JSX.Element {
   };
 
   const handleSave = async () => {
-    if (saving || selected.length === 0) return;
+    if (saving || !categorySelectionValid(selected)) return;
     setSaving(true);
     try {
       await updateProfile({ categories: selected });
@@ -71,11 +72,11 @@ export function EditCategoriesScreen(): React.JSX.Element {
           <Icon name="arrow-back" size={22} color={_tc.textPrimary} />
         </TouchableOpacity>
         <Text style={s.headerTitle}> {t('profile.edit_categories')} </Text>
-        <TouchableOpacity accessibilityRole="button" onPress={handleSave} style={s.headerBtn} disabled={saving || selected.length === 0}>
+        <TouchableOpacity accessibilityRole="button" onPress={handleSave} style={s.headerBtn} disabled={saving || !categorySelectionValid(selected)}>
           {saving ? (
             <ActivityIndicator size="small" color={_tc.gold} />
           ) : (
-            <Text style={[s.saveText, selected.length === 0 && { opacity: 0.4 }]}>{t('common.save')}</Text>
+            <Text style={[s.saveText, !categorySelectionValid(selected) && { opacity: 0.4 }]}>{t('common.save')}</Text>
           )}
         </TouchableOpacity>
       </View>

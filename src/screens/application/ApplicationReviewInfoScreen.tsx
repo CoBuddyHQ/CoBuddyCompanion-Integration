@@ -1,3 +1,4 @@
+import { useAdminConfig } from '../../config/adminValues';
 import { useTranslation } from 'react-i18next';
 /**
  * CPN-048 � Application Review Info Screen
@@ -31,6 +32,7 @@ import { KycService } from '../../services/api/services/kyc.service';
 type Props = StackScreenProps<ApplicationStackParamList, typeof Routes.APPLICATION_REVIEW_INFO>;
 
 export function ApplicationReviewInfoScreen({ navigation }: Props): React.JSX.Element {
+    const adminConfig = useAdminConfig();
     const { colors: _tc, isDark: _isDark } = useThemeColors();
     const styles = useThemedStyles(_create_styles);const { t } = useTranslation();
   // ── Actions (narrowed subscription) ──
@@ -83,7 +85,7 @@ export function ApplicationReviewInfoScreen({ navigation }: Props): React.JSX.El
   // ── Memoised readiness ──
   const readiness = useMemo(
     () => getApplicationReadiness(readinessInput),
-    [readinessInput]
+    [readinessInput, adminConfig.version]
   );
   const { percentage, missing, modules } = readiness;
   const isReady = missing.length === 0;
