@@ -104,6 +104,7 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
   } | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const submitLockRef = React.useRef(false);
+  const scrollRef = React.useRef<ScrollView>(null);
 
   React.useEffect(() => {
     return () => {
@@ -133,16 +134,19 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
     if (!accountToVerify) {
       setHasTransientAccount(false);
       setInputError('Enter your bank account number to verify it live.');
+      scrollRef.current?.scrollTo({ y: 240, animated: true });
       return;
     }
     const accErr = validateBankAccount(accountToVerify);
     if (accErr) {
       setInputError(accErr);
+      scrollRef.current?.scrollTo({ y: 240, animated: true });
       return;
     }
     const ifscErr = validateIFSC(ifscToVerify);
     if (ifscErr) {
       setInputError(ifscErr);
+      scrollRef.current?.scrollTo({ y: 240, animated: true });
       return;
     }
 
@@ -268,6 +272,7 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
         onBack={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate(Routes.ADD_BANK_ACCOUNT)} />
 
       <ScrollView
+        ref={scrollRef}
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}>
@@ -460,6 +465,23 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
 
       {/* •• CTA Footer •• */}
       <View style={styles.ctaWrap}>
+        {Boolean(inputError) && verifyState !== 'verified' && verifyState !== 'sandbox_verified' && (
+          <View
+            style={{
+              marginBottom: spacing.xs,
+              paddingHorizontal: spacing.sm,
+              paddingVertical: 6,
+              borderRadius: radius.sm,
+              borderWidth: 1,
+              borderColor: 'rgba(239,68,68,0.45)',
+              backgroundColor: 'rgba(239,68,68,0.12)',
+            }}
+          >
+            <Text style={{ color: _tc.textPrimary, fontSize: 12, textAlign: 'center' }}>
+              {inputError}
+            </Text>
+          </View>
+        )}
         {verifyState === 'verified' || verifyState === 'sandbox_verified' ? (
           <ActionButton
             label={t('application.bank_verification_cta_primary')}

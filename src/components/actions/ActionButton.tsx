@@ -90,6 +90,9 @@ const ActionButton: React.FC<ActionButtonProps> = ({
             />
           )}
           <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.82}
             style={[
               styles.label,
               size === 'lg' ? textStyles.buttonLg : size === 'md' ? textStyles.buttonMd : textStyles.buttonSm,
@@ -140,7 +143,7 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
             width: '100%',
           },
           // Sizes
-          size_lg: {height: spacing.buttonHeightLg, paddingHorizontal: spacing.xxl},
+          size_lg: {height: spacing.buttonHeightLg, paddingHorizontal: spacing.lg},
           size_md: {height: spacing.buttonHeightMd, paddingHorizontal: spacing.lg},
           size_sm: {height: spacing.buttonHeightSm, paddingHorizontal: spacing.md},
           // Variants
@@ -169,7 +172,6 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           label: {
             textAlign: 'center',
             flexShrink: 1,
-            paddingHorizontal: 2,
             includeFontPadding: false,
           },
           leftIcon: {marginRight: spacing.xs},

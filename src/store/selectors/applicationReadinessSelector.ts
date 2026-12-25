@@ -215,7 +215,9 @@ export function getApplicationReadiness(s: ReadinessSelectorInput): ApplicationR
   },
   {
     key: 'bank', label: i18next.t("content.selectors.applicationReadinessSelector.bank_account_verified"), route: Routes.BANK_ACCOUNT_VERIFICATION,
-    done: Boolean(s.bankVerified)
+    // Align with backend ProgressEngine: submitted bank details unlock Admin review submission,
+    // while PayoutRequestScreen & earnings.service strictly require bankVerified === true for payouts.
+    done: isDone('bank', Boolean(s.bankVerified))
   },
   {
     key: 'upi', label: i18next.t("content.selectors.applicationReadinessSelector.upi_payout_details"), route: Routes.UPI_DETAILS,
