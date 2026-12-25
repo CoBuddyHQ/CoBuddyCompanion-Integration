@@ -145,7 +145,7 @@ export const textStyles: Record<string, TextStyle> = {
 
   // ─── Button text ──────────────────────────────────────────────────────────
   buttonLg: {
-    fontFamily: fontFamily.interSemiBold,
+    fontFamily: fontFamily.interBold,
     fontWeight: '700',
     fontSize: 16,
     lineHeight: 24,

@@ -168,6 +168,9 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           },
           label: {
             textAlign: 'center',
+            flexShrink: 1,
+            paddingHorizontal: 2,
+            includeFontPadding: false,
           },
           leftIcon: {marginRight: spacing.xs},
           rightIcon: {marginLeft: spacing.xs},
