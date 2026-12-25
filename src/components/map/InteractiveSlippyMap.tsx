@@ -199,7 +199,10 @@ export function InteractiveSlippyMap({
           failedTiles[tile.key] ? null : (
             <Image
               key={tile.key}
-              source={{ uri: tile.url }}
+              source={{
+                uri: tile.url,
+                headers: { 'User-Agent': 'CoBuddyCompanionApp/1.0 (+https://github.com/CoBuddyHQ)' },
+              }}
               onError={() =>
                 setFailedTiles((prev) =>
                   prev[tile.key] ? prev : { ...prev, [tile.key]: true },

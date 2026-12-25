@@ -116,7 +116,7 @@ export function computeVisibleTiles(
     for (let ty = minTileY; ty <= maxTileY; ty += 1) {
       tiles.push({
         key: `${z}-${wrappedX}-${ty}-${tx}`,
-        url: `https://a.basemaps.cartocdn.com/dark_all/${z}/${wrappedX}/${ty}.png`,
+        url: `https://tile.openstreetmap.org/${z}/${wrappedX}/${ty}.png`,
         left: tx * TILE_SIZE - topLeftX,
         top: ty * TILE_SIZE - topLeftY,
       });

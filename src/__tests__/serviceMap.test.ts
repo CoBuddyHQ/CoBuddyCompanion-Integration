@@ -26,7 +26,7 @@ describe('Companion Service Map & Coverage Persistence', () => {
 
     const tiles = computeVisibleTiles(23.2599, 77.4126, 12, 360, 420);
     expect(tiles.length).toBeGreaterThanOrEqual(4);
-    expect(tiles[0].url).toMatch(/^https:\/\/a\.basemaps\.cartocdn\.com\/dark_all\/12\//);
+    expect(tiles[0].url).toMatch(/^https:\/\/tile\.openstreetmap\.org\/12\//);
   });
 
   it('falls back to known city viewport centers without hardcoding unconfirmed pins', () => {
