@@ -42,6 +42,7 @@ import ScreenTopBar from '../../components/layout/ScreenTopBar';
 import GlassCard from '../../components/cards/GlassCard';
 import FormInput from '../../components/form/FormInput';
 import ActionButton from '../../components/actions/ActionButton';
+import { QaFixtureButton } from '../../components/qa/QaFixtureButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { KycService } from '../../services/api/services/kyc.service';
 
@@ -422,7 +423,21 @@ export function UPIDetailsScreen({ navigation }: Props): React.JSX.Element {
           variant="ghost"
           style={styles.saveBtn}
           accessibilityLabel={t("accessibility.skip_upi_setup_and_continue_to_applicati")} />
-        
+        <QaFixtureButton
+          endpoint="/companion/qa/simulate/upi"
+          onApplied={(res) => {
+            const vpa = String(res.fixture?.vpa || 'success@upi');
+            setUPIRaw(vpa);
+            setUPIConfirm(vpa);
+            setConfirmed(true);
+            setUPIError(null);
+            setConfirmError(null);
+            setVerifyNotice({
+              tone: 'sandbox',
+              text: 'TEST_SIMULATED dummy VPA filled. Real Cashfree verification is still required for live payouts.',
+            });
+          }}
+        />
       </View>
     </SafeAreaView>);
 

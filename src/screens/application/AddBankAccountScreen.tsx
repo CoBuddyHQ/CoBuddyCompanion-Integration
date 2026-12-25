@@ -40,6 +40,7 @@ import ScreenTopBar from '../../components/layout/ScreenTopBar';
 import GlassCard from '../../components/cards/GlassCard';
 import FormInput from '../../components/form/FormInput';
 import ActionButton from '../../components/actions/ActionButton';
+import { QaFixtureButton } from '../../components/qa/QaFixtureButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { KycService } from '../../services/api/services/kyc.service';
 import type { BankAccountType } from '../../store/slices/applicationStore';
@@ -382,7 +383,19 @@ export function AddBankAccountScreen({ navigation }: Props): React.JSX.Element {
           variant="ghost"
           style={styles.saveBtn}
           accessibilityLabel={t("accessibility.save_draft_and_continue_later")} />
-        
+        <QaFixtureButton
+          endpoint="/companion/qa/simulate/bank"
+          onApplied={(res) => {
+            const f = res.fixture;
+            if (!f) return;
+            setHolderName(String(f.holderName || 'John Doe'));
+            setAccountNum(String(f.accountNumber || '026291800001191'));
+            setConfirmNum(String(f.accountNumber || '026291800001191'));
+            handleIFSCChange(String(f.ifsc || 'YESB0000262'));
+            setConfirmed(true);
+            setErrors({});
+          }}
+        />
       </View>
     </SafeAreaView>);
 

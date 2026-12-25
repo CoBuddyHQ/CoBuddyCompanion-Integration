@@ -32,6 +32,7 @@ import ScreenTopBar from '../../components/layout/ScreenTopBar';
 import GlassCard from '../../components/cards/GlassCard';
 import FormInput from '../../components/form/FormInput';
 import ActionButton from '../../components/actions/ActionButton';
+import { QaFixtureButton } from '../../components/qa/QaFixtureButton';
 import { useApplicationStore } from '../../store/slices/applicationStore';
 import { KycService } from '../../services/api/services/kyc.service';
 import {
@@ -486,6 +487,7 @@ export function BankAccountVerificationScreen({ navigation }: Props): React.JSX.
             accessibilityLabel={t('accessibility.continue_to_next_step')}
           />
         )}
+        <QaFixtureButton endpoint="/companion/qa/simulate/bank" />
       </View>
     </SafeAreaView>);
 
