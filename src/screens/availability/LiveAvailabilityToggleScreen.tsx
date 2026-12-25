@@ -50,12 +50,12 @@ export function LiveAvailabilityToggleScreen(): React.JSX.Element {
             color={isLive ? _tc.safetyGreen : _tc.textMuted} />
           </View>
           <Text style={[s.heroStatus, isLive && s.heroStatusLive]}>
-             {t('availability.currently')} {isLive ? t("content.availability.LiveAvailabilityToggleScreen.live") : t("content.availability.LiveAvailabilityToggleScreen.offline")}
+            {isLive ? 'Accepting Book Now' : 'Book Now Paused'}
           </Text>
           <Text style={s.heroSub}>
-            {isLive ? t("content.availability.LiveAvailabilityToggleScreen.you_are_visible_on_the_live_map_customer") : t("content.availability.LiveAvailabilityToggleScreen.toggle_on_to_appear_on_the_live_map_for")
-
-            }
+            {isLive
+              ? 'You appear under Book Now & Schedule Later. Respond within 15 min for Book Now requests.'
+              : 'Going offline pauses Book Now only. Existing confirmed bookings stay safe and 7-day Schedule Later requests remain open.'}
           </Text>
 
           {/* Big switch — writes to store */}
@@ -72,9 +72,9 @@ export function LiveAvailabilityToggleScreen(): React.JSX.Element {
         <View style={s.infoBanner}>
           <Icon name="info-outline" size={16} color={_tc.gold} style={{ flexShrink: 0 }} />
           <Text style={s.infoText}>
-             {t('availability.turn_this_on_to_appear_on_the_live_map_customers_within')} {' '}
-            <Text style={s.infoHighlight}>{liveRadius}</Text>
-            {' '} {t('availability.can_book_you_instantly')} </Text>
+            Offline never cancels confirmed bookings. Book Now accepts within 15m (10m pay hold); Same-day within 2h (15m pay hold); Advance 1–7d within 12h (30m pay hold). Total gap between sessions: 30 min. Area radius:{' '}
+            <Text style={s.infoHighlight}>{liveRadius}</Text>.
+          </Text>
         </View>
 
         {/* Settings card */}
