@@ -12,6 +12,7 @@ const mockSession = {
   category: 'coffee',
   venue: { name: 'Synthetic venue', city: 'Mumbai', latitude: 19.076, longitude: 72.8777 },
   customer: { displayInitials: 'QA' },
+  paymentStatus: 'paid',
 };
 const mockUpsert = jest.fn();
 jest.mock('@react-navigation/native', () => ({
@@ -34,6 +35,7 @@ jest.mock('../services/api/services/sessions.service', () => ({
 jest.mock('../store/slices/sessionStore', () => ({
   resolveSessionFromStore: () => mockSession,
   isTerminalSessionStatus: () => false,
+  isSessionPaymentConfirmed: () => true,
   useSessionStore: (selector: Function) => selector({ upsertSession: mockUpsert }),
 }));
 
