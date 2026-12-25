@@ -8,17 +8,19 @@
 
 The **CoBuddy Companion Mobile App** is the dedicated supply-side mobile application empowering verified companions on the CoBuddy platform. Built with **React Native** and **TypeScript**, the app provides end-to-end tooling for managing companion applications, profile rates and portfolios, accepting or counter-offering customer booking requests, tracking in-person sessions with meeting check-ins, monitoring net earnings, and requesting automated bank payouts.
 
-### Signed Android beta [v1.0.127](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.127)
+### Signed Android beta [v1.0.134](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.134)
 
-[**Download Companion for ARM64**](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.127/CoBuddy-Companion_v1.0.127-arm64-v8a.apk) (58.03 MB) · [All releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases) · Customer [v1.0.67](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.67)
+[**Download Companion for ARM64**](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.134/CoBuddy-Companion_v1.0.134-arm64-v8a.apk) (60.85 MB) · [All releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases) · Customer [v1.0.70](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.70)
 
 For a 64-bit ARM phone, choose **arm64-v8a**. Choose **x86_64** for an x86_64 emulator. Use **Universal** for 32-bit devices or if you are unsure. Install one APK per app.
 
 | Android device | Download and checksum |
 |:--|:--|
-| 64-bit ARM phone (`arm64-v8a`) | [Download 58.03 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.127/CoBuddy-Companion_v1.0.127-arm64-v8a.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.127/CoBuddy-Companion_v1.0.127-arm64-v8a.apk.sha256) |
-| x86_64 emulator | [Download 63.30 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.127/CoBuddy-Companion_v1.0.127-x86_64.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.127/CoBuddy-Companion_v1.0.127-x86_64.apk.sha256) |
-| Universal | [Download 165.66 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.125/CoBuddy-Companion-v1.0.125.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.125/CoBuddy-Companion_v1.0.125.apk.sha256) |
+| 64-bit ARM phone (`arm64-v8a`) | [Download 60.85 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.134/CoBuddy-Companion_v1.0.134-arm64-v8a.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.134/CoBuddy-Companion_v1.0.134-arm64-v8a.apk.sha256) |
+| x86_64 emulator | [Download 66.38 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.134/CoBuddy-Companion_v1.0.134-x86_64.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.134/CoBuddy-Companion_v1.0.134-x86_64.apk.sha256) |
+| Universal | [Download 173.71 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.134/CoBuddy-Companion-v1.0.134.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.134/CoBuddy-Companion-v1.0.134.apk.sha256) |
+
+**QA status (Dec 25, 2026):** Customer signed release [51773208408](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/actions/runs/51773208408) succeeded. Companion [PR #39](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/pull/39) is included in signed release [51780568372](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/actions/runs/51780568372); main TypeScript and 249/249 unit tests passed. Test-only [PR #40](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/pull/40) passed 251/251 tests, including the rendered category screen with mocked save/reload and retry. [Fresh API 35 x86_64 emulator smoke](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/actions/runs/51783592729) verified checksum, installation and launch without immediate app crash. Physical ARM64 phone, actual account login/category save/relogin and end-to-end KYC/payment remain unverified.
 
 After submitting your application, look for **Profile Under Review**. Use **Check Review Status** to refresh the decision.
 
