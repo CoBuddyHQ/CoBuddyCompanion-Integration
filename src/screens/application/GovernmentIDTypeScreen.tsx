@@ -230,7 +230,22 @@ export function GovernmentIDTypeScreen({ navigation, route }: Props): React.JSX.
         void handleCheckDigiLockerStatus(dlVerificationId);
       }
     });
-    return () => sub.remove();
+    const urlSub = Linking.addEventListener('url', ({ url }) => {
+      if (
+        url &&
+        /^cobuddy:\/\/kyc/i.test(url) &&
+        dlVerificationId &&
+        dlStatus !== 'VERIFIED' &&
+        dlStatus !== 'VERIFIED_SANDBOX'
+      ) {
+        dlOpenedRef.current = false;
+        void handleCheckDigiLockerStatus(dlVerificationId);
+      }
+    });
+    return () => {
+      sub.remove();
+      urlSub?.remove?.();
+    };
   }, [dlVerificationId, dlStatus, handleCheckDigiLockerStatus]);
 
   const handleStartDigiLocker = async () => {
