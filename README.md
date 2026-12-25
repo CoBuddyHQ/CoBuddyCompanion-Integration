@@ -8,17 +8,17 @@
 
 The **CoBuddy Companion Mobile App** is the dedicated supply-side mobile application empowering verified companions on the CoBuddy platform. Built with **React Native** and **TypeScript**, the app provides end-to-end tooling for managing companion applications, profile rates and portfolios, accepting or counter-offering customer booking requests, tracking in-person sessions with meeting check-ins, monitoring net earnings, and requesting automated bank payouts.
 
-### Signed Android beta [v1.0.124](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.124)
+### Signed Android beta [v1.0.125](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.125)
 
-[**Download Companion for ARM64**](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.124/CoBuddy-Companion_v1.0.124-arm64-v8a.apk) (58.02 MB) · [All releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases) · Customer [v1.0.64](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.64)
+[**Download Companion for ARM64**](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.125/CoBuddy-Companion_v1.0.125-arm64-v8a.apk) (58.03 MB) · [All releases](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases) · Customer [v1.0.65](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.65)
 
 For a 64-bit ARM phone, choose **arm64-v8a**. Choose **x86_64** for an x86_64 emulator. Use **Universal** for 32-bit devices or if you are unsure. Install one APK per app.
 
 | Android device | Download and checksum |
 |:--|:--|
-| 64-bit ARM phone (`arm64-v8a`) | [Download 58.02 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.124/CoBuddy-Companion_v1.0.124-arm64-v8a.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.124/CoBuddy-Companion_v1.0.124-arm64-v8a.apk.sha256) |
-| x86_64 emulator | [Download 63.29 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.124/CoBuddy-Companion_v1.0.124-x86_64.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.124/CoBuddy-Companion_v1.0.124-x86_64.apk.sha256) |
-| Universal | [Download 165.66 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.124/CoBuddy-Companion-v1.0.124.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.124/CoBuddy-Companion-v1.0.124.apk.sha256) |
+| 64-bit ARM phone (`arm64-v8a`) | [Download 58.03 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.125/CoBuddy-Companion_v1.0.125-arm64-v8a.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.125/CoBuddy-Companion_v1.0.125-arm64-v8a.apk.sha256) |
+| x86_64 emulator | [Download 63.29 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.125/CoBuddy-Companion_v1.0.125-x86_64.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.125/CoBuddy-Companion_v1.0.125-x86_64.apk.sha256) |
+| Universal | [Download 165.66 MB](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.125/CoBuddy-Companion-v1.0.125.apk) · [SHA-256](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/download/v1.0.125/CoBuddy-Companion_v1.0.125.apk.sha256) |
 
 After submitting your application, look for **Profile Under Review**. Use **Check Review Status** to refresh the decision.
 
@@ -405,3 +405,11 @@ npx tsc --noEmit
 * **Published**: [v1.0.124](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.124) (`8d5467d`, run `51755439835` **success**, CI `51755439795` **success**, ARM64 `58.02 MB` / x86_64 `63.29 MB` / Universal `165.66 MB`) · Paired Customer: [v1.0.64](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.64) (`7634f41`, run `51755430993` **success**) · Azure deploys: Companion BE `121d7bc` (`51755412514`), Customer BE `06b4e57` (`51755403750`), Admin `5125e35` (Verify `51756184585` **success**).
 * **Key Fixes**: Light Mode card/checkbox/disclaimer contrast in `TermsConsentScreen` & `RoleConfirmationScreen` (`v1.0.122`, verified on `emulator-5556`); Step 4 auto-capture camera lifecycle fix (`v1.0.123`); Identity Re-Verification Request form & status card in `EditBasicProfileScreen` (`v1.0.124`).
 * **Open / Blocked**: Cashfree Sandbox IP whitelist (`152.58.25.22`, HTTP `403`); physical Vivo Y56 camera test pending USB attachment.
+
+---
+
+## Batch 17 — December 25, 2026: ActionButton Clipping Fix, Free Razorpay IFSC & Fail-Closed Bank Verification
+
+* **Published**: [v1.0.125](https://github.com/CoBuddyHQ/CoBuddyCompanion-Integration/releases/tag/v1.0.125) (`4f4ff8e`, run `51760615699` **success**, ARM64 `58.03 MB` / x86_64 `63.29 MB` / Universal `165.66 MB`) · Paired Customer: [v1.0.65](https://github.com/CoBuddyHQ/CobuddyCustomerIntegration/releases/tag/v1.0.65) (`b95ad85`, run `51760605682` **success**) · Backends: Companion BE `2b13a2b`, Customer BE `25ccdde`, Admin `2cb28b1`.
+* **Key Fixes**: Aligned `typography.buttonLg` to `Inter-Bold` matching `fontWeight: '700'` and added `flexShrink: 1, paddingHorizontal: 2, includeFontPadding: false` in `ActionButton` (root cause of `"Verify Bank"` truncating on Android; verified `Let's Begin ->` live on `emulator-5556` `versionCode=100125`). Companion BE adds free live Razorpay IFSC lookup (`GET /companion/kyc/ifsc/:ifsc`, existence-only), removes fake `local_sandbox` bank verification, and aligns MSG91 env names.
+* **Tests**: Companion App `45/45` suites (`236/236` tests) **PASS** · Companion BE `47/47` suites (`261/261` tests) **PASS**.
