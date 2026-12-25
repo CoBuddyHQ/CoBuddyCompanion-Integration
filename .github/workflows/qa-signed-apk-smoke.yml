@@ -1,0 +1,79 @@
+name: QA signed APK smoke (isolated emulator)
+on:
+  push:
+    branches: [qa/signed-apk-smoke-39]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_RUN: '51780568372'
+      EXPECTED_COMMIT: d3d4e31bd996357bce545b095725c23aebd470d8
+    steps:
+      - name: Wait for exact signed build, download only verified artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 60); do
+            read -r sha status conclusion <<< "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$RELEASE_RUN --jq '[.head_sha,.status,(.conclusion // "pending")] | @tsv')"
+            test "$sha" = "$EXPECTED_COMMIT"
+            if [ "$status" = completed ]; then test "$conclusion" = success; break; fi
+            if [ "$i" = 60 ]; then echo 'Release did not finish in time'; exit 1; fi
+            sleep 15
+          done
+          gh run download "$RELEASE_RUN" --repo "$GITHUB_REPOSITORY" --pattern 'CoBuddy-Companion-signed-*' --dir "$RUNNER_TEMP/signed"
+          apk="$(find "$RUNNER_TEMP/signed" -type f -name '*-x86_64.apk' -print -quit)"
+          test -n "$apk"
+          test -f "$apk.sha256"
+          cd "$(dirname "$apk")"
+          expected="$(grep -Eo '[0-9a-fA-F]{64}' "$(basename "$apk").sha256" | head -1)"
+          actual="$(sha256sum "$(basename "$apk")" | cut -d ' ' -f1)"
+          test "$expected" = "$actual"
+          echo "APK_PATH=$apk" >> "$GITHUB_ENV"
+          echo "Verified signed x86_64 APK: $(basename "$apk")"
+      - name: Configure fresh Android emulator (no test accounts or credentials)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sdkmanager --install 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'
+          echo no | avdmanager create avd -n qa_api35 -k 'system-images;android-35;google_apis;x86_64' --force
+          emulator -avd qa_api35 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 240 adb wait-for-device
+          for i in $(seq 1 90); do
+            if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then break; fi
+            if [ "$i" = 90 ]; then echo 'Emulator did not finish booting'; exit 1; fi
+            sleep 3
+          done
+          adb shell input keyevent 82
+      - name: Install verified APK; assert app opens without crash
+        shell: bash
+        run: |
+          set -euo pipefail
+          adb install "$APK_PATH"
+          adb shell pm path com.cobuddycompanion
+          adb logcat -c
+          adb shell monkey -p com.cobuddycompanion -c android.intent.category.LAUNCHER 1
+          sleep 20
+          adb shell dumpsys activity activities > "$RUNNER_TEMP/activities.txt"
+          grep -E '(topResumedActivity|mResumedActivity).*com\.cobuddycompanion' "$RUNNER_TEMP/activities.txt"
+          adb shell pidof com.cobuddycompanion
+          adb logcat -d -s AndroidRuntime:E > "$RUNNER_TEMP/crash.txt"
+          if grep -q 'FATAL EXCEPTION' "$RUNNER_TEMP/crash.txt" && grep -q 'Process: com.cobuddycompanion' "$RUNNER_TEMP/crash.txt"; then echo 'Application crash detected'; exit 1; fi
+          mkdir -p qa-evidence
+          adb exec-out screencap -p > qa-evidence/launch.png
+          echo 'PASS: APK installed and app opened on fresh Android 35 x86_64 emulator. Login, category recovery, physical phone, KYC and transactions NOT tested.'
+      - name: Upload fresh anonymous launch screenshot
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: companion-apk-launch-smoke
+          path: qa-evidence/launch.png
+          retention-days: 1
