@@ -901,6 +901,8 @@ export const useApplicationStore = create<ApplicationState>((set, get) => ({
       }
 
       return {
+        city: profile.city || s.city,
+        broadAreas: Array.isArray(profile.serviceAreas) ? profile.serviceAreas : s.broadAreas,
         professionalBio: profile.bio || s.professionalBio,
         basicDetails: {
           ...s.basicDetails,

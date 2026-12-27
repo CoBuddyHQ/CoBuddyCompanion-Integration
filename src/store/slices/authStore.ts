@@ -136,8 +136,13 @@ async function syncProgressWithBackend(fallback?: ProgressFallback): Promise<Aut
       onboardingStatus = kycRes?.onboardingStatus ?? null;
     }
 
+    const appStore = useApplicationStore.getState();
     if (profile) {
+      if (profile.companionId !== useAuthStore.getState().companionId) return 'onboarding';
       useProfileStore.getState().setProfile(profile);
+      // Restore saved fields even when the user still needs to accept terms.
+      if (onboardingStatus) appStore.hydrateOnboardingStatus(onboardingStatus);
+      appStore.hydrateProfileData(profile);
     }
 
     if (!onboardingStatus) {
@@ -170,14 +175,6 @@ async function syncProgressWithBackend(fallback?: ProgressFallback): Promise<Aut
       return 'onboarding';
     }
     
-    // 1. Hydrate the frontend store completely
-    const appStore = useApplicationStore.getState();
-    appStore.hydrateOnboardingStatus(onboardingStatus);
-    
-    if (profile) {
-      appStore.hydrateProfileData(profile);
-    }
-
     const verificationStatus = (onboardingStatus.verificationStatus || fallback?.verificationStatus || '').toLowerCase();
     const applicationStatus = (onboardingStatus.applicationStatus || fallback?.profileStatus || '').toLowerCase();
 

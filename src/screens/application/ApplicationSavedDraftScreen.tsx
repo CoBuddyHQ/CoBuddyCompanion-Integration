@@ -15,6 +15,8 @@ import GlassCard from '../../components/cards/GlassCard';
 import ActionButton from '../../components/actions/ActionButton';
 import { useApplicationStore, DEFAULT_RESUME_TARGET } from '../../store/slices/applicationStore';
 import { getApplicationReadiness } from '../../store/selectors/applicationReadinessSelector';
+import { useAuthStore } from '../../store/slices/authStore';
+import { ProfileService } from '../../services/api/services/profile.service';
 import { KycService } from '../../services/api/services/kyc.service';
 
 import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
@@ -53,7 +55,30 @@ export function ApplicationSavedDraftScreen({ navigation }: Props): React.JSX.El
 
   useFocusEffect(
     useCallback(() => {
-      KycService.getKycStatus().catch(() => null);
+      const id = useAuthStore.getState().companionId;
+      if (!id) return;
+      let focused = true;
+      const current = () => focused && id === useAuthStore.getState().companionId;
+      ProfileService.getProfile(true).then(profile => {
+        if (!current() || profile.companionId !== id) return;
+        const app = useApplicationStore.getState();
+        // Fill gaps without replacing unsaved draft edits or inferring KYC.
+        app.hydrateProfileData({
+          bio: app.professionalBio || profile.bio,
+          interestTags: app.interestTags.length ? app.interestTags : (profile.interestTags ?? profile.interests),
+          languages: app.spokenLanguages.length ? app.spokenLanguages : profile.languages,
+          photoUrl: profile.photoUrl,
+          city: app.city || profile.city,
+          serviceAreas: app.broadAreas.length ? app.broadAreas : profile.serviceAreas,
+          venuePreferences: app.venuePreferences.length ? app.venuePreferences : profile.venuePreferences,
+        });
+      }).catch(() => null);
+      KycService.getKycStatus(true).then(result => {
+        if (current() && result?.onboardingStatus) {
+          useApplicationStore.getState().hydrateOnboardingStatus(result.onboardingStatus);
+        }
+      }).catch(() => null);
+      return () => { focused = false; };
     }, [])
   );
 
