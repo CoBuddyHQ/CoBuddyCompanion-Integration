@@ -248,12 +248,24 @@ export function InSessionChatScreen(): React.JSX.Element {
         },
       });
 
+      // Sync immediately whenever app returns to foreground (avoids 10s wait after reconnect/background)
+      const appSub = AppState.addEventListener('change', (state) => {
+        if (state === 'active') {
+          useSessionStore.getState().fetchChatMessages(sessionId);
+        }
+      });
+
       // Fallback polling ONLY when socket is disconnected and app is foregrounded
       interval = setInterval(() => {
         if (AppState.currentState === 'active' && !socketService.isSessionConnected()) {
           useSessionStore.getState().fetchChatMessages(sessionId);
         }
       }, 10000);
+      return () => {
+        appSub.remove();
+        if (interval) clearInterval(interval);
+        socketService.disconnectSession();
+      };
     }
     return () => {
       if (interval) clearInterval(interval);
