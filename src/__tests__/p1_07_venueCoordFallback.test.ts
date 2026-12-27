@@ -1,8 +1,7 @@
-import * as fs from 'fs';
-import * as path from 'path';
-
 describe('P1 #07: Companion LiveLocationSharingScreen uses venue coordinates and never defaults to Delhi', () => {
   it('source code removes hardcoded Delhi coordinates and shows Waiting for GPS fix state', () => {
+    const fs = require('fs');
+    const path = require('path');
     const src = fs.readFileSync(
       path.resolve(__dirname, '../screens/sessions/LiveLocationSharingScreen.tsx'),
       'utf8',
