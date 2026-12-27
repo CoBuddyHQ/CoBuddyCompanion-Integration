@@ -258,22 +258,59 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
           </Text>
         </View>
 
-        {/* Interactive Map + Route Polyline (foreground-only disclosure) */}
-        <View style={{ height: 240, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(212,175,55,0.28)' }}>
-          <InteractiveSlippyMap
-            center={lastCoords ? { latitude: lastCoords.latitude, longitude: lastCoords.longitude } : { latitude: Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat) || 28.6139, longitude: Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng) || 77.209 }}
-            pin={lastCoords ? { latitude: lastCoords.latitude, longitude: lastCoords.longitude } : null}
-            secondaryPin={Number.isFinite(Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat)) && Number.isFinite(Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng)) ? { latitude: Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat), longitude: Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng) } : null}
-            routePoints={routePts}
-            radiusKm={0.2}
-            zoom={mapZoom}
-            hintOverride={`${gpsStatus.toUpperCase()} • ${routeMeta.distance ? `${routeMeta.distance} • ETA ${routeMeta.duration || '—'}` : `Updated ${ageLabel}`}${lastCoords?.accuracy !== undefined ? ` • ±${Math.round(lastCoords.accuracy)}m` : ''}`}
-            onCenterChange={() => {}}
-            onPinChange={() => {}}
-            onZoomChange={setMapZoom}
-            onRecenterPress={() => setMapZoom(15)}
-          />
-        </View>
+        {/* Interactive Map + Route Polyline (foreground-only disclosure; no fake city default) */}
+        {(() => {
+          const vLat = Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat);
+          const vLng = Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng);
+          const hasVenueCoords = Number.isFinite(vLat) && Number.isFinite(vLng);
+          const mapCenter = lastCoords
+            ? { latitude: lastCoords.latitude, longitude: lastCoords.longitude }
+            : hasVenueCoords
+              ? { latitude: vLat, longitude: vLng }
+              : null;
+          if (!mapCenter) {
+            return (
+              <View
+                style={{
+                  height: 180,
+                  borderRadius: 16,
+                  borderWidth: 1,
+                  borderColor: 'rgba(212,175,55,0.28)',
+                  backgroundColor: _tc.elevatedSurface,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  paddingHorizontal: 20,
+                  gap: 6,
+                }}
+              >
+                <Icon name="map-marker-question-outline" size={28} color={_tc.gold} />
+                <Text style={{ color: _tc.textPrimary, fontFamily: fontFamily.interBold, fontSize: 13, textAlign: 'center' }}>
+                  Waiting for GPS fix or venue pin
+                </Text>
+                <Text style={{ color: _tc.textMuted, fontFamily: fontFamily.interRegular, fontSize: 11, textAlign: 'center' }}>
+                  {session?.venue?.name ? `Meeting venue: ${session.venue.name}. Map centers once real coordinates arrive.` : 'Map centers once real GPS or venue coordinates arrive.'}
+                </Text>
+              </View>
+            );
+          }
+          return (
+            <View style={{ height: 240, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(212,175,55,0.28)' }}>
+              <InteractiveSlippyMap
+                center={mapCenter}
+                pin={lastCoords ? { latitude: lastCoords.latitude, longitude: lastCoords.longitude } : null}
+                secondaryPin={hasVenueCoords ? { latitude: vLat, longitude: vLng } : null}
+                routePoints={routePts}
+                radiusKm={0.2}
+                zoom={mapZoom}
+                hintOverride={`${gpsStatus.toUpperCase()} • ${routeMeta.distance ? `${routeMeta.distance} • ETA ${routeMeta.duration || '—'}` : `Updated ${ageLabel}`}${lastCoords?.accuracy !== undefined ? ` • ±${Math.round(lastCoords.accuracy)}m` : ''}`}
+                onCenterChange={() => {}}
+                onPinChange={() => {}}
+                onZoomChange={setMapZoom}
+                onRecenterPress={() => setMapZoom(15)}
+              />
+            </View>
+          );
+        })()}
         <Text style={{ fontFamily: fontFamily.interRegular, fontSize: 11, color: _tc.textMuted, textAlign: 'center', marginTop: 6 }}>
           Foreground GPS only: shared strictly while this authorized booking/session is active. Auto-stops on completion, cancellation, or logout.
           {routeMeta.quotaExhausted ? ' Demo route quota reached — external Google Maps remains available.' : ''}
