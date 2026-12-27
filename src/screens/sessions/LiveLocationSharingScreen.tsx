@@ -381,18 +381,21 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
           </View>
         </View>
 
-        {/* Emergency contacts toggle — honestly reports unconfigured dispatch */}
+        {/* Emergency contacts toggle — disabled while unconfigured so UI never implies active dispatch */}
         <View style={s.toggleCard}>
           <View style={s.toggleLeft}>
             <Icon name="contacts" size={18} color={_tc.textMuted} />
             <View style={s.toggleMid}>
               <Text style={s.toggleLabel}> {t('sessions.share_with_emergency_contacts')} </Text>
-              <Text style={s.toggleSub}>Not configured yet — live GPS is shared with the CoBuddy safety team only, not sent to contacts.</Text>
+              <Text style={s.toggleSub}>Unavailable — automated SMS/GPS sharing to trusted contacts is not configured. Live GPS reaches CoBuddy safety team only.</Text>
             </View>
           </View>
           <Switch
-            value={shareContacts}
+            value={false}
+            disabled
             onValueChange={handleToggleEmergencyContacts}
+            accessibilityState={{ disabled: true, checked: false }}
+            accessibilityLabel="Automated emergency contact GPS sharing unavailable"
             trackColor={{ false: _tc.elevatedSurface, true: 'rgba(109,214,165,0.30)' }}
             thumbColor={_tc.border} />
           
