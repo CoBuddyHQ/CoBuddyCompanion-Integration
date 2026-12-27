@@ -187,7 +187,7 @@ interface SessionState {
     longitude: number,
     accuracy?: number,
     meta?: { timestamp?: string; consentGranted?: boolean; provider?: string },
-  ) => Promise<void>;
+  ) => Promise<any>;
   stopLocationSharing: (sessionId: string) => Promise<void>;
 
   // ── List actions (local state updates) ─────────────────────────────────────
@@ -721,7 +721,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   },
 
   updateLocation: async (sessionId, latitude, longitude, accuracy, meta) => {
-    await SessionsService.updateLocation(sessionId, {
+    return SessionsService.updateLocation(sessionId, {
       latitude,
       longitude,
       accuracy,

@@ -192,10 +192,14 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
           });
           pendingUpdates.current.add(update);
           try {
-            await update;
+            const locRes: any = await update;
             if (!cancelled && !stoppedLocally.current) {
               setGpsStatus('live');
-              setStatusNote('Real device GPS streaming to CoBuddy safety team.');
+              if (locRes && locRes.customerDelivered === false && locRes.adminReceived === true) {
+                setStatusNote('Safety team connected — customer live pin pending.');
+              } else {
+                setStatusNote('Real device GPS streaming to Customer and CoBuddy safety team.');
+              }
             }
           } catch (err: any) {
             if (!cancelled && !stoppedLocally.current) {
