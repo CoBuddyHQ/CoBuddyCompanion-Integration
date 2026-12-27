@@ -219,7 +219,24 @@ export const useSafetyStore = create<SafetyState>((set, get) => ({
     };
     set({ sosStatus: 'triggered', sosTriggeredAt: now, error: null });
     try {
-      const res: any = await SafetyService.triggerSos({ sessionId: get().timer.sessionId || undefined });
+      let location: { latitude: number; longitude: number } | undefined;
+      try {
+        const { getCurrentDeviceLocation } = require('../../services/deviceLocation');
+        const coords = await getCurrentDeviceLocation(4000);
+        if (
+          coords &&
+          Number.isFinite(coords.latitude) &&
+          Number.isFinite(coords.longitude)
+        ) {
+          location = { latitude: coords.latitude, longitude: coords.longitude };
+        }
+      } catch {
+        // Never block an emergency SOS if GPS is unavailable or permission denied.
+      }
+      const res: any = await SafetyService.triggerSos({
+        sessionId: get().timer.sessionId || undefined,
+        ...(location ? { location } : {}),
+      });
       const sosId = typeof res?.sosId === 'string' && res.sosId.trim() ? res.sosId.trim() : null;
       set({ activeSosId: sosId });
     } catch (e: unknown) {

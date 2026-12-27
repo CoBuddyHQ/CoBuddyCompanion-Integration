@@ -440,8 +440,8 @@ class SocketService {
     this.sessionSocket?.emit('typing', { sessionId, isTyping });
   }
 
-  updateLocation(sessionId: string, lat: number, lng: number, heading?: number): void {
-    this.sessionSocket?.emit('update_location', { sessionId, lat, lng, heading });
+  updateLocation(sessionId: string, lat: number, lng: number, heading?: number, consentGranted = false): void {
+    this.sessionSocket?.emit('update_location', { sessionId, lat, lng, heading, consentGranted });
   }
 
   getSessionStatus(): ConnectionStatus {

@@ -1,39 +1,47 @@
 import {
-  computeVisibleTiles,
-  latLngToWorldPixel,
-  radiusKmToPixels,
+  isValidLatLng,
+  radiusKmToRegionDeltas,
   resolveCityViewportCenter,
-  worldPixelToLatLng,
 } from '../components/map/mapGeometry';
 import { ProfileService } from '../services/api/services/profile.service';
 import { useProfileStore } from '../store/slices/profileStore';
 
-describe('Companion Service Map & Coverage Persistence', () => {
-  it('converts coordinates through spherical mercator projection without drift', () => {
-    const lat = 23.2599;
-    const lng = 77.4126;
-    const zoom = 13;
-    const px = latLngToWorldPixel(lat, lng, zoom);
-    const roundTrip = worldPixelToLatLng(px.x, px.y, zoom);
-    expect(Math.abs(roundTrip.latitude - lat)).toBeLessThan(0.001);
-    expect(Math.abs(roundTrip.longitude - lng)).toBeLessThan(0.001);
+describe('Companion Service Map (Google Maps Platform Unification & Coverage Persistence)', () => {
+  it('validates lat/lng bounds and scales Google Maps Region deltas with radiusKm', () => {
+    expect(isValidLatLng({ latitude: 23.2599, longitude: 77.4126 })).toBe(true);
+    expect(isValidLatLng({ latitude: 95, longitude: 77.4126 })).toBe(false);
+    expect(isValidLatLng(null)).toBe(false);
+
+    const d5 = radiusKmToRegionDeltas(5, 23.2599);
+    const d15 = radiusKmToRegionDeltas(15, 23.2599);
+    expect(d15.latitudeDelta).toBeCloseTo(d5.latitudeDelta * 3, 2);
+    expect(d15.longitudeDelta).toBeCloseTo(d5.longitudeDelta * 3, 2);
   });
 
-  it('scales geodesic coverage circle larger for larger radiusKm and computes visible tiles', () => {
-    const r5 = radiusKmToPixels(5, 23.2599, 12);
-    const r15 = radiusKmToPixels(15, 23.2599, 12);
-    expect(r15).toBeCloseTo(r5 * 3, 2);
-
-    const tiles = computeVisibleTiles(23.2599, 77.4126, 12, 360, 420);
-    expect(tiles.length).toBeGreaterThanOrEqual(4);
-    expect(tiles[0].url).toMatch(/^https:\/\/tile\.openstreetmap\.org\/12\//);
-  });
-
-  it('falls back to known city viewport centers without hardcoding unconfirmed pins', () => {
+  it('resolves known cities explicitly and returns null for unknown cities (no invented Delhi fallback)', () => {
     expect(resolveCityViewportCenter('Mumbai')).toEqual({
       latitude: 19.076,
       longitude: 72.8777,
     });
+    expect(resolveCityViewportCenter('UnknownCityXYZ')).toBeNull();
+    expect(resolveCityViewportCenter(null)).toBeNull();
+  });
+
+  it('removes all OpenStreetMap tile URLs from InteractiveSlippyMap and mapGeometry', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const mapComp = fs.readFileSync(
+      path.resolve(__dirname, '../components/map/InteractiveSlippyMap.tsx'),
+      'utf8',
+    );
+    const mapGeom = fs.readFileSync(
+      path.resolve(__dirname, '../components/map/mapGeometry.ts'),
+      'utf8',
+    );
+    expect(mapComp).not.toContain('tile.openstreetmap.org');
+    expect(mapComp).toContain('PROVIDER_GOOGLE');
+    expect(mapGeom).not.toContain('tile.openstreetmap.org');
+    expect(mapGeom).not.toContain('computeVisibleTiles');
   });
 
   it('persists travelRadius and serviceCenter through ProfileService.updateAreas', async () => {

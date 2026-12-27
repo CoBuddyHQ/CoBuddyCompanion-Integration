@@ -16,8 +16,8 @@ import { useSafetyStore } from '../../store/slices/safetyStore';
 import { useTranslation } from "react-i18next";
 
 const STATUS_ITEMS_BASE = [
-{ icon: 'check-circle', text: 'CoBuddy Support Notified' },
-{ icon: 'my-location', text: 'Live Location Shared' }];
+{ icon: 'check-circle', text: 'SOS logged with CoBuddy Safety Team' },
+{ icon: 'my-location', text: 'Last available GPS attached if permission was granted' }];
 
 
 export function SOSConfirmationScreen(): React.JSX.Element {
@@ -32,7 +32,8 @@ export function SOSConfirmationScreen(): React.JSX.Element {
   s.trustedContacts.find((c) => c.isEmergencyContact) ?? s.trustedContacts[0] ?? null
   );
   const contactText = primary ?
-  `${primary.name} (${primary.maskedPhone}) — Calling…` : t("content.safety.SOSConfirmationScreen.emergency_services_112_calling");
+  `${primary.name} (${primary.maskedPhone}) — Dial manually if needed (auto-call not configured)` :
+  'Auto-dispatch not configured — tap 112 dialer directly if unsafe';
 
 
   const STATUS_ITEMS = [
@@ -88,10 +89,10 @@ export function SOSConfirmationScreen(): React.JSX.Element {
           )}
         </View>
 
-        {/* ETA */}
+        {/* Response honesty note */}
         <View style={s.etaCard}>
           <Icon name="support-agent" size={16} color={_tc.gold} />
-          <Text style={s.etaText}> {t('safety.support_team_will_contact_you_in')} <Text style={s.etaBold}> {t('safety.2_minutes')} </Text></Text>
+          <Text style={s.etaText}>Support response time varies. Call <Text style={s.etaBold}>112</Text> for immediate emergency help.</Text>
         </View>
       </View>
 

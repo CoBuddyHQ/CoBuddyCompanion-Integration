@@ -172,7 +172,7 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
           if (cancelled || stoppedLocally.current) return;
           setLastCoords(coords);
           setLastUpdatedMs(Date.now());
-          try { socketService.updateLocation?.(sessionId, coords.latitude, coords.longitude); } catch {}
+          try { socketService.updateLocation?.(sessionId, coords.latitude, coords.longitude, undefined, true); } catch {}
           const vLat = Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat);
           const vLng = Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng);
           if (Number.isFinite(vLat) && Number.isFinite(vLng)) {

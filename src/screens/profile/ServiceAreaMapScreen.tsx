@@ -51,7 +51,7 @@ export function ServiceAreaMapScreen(): React.JSX.Element {
       : null;
 
   const [pin, setPin] = useState<LatLng | null>(savedCenter);
-  const [center, setCenter] = useState<LatLng>(
+  const [center, setCenter] = useState<LatLng | null>(
     savedCenter || resolveCityViewportCenter(profile?.city),
   );
   const [zoom, setZoom] = useState<number>(12);

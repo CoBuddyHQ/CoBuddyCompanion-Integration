@@ -1,4 +1,3 @@
-export const TILE_SIZE = 256;
 export const MIN_MAP_ZOOM = 10;
 export const MAX_MAP_ZOOM = 16;
 
@@ -7,7 +6,41 @@ export interface LatLng {
   longitude: number;
 }
 
-export const DEFAULT_CITY_COORDS: Record<string, LatLng> = {
+export function isValidLatLng(coord?: LatLng | null): coord is LatLng {
+  return Boolean(
+    coord &&
+      typeof coord.latitude === 'number' &&
+      typeof coord.longitude === 'number' &&
+      Number.isFinite(coord.latitude) &&
+      Number.isFinite(coord.longitude) &&
+      Math.abs(coord.latitude) <= 90 &&
+      Math.abs(coord.longitude) <= 180,
+  );
+}
+
+/**
+ * Computes approximate zoom deltas from a coverage radius (km) for react-native-maps Region.
+ * Contains zero OpenStreetMap tile math and zero hardcoded fallback city pins.
+ */
+export function radiusKmToRegionDeltas(
+  radiusKm: number,
+  latitude: number,
+): { latitudeDelta: number; longitudeDelta: number } {
+  const safeKm = Math.max(0.5, Number(radiusKm) || 1);
+  const cosLat = Math.max(0.2, Math.cos((Math.max(-85, Math.min(85, latitude)) * Math.PI) / 180));
+  const latDelta = Math.max(0.012, (safeKm * 2.5) / 111.32);
+  const lngDelta = Math.max(0.012, (safeKm * 2.5) / (111.32 * cosLat));
+  return {
+    latitudeDelta: Number(latDelta.toFixed(5)),
+    longitudeDelta: Number(lngDelta.toFixed(5)),
+  };
+}
+
+/**
+ * Known city lookup used ONLY when explicitly matching a user's selected city.
+ * Returns null for unknown cities so no invented fallback pin (such as Delhi) is ever shown.
+ */
+export const KNOWN_CITY_VIEWPORTS: Record<string, LatLng> = {
   bhopal: { latitude: 23.2599, longitude: 77.4126 },
   mumbai: { latitude: 19.076, longitude: 72.8777 },
   delhi: { latitude: 28.6139, longitude: 77.209 },
@@ -20,107 +53,10 @@ export const DEFAULT_CITY_COORDS: Record<string, LatLng> = {
   jaipur: { latitude: 26.9124, longitude: 75.7873 },
 };
 
-export function resolveCityViewportCenter(city?: string | null): LatLng {
+export function resolveCityViewportCenter(city?: string | null): LatLng | null {
   const key = String(city || '').trim().toLowerCase();
-  if (key && DEFAULT_CITY_COORDS[key]) {
-    return DEFAULT_CITY_COORDS[key];
+  if (key && KNOWN_CITY_VIEWPORTS[key]) {
+    return KNOWN_CITY_VIEWPORTS[key];
   }
-  return { latitude: 23.2599, longitude: 77.4126 };
-}
-
-export function clampLatitude(lat: number): number {
-  return Math.max(-85.05112878, Math.min(85.05112878, lat));
-}
-
-export function normalizeLongitude(lng: number): number {
-  let v = lng;
-  while (v > 180) v -= 360;
-  while (v < -180) v += 360;
-  return v;
-}
-
-export function latLngToWorldPixel(
-  latitude: number,
-  longitude: number,
-  zoom: number,
-): { x: number; y: number } {
-  const scale = TILE_SIZE * 2 ** zoom;
-  const clampedLat = clampLatitude(latitude);
-  const sinLat = Math.sin((clampedLat * Math.PI) / 180);
-  const x = ((normalizeLongitude(longitude) + 180) / 360) * scale;
-  const y =
-    (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale;
-  return { x, y };
-}
-
-export function worldPixelToLatLng(
-  x: number,
-  y: number,
-  zoom: number,
-): LatLng {
-  const scale = TILE_SIZE * 2 ** zoom;
-  const clampedY = Math.max(0, Math.min(scale, y));
-  const longitude = normalizeLongitude((x / scale) * 360 - 180);
-  const n = Math.PI - (2 * Math.PI * clampedY) / scale;
-  const latitude =
-    (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
-  return {
-    latitude: Number(clampLatitude(latitude).toFixed(6)),
-    longitude: Number(longitude.toFixed(6)),
-  };
-}
-
-export function radiusKmToPixels(
-  radiusKm: number,
-  latitude: number,
-  zoom: number,
-): number {
-  const safeKm = Math.max(0.5, Number(radiusKm) || 1);
-  const cosLat = Math.max(0.2, Math.cos((clampLatitude(latitude) * Math.PI) / 180));
-  const metersPerPixel = (156543.03392 * cosLat) / 2 ** zoom;
-  return (safeKm * 1000) / metersPerPixel;
-}
-
-export interface TileSpec {
-  key: string;
-  url: string;
-  left: number;
-  top: number;
-}
-
-export function computeVisibleTiles(
-  centerLat: number,
-  centerLng: number,
-  zoom: number,
-  viewportWidth: number,
-  viewportHeight: number,
-): TileSpec[] {
-  if (viewportWidth <= 0 || viewportHeight <= 0) return [];
-  const z = Math.max(MIN_MAP_ZOOM, Math.min(MAX_MAP_ZOOM, Math.round(zoom)));
-  const maxTiles = 2 ** z;
-  const centerPx = latLngToWorldPixel(centerLat, centerLng, z);
-  const topLeftX = centerPx.x - viewportWidth / 2;
-  const topLeftY = centerPx.y - viewportHeight / 2;
-
-  const minTileX = Math.floor(topLeftX / TILE_SIZE);
-  const maxTileX = Math.floor((topLeftX + viewportWidth) / TILE_SIZE);
-  const minTileY = Math.max(0, Math.floor(topLeftY / TILE_SIZE));
-  const maxTileY = Math.min(
-    maxTiles - 1,
-    Math.floor((topLeftY + viewportHeight) / TILE_SIZE),
-  );
-
-  const tiles: TileSpec[] = [];
-  for (let tx = minTileX; tx <= maxTileX; tx += 1) {
-    const wrappedX = ((tx % maxTiles) + maxTiles) % maxTiles;
-    for (let ty = minTileY; ty <= maxTileY; ty += 1) {
-      tiles.push({
-        key: `${z}-${wrappedX}-${ty}-${tx}`,
-        url: `https://tile.openstreetmap.org/${z}/${wrappedX}/${ty}.png`,
-        left: tx * TILE_SIZE - topLeftX,
-        top: ty * TILE_SIZE - topLeftY,
-      });
-    }
-  }
-  return tiles;
+  return null;
 }

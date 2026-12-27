@@ -13,6 +13,8 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 
 import AppHeader from '../../components/layout/AppHeader';
+import { InteractiveSlippyMap } from '../../components/map/InteractiveSlippyMap';
+import { isValidLatLng } from '../../components/map/mapGeometry';
 import { isTerminalSessionStatus, resolveSessionFromStore, useSessionStore } from '../../store/slices/sessionStore';
 import { SessionsService } from '../../services/api/services/sessions.service';
 import { colors, useThemeColors, useThemedStyles, type ThemeColors } from '../../theme/colors';
@@ -99,20 +101,39 @@ export function VenueMeetingPointDetailScreen(): React.JSX.Element {
           </View>
         </View>
 
-        {/* Map placeholder */}
-        <View style={styles.mapPlaceholder}>
-          {/* Grid lines */}
-          {[0, 1, 2, 3, 4].map((i) =>
-          <View key={`h${i}`} style={[styles.gridLineH, { top: `${i * 25}%` as any }]} />
-          )}
-          {[0, 1, 2, 3, 4].map((i) =>
-          <View key={`v${i}`} style={[styles.gridLineV, { left: `${i * 25}%` as any }]} />
-          )}
-          <View style={styles.mapCenterContent}>
-            <Icon name="location-on" size={40} color={_tc.softWarning} />
-            <Text style={styles.mapLabel}> {t('sessions.map_view')} </Text>
-            <Text style={styles.mapSub}> {t('sessions.interactive_map_coming_soon')} </Text>
-          </View>
+        {/* Venue Google Maps Preview (or honest address-only fallback when SDK key is unset) */}
+        <View style={styles.mapPreviewWrap}>
+          <InteractiveSlippyMap
+            center={
+              isValidLatLng({
+                latitude: Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat),
+                longitude: Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng),
+              })
+                ? {
+                    latitude: Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat),
+                    longitude: Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng),
+                  }
+                : null
+            }
+            pin={
+              isValidLatLng({
+                latitude: Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat),
+                longitude: Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng),
+              })
+                ? {
+                    latitude: Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat),
+                    longitude: Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng),
+                  }
+                : null
+            }
+            radiusKm={1}
+            zoom={15}
+            hintOverride={venueName}
+            onCenterChange={() => {}}
+            onPinChange={() => {}}
+            onZoomChange={() => {}}
+            onRecenterPress={handleDirections}
+          />
         </View>
 
         {/* Meeting instructions */}
@@ -177,6 +198,12 @@ const _create_styles = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create
           venueName: { fontFamily: fontFamily.interBold, fontSize: 16, color: _tc.textPrimary },
           venueArea: { fontFamily: fontFamily.interRegular, fontSize: 13, color: _tc.textMuted, marginTop: 2 },
 
+          mapPreviewWrap: {
+            height: 220, borderRadius: radius.xl, overflow: 'hidden',
+            backgroundColor: _tc.secondaryBg,
+            borderWidth: 1, borderColor: _tc.hairline,
+            marginBottom: spacing.md,
+          },
           mapPlaceholder: {
             height: 200, borderRadius: radius.xl, overflow: 'hidden',
             backgroundColor: _tc.secondaryBg,

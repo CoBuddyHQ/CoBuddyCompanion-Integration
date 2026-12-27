@@ -9,7 +9,6 @@ import {
   API_BASE_URL as configuredApiUrl,
   SOCKET_URL as configuredSocketUrl,
   APP_ENV as configuredAppEnv,
-  GOOGLE_MAPS_API_KEY as configuredMapsKey,
   RAZORPAY_KEY_ID as configuredRazorpayKey,
   FCM_SENDER_ID as configuredFcmSenderId,
   FIREBASE_APP_ID as configuredFirebaseAppId,
@@ -98,8 +97,7 @@ export const ENV = {
   APP_ENV: endpoints.appEnvironment,
   IS_DEV: endpoints.appEnvironment === 'development',
 
-  // 3. Integrations
-  GOOGLE_MAPS_API_KEY: configuredMapsKey || '',
+  // 3. Integrations (Google Maps SDK key is injected natively at build time, never in JS bundle)
   RAZORPAY_KEY_ID: configuredRazorpayKey || '',
   MSG91_WIDGET_ENABLED: configuredWidgetEnabled === 'true',
   MSG91_WIDGET_ID: configuredWidgetId?.trim() || '',

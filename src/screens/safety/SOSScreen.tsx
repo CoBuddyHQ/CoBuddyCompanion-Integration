@@ -18,9 +18,9 @@ import { useAdminConfig } from '../../config/adminValues';
 import { MasterDataService } from '../../services/api/services/masterData.service';
 
 const INFO_ROWS = [
-{ emoji: '📍', text: 'Your live location will be shared' },
-{ emoji: '📞', text: 'Emergency contacts will be called' },
-{ emoji: '🛡', text: 'CoBuddy support will be alerted' }];
+{ emoji: '📍', text: 'Latest available GPS attached if permitted' },
+{ emoji: '📞', text: 'Manual 112 dialer stays available (auto-dispatch unconfigured)' },
+{ emoji: '🛡', text: 'CoBuddy Safety Team alert is logged immediately' }];
 
 
 export function SOSScreen(): React.JSX.Element {
