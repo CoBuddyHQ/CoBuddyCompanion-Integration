@@ -354,8 +354,16 @@ export function SessionDetailScreen({ route, navigation }: Props): React.JSX.Ele
           }
           <View style={[styles.earningsRow, { marginTop: 8 }]}>
             <Text style={styles.baseLabel}>Customer Payment</Text>
-            <Text style={[styles.baseValue, { color: session.paymentStatus === 'paid' ? _tc.safetyGreen : _tc.gold, fontFamily: fontFamily.interSemiBold }]}>
-              {session.paymentStatus === 'paid' ? 'Paid' : 'Pending'}
+            <Text style={[styles.baseValue, { color: session.paymentStatus === 'paid' ? _tc.safetyGreen : session.paymentStatus === 'pending' ? _tc.gold : session.paymentStatus === 'failed' ? _tc.softWarning : _tc.textMuted, fontFamily: fontFamily.interSemiBold }]}>
+              {session.paymentStatus === 'paid'
+                ? 'Paid'
+                : session.paymentStatus === 'refunded'
+                  ? 'Refunded'
+                  : session.paymentStatus === 'failed'
+                    ? 'Failed'
+                    : session.paymentStatus === 'pending'
+                      ? 'Pending'
+                      : 'Unavailable'}
             </Text>
           </View>
         </GlassCard>
