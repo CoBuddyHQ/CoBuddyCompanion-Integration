@@ -219,25 +219,59 @@ export const useSafetyStore = create<SafetyState>((set, get) => ({
     };
     set({ sosStatus: 'triggered', sosTriggeredAt: now, error: null });
     try {
-      let location: { latitude: number; longitude: number } | undefined;
+      let location:
+        | { latitude: number; longitude: number; accuracy?: number; timestamp?: number }
+        | undefined;
       try {
         const { getCurrentDeviceLocation } = require('../../services/deviceLocation');
         const coords = await getCurrentDeviceLocation(4000);
         if (
           coords &&
           Number.isFinite(coords.latitude) &&
-          Number.isFinite(coords.longitude)
+          Number.isFinite(coords.longitude) &&
+          !(coords.latitude === 0 && coords.longitude === 0)
         ) {
-          location = { latitude: coords.latitude, longitude: coords.longitude };
+          location = {
+            latitude: coords.latitude,
+            longitude: coords.longitude,
+            ...(typeof coords.accuracy === 'number' && Number.isFinite(coords.accuracy)
+              ? { accuracy: coords.accuracy }
+              : {}),
+            ...(typeof coords.timestamp === 'number' && Number.isFinite(coords.timestamp)
+              ? { timestamp: coords.timestamp }
+              : {}),
+          };
         }
       } catch {
         // Never block an emergency SOS if GPS is unavailable or permission denied.
       }
+      let activeSessionId: string | undefined = get().timer.sessionId || undefined;
+      if (!activeSessionId) {
+        try {
+          const { useSessionStore } = require('./sessionStore');
+          activeSessionId = useSessionStore.getState()?.activeSession?.sessionId || undefined;
+        } catch {
+          activeSessionId = undefined;
+        }
+      }
       const res: any = await SafetyService.triggerSos({
-        sessionId: get().timer.sessionId || undefined,
+        sessionId: activeSessionId,
         ...(location ? { location } : {}),
       });
-      const sosId = typeof res?.sosId === 'string' && res.sosId.trim() ? res.sosId.trim() : null;
+      const rawSosId = res?.sosId ?? res?.id ?? res?.data?.sosId ?? res?.data?.id;
+      const sosId =
+        typeof rawSosId === 'string' && rawSosId.trim() ? rawSosId.trim() : null;
+      if (!sosId) {
+        const msg =
+          'SOS request returned without a tracking ID. Please dial 112 directly if you need immediate help.';
+        set({
+          sosStatus: prev.sosStatus,
+          sosTriggeredAt: prev.sosTriggeredAt,
+          activeSosId: null,
+          error: msg,
+        });
+        throw new Error(msg);
+      }
       set({ activeSosId: sosId });
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Failed to trigger SOS on server';

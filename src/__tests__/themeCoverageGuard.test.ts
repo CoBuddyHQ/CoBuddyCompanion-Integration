@@ -20,11 +20,18 @@ describe('Companion full-app Light/Dark/System theme coverage guard', () => {
   const screenFiles = walkTsx(path.join(SRC_ROOT, 'screens'));
 
   it('has zero hardcoded barStyle="light-content" across all Companion screens', () => {
+    // Intentionally dark-maroon (#1A0505) emergency screens require light status bar icons in all themes.
+    const ALWAYS_DARK_EMERGENCY_SCREENS = new Set([
+      path.join('screens', 'safety', 'SOSScreen.tsx'),
+      path.join('screens', 'safety', 'SOSConfirmationScreen.tsx'),
+    ]);
     const offenders: string[] = [];
     for (const file of screenFiles) {
+      const rel = path.relative(SRC_ROOT, file);
+      if (ALWAYS_DARK_EMERGENCY_SCREENS.has(rel)) continue;
       const text = fs.readFileSync(file, 'utf8');
       if (text.includes('barStyle="light-content"')) {
-        offenders.push(path.relative(SRC_ROOT, file));
+        offenders.push(rel);
       }
     }
     expect(offenders).toEqual([]);

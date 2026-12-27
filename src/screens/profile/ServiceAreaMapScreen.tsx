@@ -58,6 +58,7 @@ export function ServiceAreaMapScreen(): React.JSX.Element {
   const [locating, setLocating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const userMovedPinRef = React.useRef(false);
 
   useEffect(() => {
     void fetchProfile(true);
@@ -73,8 +74,8 @@ export function ServiceAreaMapScreen(): React.JSX.Element {
         latitude: profile.serviceCenter.latitude,
         longitude: profile.serviceCenter.longitude,
       };
-      setPin((prev) => prev || next);
-      setCenter((prev) => (pin ? prev : next));
+      setPin((prev) => (userMovedPinRef.current && prev ? prev : prev || next));
+      setCenter((prev) => (userMovedPinRef.current && prev ? prev : prev ?? next));
     }
   }, [profile?.serviceCenter?.latitude, profile?.serviceCenter?.longitude]);
 
@@ -169,7 +170,7 @@ export function ServiceAreaMapScreen(): React.JSX.Element {
           style={s.backBtn}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
         >
-          <Icon name="arrow-back" size={22} color="#fff" />
+          <Icon name="arrow-back" size={22} color={_tc.textPrimary} />
         </TouchableOpacity>
         <Text style={s.hTitle}>{t('profile.service_map', 'Service Map')}</Text>
         <TouchableOpacity
@@ -195,6 +196,7 @@ export function ServiceAreaMapScreen(): React.JSX.Element {
           zoom={zoom}
           onCenterChange={setCenter}
           onPinChange={(nextPin) => {
+            userMovedPinRef.current = true;
             setPin(nextPin);
             setStatusMessage('Service center moved. Tap Save Coverage to confirm.');
           }}
@@ -306,7 +308,7 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
             alignItems: 'center',
             justifyContent: 'center',
           },
-          hTitle: { fontFamily: fontFamily.interBold, fontSize: 17, color: '#fff' },
+          hTitle: { fontFamily: fontFamily.interBold, fontSize: 17, color: _tc.textPrimary },
           gpsChip: {
             width: 40,
             height: 40,

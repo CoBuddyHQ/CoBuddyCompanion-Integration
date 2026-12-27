@@ -165,7 +165,9 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
         return;
       }
 
+      stoppedLocally.current = false;
       setStatusNote('Waiting for device GPS fix...');
+      try { socketService.connectSession?.(sessionId); } catch {}
       stopWatchRef.current?.();
       stopWatchRef.current = startDeviceLocationWatch(
         async (coords) => {
@@ -173,14 +175,24 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
           setLastCoords(coords);
           setLastUpdatedMs(Date.now());
           try { socketService.updateLocation?.(sessionId, coords.latitude, coords.longitude, undefined, true); } catch {}
-          const vLat = Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat);
-          const vLng = Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng);
-          if (Number.isFinite(vLat) && Number.isFinite(vLng)) {
+          const parseCoord = (v: unknown): number | null => {
+            if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+            if (typeof v === 'string' && v.trim() !== '') {
+              const n = Number(v.trim());
+              return Number.isFinite(n) ? n : null;
+            }
+            return null;
+          };
+          const vLat = parseCoord((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat);
+          const vLng = parseCoord((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng);
+          const hasVenue =
+            vLat !== null && vLng !== null && !(vLat === 0 && vLng === 0) && Math.abs(vLat) <= 90 && Math.abs(vLng) <= 180;
+          if (hasVenue) {
             const prevO = lastRouteOriginRef.current;
             const moved = !prevO || Math.hypot(coords.latitude - prevO.lat, coords.longitude - prevO.lng) > 0.0025;
             if (moved) {
               lastRouteOriginRef.current = { lat: coords.latitude, lng: coords.longitude };
-              MapsService.computeRoute({ originLat: coords.latitude, originLng: coords.longitude, destLat: vLat, destLng: vLng, travelMode: 'DRIVE' })
+              MapsService.computeRoute({ originLat: coords.latitude, originLng: coords.longitude, destLat: vLat!, destLng: vLng!, travelMode: 'DRIVE' })
                 .then((rt) => { if (rt?.found) { setRoutePts(rt.points || []); setRouteMeta({ distance: rt.distanceText, duration: rt.durationText }); } })
                 .catch((e: any) => { if (e?.response?.status === 429 || e?.quotaExhausted) setRouteMeta({ quotaExhausted: true }); });
             }
@@ -224,7 +236,7 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
       stopWatchRef.current?.();
       stopWatchRef.current = null;
     };
-  }, [sessionId, consentActive, isSessionEnded, updateLocation, haltSharing]);
+  }, [sessionId, consentActive, isSessionEnded, session?.venue, updateLocation, haltSharing]);
 
   const handleStopSharing = () => {
     Alert.alert(t("alerts.stop_location_sharing"), t("alerts.your_location_will_no_longer_be_visible"),
@@ -264,13 +276,26 @@ export function LiveLocationSharingScreen(): React.JSX.Element {
 
         {/* Interactive Map + Route Polyline (foreground-only disclosure; no fake city default) */}
         {(() => {
-          const vLat = Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat);
-          const vLng = Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng);
-          const hasVenueCoords = Number.isFinite(vLat) && Number.isFinite(vLng);
+          const parseVenueCoord = (v: unknown): number | null => {
+            if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+            if (typeof v === 'string' && v.trim() !== '') {
+              const n = Number(v.trim());
+              return Number.isFinite(n) ? n : null;
+            }
+            return null;
+          };
+          const vLat = parseVenueCoord((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat);
+          const vLng = parseVenueCoord((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng);
+          const hasVenueCoords =
+            vLat !== null &&
+            vLng !== null &&
+            !(vLat === 0 && vLng === 0) &&
+            Math.abs(vLat) <= 90 &&
+            Math.abs(vLng) <= 180;
           const mapCenter = lastCoords
             ? { latitude: lastCoords.latitude, longitude: lastCoords.longitude }
             : hasVenueCoords
-              ? { latitude: vLat, longitude: vLng }
+              ? { latitude: vLat!, longitude: vLng! }
               : null;
           if (!mapCenter) {
             return (

@@ -1,5 +1,8 @@
 name: CoBuddy Companion Mobile CI
 
+permissions:
+  contents: read
+
 on:
   push:
     branches:

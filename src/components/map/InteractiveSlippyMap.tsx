@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import {
   Linking,
   StyleSheet,
@@ -59,11 +59,15 @@ export function InteractiveSlippyMap({
   const validCenter = isValidLatLng(center) ? center : null;
   const validPin = isValidLatLng(pin) ? pin : null;
   const validSecondary = isValidLatLng(secondaryPin) ? secondaryPin : null;
-  const activeFocus = validPin || validCenter || validSecondary || null;
+  const activeFocus = validCenter || validPin || validSecondary || null;
   const validRoutePts = useMemo(() => routePoints.filter(isValidLatLng), [routePoints]);
   const mapsSdk = getSafeReactNativeMaps();
+  const mapRef = useRef<any>(null);
+  const lastFocusKeyRef = useRef<string | null>(null);
+  const lastZoomRef = useRef<number>(safeZoom);
+  const lastRadiusRef = useRef<number>(radiusKm);
 
-  const region = useMemo(() => {
+  const initialRegion = useMemo(() => {
     if (!activeFocus) return null;
     const deltas = radiusKmToRegionDeltas(radiusKm, activeFocus.latitude);
     return {
@@ -71,7 +75,45 @@ export function InteractiveSlippyMap({
       longitude: activeFocus.longitude,
       ...deltas,
     };
-  }, [activeFocus, radiusKm]);
+    // Initial camera mount only — updates animate imperatively via mapRef.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [Boolean(activeFocus)]);
+
+  const focusLat = validCenter?.latitude ?? validPin?.latitude ?? validSecondary?.latitude ?? null;
+  const focusLng = validCenter?.longitude ?? validPin?.longitude ?? validSecondary?.longitude ?? null;
+  const focusKey =
+    focusLat !== null && focusLng !== null ? `${focusLat.toFixed(5)},${focusLng.toFixed(5)}` : null;
+
+  useEffect(() => {
+    if (!mapRef.current || focusLat === null || focusLng === null || !focusKey) return;
+    if (lastFocusKeyRef.current === focusKey && lastRadiusRef.current === radiusKm) return;
+    const deltas = radiusKmToRegionDeltas(radiusKm, focusLat);
+    if (lastFocusKeyRef.current !== null) {
+      mapRef.current.animateToRegion?.(
+        { latitude: focusLat, longitude: focusLng, ...deltas },
+        280,
+      );
+    }
+    lastFocusKeyRef.current = focusKey;
+    lastRadiusRef.current = radiusKm;
+  }, [focusKey, focusLat, focusLng, radiusKm]);
+
+  useEffect(() => {
+    if (!mapRef.current || lastZoomRef.current === safeZoom) return;
+    lastZoomRef.current = safeZoom;
+    if (focusLat === null || focusLng === null) return;
+    const span = Math.max(0.002, Math.min(20, 360 / Math.pow(2, safeZoom)));
+    const cosLat = Math.max(0.2, Math.cos((focusLat * Math.PI) / 180));
+    mapRef.current.animateToRegion?.(
+      {
+        latitude: focusLat,
+        longitude: focusLng,
+        latitudeDelta: span,
+        longitudeDelta: span / cosLat,
+      },
+      220,
+    );
+  }, [safeZoom, focusLat, focusLng]);
 
   const externalUrl = activeFocus
     ? buildGoogleMapsDirectionsUrl({
@@ -87,12 +129,12 @@ export function InteractiveSlippyMap({
 
   return (
     <View style={s.container}>
-      {MapView && region ? (
+      {MapView && initialRegion ? (
         <MapView
+          ref={mapRef}
           style={StyleSheet.absoluteFill}
           provider={mapsSdk.PROVIDER_GOOGLE}
-          initialRegion={region}
-          region={region}
+          initialRegion={initialRegion}
           showsCompass={false}
           toolbarEnabled={false}
           onPress={(e: any) => {
@@ -106,6 +148,8 @@ export function InteractiveSlippyMap({
           }}
           onRegionChangeComplete={(next: any) => {
             if (isValidLatLng(next)) {
+              const nextKey = `${next.latitude.toFixed(5)},${next.longitude.toFixed(5)}`;
+              lastFocusKeyRef.current = nextKey;
               onCenterChange({
                 latitude: Number(next.latitude.toFixed(6)),
                 longitude: Number(next.longitude.toFixed(6)),
@@ -193,7 +237,16 @@ export function InteractiveSlippyMap({
           accessibilityRole="button"
           accessibilityLabel="Recenter map"
           style={[s.ctrlBtn, s.recenterBtn]}
-          onPress={onRecenterPress}
+          onPress={() => {
+            if (mapRef.current && focusLat !== null && focusLng !== null) {
+              const deltas = radiusKmToRegionDeltas(radiusKm, focusLat);
+              mapRef.current.animateToRegion?.(
+                { latitude: focusLat, longitude: focusLng, ...deltas },
+                280,
+              );
+            }
+            onRecenterPress();
+          }}
         >
           <Icon name="my-location" size={18} color={_tc.gold} />
         </TouchableOpacity>

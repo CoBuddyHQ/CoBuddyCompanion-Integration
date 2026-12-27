@@ -159,7 +159,7 @@ export function SOSScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor="#1A0505" />
+      <StatusBar barStyle="light-content" backgroundColor="#1A0505" />
 
       <Text style={s.topLabel}> {t('safety.emergency_sos')} </Text>
 

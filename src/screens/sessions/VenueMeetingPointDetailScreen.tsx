@@ -5,7 +5,7 @@
 import React, { useState } from 'react';
 import {
   Alert, View, Text, ScrollView, TouchableOpacity,
-  StyleSheet, StatusBar, Linking } from
+  StyleSheet, StatusBar, Linking, Share } from
 'react-native';
 import { buildGoogleMapsDirectionsUrl } from '../../utils/mapsDirections';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -56,17 +56,44 @@ export function VenueMeetingPointDetailScreen(): React.JSX.Element {
   const instructions = session?.venue?.meetingPoint ??
   'Meet at the main entrance. Look for the CoBuddy logo on your companion\'s badge.';
 
+  const parseStrictCoord = (v: unknown): number | null => {
+    if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+    if (typeof v === 'string' && v.trim() !== '') {
+      const n = Number(v.trim());
+      return Number.isFinite(n) ? n : null;
+    }
+    return null;
+  };
+  const vLat = parseStrictCoord((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat);
+  const vLng = parseStrictCoord((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng);
+  const venueCoord =
+    vLat !== null && vLng !== null && !(vLat === 0 && vLng === 0) && Math.abs(vLat) <= 90 && Math.abs(vLng) <= 180
+      ? { latitude: vLat, longitude: vLng }
+      : null;
+
   const [copied, setCopied] = useState(false);
+  const [mapCenter, setMapCenter] = useState<{ latitude: number; longitude: number } | null>(venueCoord);
 
   const handleCopyAddress = () => {
-    // In real app, use Clipboard.setString(venueAddress)
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (!venueAddress) {
+      Alert.alert('Address Unavailable', 'No venue address is attached to this booking.');
+      return;
+    }
+    Share.share({ message: venueAddress })
+      .then((res) => {
+        if (res.action === Share.sharedAction) {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        }
+      })
+      .catch(() => {
+        Alert.alert('Unable to Share', 'Could not share the venue address on this device.');
+      });
   };
   const handleDirections = () => {
     const url = buildGoogleMapsDirectionsUrl({
-      latitude: (session?.venue as any)?.latitude ?? null,
-      longitude: (session?.venue as any)?.longitude ?? null,
+      latitude: venueCoord?.latitude ?? null,
+      longitude: venueCoord?.longitude ?? null,
       address: session?.venue?.name ? venueAddress : null,
     });
     if (!url) {
@@ -104,35 +131,21 @@ export function VenueMeetingPointDetailScreen(): React.JSX.Element {
         {/* Venue Google Maps Preview (or honest address-only fallback when SDK key is unset) */}
         <View style={styles.mapPreviewWrap}>
           <InteractiveSlippyMap
-            center={
-              isValidLatLng({
-                latitude: Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat),
-                longitude: Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng),
-              })
-                ? {
-                    latitude: Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat),
-                    longitude: Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng),
-                  }
-                : null
-            }
-            pin={
-              isValidLatLng({
-                latitude: Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat),
-                longitude: Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng),
-              })
-                ? {
-                    latitude: Number((session?.venue as any)?.latitude ?? (session?.venue as any)?.lat),
-                    longitude: Number((session?.venue as any)?.longitude ?? (session?.venue as any)?.lng),
-                  }
-                : null
-            }
+            center={mapCenter || venueCoord}
+            pin={venueCoord}
             radiusKm={1}
             zoom={15}
             hintOverride={venueName}
-            onCenterChange={() => {}}
+            onCenterChange={setMapCenter}
             onPinChange={() => {}}
             onZoomChange={() => {}}
-            onRecenterPress={handleDirections}
+            onRecenterPress={() => {
+              if (venueCoord) {
+                setMapCenter({ ...venueCoord });
+              } else {
+                Alert.alert('Location Unavailable', 'Venue coordinates are not attached to this booking.');
+              }
+            }}
           />
         </View>
 

@@ -3,7 +3,7 @@
  * Full-screen SOS sent confirmation — no header, no back gesture.
  */
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, StatusBar, Alert, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
@@ -26,6 +26,8 @@ export function SOSConfirmationScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const resolveSOS = useSafetyStore((s) => s.resolveSOS);
+  const resetSOS = useSafetyStore((s) => s.resetSOS);
+  const activeSosId = useSafetyStore((s) => s.activeSosId);
 
   // Read the primary contact (or first contact) from the store
   const primary = useSafetyStore((s) =>
@@ -41,7 +43,34 @@ export function SOSConfirmationScreen(): React.JSX.Element {
   { icon: 'phone', text: `Emergency Contact: ${contactText}` }];
 
 
+  const handleCall112 = () => {
+    void Linking.openURL('tel:112').catch(() => {
+      Alert.alert(
+        t('alerts.error', 'Error'),
+        'Could not open the phone dialer. Please dial 112 manually for immediate emergency help.',
+      );
+    });
+  };
+
   const handleCancelSOS = () => {
+    if (!activeSosId) {
+      Alert.alert(
+        'Tracking ID Missing',
+        'No active server SOS tracking ID is linked to this screen. Please dial 112 if you still need emergency help, or return to Home to check your safety status.',
+        [
+          { text: t('alerts.stay_on_alert'), style: 'cancel' },
+          {
+            text: 'Return Home',
+            style: 'default',
+            onPress: () => {
+              resetSOS();
+              (navigation as any).reset({ index: 0, routes: [{ name: 'MainApp' }] });
+            },
+          },
+        ],
+      );
+      return;
+    }
     Alert.alert(t("alerts.are_you_sure_you_are_safe"), t("alerts.cancelling_will_stop_all_sos_alerts_only"),
 
 
@@ -65,7 +94,7 @@ export function SOSConfirmationScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={s.root} edges={['top', 'bottom']}>
-      <StatusBar barStyle={_isDark ? 'light-content' : 'dark-content'} backgroundColor="#1A0505" />
+      <StatusBar barStyle="light-content" backgroundColor="#1A0505" />
 
       <View style={s.body}>
         {/* Shield icon */}
@@ -76,8 +105,12 @@ export function SOSConfirmationScreen(): React.JSX.Element {
           </View>
         </View>
 
-        <Text style={s.title}> {t('safety.sos_sent')} </Text>
-        <Text style={s.subtitle}> {t('safety.help_is_on_the_way')} </Text>
+        <Text style={s.title}> {activeSosId ? t('safety.sos_sent') : 'SOS Needs Attention'} </Text>
+        <Text style={s.subtitle}>
+          {activeSosId
+            ? t('safety.help_is_on_the_way')
+            : 'No server tracking ID was linked. Call 112 directly if you are unsafe.'}
+        </Text>
 
         {/* Status cards */}
         <View style={s.statusCard}>
@@ -96,10 +129,16 @@ export function SOSConfirmationScreen(): React.JSX.Element {
         </View>
       </View>
 
-      {/* Cancel SOS */}
+      {/* Actions */}
       <View style={s.bar}>
+        <TouchableOpacity accessibilityRole="button" style={s.dialBtn} onPress={handleCall112} activeOpacity={0.85}>
+          <Icon name="call" size={18} color="#fff" />
+          <Text style={s.dialBtnText}>Call Emergency 112</Text>
+        </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" style={s.cancelBtn} onPress={handleCancelSOS} activeOpacity={0.8}>
-          <Text style={s.cancelBtnText}> {t('safety.cancel_sos_i_m_safe')} </Text>
+          <Text style={s.cancelBtnText}>
+            {activeSosId ? t('safety.cancel_sos_i_m_safe') : 'Exit to Home'}
+          </Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>);
@@ -145,7 +184,10 @@ const _create_s = (_tc: ThemeColors, _isDark: boolean) => StyleSheet.create({
           etaText: { fontFamily: fontFamily.interRegular, fontSize: 13, color: 'rgba(255,255,255,0.70)', flex: 1 },
           etaBold: { fontFamily: fontFamily.interBold, color: _tc.gold },
 
-          bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl },
+          bar: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, paddingBottom: spacing.xl, gap: spacing.sm },
+          dialBtn: { height: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
+            borderRadius: radius.md, backgroundColor: '#C0392B' },
+          dialBtnText: { fontFamily: fontFamily.interBold, fontSize: 15, color: '#fff' },
           cancelBtn: { height: 50, alignItems: 'center', justifyContent: 'center',
             borderRadius: radius.md, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.30)' },
           cancelBtnText: { fontFamily: fontFamily.interBold, fontSize: 14, color: '#fff' }
