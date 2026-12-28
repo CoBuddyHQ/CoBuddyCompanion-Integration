@@ -39,22 +39,29 @@ function formatDateRange(isoStart: string, isoEnd: string, durationMinutes: numb
   const start = new Date(isoStart);
   const end = new Date(isoEnd);
   const now = new Date();
-  const isToday =
-  start.toDateString() === now.toDateString();
-  const tomorrow = new Date(now);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const isTomorrow = start.toDateString() === tomorrow.toDateString();
+  const ymdFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' });
+  const startYmd = ymdFmt.format(start);
+  const nowYmd = ymdFmt.format(now);
+  const tomorrowYmd = ymdFmt.format(new Date(now.getTime() + 86_400_000));
+  const isToday = startYmd === nowYmd;
+  const isTomorrow = startYmd === tomorrowYmd;
   const dayLabel = isToday ?
   t('application.date_today') :
   isTomorrow ?
   t('application.date_tomorrow') :
-  start.toLocaleDateString(i18next.language || 'en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
-  const startTime = start.toLocaleTimeString(i18next.language || 'en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
-  const endTime = end.toLocaleTimeString(i18next.language || 'en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+  start.toLocaleDateString(i18next.language || 'en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short' });
+  const startTime = start.toLocaleTimeString(i18next.language || 'en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
+  const endTime = end.toLocaleTimeString(i18next.language || 'en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
   const hrs = Math.floor(durationMinutes / 60);
   const mins = durationMinutes % 60;
   const dur = hrs > 0 && mins > 0 ? t('application.time_duration_h_m').replace('{hrs}', String(hrs)).replace('{mins}', String(mins)) : hrs > 0 ? t('application.time_duration_hr').replace('{hrs}', String(hrs)) : t('application.time_duration_mins').replace('{mins}', String(mins));
-  return `${dayLabel}, ${startTime} – ${endTime} (${dur})`;
+  return `${dayLabel}, ${startTime} – ${endTime} IST (${dur})`;
+}
+
+function formatDeadlineIst(iso: string): string {
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return '—';
+  return `${d.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true })} IST`;
 }
 
 function trustScoreToStars(score: number): string {
@@ -273,12 +280,24 @@ export function NewBookingRequestDetailScreen({ route, navigation }: Props): Rea
               </>
             );
           })()}
+          <DetailRow
+            icon={request.bookingMode === 'book_now' ? 'bolt' : 'event'}
+            label="Booking Mode"
+            value={request.bookingMode === 'book_now' ? 'Book Now (Instant)' : request.bookingMode === 'scheduled' ? 'Schedule Later' : 'Standard Request'}
+            valueGold={request.bookingMode === 'book_now'} />
+          <View style={styles.rowDivider} />
           <DetailRow icon="local-activity" label={t("application.activity")} value={formatCategoryLabel(category)} />
           <View style={styles.rowDivider} />
           <DetailRow
             icon="schedule"
             label={t("application.date_time")}
             value={formatDateRange(proposedStart, proposedEnd, durationMinutes, t)} />
+          <View style={styles.rowDivider} />
+          <DetailRow
+            icon="timer"
+            label="Respond By"
+            value={formatDeadlineIst(request.expiresAt)}
+            valueGold={isExpiringSoon} />
 
           <View style={styles.rowDivider} />
           <DetailRow

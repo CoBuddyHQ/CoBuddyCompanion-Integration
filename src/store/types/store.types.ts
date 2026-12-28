@@ -169,6 +169,8 @@ export interface BookingRequest {
   proposedStart: string;         // ISO datetime
   proposedEnd: string;           // ISO datetime
   durationMinutes: number;
+  bookingMode?: 'book_now' | 'scheduled';
+  paymentHoldMinutes?: number;
   language: string;
   estimatedEarning: number;      // INR
   matchScore: number;            // 0–100
